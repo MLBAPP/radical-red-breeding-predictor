@@ -1,0 +1,162 @@
+{
+  "sourceLabel": "Egg Vendor & Game Corner community reference sheet",
+  "sourceUrl": "https://docs.google.com/spreadsheets/d/15mUFUcN8250hRL7iUOJPX0s1rMcgVuJPuHANioL4o2o/gviz/tq?sheet=Egg%20Vendor%20%26%20Game%20Corner&tqx=out:csv",
+  "sourceVerification": "Community-reported starter lists; not verified against the Radical Red 4.1 randomizer implementation.",
+  "randomizerMappingStatus": "unverified",
+  "randomizerMappingNote": "Shard-vendor egg selection and species-randomizer application are separate from ordinary Day Care mapping. No actual randomized result is shown until that behavior is verified.",
+  "pools": [
+    {
+      "color": "green",
+      "label": "Green Shard",
+      "entries": [
+        {
+          "position": 0,
+          "listedName": "Bulbasaur",
+          "speciesId": 1
+        },
+        {
+          "position": 1,
+          "listedName": "Chikorita",
+          "speciesId": 152
+        },
+        {
+          "position": 2,
+          "listedName": "Treecko",
+          "speciesId": 277
+        },
+        {
+          "position": 3,
+          "listedName": "Turtwig",
+          "speciesId": 440
+        },
+        {
+          "position": 4,
+          "listedName": "Snivy",
+          "speciesId": 548
+        },
+        {
+          "position": 5,
+          "listedName": "Chespin",
+          "speciesId": 758
+        },
+        {
+          "position": 6,
+          "listedName": "Rowlet",
+          "speciesId": 939
+        },
+        {
+          "position": 7,
+          "listedName": "Grookey",
+          "speciesId": 1102
+        },
+        {
+          "position": 8,
+          "listedName": "Sprigatito",
+          "speciesId": 921
+        }
+      ]
+    },
+    {
+      "color": "blue",
+      "label": "Blue Shard",
+      "entries": [
+        {
+          "position": 0,
+          "listedName": "Squirtle",
+          "speciesId": 7
+        },
+        {
+          "position": 1,
+          "listedName": "Totodile",
+          "speciesId": 158
+        },
+        {
+          "position": 2,
+          "listedName": "Mudkip",
+          "speciesId": 283
+        },
+        {
+          "position": 3,
+          "listedName": "Piplup",
+          "speciesId": 446
+        },
+        {
+          "position": 4,
+          "listedName": "Oshawott",
+          "speciesId": 554
+        },
+        {
+          "position": 5,
+          "listedName": "Froakie",
+          "speciesId": 764
+        },
+        {
+          "position": 6,
+          "listedName": "Popplio",
+          "speciesId": 945
+        },
+        {
+          "position": 7,
+          "listedName": "Sobble",
+          "speciesId": 1108
+        },
+        {
+          "position": 8,
+          "listedName": "Quaxly",
+          "speciesId": 927
+        }
+      ]
+    },
+    {
+      "color": "red",
+      "label": "Red Shard",
+      "entries": [
+        {
+          "position": 0,
+          "listedName": "Charmander",
+          "speciesId": 4
+        },
+        {
+          "position": 1,
+          "listedName": "Cyndaquil",
+          "speciesId": 155
+        },
+        {
+          "position": 2,
+          "listedName": "Torchic",
+          "speciesId": 280
+        },
+        {
+          "position": 3,
+          "listedName": "Chimchar",
+          "speciesId": 443
+        },
+        {
+          "position": 4,
+          "listedName": "Tepig",
+          "speciesId": 551
+        },
+        {
+          "position": 5,
+          "listedName": "Fennekin",
+          "speciesId": 761
+        },
+        {
+          "position": 6,
+          "listedName": "Litten",
+          "speciesId": 942
+        },
+        {
+          "position": 7,
+          "listedName": "Scorbunny",
+          "speciesId": 1105
+        },
+        {
+          "position": 8,
+          "listedName": "Fuecoco",
+          "speciesId": 924
+        }
+      ]
+    }
+  ]
+}

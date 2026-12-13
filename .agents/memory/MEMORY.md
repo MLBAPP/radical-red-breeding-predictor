@@ -1,0 +1,1 @@
+- [Radical Red breeding predictions](radical-red-breeding-prediction.md) — CFRU species mapping appears Trainer-ID-driven; verify RR 4.1 species count and exclusions before returning exact offspring.

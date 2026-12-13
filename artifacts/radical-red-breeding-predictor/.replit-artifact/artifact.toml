@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Radical Red Breeding Predictor"
+description = "A privacy-first local tool for inspecting a Pokémon Radical Red 4.1 save and predicting Day Care egg species in a randomized run, with confidence clearly labeled where the game's randomizer behavior is still being verified."
+version = "1.0.0"
+id = "artifacts/radical-red-breeding-predictor"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19330
+
+[services.development]
+run = "pnpm --filter @workspace/radical-red-breeding-predictor run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/radical-red-breeding-predictor", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/radical-red-breeding-predictor/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19330"
+BASE_PATH = "/"

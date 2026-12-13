@@ -1,0 +1,472 @@
+RADICAL RED BREEDING TOOL — COMPLETE UI REDESIGN & DATABASE COMPLETION
+
+Implement the following changes in the existing Radical Red 4.1
+companion application.
+
+This application is designed around my actual randomized Radical Red
+run. Inspect the existing project, components, data files, save-file
+processing, and randomized species mappings before making changes. Do
+not substitute standard Radical Red encounter data or invent randomized
+outcomes.
+
+The goal is a clean, mobile-friendly Pokémon utility that feels like an
+actual Pokémon game companion rather than a generic website.
+
+Preserve all existing verified functionality and data.
+
+------------------------------------------------------------------------
+
+TASK 1 — SITE STRUCTURE, HOME PAGE, AND NAVIGATION
+
+The breeding calculator must be the main landing page.
+
+When someone opens the website, the first page they see must be the
+breeding tool. Do not make a dashboard, held-item page, shard page, or
+upload page the default landing page.
+
+Create separate, clearly named pages/tabs for:
+
+1.  Breeding — the default home page and main landing page.
+2.  Held Items — its own dedicated page/tab for searching wild Pokémon
+    held items and their locations.
+3.  Mansion Shards — its own dedicated page/tab for browsing and
+    searching Pokémon Mansion shard rewards.
+
+Use simple, persistent navigation that is easy to use on Android/mobile.
+Make it obvious which page is currently selected. Keep the navigation
+compact and consistent throughout the site.
+
+Do not cram held-item or shard databases into the breeding page. Each
+feature must have its own page/tab and its own focused search and
+results interface.
+
+Preserve the user’s ability to move between pages without losing the
+loaded save/run data or selected randomized dataset.
+
+------------------------------------------------------------------------
+
+TASK 2 — SITE-WIDE SAVE FILE UPLOAD
+
+The save-file upload feature must be available throughout the entire
+website, not just on the breeding page.
+
+Requirements:
+
+-   Make the upload control accessible from every page/tab: Breeding,
+    Held Items, and Mansion Shards.
+-   Prefer a consistent site-wide upload control in the shared
+    header/navigation area, with a clear label or icon and an
+    understandable upload action.
+-   The user must be able to upload or replace their in-game save file
+    from any page.
+-   Keep the existing supported file formats and validation rules.
+-   After a successful upload, make the loaded save/run data available
+    to all pages.
+-   Refresh all relevant randomized data and availability results when a
+    new save is loaded.
+-   Clearly show whether a save is loaded.
+-   Provide useful error messages for invalid, unsupported, or
+    unreadable files.
+-   Do not require the user to navigate back to the breeding page to
+    upload a save.
+-   Do not silently discard an existing loaded save when an upload
+    fails.
+-   Keep the upload experience usable on mobile browsers, including
+    Android.
+
+If the existing application uses a shared save context or state store,
+reuse it. Avoid creating separate, conflicting save states for each
+page.
+
+------------------------------------------------------------------------
+
+TASK 3 — BREEDING PAGE UI REDESIGN
+
+The Breeding page is the default home page.
+
+Replace the current breeding display with a simple three-Pokémon layout.
+
+TOP CENTER — SELECTED POKÉMON
+
+Display: - Pokémon sprite. - Pokémon name. - Internal species ID, if
+useful. - Availability status. - Specific locations where it can be
+obtained.
+
+BOTTOM LEFT — REQUIRED BREEDING PARENT
+
+Display: - Pokémon sprite. - Pokémon name. - Label: BREED WITH DITTO. -
+Availability status. - Specific obtainable locations.
+
+This is the Pokémon that can be bred with Ditto to produce the selected
+Pokémon.
+
+BOTTOM RIGHT — HATCH RESULT
+
+Display: - Pokémon sprite. - Pokémon name. - Label: HATCH RESULT. -
+Availability status. - Specific obtainable locations.
+
+This is the actual Pokémon produced when the selected Pokémon is bred
+with Ditto.
+
+BREEDING LOGIC
+
+-   Automatically use Ditto.
+-   Remove the With Ditto / Same Species toggle.
+-   Remove the intermediate breeding route and family-tree display.
+-   Do not show unnecessary evolutionary paths.
+-   Preserve the existing deterministic breeding calculations.
+-   Preserve the randomized species mapping.
+-   Preserve the save-file Trainer ID logic.
+
+The three Pokémon should be immediately understandable without requiring
+the user to follow a complicated route.
+
+------------------------------------------------------------------------
+
+TASK 4 — TRANSPARENT IN-GAME POKÉMON SPRITES
+
+This is a critical visual requirement.
+
+Pokémon sprites must look like the actual Pokémon PC storage screen in
+the games.
+
+Do not put Pokémon sprites inside colored squares, image cards, or
+decorative backgrounds.
+
+The Pokémon sprite itself must have a transparent background.
+
+Requirements:
+
+-   Use actual Pokémon game sprites.
+-   Preserve sprite transparency.
+-   Do not use large official promotional artwork.
+-   Do not place sprites inside colored square backgrounds.
+-   Do not add image borders or frames.
+-   Center each sprite within its available space.
+-   Display the Pokémon name immediately underneath.
+-   Use consistent sprite dimensions and spacing.
+-   Make the sprite and name one selectable/tappable unit.
+-   A selected Pokémon can have a subtle selection indicator, but do not
+    put a colored background behind the sprite.
+
+Use appropriate in-game sprite assets already available in the project
+whenever possible.
+
+If the existing sprite source has backgrounds, locate a suitable
+transparent game-sprite asset instead of displaying the existing
+background.
+
+Apply this appearance consistently to: - Pokémon search results. -
+Breeding results. - Required breeding parents. - Hatch results. -
+Held-item search results. - Mansion shard results.
+
+The overall appearance should resemble Pokémon PC storage, not a
+collection of merchandise cards.
+
+------------------------------------------------------------------------
+
+TASK 5 — PC-STYLE POKÉMON SEARCH AND SELECTION
+
+Keep the existing search functionality on the Breeding page.
+
+Redesign the results into a compact Pokémon PC-style grid.
+
+Requirements:
+
+-   Display actual transparent sprites.
+-   Display names directly underneath sprites.
+-   Allow tapping a Pokémon to select it.
+-   Support drag-and-drop movement where practical.
+-   Keep tapping as the primary mobile interaction.
+-   Highlight the selected Pokémon subtly without adding a colored
+    background behind the sprite.
+-   Make the grid responsive on Android.
+-   Preserve the existing randomized species pool.
+-   Do not display species that are not in the applicable run pool
+    unless explicitly supported by existing data.
+
+Keep the search bar easy to access.
+
+------------------------------------------------------------------------
+
+TASK 6 — ACCURATE POKÉMON AVAILABILITY
+
+Every Pokémon should have an availability indicator.
+
+Use two clear statuses:
+
+-   GREEN: OBTAINABLE
+-   RED: NOT AVAILABLE
+
+Do not display vague locations. Show actual locations, conditions, and
+methods.
+
+Examples of the required level of detail: - Route 5 — Day - Route 5 —
+Night - Route 12 — Fishing - Route 16 — Grass - Casino - Trade - Gift -
+Egg - Wild encounter - Den
+
+These are examples of display formats, not hardcoded locations.
+
+TIME-BASED ENCOUNTERS
+
+When a Pokémon can only be encountered at certain times, explicitly
+show: - Day - Night - Morning, if applicable - Any other verified time
+restrictions.
+
+Do not simply display the route without its applicable conditions.
+
+CASINO RANDOMIZATION
+
+The Casino’s original listed Pokémon may differ from the Pokémon
+actually received in the randomized run.
+
+Preserve both values.
+
+Example:
+
+Casino (Gible → Bulbasaur)
+
+Where: - Gible = original/listed Casino Pokémon. - Bulbasaur = actual
+randomized reward.
+
+The application must show the actual randomized outcome. Do not
+incorrectly report Gible as obtainable if the player actually receives
+Bulbasaur.
+
+Apply this principle to every relevant randomized reward source.
+
+LOCATION DISPLAY
+
+Keep the display compact.
+
+Example:
+
+OBTAINABLE
+
+Route 5 — Night
+
+Casino (Gible → Bulbasaur)
+
+Trade
+
+If there are several locations, show up to three and use a +N indicator
+for additional locations.
+
+If a source is unverified, do not invent a location. If no valid source
+exists in the actual randomized run, display NOT AVAILABLE.
+
+------------------------------------------------------------------------
+
+TASK 7 — HELD ITEMS PAGE
+
+Create a dedicated Held Items page/tab. Do not place the full held-item
+database on the Breeding page.
+
+Finish the wild held-item search functionality.
+
+Use the Radical Red Dex export and its species-specific heldItems data.
+
+Requirements:
+
+1.  Identify every Pokémon with wild-held items.
+2.  Record both possible held-item slots.
+3.  Record the actual Pokémon species holding each item.
+4.  Connect that species to its actual randomized encounter locations.
+5.  Display exact location names.
+6.  Display Day/Night restrictions where applicable.
+7.  Make the database searchable by item name.
+8.  Make the database searchable by Pokémon name.
+9.  Include Lucky Egg and every other supported held item.
+10. Preserve all verified item data.
+
+HELD ITEM RESULTS DISPLAY
+
+Example:
+
+Lucky Egg
+
+Pokémon holding it: Chansey
+
+Location: Actual randomized encounter location
+
+Method: Wild encounter
+
+Time: Verified applicable time restriction
+
+This is an illustrative example, not a hardcoded result.
+
+Do not assume a Pokémon’s original encounter locations are still valid
+after randomization.
+
+Cross-reference held-item data against the actual randomized encounter
+pool.
+
+Do not invent held-item drop percentages or probabilities.
+
+If both held-item slots exist, preserve both and their respective
+probability data if available.
+
+The Held Items page should have a focused, easy-to-use search interface
+and compact results. Use transparent Pokémon sprites with names
+underneath or beside them, without colored backgrounds behind the
+sprites.
+
+------------------------------------------------------------------------
+
+TASK 8 — MANSION SHARDS PAGE
+
+Create a dedicated Mansion Shards page/tab. Do not put the full shard
+database on the Breeding page.
+
+Finish the incomplete Pokémon Mansion shard database.
+
+Record: - Shard color. - Original/listed Pokémon. - Actual randomized
+Pokémon received. - Internal species ID where available. - Duplicate
+results. - Verified reward conditions or restrictions.
+
+RANDOMIZED REWARD DISPLAY
+
+Example:
+
+Red Shard
+
+Listed Pokémon: Gible
+
+Actual reward: Bulbasaur
+
+The original listing and actual reward must remain separate fields.
+
+Do not display the original Pokémon as the reward if randomization
+changes it.
+
+DUPLICATE RESULTS
+
+Preserve duplicate reward outcomes.
+
+Do not automatically remove duplicates from the underlying dataset.
+
+The interface can show unique Pokémon and indicate how many times they
+appear, but the original reward records must remain intact.
+
+Make the database searchable and easy to browse by: - Shard color. -
+Original Pokémon. - Actual Pokémon received.
+
+Do not fabricate missing mappings.
+
+Use transparent in-game sprites. Do not put sprites inside colored
+square backgrounds or decorative cards.
+
+------------------------------------------------------------------------
+
+TASK 9 — CONSISTENT SITE-WIDE DESIGN
+
+Use a consistent visual design throughout all pages.
+
+Keep the existing cream/off-white background, dark typography, and muted
+green/brown accents.
+
+Use: - Transparent in-game Pokémon sprites. - Names directly underneath
+sprites. - Small rounded availability badges. - Compact location
+badges. - Clean spacing. - Simple search controls. - Mobile-friendly
+layouts. - Consistent navigation. - A shared save-file upload control
+available on every page.
+
+Avoid: - Colored backgrounds behind sprites. - Excessive cards. - Large
+paragraphs. - Unnecessary explanatory text. - Complicated family
+trees. - Duplicate information. - Overly decorative UI. - Putting every
+feature on one crowded page.
+
+Each page should have one clear purpose: - Breeding: calculate breeding
+relationships. - Held Items: find wild-held items, holders, and
+locations. - Mansion Shards: find shard rewards and randomized outcomes.
+
+------------------------------------------------------------------------
+
+TASK 10 — DATA INTEGRITY AND VERIFICATION
+
+Before declaring the application complete, inspect and verify the
+existing datasets.
+
+Check:
+
+1.  Breeding mappings.
+2.  Randomized species pool.
+3.  Save-file Trainer ID processing.
+4.  Casino original-to-randomized reward mappings.
+5.  Encounter locations.
+6.  Day/Night encounter conditions.
+7.  Wild-held-item records.
+8.  Held-item species cross-references.
+9.  Mansion shard mappings.
+10. Duplicate reward records.
+11. Missing species IDs.
+12. Incorrect or incomplete mappings.
+
+Do not replace existing verified data with placeholders.
+
+Do not rewrite working calculations unnecessarily.
+
+Do not remove existing functionality unrelated to this redesign.
+
+If information cannot be verified, identify it as unverified rather than
+guessing.
+
+Ensure the same uploaded save and randomized-run data are shared across
+all pages.
+
+------------------------------------------------------------------------
+
+TASK 11 — FINAL TESTING
+
+Test the application on mobile-sized screens.
+
+Verify:
+
+-   Opening the site loads the Breeding page by default.
+-   Navigation between Breeding, Held Items, and Mansion Shards works.
+-   The upload control is accessible on every page.
+-   Uploading a save from any page updates the shared run data.
+-   An unsuccessful upload does not erase a previously loaded save.
+-   Searching for a Pokémon works.
+-   Selecting a Pokémon updates all three breeding positions.
+-   Sprites have transparent backgrounds.
+-   Pokémon names display correctly.
+-   Breeding calculations remain accurate.
+-   Availability labels update correctly.
+-   Casino listings show original and actual randomized Pokémon.
+-   Time-specific encounter locations display correctly.
+-   Held-item searches return correct holders and locations.
+-   Mansion shard searches return correct randomized results.
+-   Duplicate shard results are preserved.
+-   No existing save-file functionality is broken.
+
+------------------------------------------------------------------------
+
+FINAL COMPLETION REPORT
+
+When finished, provide an honest report containing:
+
+1.  UI redesign completed.
+2.  Navigation and default landing page completed.
+3.  Site-wide upload functionality completed.
+4.  Breeding engine preserved and tested.
+5.  Number of species with verified availability data.
+6.  Number of verified encounter records.
+7.  Number of held-item records completed.
+8.  Number of Mansion shard records completed.
+9.  Casino mappings verified.
+10. Any remaining missing or unverified data.
+11. Any remaining bugs.
+
+Do not claim 100% completion simply because the interface has been
+built.
+
+The objective is a working, accurate, randomized Radical Red companion
+tool with: - Breeding as the home page. - Separate Held Items and
+Mansion Shards pages. - Save upload available everywhere. - Transparent
+in-game Pokémon sprites. - Accurate randomized encounter and reward
+information.
+
+IMPORTANT: Actually implement the changes in the existing application.
+Do not just provide instructions, explanations, mockups, or a progress
+report.

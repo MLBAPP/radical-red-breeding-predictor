@@ -1,0 +1,3919 @@
+{
+  "source": "Radical Red Pokedex source data; species.items slots joined to data.items by internal item ID.",
+  "sourceCommit": "586393ab3f1eb6356aaac61f563f6e1ac17131ce",
+  "records": [
+    {
+      "speciesId": 10,
+      "speciesName": "Caterpie",
+      "itemId": 454,
+      "itemName": "Coba Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 11,
+      "speciesName": "Metapod",
+      "itemId": 454,
+      "itemName": "Coba Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 12,
+      "speciesName": "Butterfree",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 13,
+      "speciesName": "Weedle",
+      "itemId": 454,
+      "itemName": "Coba Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 14,
+      "speciesName": "Kakuna",
+      "itemId": 454,
+      "itemName": "Coba Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 15,
+      "speciesName": "Beedrill",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 19,
+      "speciesName": "Rattata",
+      "itemId": 462,
+      "itemName": "Chilan Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 20,
+      "speciesName": "Raticate",
+      "itemId": 462,
+      "itemName": "Chilan Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 21,
+      "speciesName": "Spearow",
+      "itemId": 210,
+      "itemName": "Sharp Beak",
+      "slot": 2
+    },
+    {
+      "speciesId": 22,
+      "speciesName": "Fearow",
+      "itemId": 210,
+      "itemName": "Sharp Beak",
+      "slot": 2
+    },
+    {
+      "speciesId": 24,
+      "speciesName": "Arbok",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 25,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 25,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 26,
+      "speciesName": "Raichu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 35,
+      "speciesName": "Clefairy",
+      "itemId": 138,
+      "itemName": "Leppa Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 35,
+      "speciesName": "Clefairy",
+      "itemId": 94,
+      "itemName": "Moon Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 36,
+      "speciesName": "Clefable",
+      "itemId": 138,
+      "itemName": "Leppa Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 36,
+      "speciesName": "Clefable",
+      "itemId": 94,
+      "itemName": "Moon Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 37,
+      "speciesName": "Vulpix",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 37,
+      "speciesName": "Vulpix",
+      "itemId": 215,
+      "itemName": "Charcoal",
+      "slot": 2
+    },
+    {
+      "speciesId": 38,
+      "speciesName": "Ninetales",
+      "itemId": 215,
+      "itemName": "Charcoal",
+      "slot": 1
+    },
+    {
+      "speciesId": 38,
+      "speciesName": "Ninetales",
+      "itemId": 692,
+      "itemName": "Heat Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 39,
+      "speciesName": "Jigglypuff",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 39,
+      "speciesName": "Jigglypuff",
+      "itemId": 94,
+      "itemName": "Moon Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 40,
+      "speciesName": "Wigglytuff",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 40,
+      "speciesName": "Wigglytuff",
+      "itemId": 94,
+      "itemName": "Moon Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 43,
+      "speciesName": "Oddish",
+      "itemId": 707,
+      "itemName": "Absorb Bulb",
+      "slot": 2
+    },
+    {
+      "speciesId": 44,
+      "speciesName": "Gloom",
+      "itemId": 707,
+      "itemName": "Absorb Bulb",
+      "slot": 2
+    },
+    {
+      "speciesId": 45,
+      "speciesName": "Vileplume",
+      "itemId": 707,
+      "itemName": "Absorb Bulb",
+      "slot": 2
+    },
+    {
+      "speciesId": 46,
+      "speciesName": "Paras",
+      "itemId": 103,
+      "itemName": "TinyMushroom",
+      "slot": 1
+    },
+    {
+      "speciesId": 46,
+      "speciesName": "Paras",
+      "itemId": 104,
+      "itemName": "Big Mushroom",
+      "slot": 2
+    },
+    {
+      "speciesId": 47,
+      "speciesName": "Parasect",
+      "itemId": 104,
+      "itemName": "Big Mushroom",
+      "slot": 1
+    },
+    {
+      "speciesId": 47,
+      "speciesName": "Parasect",
+      "itemId": 104,
+      "itemName": "Big Mushroom",
+      "slot": 2
+    },
+    {
+      "speciesId": 50,
+      "speciesName": "Diglett",
+      "itemId": 203,
+      "itemName": "Soft Sand",
+      "slot": 2
+    },
+    {
+      "speciesId": 51,
+      "speciesName": "Dugtrio",
+      "itemId": 203,
+      "itemName": "Soft Sand",
+      "slot": 2
+    },
+    {
+      "speciesId": 52,
+      "speciesName": "Meowth",
+      "itemId": 110,
+      "itemName": "Nugget",
+      "slot": 1
+    },
+    {
+      "speciesId": 52,
+      "speciesName": "Meowth",
+      "itemId": 110,
+      "itemName": "Nugget",
+      "slot": 2
+    },
+    {
+      "speciesId": 53,
+      "speciesName": "Persian",
+      "itemId": 115,
+      "itemName": "Big Nugget",
+      "slot": 1
+    },
+    {
+      "speciesId": 53,
+      "speciesName": "Persian",
+      "itemId": 115,
+      "itemName": "Big Nugget",
+      "slot": 2
+    },
+    {
+      "speciesId": 54,
+      "speciesName": "Psyduck",
+      "itemId": 49,
+      "itemName": "Blue Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 54,
+      "speciesName": "Psyduck",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 2
+    },
+    {
+      "speciesId": 55,
+      "speciesName": "Golduck",
+      "itemId": 49,
+      "itemName": "Blue Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 55,
+      "speciesName": "Golduck",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 2
+    },
+    {
+      "speciesId": 56,
+      "speciesName": "Mankey",
+      "itemId": 455,
+      "itemName": "Payapa Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 57,
+      "speciesName": "Primeape",
+      "itemId": 455,
+      "itemName": "Payapa Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 58,
+      "speciesName": "Growlithe",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 58,
+      "speciesName": "Growlithe",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 59,
+      "speciesName": "Arcanine",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 59,
+      "speciesName": "Arcanine",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 61,
+      "speciesName": "Poliwhirl",
+      "itemId": 187,
+      "itemName": "King's Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 62,
+      "speciesName": "Poliwrath",
+      "itemId": 187,
+      "itemName": "King's Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 63,
+      "speciesName": "Abra",
+      "itemId": 214,
+      "itemName": "Twisted Spoon",
+      "slot": 2
+    },
+    {
+      "speciesId": 64,
+      "speciesName": "Kadabra",
+      "itemId": 214,
+      "itemName": "Twisted Spoon",
+      "slot": 2
+    },
+    {
+      "speciesId": 65,
+      "speciesName": "Alakazam",
+      "itemId": 214,
+      "itemName": "Twisted Spoon",
+      "slot": 2
+    },
+    {
+      "speciesId": 66,
+      "speciesName": "Machop",
+      "itemId": 207,
+      "itemName": "Black Belt",
+      "slot": 2
+    },
+    {
+      "speciesId": 67,
+      "speciesName": "Machoke",
+      "itemId": 207,
+      "itemName": "Black Belt",
+      "slot": 2
+    },
+    {
+      "speciesId": 68,
+      "speciesName": "Machamp",
+      "itemId": 207,
+      "itemName": "Black Belt",
+      "slot": 1
+    },
+    {
+      "speciesId": 68,
+      "speciesName": "Machamp",
+      "itemId": 207,
+      "itemName": "Black Belt",
+      "slot": 2
+    },
+    {
+      "speciesId": 69,
+      "speciesName": "Bellsprout",
+      "itemId": 51,
+      "itemName": "Green Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 70,
+      "speciesName": "Weepinbell",
+      "itemId": 51,
+      "itemName": "Green Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 71,
+      "speciesName": "Victreebel",
+      "itemId": 51,
+      "itemName": "Green Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 72,
+      "speciesName": "Tentacool",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 73,
+      "speciesName": "Tentacruel",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 75,
+      "speciesName": "Graveler",
+      "itemId": 710,
+      "itemName": "Weakness Policy",
+      "slot": 1
+    },
+    {
+      "speciesId": 75,
+      "speciesName": "Graveler",
+      "itemId": 195,
+      "itemName": "Everstone",
+      "slot": 2
+    },
+    {
+      "speciesId": 76,
+      "speciesName": "Golem",
+      "itemId": 710,
+      "itemName": "Weakness Policy",
+      "slot": 1
+    },
+    {
+      "speciesId": 76,
+      "speciesName": "Golem",
+      "itemId": 195,
+      "itemName": "Everstone",
+      "slot": 2
+    },
+    {
+      "speciesId": 80,
+      "speciesName": "Slowbro",
+      "itemId": 187,
+      "itemName": "King's Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 81,
+      "speciesName": "Magnemite",
+      "itemId": 208,
+      "itemName": "Magnet",
+      "slot": 2
+    },
+    {
+      "speciesId": 82,
+      "speciesName": "Magneton",
+      "itemId": 208,
+      "itemName": "Magnet",
+      "slot": 2
+    },
+    {
+      "speciesId": 83,
+      "speciesName": "Farfetch’d",
+      "itemId": 225,
+      "itemName": "Leek Stick",
+      "slot": 2
+    },
+    {
+      "speciesId": 84,
+      "speciesName": "Doduo",
+      "itemId": 210,
+      "itemName": "Sharp Beak",
+      "slot": 2
+    },
+    {
+      "speciesId": 85,
+      "speciesName": "Dodrio",
+      "itemId": 210,
+      "itemName": "Sharp Beak",
+      "slot": 2
+    },
+    {
+      "speciesId": 86,
+      "speciesName": "Seel",
+      "itemId": 137,
+      "itemName": "Aspear Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 87,
+      "speciesName": "Dewgong",
+      "itemId": 137,
+      "itemName": "Aspear Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 87,
+      "speciesName": "Dewgong",
+      "itemId": 212,
+      "itemName": "Never-Melt Ice",
+      "slot": 2
+    },
+    {
+      "speciesId": 89,
+      "speciesName": "Muk",
+      "itemId": 689,
+      "itemName": "Black Sludge",
+      "slot": 1
+    },
+    {
+      "speciesId": 90,
+      "speciesName": "Shellder",
+      "itemId": 106,
+      "itemName": "Pearl",
+      "slot": 1
+    },
+    {
+      "speciesId": 90,
+      "speciesName": "Shellder",
+      "itemId": 107,
+      "itemName": "Big Pearl",
+      "slot": 2
+    },
+    {
+      "speciesId": 91,
+      "speciesName": "Cloyster",
+      "itemId": 106,
+      "itemName": "Pearl",
+      "slot": 1
+    },
+    {
+      "speciesId": 91,
+      "speciesName": "Cloyster",
+      "itemId": 107,
+      "itemName": "Big Pearl",
+      "slot": 2
+    },
+    {
+      "speciesId": 93,
+      "speciesName": "Haunter",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 94,
+      "speciesName": "Gengar",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 95,
+      "speciesName": "Onix",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 96,
+      "speciesName": "Drowzee",
+      "itemId": 716,
+      "itemName": "Terrain Extender",
+      "slot": 2
+    },
+    {
+      "speciesId": 97,
+      "speciesName": "Hypno",
+      "itemId": 716,
+      "itemName": "Terrain Extender",
+      "slot": 2
+    },
+    {
+      "speciesId": 102,
+      "speciesName": "Exeggcute",
+      "itemId": 721,
+      "itemName": "Psychic Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 104,
+      "speciesName": "Cubone",
+      "itemId": 224,
+      "itemName": "Thick Club",
+      "slot": 2
+    },
+    {
+      "speciesId": 105,
+      "speciesName": "Marowak",
+      "itemId": 224,
+      "itemName": "Thick Club",
+      "slot": 2
+    },
+    {
+      "speciesId": 109,
+      "speciesName": "Koffing",
+      "itemId": 194,
+      "itemName": "Smoke Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 110,
+      "speciesName": "Weezing",
+      "itemId": 194,
+      "itemName": "Smoke Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 113,
+      "speciesName": "Chansey",
+      "itemId": 222,
+      "itemName": "Lucky Punch",
+      "slot": 1
+    },
+    {
+      "speciesId": 113,
+      "speciesName": "Chansey",
+      "itemId": 197,
+      "itemName": "Lucky Egg",
+      "slot": 2
+    },
+    {
+      "speciesId": 116,
+      "speciesName": "Horsea",
+      "itemId": 176,
+      "itemName": "Prism Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 117,
+      "speciesName": "Seadra",
+      "itemId": 176,
+      "itemName": "Prism Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 118,
+      "speciesName": "Goldeen",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 2
+    },
+    {
+      "speciesId": 119,
+      "speciesName": "Seaking",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 2
+    },
+    {
+      "speciesId": 120,
+      "speciesName": "Staryu",
+      "itemId": 108,
+      "itemName": "Stardust",
+      "slot": 1
+    },
+    {
+      "speciesId": 120,
+      "speciesName": "Staryu",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 121,
+      "speciesName": "Starmie",
+      "itemId": 108,
+      "itemName": "Stardust",
+      "slot": 1
+    },
+    {
+      "speciesId": 121,
+      "speciesName": "Starmie",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 122,
+      "speciesName": "Mr. Mime",
+      "itemId": 716,
+      "itemName": "Terrain Extender",
+      "slot": 2
+    },
+    {
+      "speciesId": 124,
+      "speciesName": "Jynx",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 1
+    },
+    {
+      "speciesId": 124,
+      "speciesName": "Jynx",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 131,
+      "speciesName": "Lapras",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 1
+    },
+    {
+      "speciesId": 131,
+      "speciesName": "Lapras",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 2
+    },
+    {
+      "speciesId": 132,
+      "speciesName": "Ditto",
+      "itemId": 223,
+      "itemName": "Metal Powder",
+      "slot": 2
+    },
+    {
+      "speciesId": 143,
+      "speciesName": "Snorlax",
+      "itemId": 200,
+      "itemName": "Leftovers",
+      "slot": 1
+    },
+    {
+      "speciesId": 143,
+      "speciesName": "Snorlax",
+      "itemId": 200,
+      "itemName": "Leftovers",
+      "slot": 2
+    },
+    {
+      "speciesId": 147,
+      "speciesName": "Dratini",
+      "itemId": 201,
+      "itemName": "Dragon Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 148,
+      "speciesName": "Dragonair",
+      "itemId": 201,
+      "itemName": "Dragon Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 149,
+      "speciesName": "Dragonite",
+      "itemId": 201,
+      "itemName": "Dragon Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 151,
+      "speciesName": "Mew",
+      "itemId": 141,
+      "itemName": "Lum Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 151,
+      "speciesName": "Mew",
+      "itemId": 141,
+      "itemName": "Lum Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 161,
+      "speciesName": "Sentret",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 162,
+      "speciesName": "Furret",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 162,
+      "speciesName": "Furret",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 172,
+      "speciesName": "Pichu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 173,
+      "speciesName": "Cleffa",
+      "itemId": 138,
+      "itemName": "Leppa Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 173,
+      "speciesName": "Cleffa",
+      "itemId": 94,
+      "itemName": "Moon Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 174,
+      "speciesName": "Igglybuff",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 186,
+      "speciesName": "Politoed",
+      "itemId": 693,
+      "itemName": "Damp Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 190,
+      "speciesName": "Aipom",
+      "itemId": 217,
+      "itemName": "Silk Scarf",
+      "slot": 2
+    },
+    {
+      "speciesId": 193,
+      "speciesName": "Yanma",
+      "itemId": 673,
+      "itemName": "Wide Lens",
+      "slot": 2
+    },
+    {
+      "speciesId": 199,
+      "speciesName": "Slowking",
+      "itemId": 187,
+      "itemName": "King's Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 200,
+      "speciesName": "Misdreavus",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 203,
+      "speciesName": "Girafarig",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 208,
+      "speciesName": "Steelix",
+      "itemId": 199,
+      "itemName": "Metal Coat",
+      "slot": 2
+    },
+    {
+      "speciesId": 209,
+      "speciesName": "Snubbull",
+      "itemId": 506,
+      "itemName": "Pixie Plate",
+      "slot": 2
+    },
+    {
+      "speciesId": 210,
+      "speciesName": "Granbull",
+      "itemId": 506,
+      "itemName": "Pixie Plate",
+      "slot": 2
+    },
+    {
+      "speciesId": 211,
+      "speciesName": "Qwilfish",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 213,
+      "speciesName": "Shuckle",
+      "itemId": 44,
+      "itemName": "Berry Juice",
+      "slot": 1
+    },
+    {
+      "speciesId": 213,
+      "speciesName": "Shuckle",
+      "itemId": 44,
+      "itemName": "Berry Juice",
+      "slot": 2
+    },
+    {
+      "speciesId": 216,
+      "speciesName": "Teddiursa",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 216,
+      "speciesName": "Teddiursa",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 217,
+      "speciesName": "Ursaring",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 217,
+      "speciesName": "Ursaring",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 218,
+      "speciesName": "Slugma",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 218,
+      "speciesName": "Slugma",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 2
+    },
+    {
+      "speciesId": 219,
+      "speciesName": "Magcargo",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 219,
+      "speciesName": "Magcargo",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 2
+    },
+    {
+      "speciesId": 220,
+      "speciesName": "Swinub",
+      "itemId": 137,
+      "itemName": "Aspear Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 221,
+      "speciesName": "Piloswine",
+      "itemId": 137,
+      "itemName": "Aspear Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 221,
+      "speciesName": "Piloswine",
+      "itemId": 212,
+      "itemName": "Never-Melt Ice",
+      "slot": 2
+    },
+    {
+      "speciesId": 227,
+      "speciesName": "Skarmory",
+      "itemId": 199,
+      "itemName": "Metal Coat",
+      "slot": 2
+    },
+    {
+      "speciesId": 228,
+      "speciesName": "Houndour",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 228,
+      "speciesName": "Houndour",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 2
+    },
+    {
+      "speciesId": 229,
+      "speciesName": "Houndoom",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 229,
+      "speciesName": "Houndoom",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 2
+    },
+    {
+      "speciesId": 230,
+      "speciesName": "Kingdra",
+      "itemId": 201,
+      "itemName": "Dragon Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 233,
+      "speciesName": "Porygon2",
+      "itemId": 218,
+      "itemName": "Upgrade",
+      "slot": 1
+    },
+    {
+      "speciesId": 233,
+      "speciesName": "Porygon2",
+      "itemId": 218,
+      "itemName": "Upgrade",
+      "slot": 2
+    },
+    {
+      "speciesId": 238,
+      "speciesName": "Smoochum",
+      "itemId": 137,
+      "itemName": "Aspear Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 238,
+      "speciesName": "Smoochum",
+      "itemId": 137,
+      "itemName": "Aspear Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 241,
+      "speciesName": "Miltank",
+      "itemId": 29,
+      "itemName": "Moomoo Milk",
+      "slot": 1
+    },
+    {
+      "speciesId": 241,
+      "speciesName": "Miltank",
+      "itemId": 29,
+      "itemName": "Moomoo Milk",
+      "slot": 2
+    },
+    {
+      "speciesId": 242,
+      "speciesName": "Blissey",
+      "itemId": 197,
+      "itemName": "Lucky Egg",
+      "slot": 1
+    },
+    {
+      "speciesId": 242,
+      "speciesName": "Blissey",
+      "itemId": 197,
+      "itemName": "Lucky Egg",
+      "slot": 2
+    },
+    {
+      "speciesId": 250,
+      "speciesName": "Ho-Oh",
+      "itemId": 45,
+      "itemName": "Sacred Ash",
+      "slot": 1
+    },
+    {
+      "speciesId": 250,
+      "speciesName": "Ho-Oh",
+      "itemId": 45,
+      "itemName": "Sacred Ash",
+      "slot": 2
+    },
+    {
+      "speciesId": 251,
+      "speciesName": "Celebi",
+      "itemId": 141,
+      "itemName": "Lum Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 251,
+      "speciesName": "Celebi",
+      "itemId": 141,
+      "itemName": "Lum Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 286,
+      "speciesName": "Poochyena",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 287,
+      "speciesName": "Mightyena",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 288,
+      "speciesName": "Zigzagoon",
+      "itemId": 13,
+      "itemName": "Potion",
+      "slot": 1
+    },
+    {
+      "speciesId": 288,
+      "speciesName": "Zigzagoon",
+      "itemId": 24,
+      "itemName": "Revive",
+      "slot": 2
+    },
+    {
+      "speciesId": 289,
+      "speciesName": "Linoone",
+      "itemId": 13,
+      "itemName": "Potion",
+      "slot": 1
+    },
+    {
+      "speciesId": 289,
+      "speciesName": "Linoone",
+      "itemId": 25,
+      "itemName": "Max Revive",
+      "slot": 2
+    },
+    {
+      "speciesId": 290,
+      "speciesName": "Wurmple",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 290,
+      "speciesName": "Wurmple",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 291,
+      "speciesName": "Silcoon",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 292,
+      "speciesName": "Beautifly",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 1
+    },
+    {
+      "speciesId": 292,
+      "speciesName": "Beautifly",
+      "itemId": 698,
+      "itemName": "Shed Shell",
+      "slot": 2
+    },
+    {
+      "speciesId": 293,
+      "speciesName": "Cascoon",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 294,
+      "speciesName": "Dustox",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 1
+    },
+    {
+      "speciesId": 294,
+      "speciesName": "Dustox",
+      "itemId": 698,
+      "itemName": "Shed Shell",
+      "slot": 2
+    },
+    {
+      "speciesId": 295,
+      "speciesName": "Lotad",
+      "itemId": 185,
+      "itemName": "Mental Herb",
+      "slot": 2
+    },
+    {
+      "speciesId": 296,
+      "speciesName": "Lombre",
+      "itemId": 185,
+      "itemName": "Mental Herb",
+      "slot": 2
+    },
+    {
+      "speciesId": 297,
+      "speciesName": "Ludicolo",
+      "itemId": 185,
+      "itemName": "Mental Herb",
+      "slot": 2
+    },
+    {
+      "speciesId": 301,
+      "speciesName": "Nincada",
+      "itemId": 203,
+      "itemName": "Soft Sand",
+      "slot": 2
+    },
+    {
+      "speciesId": 304,
+      "speciesName": "Taillow",
+      "itemId": 457,
+      "itemName": "Charti Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 305,
+      "speciesName": "Swellow",
+      "itemId": 457,
+      "itemName": "Charti Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 306,
+      "speciesName": "Shroomish",
+      "itemId": 103,
+      "itemName": "TinyMushroom",
+      "slot": 1
+    },
+    {
+      "speciesId": 306,
+      "speciesName": "Shroomish",
+      "itemId": 452,
+      "itemName": "Kebia Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 307,
+      "speciesName": "Breloom",
+      "itemId": 104,
+      "itemName": "Big Mushroom",
+      "slot": 1
+    },
+    {
+      "speciesId": 307,
+      "speciesName": "Breloom",
+      "itemId": 452,
+      "itemName": "Kebia Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 308,
+      "speciesName": "Spinda",
+      "itemId": 134,
+      "itemName": "Chesto Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 310,
+      "speciesName": "Pelipper",
+      "itemId": 197,
+      "itemName": "Lucky Egg",
+      "slot": 1
+    },
+    {
+      "speciesId": 310,
+      "speciesName": "Pelipper",
+      "itemId": 693,
+      "itemName": "Damp Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 312,
+      "speciesName": "Masquerain",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 315,
+      "speciesName": "Skitty",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 315,
+      "speciesName": "Skitty",
+      "itemId": 138,
+      "itemName": "Leppa Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 316,
+      "speciesName": "Delcatty",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 316,
+      "speciesName": "Delcatty",
+      "itemId": 138,
+      "itemName": "Leppa Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 317,
+      "speciesName": "Kecleon",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 320,
+      "speciesName": "Nosepass",
+      "itemId": 208,
+      "itemName": "Magnet",
+      "slot": 2
+    },
+    {
+      "speciesId": 321,
+      "speciesName": "Torkoal",
+      "itemId": 692,
+      "itemName": "Heat Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 322,
+      "speciesName": "Sableye",
+      "itemId": 673,
+      "itemName": "Wide Lens",
+      "slot": 2
+    },
+    {
+      "speciesId": 325,
+      "speciesName": "Luvdisc",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 1
+    },
+    {
+      "speciesId": 325,
+      "speciesName": "Luvdisc",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 329,
+      "speciesName": "Milotic",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 1
+    },
+    {
+      "speciesId": 329,
+      "speciesName": "Milotic",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 330,
+      "speciesName": "Carvanha",
+      "itemId": 192,
+      "itemName": "Deep Sea Tooth",
+      "slot": 2
+    },
+    {
+      "speciesId": 331,
+      "speciesName": "Sharpedo",
+      "itemId": 192,
+      "itemName": "Deep Sea Tooth",
+      "slot": 2
+    },
+    {
+      "speciesId": 332,
+      "speciesName": "Trapinch",
+      "itemId": 203,
+      "itemName": "Soft Sand",
+      "slot": 2
+    },
+    {
+      "speciesId": 335,
+      "speciesName": "Makuhita",
+      "itemId": 207,
+      "itemName": "Black Belt",
+      "slot": 2
+    },
+    {
+      "speciesId": 336,
+      "speciesName": "Hariyama",
+      "itemId": 187,
+      "itemName": "King's Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 337,
+      "speciesName": "Electrike",
+      "itemId": 50,
+      "itemName": "Yellow Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 338,
+      "speciesName": "Manectric",
+      "itemId": 50,
+      "itemName": "Yellow Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 339,
+      "speciesName": "Numel",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 339,
+      "speciesName": "Numel",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 340,
+      "speciesName": "Camerupt",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 340,
+      "speciesName": "Camerupt",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 347,
+      "speciesName": "Glalie",
+      "itemId": 212,
+      "itemName": "Never-Melt Ice",
+      "slot": 2
+    },
+    {
+      "speciesId": 348,
+      "speciesName": "Lunatone",
+      "itemId": 108,
+      "itemName": "Stardust",
+      "slot": 1
+    },
+    {
+      "speciesId": 348,
+      "speciesName": "Lunatone",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 349,
+      "speciesName": "Solrock",
+      "itemId": 108,
+      "itemName": "Stardust",
+      "slot": 1
+    },
+    {
+      "speciesId": 349,
+      "speciesName": "Solrock",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 351,
+      "speciesName": "Spoink",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 351,
+      "speciesName": "Spoink",
+      "itemId": 456,
+      "itemName": "Tanga Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 352,
+      "speciesName": "Grumpig",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 352,
+      "speciesName": "Grumpig",
+      "itemId": 456,
+      "itemName": "Tanga Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 355,
+      "speciesName": "Mawile",
+      "itemId": 686,
+      "itemName": "Iron Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 361,
+      "speciesName": "Duskull",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 362,
+      "speciesName": "Dusclops",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 363,
+      "speciesName": "Roselia",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 367,
+      "speciesName": "Gulpin",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 367,
+      "speciesName": "Gulpin",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 368,
+      "speciesName": "Swalot",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 368,
+      "speciesName": "Swalot",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 370,
+      "speciesName": "Whismur",
+      "itemId": 727,
+      "itemName": "Throat Spray",
+      "slot": 2
+    },
+    {
+      "speciesId": 371,
+      "speciesName": "Loudred",
+      "itemId": 727,
+      "itemName": "Throat Spray",
+      "slot": 2
+    },
+    {
+      "speciesId": 372,
+      "speciesName": "Exploud",
+      "itemId": 727,
+      "itemName": "Throat Spray",
+      "slot": 2
+    },
+    {
+      "speciesId": 373,
+      "speciesName": "Clamperl",
+      "itemId": 192,
+      "itemName": "Deep Sea Tooth",
+      "slot": 1
+    },
+    {
+      "speciesId": 373,
+      "speciesName": "Clamperl",
+      "itemId": 193,
+      "itemName": "Deep Sea Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 374,
+      "speciesName": "Huntail",
+      "itemId": 192,
+      "itemName": "Deep Sea Tooth",
+      "slot": 2
+    },
+    {
+      "speciesId": 375,
+      "speciesName": "Gorebyss",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 1
+    },
+    {
+      "speciesId": 375,
+      "speciesName": "Gorebyss",
+      "itemId": 193,
+      "itemName": "Deep Sea Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 377,
+      "speciesName": "Shuppet",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 378,
+      "speciesName": "Banette",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 382,
+      "speciesName": "Aron",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 383,
+      "speciesName": "Lairon",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 384,
+      "speciesName": "Aggron",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 385,
+      "speciesName": "Castform",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 1
+    },
+    {
+      "speciesId": 385,
+      "speciesName": "Castform",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 2
+    },
+    {
+      "speciesId": 388,
+      "speciesName": "Lileep",
+      "itemId": 699,
+      "itemName": "Big Root",
+      "slot": 2
+    },
+    {
+      "speciesId": 389,
+      "speciesName": "Cradily",
+      "itemId": 699,
+      "itemName": "Big Root",
+      "slot": 2
+    },
+    {
+      "speciesId": 395,
+      "speciesName": "Bagon",
+      "itemId": 216,
+      "itemName": "Dragon Fang",
+      "slot": 2
+    },
+    {
+      "speciesId": 396,
+      "speciesName": "Shelgon",
+      "itemId": 216,
+      "itemName": "Dragon Fang",
+      "slot": 2
+    },
+    {
+      "speciesId": 397,
+      "speciesName": "Salamence",
+      "itemId": 216,
+      "itemName": "Dragon Fang",
+      "slot": 2
+    },
+    {
+      "speciesId": 398,
+      "speciesName": "Beldum",
+      "itemId": 199,
+      "itemName": "Metal Coat",
+      "slot": 2
+    },
+    {
+      "speciesId": 399,
+      "speciesName": "Metang",
+      "itemId": 199,
+      "itemName": "Metal Coat",
+      "slot": 2
+    },
+    {
+      "speciesId": 400,
+      "speciesName": "Metagross",
+      "itemId": 199,
+      "itemName": "Metal Coat",
+      "slot": 2
+    },
+    {
+      "speciesId": 409,
+      "speciesName": "Jirachi",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 1
+    },
+    {
+      "speciesId": 409,
+      "speciesName": "Jirachi",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 411,
+      "speciesName": "Chimecho",
+      "itemId": 190,
+      "itemName": "Cleanse Tag",
+      "slot": 1
+    },
+    {
+      "speciesId": 411,
+      "speciesName": "Chimecho",
+      "itemId": 219,
+      "itemName": "Shell Bell",
+      "slot": 2
+    },
+    {
+      "speciesId": 449,
+      "speciesName": "Starly",
+      "itemId": 457,
+      "itemName": "Charti Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 449,
+      "speciesName": "Starly",
+      "itemId": 450,
+      "itemName": "Yache Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 450,
+      "speciesName": "Staravia",
+      "itemId": 457,
+      "itemName": "Charti Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 450,
+      "speciesName": "Staravia",
+      "itemId": 450,
+      "itemName": "Yache Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 451,
+      "speciesName": "Staraptor",
+      "itemId": 457,
+      "itemName": "Charti Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 451,
+      "speciesName": "Staraptor",
+      "itemId": 450,
+      "itemName": "Yache Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 453,
+      "speciesName": "Bibarel",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 453,
+      "speciesName": "Bibarel",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 454,
+      "speciesName": "Kricketot",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 455,
+      "speciesName": "Kricketune",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 459,
+      "speciesName": "Budew",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 460,
+      "speciesName": "Roserade",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 466,
+      "speciesName": "Wormadam",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 467,
+      "speciesName": "Mothim",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 469,
+      "speciesName": "Vespiquen",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 471,
+      "speciesName": "Buizel",
+      "itemId": 448,
+      "itemName": "Wacan Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 472,
+      "speciesName": "Floatzel",
+      "itemId": 448,
+      "itemName": "Wacan Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 473,
+      "speciesName": "Cherubi",
+      "itemId": 51,
+      "itemName": "Green Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 473,
+      "speciesName": "Cherubi",
+      "itemId": 205,
+      "itemName": "Miracle Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 474,
+      "speciesName": "Cherrim",
+      "itemId": 51,
+      "itemName": "Green Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 474,
+      "speciesName": "Cherrim",
+      "itemId": 205,
+      "itemName": "Miracle Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 477,
+      "speciesName": "Ambipom",
+      "itemId": 217,
+      "itemName": "Silk Scarf",
+      "slot": 2
+    },
+    {
+      "speciesId": 478,
+      "speciesName": "Drifloon",
+      "itemId": 703,
+      "itemName": "Air Balloon",
+      "slot": 1
+    },
+    {
+      "speciesId": 479,
+      "speciesName": "Drifblim",
+      "itemId": 703,
+      "itemName": "Air Balloon",
+      "slot": 1
+    },
+    {
+      "speciesId": 480,
+      "speciesName": "Buneary",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 480,
+      "speciesName": "Buneary",
+      "itemId": 451,
+      "itemName": "Chople Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 481,
+      "speciesName": "Lopunny",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 481,
+      "speciesName": "Lopunny",
+      "itemId": 451,
+      "itemName": "Chople Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 484,
+      "speciesName": "Glameow",
+      "itemId": 133,
+      "itemName": "Cheri Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 485,
+      "speciesName": "Purugly",
+      "itemId": 133,
+      "itemName": "Cheri Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 486,
+      "speciesName": "Chingling",
+      "itemId": 190,
+      "itemName": "Cleanse Tag",
+      "slot": 1
+    },
+    {
+      "speciesId": 486,
+      "speciesName": "Chingling",
+      "itemId": 219,
+      "itemName": "Shell Bell",
+      "slot": 2
+    },
+    {
+      "speciesId": 487,
+      "speciesName": "Stunky",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 488,
+      "speciesName": "Skuntank",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 490,
+      "speciesName": "Bronzong",
+      "itemId": 199,
+      "itemName": "Metal Coat",
+      "slot": 2
+    },
+    {
+      "speciesId": 492,
+      "speciesName": "Mime Jr.",
+      "itemId": 138,
+      "itemName": "Leppa Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 493,
+      "speciesName": "Happiny",
+      "itemId": 197,
+      "itemName": "Lucky Egg",
+      "slot": 2
+    },
+    {
+      "speciesId": 495,
+      "speciesName": "Spiritomb",
+      "itemId": 194,
+      "itemName": "Smoke Ball",
+      "slot": 1
+    },
+    {
+      "speciesId": 495,
+      "speciesName": "Spiritomb",
+      "itemId": 194,
+      "itemName": "Smoke Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 496,
+      "speciesName": "Gible",
+      "itemId": 459,
+      "itemName": "Haban Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 497,
+      "speciesName": "Gabite",
+      "itemId": 459,
+      "itemName": "Haban Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 498,
+      "speciesName": "Garchomp",
+      "itemId": 459,
+      "itemName": "Haban Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 499,
+      "speciesName": "Munchlax",
+      "itemId": 200,
+      "itemName": "Leftovers",
+      "slot": 1
+    },
+    {
+      "speciesId": 499,
+      "speciesName": "Munchlax",
+      "itemId": 200,
+      "itemName": "Leftovers",
+      "slot": 2
+    },
+    {
+      "speciesId": 503,
+      "speciesName": "Hippowdon",
+      "itemId": 691,
+      "itemName": "Smooth Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 504,
+      "speciesName": "Skorupi",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 505,
+      "speciesName": "Drapion",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 506,
+      "speciesName": "Croagunk",
+      "itemId": 689,
+      "itemName": "Black Sludge",
+      "slot": 2
+    },
+    {
+      "speciesId": 507,
+      "speciesName": "Toxicroak",
+      "itemId": 689,
+      "itemName": "Black Sludge",
+      "slot": 2
+    },
+    {
+      "speciesId": 512,
+      "speciesName": "Snover",
+      "itemId": 212,
+      "itemName": "Never-Melt Ice",
+      "slot": 2
+    },
+    {
+      "speciesId": 513,
+      "speciesName": "Abomasnow",
+      "itemId": 690,
+      "itemName": "Icy Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 515,
+      "speciesName": "Magnezone",
+      "itemId": 208,
+      "itemName": "Magnet",
+      "slot": 2
+    },
+    {
+      "speciesId": 522,
+      "speciesName": "Yanmega",
+      "itemId": 673,
+      "itemName": "Wide Lens",
+      "slot": 2
+    },
+    {
+      "speciesId": 529,
+      "speciesName": "Probopass",
+      "itemId": 208,
+      "itemName": "Magnet",
+      "slot": 2
+    },
+    {
+      "speciesId": 530,
+      "speciesName": "Dusknoir",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 545,
+      "speciesName": "Shaymin",
+      "itemId": 141,
+      "itemName": "Lum Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 545,
+      "speciesName": "Shaymin",
+      "itemId": 141,
+      "itemName": "Lum Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 564,
+      "speciesName": "Pansage",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 564,
+      "speciesName": "Pansage",
+      "itemId": 446,
+      "itemName": "Occa Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 565,
+      "speciesName": "Simisage",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 565,
+      "speciesName": "Simisage",
+      "itemId": 446,
+      "itemName": "Occa Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 566,
+      "speciesName": "Pansear",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 566,
+      "speciesName": "Pansear",
+      "itemId": 447,
+      "itemName": "Passho Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 567,
+      "speciesName": "Simisear",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 567,
+      "speciesName": "Simisear",
+      "itemId": 447,
+      "itemName": "Passho Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 568,
+      "speciesName": "Panpour",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 568,
+      "speciesName": "Panpour",
+      "itemId": 449,
+      "itemName": "Rindo Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 569,
+      "speciesName": "Simipour",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 569,
+      "speciesName": "Simipour",
+      "itemId": 449,
+      "itemName": "Rindo Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 575,
+      "speciesName": "Blitzle",
+      "itemId": 133,
+      "itemName": "Cheri Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 576,
+      "speciesName": "Zebstrika",
+      "itemId": 133,
+      "itemName": "Cheri Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 578,
+      "speciesName": "Boldore",
+      "itemId": 195,
+      "itemName": "Everstone",
+      "slot": 1
+    },
+    {
+      "speciesId": 578,
+      "speciesName": "Boldore",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 579,
+      "speciesName": "Gigalith",
+      "itemId": 195,
+      "itemName": "Everstone",
+      "slot": 1
+    },
+    {
+      "speciesId": 579,
+      "speciesName": "Gigalith",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 584,
+      "speciesName": "Audino",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 584,
+      "speciesName": "Audino",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 588,
+      "speciesName": "Tympole",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 589,
+      "speciesName": "Palpitoad",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 590,
+      "speciesName": "Seismitoad",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 593,
+      "speciesName": "Sewaddle",
+      "itemId": 185,
+      "itemName": "Mental Herb",
+      "slot": 2
+    },
+    {
+      "speciesId": 594,
+      "speciesName": "Swadloon",
+      "itemId": 185,
+      "itemName": "Mental Herb",
+      "slot": 2
+    },
+    {
+      "speciesId": 595,
+      "speciesName": "Leavanny",
+      "itemId": 185,
+      "itemName": "Mental Herb",
+      "slot": 2
+    },
+    {
+      "speciesId": 596,
+      "speciesName": "Venipede",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 596,
+      "speciesName": "Venipede",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 597,
+      "speciesName": "Whirlipede",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 597,
+      "speciesName": "Whirlipede",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 598,
+      "speciesName": "Scolipede",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 598,
+      "speciesName": "Scolipede",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 599,
+      "speciesName": "Cottonee",
+      "itemId": 707,
+      "itemName": "Absorb Bulb",
+      "slot": 2
+    },
+    {
+      "speciesId": 600,
+      "speciesName": "Whimsicott",
+      "itemId": 707,
+      "itemName": "Absorb Bulb",
+      "slot": 2
+    },
+    {
+      "speciesId": 601,
+      "speciesName": "Petilil",
+      "itemId": 707,
+      "itemName": "Absorb Bulb",
+      "slot": 2
+    },
+    {
+      "speciesId": 602,
+      "speciesName": "Lilligant",
+      "itemId": 707,
+      "itemName": "Absorb Bulb",
+      "slot": 2
+    },
+    {
+      "speciesId": 603,
+      "speciesName": "Basculin",
+      "itemId": 192,
+      "itemName": "Deep Sea Tooth",
+      "slot": 2
+    },
+    {
+      "speciesId": 604,
+      "speciesName": "Sandile",
+      "itemId": 206,
+      "itemName": "Black Glasses",
+      "slot": 2
+    },
+    {
+      "speciesId": 605,
+      "speciesName": "Krokorok",
+      "itemId": 206,
+      "itemName": "Black Glasses",
+      "slot": 2
+    },
+    {
+      "speciesId": 606,
+      "speciesName": "Krookodile",
+      "itemId": 206,
+      "itemName": "Black Glasses",
+      "slot": 1
+    },
+    {
+      "speciesId": 607,
+      "speciesName": "Darumaka",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 608,
+      "speciesName": "Darmanitan",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 609,
+      "speciesName": "Maractus",
+      "itemId": 205,
+      "itemName": "Miracle Seed",
+      "slot": 1
+    },
+    {
+      "speciesId": 609,
+      "speciesName": "Maractus",
+      "itemId": 716,
+      "itemName": "Terrain Extender",
+      "slot": 2
+    },
+    {
+      "speciesId": 610,
+      "speciesName": "Dwebble",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 611,
+      "speciesName": "Crustle",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 615,
+      "speciesName": "Yamask",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 616,
+      "speciesName": "Cofagrigus",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 625,
+      "speciesName": "Minccino",
+      "itemId": 134,
+      "itemName": "Chesto Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 625,
+      "speciesName": "Minccino",
+      "itemId": 217,
+      "itemName": "Silk Scarf",
+      "slot": 2
+    },
+    {
+      "speciesId": 626,
+      "speciesName": "Cinccino",
+      "itemId": 134,
+      "itemName": "Chesto Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 626,
+      "speciesName": "Cinccino",
+      "itemId": 217,
+      "itemName": "Silk Scarf",
+      "slot": 2
+    },
+    {
+      "speciesId": 627,
+      "speciesName": "Gothita",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 628,
+      "speciesName": "Gothorita",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 629,
+      "speciesName": "Gothitelle",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 630,
+      "speciesName": "Solosis",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 631,
+      "speciesName": "Duosion",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 632,
+      "speciesName": "Reuniclus",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 635,
+      "speciesName": "Vanillite",
+      "itemId": 212,
+      "itemName": "Never-Melt Ice",
+      "slot": 2
+    },
+    {
+      "speciesId": 636,
+      "speciesName": "Vanillish",
+      "itemId": 212,
+      "itemName": "Never-Melt Ice",
+      "slot": 2
+    },
+    {
+      "speciesId": 637,
+      "speciesName": "Vanilluxe",
+      "itemId": 212,
+      "itemName": "Never-Melt Ice",
+      "slot": 1
+    },
+    {
+      "speciesId": 640,
+      "speciesName": "Emolga",
+      "itemId": 133,
+      "itemName": "Cheri Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 640,
+      "speciesName": "Emolga",
+      "itemId": 133,
+      "itemName": "Cheri Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 643,
+      "speciesName": "Foongus",
+      "itemId": 103,
+      "itemName": "TinyMushroom",
+      "slot": 1
+    },
+    {
+      "speciesId": 643,
+      "speciesName": "Foongus",
+      "itemId": 104,
+      "itemName": "Big Mushroom",
+      "slot": 2
+    },
+    {
+      "speciesId": 644,
+      "speciesName": "Amoonguss",
+      "itemId": 104,
+      "itemName": "Big Mushroom",
+      "slot": 1
+    },
+    {
+      "speciesId": 644,
+      "speciesName": "Amoonguss",
+      "itemId": 104,
+      "itemName": "Big Mushroom",
+      "slot": 2
+    },
+    {
+      "speciesId": 647,
+      "speciesName": "Alomomola",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 1
+    },
+    {
+      "speciesId": 647,
+      "speciesName": "Alomomola",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 666,
+      "speciesName": "Cubchoo",
+      "itemId": 137,
+      "itemName": "Aspear Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 667,
+      "speciesName": "Beartic",
+      "itemId": 137,
+      "itemName": "Aspear Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 668,
+      "speciesName": "Cryogonal",
+      "itemId": 212,
+      "itemName": "Never-Melt Ice",
+      "slot": 2
+    },
+    {
+      "speciesId": 671,
+      "speciesName": "Stunfisk",
+      "itemId": 203,
+      "itemName": "Soft Sand",
+      "slot": 2
+    },
+    {
+      "speciesId": 674,
+      "speciesName": "Druddigon",
+      "itemId": 216,
+      "itemName": "Dragon Fang",
+      "slot": 2
+    },
+    {
+      "speciesId": 684,
+      "speciesName": "Heatmor",
+      "itemId": 681,
+      "itemName": "Flame Orb",
+      "slot": 2
+    },
+    {
+      "speciesId": 690,
+      "speciesName": "Volcarona",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 1
+    },
+    {
+      "speciesId": 690,
+      "speciesName": "Volcarona",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 701,
+      "speciesName": "Meloetta",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 1
+    },
+    {
+      "speciesId": 701,
+      "speciesName": "Meloetta",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 709,
+      "speciesName": "Wormadam",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 710,
+      "speciesName": "Wormadam",
+      "itemId": 188,
+      "itemName": "SilverPowder",
+      "slot": 2
+    },
+    {
+      "speciesId": 736,
+      "speciesName": "Basculin",
+      "itemId": 193,
+      "itemName": "Deep Sea Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 745,
+      "speciesName": "Hippowdon",
+      "itemId": 691,
+      "itemName": "Smooth Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 775,
+      "speciesName": "Litleo",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 775,
+      "speciesName": "Litleo",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 2
+    },
+    {
+      "speciesId": 776,
+      "speciesName": "Pyroar",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 776,
+      "speciesName": "Pyroar",
+      "itemId": 48,
+      "itemName": "Red Shard",
+      "slot": 2
+    },
+    {
+      "speciesId": 782,
+      "speciesName": "Pancham",
+      "itemId": 185,
+      "itemName": "Mental Herb",
+      "slot": 2
+    },
+    {
+      "speciesId": 783,
+      "speciesName": "Pangoro",
+      "itemId": 185,
+      "itemName": "Mental Herb",
+      "slot": 2
+    },
+    {
+      "speciesId": 802,
+      "speciesName": "Helioptile",
+      "itemId": 50,
+      "itemName": "Yellow Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 803,
+      "speciesName": "Heliolisk",
+      "itemId": 50,
+      "itemName": "Yellow Shard",
+      "slot": 1
+    },
+    {
+      "speciesId": 810,
+      "speciesName": "Dedenne",
+      "itemId": 716,
+      "itemName": "Terrain Extender",
+      "slot": 2
+    },
+    {
+      "speciesId": 812,
+      "speciesName": "Goomy",
+      "itemId": 698,
+      "itemName": "Shed Shell",
+      "slot": 2
+    },
+    {
+      "speciesId": 813,
+      "speciesName": "Sliggoo",
+      "itemId": 698,
+      "itemName": "Shed Shell",
+      "slot": 2
+    },
+    {
+      "speciesId": 822,
+      "speciesName": "Noibat",
+      "itemId": 216,
+      "itemName": "Dragon Fang",
+      "slot": 2
+    },
+    {
+      "speciesId": 823,
+      "speciesName": "Noivern",
+      "itemId": 216,
+      "itemName": "Dragon Fang",
+      "slot": 1
+    },
+    {
+      "speciesId": 843,
+      "speciesName": "Pawmi",
+      "itemId": 208,
+      "itemName": "Magnet",
+      "slot": 2
+    },
+    {
+      "speciesId": 844,
+      "speciesName": "Pawmo",
+      "itemId": 208,
+      "itemName": "Magnet",
+      "slot": 2
+    },
+    {
+      "speciesId": 845,
+      "speciesName": "Pawmot",
+      "itemId": 208,
+      "itemName": "Magnet",
+      "slot": 2
+    },
+    {
+      "speciesId": 846,
+      "speciesName": "Lechonk",
+      "itemId": 462,
+      "itemName": "Chilan Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 847,
+      "speciesName": "Oinkologne",
+      "itemId": 462,
+      "itemName": "Chilan Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 849,
+      "speciesName": "Oinkologne",
+      "itemId": 462,
+      "itemName": "Chilan Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 853,
+      "speciesName": "Pumpkaboo",
+      "itemId": 205,
+      "itemName": "Miracle Seed",
+      "slot": 1
+    },
+    {
+      "speciesId": 853,
+      "speciesName": "Pumpkaboo",
+      "itemId": 205,
+      "itemName": "Miracle Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 856,
+      "speciesName": "Gourgeist",
+      "itemId": 205,
+      "itemName": "Miracle Seed",
+      "slot": 1
+    },
+    {
+      "speciesId": 856,
+      "speciesName": "Gourgeist",
+      "itemId": 205,
+      "itemName": "Miracle Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 868,
+      "speciesName": "Farigiraf",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 873,
+      "speciesName": "Beedrill",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 875,
+      "speciesName": "Alakazam",
+      "itemId": 214,
+      "itemName": "Twisted Spoon",
+      "slot": 2
+    },
+    {
+      "speciesId": 877,
+      "speciesName": "Gengar",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 885,
+      "speciesName": "Steelix",
+      "itemId": 199,
+      "itemName": "Metal Coat",
+      "slot": 2
+    },
+    {
+      "speciesId": 896,
+      "speciesName": "Aggron",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 900,
+      "speciesName": "Camerupt",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 900,
+      "speciesName": "Camerupt",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 902,
+      "speciesName": "Banette",
+      "itemId": 213,
+      "itemName": "Spell Tag",
+      "slot": 2
+    },
+    {
+      "speciesId": 904,
+      "speciesName": "Glalie",
+      "itemId": 212,
+      "itemName": "Never-Melt Ice",
+      "slot": 2
+    },
+    {
+      "speciesId": 906,
+      "speciesName": "Metagross",
+      "itemId": 199,
+      "itemName": "Metal Coat",
+      "slot": 2
+    },
+    {
+      "speciesId": 937,
+      "speciesName": "Annihilape",
+      "itemId": 455,
+      "itemName": "Payapa Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 948,
+      "speciesName": "Pikipek",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 949,
+      "speciesName": "Trumbeak",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 950,
+      "speciesName": "Toucannon",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 951,
+      "speciesName": "Yungoos",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 952,
+      "speciesName": "Gumshoos",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 956,
+      "speciesName": "Crabrawler",
+      "itemId": 137,
+      "itemName": "Aspear Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 957,
+      "speciesName": "Crabominable",
+      "itemId": 133,
+      "itemName": "Cheri Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 958,
+      "speciesName": "Oricorio",
+      "itemId": 529,
+      "itemName": "Yellow Nectar",
+      "slot": 1
+    },
+    {
+      "speciesId": 958,
+      "speciesName": "Oricorio",
+      "itemId": 530,
+      "itemName": "Pink Nectar",
+      "slot": 2
+    },
+    {
+      "speciesId": 964,
+      "speciesName": "Mareanie",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 965,
+      "speciesName": "Toxapex",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 968,
+      "speciesName": "Dewpider",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 2
+    },
+    {
+      "speciesId": 969,
+      "speciesName": "Araquanid",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 2
+    },
+    {
+      "speciesId": 970,
+      "speciesName": "Fomantis",
+      "itemId": 205,
+      "itemName": "Miracle Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 971,
+      "speciesName": "Lurantis",
+      "itemId": 205,
+      "itemName": "Miracle Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 972,
+      "speciesName": "Morelull",
+      "itemId": 103,
+      "itemName": "TinyMushroom",
+      "slot": 1
+    },
+    {
+      "speciesId": 972,
+      "speciesName": "Morelull",
+      "itemId": 104,
+      "itemName": "Big Mushroom",
+      "slot": 2
+    },
+    {
+      "speciesId": 973,
+      "speciesName": "Shiinotic",
+      "itemId": 104,
+      "itemName": "Big Mushroom",
+      "slot": 1
+    },
+    {
+      "speciesId": 973,
+      "speciesName": "Shiinotic",
+      "itemId": 103,
+      "itemName": "TinyMushroom",
+      "slot": 2
+    },
+    {
+      "speciesId": 974,
+      "speciesName": "Salandit",
+      "itemId": 194,
+      "itemName": "Smoke Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 975,
+      "speciesName": "Salazzle",
+      "itemId": 194,
+      "itemName": "Smoke Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 979,
+      "speciesName": "Steenee",
+      "itemId": 719,
+      "itemName": "Grassy Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 980,
+      "speciesName": "Tsareena",
+      "itemId": 719,
+      "itemName": "Grassy Seed",
+      "slot": 1
+    },
+    {
+      "speciesId": 981,
+      "speciesName": "Comfey",
+      "itemId": 720,
+      "itemName": "Misty Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 991,
+      "speciesName": "Minior",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 993,
+      "speciesName": "Turtonator",
+      "itemId": 215,
+      "itemName": "Charcoal",
+      "slot": 2
+    },
+    {
+      "speciesId": 994,
+      "speciesName": "Togedemaru",
+      "itemId": 718,
+      "itemName": "Electric Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 995,
+      "speciesName": "Mimikyu",
+      "itemId": 134,
+      "itemName": "Chesto Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 997,
+      "speciesName": "Drampa",
+      "itemId": 140,
+      "itemName": "Persim Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1020,
+      "speciesName": "Rattata",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1021,
+      "speciesName": "Raticate",
+      "itemId": 135,
+      "itemName": "Pecha Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1026,
+      "speciesName": "Ninetales",
+      "itemId": 690,
+      "itemName": "Icy Rock",
+      "slot": 2
+    },
+    {
+      "speciesId": 1027,
+      "speciesName": "Diglett",
+      "itemId": 203,
+      "itemName": "Soft Sand",
+      "slot": 2
+    },
+    {
+      "speciesId": 1028,
+      "speciesName": "Dugtrio",
+      "itemId": 203,
+      "itemName": "Soft Sand",
+      "slot": 2
+    },
+    {
+      "speciesId": 1029,
+      "speciesName": "Meowth",
+      "itemId": 110,
+      "itemName": "Nugget",
+      "slot": 1
+    },
+    {
+      "speciesId": 1029,
+      "speciesName": "Meowth",
+      "itemId": 110,
+      "itemName": "Nugget",
+      "slot": 2
+    },
+    {
+      "speciesId": 1030,
+      "speciesName": "Persian",
+      "itemId": 115,
+      "itemName": "Big Nugget",
+      "slot": 1
+    },
+    {
+      "speciesId": 1030,
+      "speciesName": "Persian",
+      "itemId": 115,
+      "itemName": "Big Nugget",
+      "slot": 2
+    },
+    {
+      "speciesId": 1032,
+      "speciesName": "Graveler",
+      "itemId": 710,
+      "itemName": "Weakness Policy",
+      "slot": 1
+    },
+    {
+      "speciesId": 1032,
+      "speciesName": "Graveler",
+      "itemId": 195,
+      "itemName": "Everstone",
+      "slot": 2
+    },
+    {
+      "speciesId": 1033,
+      "speciesName": "Golem",
+      "itemId": 710,
+      "itemName": "Weakness Policy",
+      "slot": 1
+    },
+    {
+      "speciesId": 1033,
+      "speciesName": "Golem",
+      "itemId": 195,
+      "itemName": "Everstone",
+      "slot": 2
+    },
+    {
+      "speciesId": 1039,
+      "speciesName": "Marowak",
+      "itemId": 224,
+      "itemName": "Thick Club",
+      "slot": 1
+    },
+    {
+      "speciesId": 1039,
+      "speciesName": "Marowak",
+      "itemId": 224,
+      "itemName": "Thick Club",
+      "slot": 2
+    },
+    {
+      "speciesId": 1043,
+      "speciesName": "Oricorio",
+      "itemId": 528,
+      "itemName": "Red Nectar",
+      "slot": 1
+    },
+    {
+      "speciesId": 1043,
+      "speciesName": "Oricorio",
+      "itemId": 531,
+      "itemName": "Purple Nectar",
+      "slot": 2
+    },
+    {
+      "speciesId": 1044,
+      "speciesName": "Oricorio",
+      "itemId": 531,
+      "itemName": "Purple Nectar",
+      "slot": 1
+    },
+    {
+      "speciesId": 1044,
+      "speciesName": "Oricorio",
+      "itemId": 529,
+      "itemName": "Yellow Nectar",
+      "slot": 2
+    },
+    {
+      "speciesId": 1045,
+      "speciesName": "Oricorio",
+      "itemId": 530,
+      "itemName": "Pink Nectar",
+      "slot": 1
+    },
+    {
+      "speciesId": 1045,
+      "speciesName": "Oricorio",
+      "itemId": 528,
+      "itemName": "Red Nectar",
+      "slot": 2
+    },
+    {
+      "speciesId": 1065,
+      "speciesName": "Minior",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 1066,
+      "speciesName": "Minior",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 1067,
+      "speciesName": "Minior",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 1068,
+      "speciesName": "Minior",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 1069,
+      "speciesName": "Minior",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 1070,
+      "speciesName": "Minior",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 1071,
+      "speciesName": "Minior",
+      "itemId": 109,
+      "itemName": "Star Piece",
+      "slot": 2
+    },
+    {
+      "speciesId": 1072,
+      "speciesName": "Mimikyu",
+      "itemId": 134,
+      "itemName": "Chesto Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1085,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1085,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1086,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1086,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1087,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1087,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1088,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1088,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1089,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1089,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1090,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1090,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1091,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1091,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1092,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1092,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1093,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1093,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1094,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1094,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1095,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1095,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1096,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1096,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1097,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1097,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1098,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1098,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1099,
+      "speciesName": "Pikachu",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1099,
+      "speciesName": "Pikachu",
+      "itemId": 202,
+      "itemName": "Light Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1111,
+      "speciesName": "Skwovet",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1112,
+      "speciesName": "Greedent",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1117,
+      "speciesName": "Dottler",
+      "itemId": 721,
+      "itemName": "Psychic Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 1118,
+      "speciesName": "Orbeetle",
+      "itemId": 721,
+      "itemName": "Psychic Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 1163,
+      "speciesName": "Pincurchin",
+      "itemId": 716,
+      "itemName": "Terrain Extender",
+      "slot": 2
+    },
+    {
+      "speciesId": 1168,
+      "speciesName": "Indeedee",
+      "itemId": 716,
+      "itemName": "Terrain Extender",
+      "slot": 2
+    },
+    {
+      "speciesId": 1170,
+      "speciesName": "Cufant",
+      "itemId": 686,
+      "itemName": "Iron Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1171,
+      "speciesName": "Copperajah",
+      "itemId": 686,
+      "itemName": "Iron Ball",
+      "slot": 2
+    },
+    {
+      "speciesId": 1202,
+      "speciesName": "Indeedee",
+      "itemId": 716,
+      "itemName": "Terrain Extender",
+      "slot": 2
+    },
+    {
+      "speciesId": 1239,
+      "speciesName": "Lapras",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 1
+    },
+    {
+      "speciesId": 1239,
+      "speciesName": "Lapras",
+      "itemId": 209,
+      "itemName": "Mystic Water",
+      "slot": 2
+    },
+    {
+      "speciesId": 1241,
+      "speciesName": "Snorlax",
+      "itemId": 200,
+      "itemName": "Leftovers",
+      "slot": 1
+    },
+    {
+      "speciesId": 1241,
+      "speciesName": "Snorlax",
+      "itemId": 200,
+      "itemName": "Leftovers",
+      "slot": 2
+    },
+    {
+      "speciesId": 1242,
+      "speciesName": "Garbodor",
+      "itemId": 689,
+      "itemName": "Black Sludge",
+      "slot": 1
+    },
+    {
+      "speciesId": 1242,
+      "speciesName": "Garbodor",
+      "itemId": 110,
+      "itemName": "Nugget",
+      "slot": 2
+    },
+    {
+      "speciesId": 1248,
+      "speciesName": "Orbeetle",
+      "itemId": 721,
+      "itemName": "Psychic Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 1260,
+      "speciesName": "Copperajah",
+      "itemId": 687,
+      "itemName": "Lagging Tail",
+      "slot": 2
+    },
+    {
+      "speciesId": 1271,
+      "speciesName": "Growlithe",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1271,
+      "speciesName": "Growlithe",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1272,
+      "speciesName": "Arcanine",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1272,
+      "speciesName": "Arcanine",
+      "itemId": 136,
+      "itemName": "Rawst Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1274,
+      "speciesName": "Blitzle",
+      "itemId": 133,
+      "itemName": "Cheri Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1275,
+      "speciesName": "Zebstrika",
+      "itemId": 133,
+      "itemName": "Cheri Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1278,
+      "speciesName": "Teddiursa",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1278,
+      "speciesName": "Teddiursa",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1286,
+      "speciesName": "Milotic",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 1
+    },
+    {
+      "speciesId": 1286,
+      "speciesName": "Milotic",
+      "itemId": 111,
+      "itemName": "Heart Scale",
+      "slot": 2
+    },
+    {
+      "speciesId": 1297,
+      "speciesName": "Sliggoo",
+      "itemId": 698,
+      "itemName": "Shed Shell",
+      "slot": 2
+    },
+    {
+      "speciesId": 1302,
+      "speciesName": "Ursaluna",
+      "itemId": 139,
+      "itemName": "Oran Berry",
+      "slot": 1
+    },
+    {
+      "speciesId": 1302,
+      "speciesName": "Ursaluna",
+      "itemId": 142,
+      "itemName": "Sitrus Berry",
+      "slot": 2
+    },
+    {
+      "speciesId": 1303,
+      "speciesName": "Lilligant",
+      "itemId": 707,
+      "itemName": "Absorb Bulb",
+      "slot": 2
+    },
+    {
+      "speciesId": 1307,
+      "speciesName": "Qwilfish",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 1308,
+      "speciesName": "Overqwil",
+      "itemId": 211,
+      "itemName": "Poison Barb",
+      "slot": 2
+    },
+    {
+      "speciesId": 1319,
+      "speciesName": "Rabsca",
+      "itemId": 721,
+      "itemName": "Psychic Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 1321,
+      "speciesName": "Espathra",
+      "itemId": 721,
+      "itemName": "Psychic Seed",
+      "slot": 2
+    },
+    {
+      "speciesId": 1341,
+      "speciesName": "Naclstack",
+      "itemId": 195,
+      "itemName": "Everstone",
+      "slot": 1
+    },
+    {
+      "speciesId": 1341,
+      "speciesName": "Naclstack",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    },
+    {
+      "speciesId": 1342,
+      "speciesName": "Garganacl",
+      "itemId": 195,
+      "itemName": "Everstone",
+      "slot": 1
+    },
+    {
+      "speciesId": 1342,
+      "speciesName": "Garganacl",
+      "itemId": 204,
+      "itemName": "Hard Stone",
+      "slot": 2
+    }
+  ]
+}
