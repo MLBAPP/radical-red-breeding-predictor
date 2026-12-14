@@ -4,6 +4,29 @@
   "sourceVerification": "Community-reported starter lists; not verified against the Radical Red 4.1 randomizer implementation.",
   "randomizerMappingStatus": "unverified",
   "randomizerMappingNote": "Shard-vendor egg selection and species-randomizer application are separate from ordinary Day Care mapping. No actual randomized result is shown until that behavior is verified.",
+  "observedRedShardResults": [
+    "Deino",
+    "Hatenna",
+    "Mantine (Electric/Poison randomized form)"
+  ],
+  "observedPikachuFormOutcomes": [
+    { "form": "Surfing", "result": "Cryogonal" },
+    { "form": "Flying", "result": "Wailord" },
+    { "form": "Cosplay", "result": "Meowstic" },
+    { "form": "Libre", "result": "Snubbull" },
+    { "form": "Pop-Star", "result": "Chingling" },
+    { "form": "Rock-Star", "result": "Pikachu-Surfing" },
+    { "form": "Belle", "result": "Snom" },
+    { "form": "PhD", "result": "Jirachi" },
+    { "form": "Original Cap", "result": "Gumshoos" },
+    { "form": "Hoenn Cap", "result": "Basculegion" },
+    { "form": "Sinnoh Cap", "result": "Exeggcute" },
+    { "form": "Unova Cap", "result": "Golbat" },
+    { "form": "Kalos Cap", "result": "Wigglytuff" },
+    { "form": "Alola Cap", "result": "Garchomp" },
+    { "form": "Partner Cap", "result": "Kartana" }
+  ],
+  "observationVerification": "User-reported outcomes from a current save. The save's Trainer ID and randomizer configuration were not supplied with these observations, so they are displayed as observations, not predictions for an uploaded save.",
   "pools": [
     {
       "color": "green",

@@ -1,5 +1,4 @@
-const SPRITE_BASE =
-  'https://raw.githubusercontent.com/sangvo1991/Radical-Red-Pokedex/586393ab3f1eb6356aaac61f563f6e1ac17131ce/graphics/species/front';
+const SPRITE_BASE = `${import.meta.env.BASE_URL}sprites/species`;
 
 export default function SpeciesSprite({
   speciesId,
@@ -19,6 +18,10 @@ export default function SpeciesSprite({
       decoding="async"
       referrerPolicy="no-referrer"
       aria-label={`${name} sprite`}
+      onError={(event) => {
+        event.currentTarget.onerror = null;
+        event.currentTarget.src = `${SPRITE_BASE}/0.png`;
+      }}
     />
   );
 }

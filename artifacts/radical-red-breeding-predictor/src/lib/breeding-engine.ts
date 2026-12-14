@@ -4,11 +4,34 @@ export type SpeciesRecord = {
   dexNumber: number;
   ancestorId: number;
   eggGroupIds: number[];
+  typeIds?: number[];
+  types?: string[];
+  regularAbilityIds?: number[];
+  regularAbilities?: string[];
+  hiddenAbilityId?: number | null;
+  hiddenAbility?: string | null;
+  baseStats?: {
+    hp: number;
+    attack: number;
+    defense: number;
+    specialAttack: number;
+    specialDefense: number;
+    speed: number;
+  };
+  baseStatTotal?: number;
 };
 
 export type SpeciesPool = {
   count: number;
   speciesIds: number[];
+};
+
+export type AbilityRandomizationData = {
+  sourceCommit: string;
+  sourceVerification: string;
+  normalAbilityIds: number[];
+  restrictedAbilityIds: number[];
+  abilityNames: Record<string, string>;
 };
 
 export type RandomizerMetadata = {

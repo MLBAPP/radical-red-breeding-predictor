@@ -1,6 +1,7 @@
 import { useLocation, Link } from 'wouter';
 import { AlertCircle, Check, FileUp, LoaderCircle } from 'lucide-react';
-import { useLoadedSave } from '@/contexts/save-context';
+import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
+import OfflineSpriteCacheButton from '@/components/offline-sprite-cache-button';
 
 const tabs = [
   { href: '/', label: 'Breeding' },
@@ -11,25 +12,32 @@ const tabs = [
 function getRunLabel(
   speciesRandomizer: boolean,
   scaledSpeciesRandomizer: boolean,
+  versionConfirmed: boolean,
 ) {
   if (scaledSpeciesRandomizer) return 'Scaled randomizer · unsupported';
   if (!speciesRandomizer) return 'Species randomizer off';
-  return 'Run save loaded';
+  return versionConfirmed ? 'RR 4.1 profile ready' : 'Confirm RR 4.1 profile';
 }
 
 export default function SiteHeader() {
   const [location] = useLocation();
-  const { save, uploading, uploadError, openSavePicker } = useLoadedSave();
+  const {
+    save,
+    uploading,
+    uploadError,
+    openSavePicker,
+    clearSavedSave,
+    confirmGameVersion,
+  } = useLoadedSave();
   const runLabel = save
     ? getRunLabel(
         save.analysis.flags.speciesRandomizer,
         save.analysis.flags.scaledSpeciesRandomizer,
+        save.versionConfirmed,
       )
     : 'No save loaded';
-  const supported = Boolean(
-    save?.analysis.flags.speciesRandomizer &&
-      !save.analysis.flags.scaledSpeciesRandomizer,
-  );
+  const supported = isSupportedSave(save);
+  const flags = save?.analysis.flags;
 
   return (
     <header className="rr-header">
@@ -72,6 +80,23 @@ export default function SiteHeader() {
             </span>
             <span>{uploading ? 'Reading save locally…' : runLabel}</span>
           </div>
+          {save && (
+            <div className="rr-save-details">
+              <span>Trainer ID {save.analysis.trainerId >>> 0}</span>
+              <span>
+                {flags?.hardcore ? 'Hardcore' : 'Standard'} ·{' '}
+                {flags?.restricted ? 'Restricted' : 'Unrestricted'}
+              </span>
+              <span>
+                Species {flags?.speciesRandomizer ? 'on' : 'off'} · Scaled{' '}
+                {flags?.scaledSpeciesRandomizer ? 'on' : 'off'}
+              </span>
+              <span>
+                Abilities {flags?.abilityRandomizer ? 'randomized' : 'standard'} ·
+                Learnsets {flags?.learnsetRandomizer ? 'randomized' : 'standard'}
+              </span>
+            </div>
+          )}
           <button
             className="rr-upload-button"
             type="button"
@@ -81,6 +106,18 @@ export default function SiteHeader() {
             <FileUp size={16} />
             <span>{save ? 'Replace save' : 'Load save'}</span>
           </button>
+          {save && (
+            <button
+              className="rr-clear-save-button"
+              type="button"
+              onClick={clearSavedSave}
+              aria-label="Clear locally saved save configuration"
+              title="Clear locally saved save configuration"
+            >
+              Clear
+            </button>
+          )}
+          <OfflineSpriteCacheButton />
         </div>
       </div>
       {uploadError && (
@@ -91,6 +128,34 @@ export default function SiteHeader() {
             {save
               ? 'Your previously loaded save is still active.'
               : 'No valid save is loaded.'}
+          </span>
+        </div>
+      )}
+      {save && (
+        <div className="rr-save-information" role="status">
+          <span>
+            {save.fileName} · {(save.size / 1024).toFixed(0)} KB ·{' '}
+            {save.analysis.detectedSaveLayout} · {save.analysis.sectorCount}{' '}
+            sectors
+          </span>
+          <label>
+            <input
+              type="checkbox"
+              checked={save.versionConfirmed}
+              onChange={(event) =>
+                confirmGameVersion(event.currentTarget.checked)
+              }
+            />
+            I confirm this is a Radical Red 4.1 save
+          </label>
+          <span>
+            {save.analysis.flags.scaledSpeciesRandomizer
+              ? 'Unsupported: scaled species randomization is enabled.'
+              : !save.analysis.flags.speciesRandomizer
+                ? 'Unsupported: the standard species randomizer is disabled.'
+                : !save.versionConfirmed
+                  ? 'Confirm the game version before using the supported species-randomizer profile.'
+                  : 'Supported profile: standard species randomizer enabled, scaled randomizer disabled.'}
           </span>
         </div>
       )}

@@ -14,7 +14,7 @@ import {
   speciesById,
   type RunLocation,
 } from '@/lib/run-data';
-import { useLoadedSave } from '@/contexts/save-context';
+import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 
 function getSelectedPool() {
@@ -73,10 +73,19 @@ function HolderAvailability({
             {formatLocation(location)}
           </li>
         ))}
-        {locations.length > 3 && (
-          <li className="rr-more-locations">+{locations.length - 3} more locations</li>
-        )}
       </ul>
+      {locations.length > 3 && (
+        <details className="rr-all-locations">
+          <summary>Show all {locations.length} locations</summary>
+          <ul className="rr-location-list">
+            {locations.slice(3).map((location) => (
+              <li key={`${location.areaId}-${location.bucket}`}>
+                {formatLocation(location)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
@@ -84,10 +93,7 @@ function HolderAvailability({
 export default function HeldItemsPage() {
   const { save } = useLoadedSave();
   const [search, setSearch] = useState('');
-  const supported = Boolean(
-    save?.analysis.flags.speciesRandomizer &&
-      !save.analysis.flags.scaledSpeciesRandomizer,
-  );
+  const supported = isSupportedSave(save);
 
   const locationsBySpecies = useMemo(() => {
     if (!supported || !save) return null;

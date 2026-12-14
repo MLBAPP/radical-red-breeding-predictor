@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Radical Red Breeding Tool",
+  "short_name": "RR Breeding",
+  "description": "Offline-ready Radical Red 4.1 breeding and save-analysis tool.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f4ee",
+  "theme_color": "#17253b",
+  "icons": [
+    {
+      "src": "./icons/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
