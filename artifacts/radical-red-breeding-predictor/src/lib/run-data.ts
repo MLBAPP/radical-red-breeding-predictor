@@ -45,6 +45,11 @@ export type ShardPool = {
   entries: ShardPoolEntry[];
 };
 
+export type ObservedPikachuFormOutcome = {
+  form: string;
+  result: string;
+};
+
 export const species = speciesData as SpeciesRecord[];
 export const speciesById = new Map(species.map((entry) => [entry.id, entry]));
 export const encounterSourceRecords = (
@@ -59,6 +64,9 @@ export const shardPools = (
     sourceVerification: string;
     randomizerMappingStatus: 'unverified';
     randomizerMappingNote: string;
+    observedRedShardResults: string[];
+    observedPikachuFormOutcomes: ObservedPikachuFormOutcome[];
+    observationVerification: string;
     pools: ShardPool[];
   }
 );

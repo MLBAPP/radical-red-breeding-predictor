@@ -20,15 +20,14 @@ import {
 import {
   buildRunAvailability,
   formatLocation,
-  getGameCornerMappings,
   getLocationsForSpecies,
-  runDataCounts,
   species,
   speciesById,
   type RunLocation,
 } from '@/lib/run-data';
-import { useLoadedSave } from '@/contexts/save-context';
+import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
+import PokemonInfoCard from '@/components/pokemon-info-card';
 
 function getSelectedPool() {
   const result = selectRandomizerSpeciesPool(
@@ -87,10 +86,21 @@ function Availability({
             {formatLocation(location)}
           </li>
         ))}
-        {locations.length > 3 && (
-          <li className="rr-more-locations">+{locations.length - 3} more locations</li>
-        )}
       </ul>
+      {locations.length > 3 && (
+        <details className="rr-all-locations">
+          <summary>Show all {locations.length} locations</summary>
+          <ul className="rr-location-list">
+            {locations.slice(3).map((location) => (
+              <li
+                key={`${location.areaId}-${location.bucket}-${location.displayName ?? ''}`}
+              >
+                {formatLocation(location)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
@@ -117,41 +127,14 @@ function SpeciesNode({
       <span className="rr-node-label">{label}</span>
       {entry ? (
         <>
-          {role === 'parent' ? (
-            <div className="rr-parent-pair">
-              <div className="rr-parent-pair-member">
-                <SpeciesSprite
-                  speciesId={entry.id}
-                  name={entry.name}
-                  size="large"
-                />
-                <h3>{entry.name}</h3>
-                <span className="rr-internal-id">Internal ID {entry.id}</span>
-              </div>
-              <span className="rr-parent-plus" aria-hidden="true">
-                +
-              </span>
-              <div className="rr-parent-pair-member">
-                <SpeciesSprite speciesId={132} name="Ditto" size="large" />
-                <h3>Ditto</h3>
-                <span className="rr-internal-id">Fixed parent</span>
-              </div>
-            </div>
-          ) : (
-            <>
-              <SpeciesSprite
-                speciesId={entry.id}
-                name={entry.name}
-                size="large"
-              />
-              <h3>{entry.name}</h3>
-              <span className="rr-internal-id">Internal ID {entry.id}</span>
-            </>
-          )}
-          <Availability
-            supported={supported}
-            locations={locations}
+          <SpeciesSprite
+            speciesId={entry.id}
+            name={entry.name}
+            size="large"
           />
+          <h3>{entry.name}</h3>
+          <span className="rr-internal-id">Internal ID {entry.id}</span>
+          <Availability supported={supported} locations={locations} />
         </>
       ) : (
         <div className="rr-node-empty">
@@ -168,12 +151,9 @@ export default function BreedingPage() {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
-  const [visibleCount, setVisibleCount] = useState(60);
+  const [visibleCount, setVisibleCount] = useState(30);
 
-  const supported = Boolean(
-    save?.analysis.flags.speciesRandomizer &&
-      !save.analysis.flags.scaledSpeciesRandomizer,
-  );
+  const supported = isSupportedSave(save);
 
   const locationsBySpecies = useMemo(() => {
     if (!supported || !save) return null;
@@ -208,12 +188,20 @@ export default function BreedingPage() {
   const parentChoices = useMemo(() => {
     const byId = new Map<
       number,
-      { entry: SpeciesRecord; baseSpeciesId: number }
+      {
+        entry: SpeciesRecord;
+        baseSpeciesId: number;
+        intermediateSpecies: SpeciesRecord;
+      }
     >();
     for (const route of reverseRoutes) {
       for (const entry of route.parentSpecies) {
-        if (!byId.has(entry.id)) {
-          byId.set(entry.id, { entry, baseSpeciesId: route.baseSpecies.id });
+        if (entry.id !== selectedSpecies?.id && !byId.has(entry.id)) {
+          byId.set(entry.id, {
+            entry,
+            baseSpeciesId: route.baseSpecies.id,
+            intermediateSpecies: route.intermediateSpecies,
+          });
         }
       }
     }
@@ -253,18 +241,15 @@ export default function BreedingPage() {
     );
   }, [save, selectedSpecies, supported]);
 
-  const gameCornerMappings = useMemo(() => {
-    if (!supported || !save) return [];
-    return getGameCornerMappings(save.analysis.trainerId, pool);
-  }, [save, supported]);
-
   const runNote = !save
     ? 'Load your Radical Red 4.1 save to calculate outcomes for its Trainer ID.'
     : save.analysis.flags.scaledSpeciesRandomizer
       ? 'This save uses scaled species randomization. The bundled direct species pool does not apply.'
       : !save.analysis.flags.speciesRandomizer
         ? 'This save does not have the standard species randomizer enabled.'
-        : `Default pool ${poolKey} selected · ${pool.count.toLocaleString()} ordered slots · ${uniquePoolCount.toLocaleString()} unique species. Moveset and ability randomizers do not change egg species.`;
+        : !save.versionConfirmed
+          ? 'Confirm that this save is from Radical Red 4.1 before running calculations. The save structure does not identify the game version.'
+          : `Default pool ${poolKey} selected · ${pool.count.toLocaleString()} ordered slots · ${uniquePoolCount.toLocaleString()} unique species. Moveset and ability randomizers do not change egg species.`;
 
   return (
     <div className="rr-page">
@@ -274,8 +259,8 @@ export default function BreedingPage() {
           <h1>Know the egg before you breed.</h1>
           <p>
             Choose a Pokémon from the run pool. The lookup shows a compatible
-            parent for Ditto and the hatch result if you breed the selected
-            Pokémon with Ditto.
+            parent route and the hatch result for the selected Pokémon. Ditto
+            remains in the calculations without cluttering the result display.
           </p>
         </div>
         <div className="rr-pool-summary">
@@ -311,7 +296,7 @@ export default function BreedingPage() {
             value={search}
             onChange={(event) => {
               setSearch(event.currentTarget.value);
-              setVisibleCount(60);
+              setVisibleCount(30);
             }}
             placeholder="Search by Pokémon name or internal ID"
             autoComplete="off"
@@ -320,7 +305,10 @@ export default function BreedingPage() {
             <button
               type="button"
               className="rr-clear-search"
-              onClick={() => setSearch('')}
+              onClick={() => {
+                setSearch('');
+                setVisibleCount(30);
+              }}
               aria-label="Clear search"
             >
               Clear
@@ -350,7 +338,7 @@ export default function BreedingPage() {
               <button
                 className="rr-load-more"
                 type="button"
-                onClick={() => setVisibleCount((count) => count + 60)}
+                onClick={() => setVisibleCount((count) => count + 30)}
               >
                 Show more Pokémon
                 <ArrowDown size={15} />
@@ -374,6 +362,8 @@ export default function BreedingPage() {
             <span className="rr-formula-note">Egg mapping is applied twice</span>
           </div>
 
+          <PokemonInfoCard species={selectedSpecies} />
+
           <div className="rr-breeding-board">
             <SpeciesNode
               entry={selectedSpecies}
@@ -388,7 +378,7 @@ export default function BreedingPage() {
             />
 
             <div className="rr-target-connector" aria-hidden="true">
-              <span>Find a parent and check this Pokémon’s own egg</span>
+              <span>Parent route to the selected Pokémon</span>
               <ArrowDown size={18} />
             </div>
 
@@ -396,7 +386,7 @@ export default function BreedingPage() {
               <div className="rr-pair-column">
                 <SpeciesNode
                   entry={selectedParent?.entry ?? null}
-                  label="Compatible parent + Ditto"
+                  label="Required parent"
                   role="parent"
                   supported={supported}
                   locations={
@@ -436,8 +426,17 @@ export default function BreedingPage() {
                 )}
                 {selectedParent && (
                   <div className="rr-parent-instruction">
-                    Breed <strong>{selectedParent.entry.name}</strong> with
-                    Ditto to hatch the selected target.
+                    Breed <strong>{selectedParent.entry.name}</strong> to hatch
+                    the selected target. Route:{' '}
+                    <strong>
+                      Original/base{' '}
+                      {speciesById.get(selectedParent.baseSpeciesId)?.name ??
+                        selectedParent.entry.name}
+                      {' → First replacement '}
+                      {selectedParent.intermediateSpecies.name}
+                      {' → Final hatch '}
+                      {selectedSpecies.name}
+                    </strong>
                   </div>
                 )}
               </div>
@@ -449,7 +448,7 @@ export default function BreedingPage() {
               <div className="rr-pair-column">
                 <SpeciesNode
                   entry={forwardPrediction?.hatchSpecies ?? null}
-                  label={`${selectedSpecies.name} + Ditto`}
+                  label={`${selectedSpecies.name} hatch result`}
                   role="hatch"
                   supported={supported}
                   locations={
@@ -464,13 +463,17 @@ export default function BreedingPage() {
                     supported
                       ? canBreedWithDitto(selectedSpecies)
                         ? 'No hatch result was found for this species.'
-                        : 'This Pokémon cannot breed with Ditto.'
+                        : 'This Pokémon cannot produce an egg through the supported Day Care route.'
                       : 'Load a supported randomized save.'
                   }
                 />
                 {forwardPrediction && (
                   <p className="rr-hatch-caption">
-                    Hatch result from breeding {selectedSpecies.name} with Ditto.
+                    Original/base {forwardPrediction.baseSpecies.name}
+                    {' → First replacement '}
+                    {forwardPrediction.intermediateSpecies.name}
+                    {' → Final hatch '}
+                    {forwardPrediction.hatchSpecies.name}
                   </p>
                 )}
               </div>
@@ -485,60 +488,6 @@ export default function BreedingPage() {
           )}
         </section>
       )}
-
-      <section className="rr-game-corner" aria-labelledby="game-corner-title">
-        <div className="rr-section-heading">
-          <div>
-            <span className="rr-eyebrow">RUN-SPECIFIC STATIC REWARDS</span>
-            <h2 id="game-corner-title">Celadon Game Corner</h2>
-          </div>
-          <span className="rr-result-count">
-            {runDataCounts.gameCornerOffers} listed species
-          </span>
-        </div>
-        <p className="rr-section-copy">
-          Original exchange species mapped to the actual species in this save.
-          The source data lists the Game Corner exchange separately from the
-          Mansion shard vendor.
-        </p>
-        {!supported ? (
-          <div className="rr-empty-state">
-            Load a save with the standard species randomizer to calculate the
-            Game Corner results.
-          </div>
-        ) : (
-          <div className="rr-game-corner-grid">
-            {gameCornerMappings.map((mapping, index) => (
-              <div
-                className="rr-game-corner-row"
-                key={`${mapping.originalSpeciesId}-${index}`}
-              >
-                <div className="rr-game-corner-mon">
-                  {mapping.originalSpecies && (
-                    <SpeciesSprite
-                      speciesId={mapping.originalSpecies.id}
-                      name={mapping.originalSpecies.name}
-                      size="small"
-                    />
-                  )}
-                  <span>{mapping.originalSpecies?.name ?? 'Unknown source species'}</span>
-                </div>
-                <ArrowRight size={15} aria-hidden="true" />
-                <div className="rr-game-corner-mon">
-                  {mapping.actualSpecies && (
-                    <SpeciesSprite
-                      speciesId={mapping.actualSpecies.id}
-                      name={mapping.actualSpecies.name}
-                      size="small"
-                    />
-                  )}
-                  <strong>{mapping.actualSpecies?.name ?? 'Unknown result'}</strong>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
 
       <p className="rr-data-note">
         Encounter locations are mapped once from the pinned Radical Red
