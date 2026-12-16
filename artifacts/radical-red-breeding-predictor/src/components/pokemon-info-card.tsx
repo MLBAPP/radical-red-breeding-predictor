@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import SpeciesSprite from '@/components/species-sprite';
 import type { SpeciesRecord } from '@/lib/breeding-engine';
 import { useLoadedSave } from '@/contexts/save-context';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 
-export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void }) {
+export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange, children }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void; children?: ReactNode }) {
   const [localTab, setLocalTab] = useState<'info' | 'stats'>('info');
   const tab = activeTab ?? localTab;
   const changeTab = (next: 'info' | 'stats') => { setLocalTab(next); onTabChange?.(next); };
@@ -22,6 +22,7 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
         <div className="rr-pokemon-card-face rr-pokemon-card-front">
           <SpeciesSprite speciesId={species.id} name={species.name} size="large" />
           <h3>{species.name}</h3>
+          {mode === 'popup' && tab === 'info' && children}
           {mode === 'hover' && <><div className="rr-card-section-label">TYPE</div>
           <div className="rr-card-types">{(species.types ?? []).map((type) => <span key={type} className={`rr-type rr-type-${type.toLowerCase()}`}>{type}</span>)}</div>
           <div className="rr-card-section-label rr-card-ability-heading">ABILITIES</div>
