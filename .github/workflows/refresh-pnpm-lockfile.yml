@@ -27,7 +27,7 @@ jobs:
       - name: Activate the pnpm version used by Cloudflare
         run: |
           corepack enable
-          corepack prepare pnpm@9.10.0 --activate
+          corepack prepare pnpm@10.12.1 --activate
       - name: Regenerate lockfile from workspace configuration
         run: pnpm install --lockfile-only --no-frozen-lockfile
       - name: Commit updated lockfile if needed
