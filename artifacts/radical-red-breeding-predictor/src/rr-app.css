@@ -3524,3 +3524,48 @@ body { color:var(--rr-mock-text); }
 .rr-pokemon-card-back .rr-base-stats>.rr-stat-row .rr-stat-label { background:transparent!important; border:0!important; }
 .rr-pokemon-card-back .rr-base-stats>.rr-stat-row .rr-stat-track { background:#29364c!important; }
 .rr-pokemon-card-back .rr-base-stats>.rr-base-stat-total { background:transparent!important; border:0!important; border-top:1px solid #394963!important; border-radius:0!important; box-shadow:none!important; }
+
+
+/* PC storage uses the compact pixel sprites and a classic Gen 3-style box field. */
+.rr-pc-storage {
+  background-color:#c8d9e8!important;
+  background-image:
+    linear-gradient(45deg,rgba(255,255,255,.22) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.22) 75%),
+    linear-gradient(45deg,rgba(82,119,153,.10) 25%,transparent 25%,transparent 75%,rgba(82,119,153,.10) 75%)!important;
+  background-position:0 0,8px 8px!important;
+  background-size:16px 16px!important;
+  border:3px solid #718da9!important;
+  border-radius:8px!important;
+  box-shadow:inset 0 0 0 2px #e5eef6,inset 0 0 0 4px #9db4ca!important;
+}
+.rr-pc-toolbar { border-bottom-color:#7893ad!important; }
+.rr-pc-grid { padding:10px!important; }
+.rr-pc-grid .rr-pc-slot { min-height:76px!important; }
+.rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+  width:clamp(42px,5.5vw,58px)!important;
+  height:clamp(42px,5.5vw,58px)!important;
+  image-rendering:pixelated!important;
+  filter:drop-shadow(1px 2px 0 rgba(36,54,73,.16));
+}
+.rr-pokemon-sprite-artwork { image-rendering:auto!important; }
+
+/* Color only the stat meter fill, with a distinct low / medium / high scale. */
+.rr-pokemon-card-back .rr-stat-track { background:#29364c!important; }
+.rr-pokemon-card-back .rr-stat-fill.is-poor { background:#e34d55!important; }
+.rr-pokemon-card-back .rr-stat-fill.is-average { background:#e6c34e!important; }
+.rr-pokemon-card-back .rr-stat-fill.is-good { background:#45c47c!important; }
+
+/* Keep shard names visible while horizontally scrolling on touch screens. */
+.rr-shard-strip-items {
+  padding:4px 4px 8px!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+.rr-shard-strip-items::-webkit-scrollbar { display:none!important; width:0!important; height:0!important; }
+.rr-shard-result { flex:0 0 72px!important; min-height:82px; }
+.rr-shard-result>span { min-height:22px; display:block; padding:2px 1px 0; }
+@media(max-width:700px) {
+  .rr-pc-storage { background-size:14px 14px!important; }
+  .rr-pc-grid .rr-pc-slot { min-height:68px!important; }
+  .rr-shard-result { flex-basis:68px!important; min-height:80px; }
+}
