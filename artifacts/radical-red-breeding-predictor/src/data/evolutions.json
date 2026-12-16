@@ -3151,6 +3151,15 @@
       ]
     },
     {
+      "speciesId": 788,
+      "evolutions": [
+        {
+          "speciesId": 789,
+          "requirement": "with a Dusk Stone"
+        }
+      ]
+    },
+    {
       "speciesId": 790,
       "evolutions": [
         {
