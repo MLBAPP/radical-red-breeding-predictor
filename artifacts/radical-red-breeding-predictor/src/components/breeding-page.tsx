@@ -6,6 +6,8 @@ import {
   X,
   MapPin,
   Search,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import {
@@ -44,10 +46,11 @@ const selectedPool = getSelectedPool();
 const pool = selectedPool.pool;
 const poolKey = selectedPool.key;
 const poolSpeciesIds = new Set(pool.speciesIds);
-const catalogSpecies = [...poolSpeciesIds]
+const inGameSpecies = [...poolSpeciesIds]
   .map((id) => speciesById.get(id))
   .filter((entry): entry is SpeciesRecord => Boolean(entry))
   .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
+const allCatalogSpecies = [...speciesById.values()].sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
 const uniquePoolCount = poolSpeciesIds.size;
 
 function Availability({
@@ -148,8 +151,9 @@ function SpeciesNode({
 }
 
 export default function BreedingPage() {
-  const { save } = useLoadedSave();
+  const { save, catalogMode } = useLoadedSave();
   const [search, setSearch] = useState('');
+  const [boxPage, setBoxPage] = useState(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
@@ -171,15 +175,18 @@ export default function BreedingPage() {
 
   const filteredSpecies = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    if (!query) return catalogSpecies;
-    return catalogSpecies.filter(
+    const sourceSpecies = catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies;
+    if (!query) return sourceSpecies;
+    return sourceSpecies.filter(
       (entry) =>
         entry.name.toLocaleLowerCase().includes(query) ||
         String(entry.id) === query,
     );
-  }, [search]);
+  }, [search, catalogMode]);
 
-  const visibleSpecies = filteredSpecies;
+  const pageSize = 30;
+  const pageCount = Math.max(1, Math.ceil(filteredSpecies.length / pageSize));
+  const visibleSpecies = filteredSpecies.slice(boxPage * pageSize, (boxPage + 1) * pageSize);
 
   useEffect(() => {
     if (!popupOpen) return;
@@ -299,7 +306,7 @@ export default function BreedingPage() {
             <span className="rr-pc-computer-mark">PC</span>
             <div>
               <span className="rr-eyebrow">POKÉMON STORAGE</span>
-              <h2 id="species-picker-title">PC Box 1</h2>
+              <div className="rr-box-navigation"><button type="button" aria-label="Previous box" disabled={boxPage === 0} onClick={() => setBoxPage((page) => Math.max(0, page - 1))}><ChevronLeft size={17}/></button><h2 id="species-picker-title">Box {boxPage + 1}</h2><button type="button" aria-label="Next box" disabled={(boxPage + 1) * pageSize >= filteredSpecies.length} onClick={() => setBoxPage((page) => Math.min(pageCount - 1, page + 1))}><ChevronRight size={17}/></button></div>
             </div>
           </div>
           <div className="rr-pc-box-indicator">
@@ -307,13 +314,13 @@ export default function BreedingPage() {
             <strong>POKÉDEX ORDER</strong>
             <span>{visibleSpecies.length} Pokémon</span>
           </div>
-          <div className="rr-pc-search-row">
+          <div className="rr-pc-search-row rr-box-search">
             <label className="rr-search-field">
               <Search size={18} aria-hidden="true" />
               <span className="visually-hidden">Search Pokémon by name or internal ID</span>
               <input
                 value={search}
-                onChange={(event) => setSearch(event.currentTarget.value)}
+                onChange={(event) => { setSearch(event.currentTarget.value); setBoxPage(0); }}
                 placeholder="Search..."
                 autoComplete="off"
               />
@@ -333,7 +340,7 @@ export default function BreedingPage() {
         {filteredSpecies.length > 0 ? (
           <>
             <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon in the randomizer pool">
-              {visibleSpecies.map((entry, index) => (
+              {visibleSpecies.map((entry) => (
                 <button
                   key={entry.id}
                   type="button"
@@ -349,7 +356,7 @@ export default function BreedingPage() {
                 </button>
               ))}
             </div>
-
+            <div className="rr-pc-page-count">{boxPage + 1} / {pageCount} · {filteredSpecies.length} Pokémon</div>
           </>
         ) : (
           <div className="rr-empty-state">No Pokémon in this pool match “{search}”.</div>
