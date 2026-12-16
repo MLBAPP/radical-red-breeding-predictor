@@ -91,7 +91,7 @@ function HolderAvailability({
 }
 
 export default function HeldItemsPage() {
-  const { save } = useLoadedSave();
+  const { save, catalogMode } = useLoadedSave();
   const [search, setSearch] = useState('');
   const supported = isSupportedSave(save);
 
@@ -102,8 +102,9 @@ export default function HeldItemsPage() {
 
   const filteredRecords = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    if (!query) return poolHeldItemRecords;
-    return poolHeldItemRecords.filter((record) => {
+    const sourceRecords = catalogMode === 'in-game' ? poolHeldItemRecords : heldItemRecords;
+    if (!query) return sourceRecords;
+    return sourceRecords.filter((record) => {
       const name = speciesById.get(record.speciesId)?.name ?? record.speciesName;
       return (
         name.toLocaleLowerCase().includes(query) ||
@@ -112,7 +113,7 @@ export default function HeldItemsPage() {
         String(record.speciesId) === query
       );
     });
-  }, [search]);
+  }, [search, catalogMode]);
 
   const holders = useMemo(() => {
     const grouped = new Map<number, HolderGroup>();
@@ -132,7 +133,7 @@ export default function HeldItemsPage() {
   }, [filteredRecords]);
 
   const holderSpeciesCount = new Set(
-    poolHeldItemRecords.map((record) => record.speciesId),
+    (catalogMode === 'in-game' ? poolHeldItemRecords : heldItemRecords).map((record) => record.speciesId),
   ).size;
 
   return (
