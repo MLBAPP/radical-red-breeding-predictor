@@ -50,6 +50,7 @@ const categoryOptions = ['All categories', 'Item', 'TM', 'HM', 'Mega Stone', 'Z-
 export default function HeldItemsPage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All categories');
+  const [visibleLimit, setVisibleLimit] = useState(60);
   const filteredItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return allItems.filter((entry) => {
@@ -58,6 +59,8 @@ export default function HeldItemsPage() {
       return [entry.name, entry.category, entry.area, entry.location, ...entry.notes].some((value) => value.toLocaleLowerCase().includes(query));
     });
   }, [search, category]);
+
+  const visibleItems = filteredItems.slice(0, visibleLimit);
 
   const counts = {
     overworld: data.overworld.reduce((sum, area) => sum + area.items.length, 0),
@@ -101,20 +104,20 @@ export default function HeldItemsPage() {
         <label className="rr-search-field">
           <Search size={18} aria-hidden="true" />
           <span className="visually-hidden">Search item names, locations, and requirements</span>
-          <input value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder="Search an item, Mega Stone, HM requirement, location..." autoComplete="off" />
+          <input value={search} onChange={(event) => { setSearch(event.currentTarget.value); setVisibleLimit(60); }} placeholder="Search an item, Mega Stone, HM requirement, location..." autoComplete="off" />
         </label>
 
         <div className="rr-item-filter-row">
           <label htmlFor="rr-item-category">Category</label>
-          <select id="rr-item-category" value={category} onChange={(event) => setCategory(event.currentTarget.value)}>
+          <select id="rr-item-category" value={category} onChange={(event) => { setCategory(event.currentTarget.value); setVisibleLimit(60); }}>
             {categoryOptions.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
-          {(search || category !== 'All categories') && <button type="button" onClick={() => { setSearch(''); setCategory('All categories'); }}>Clear filters</button>}
+          {(search || category !== 'All categories') && <button type="button" onClick={() => { setSearch(''); setCategory('All categories'); setVisibleLimit(60); }}>Clear filters</button>}
         </div>
 
         {filteredItems.length ? (
           <div className="rr-item-catalogue-grid">
-            {filteredItems.map((entry) => (
+            {visibleItems.map((entry) => (
               <article className="rr-item-catalogue-card" key={entry.id}>
                 <div className="rr-item-catalogue-card-heading">
                   <span className={'rr-item-category rr-item-category-' + entry.category.toLowerCase().replace(/[^a-z]+/g, '-')}>{entry.category}</span>
@@ -130,6 +133,7 @@ export default function HeldItemsPage() {
         ) : (
           <div className="rr-empty-state">No items match “{search}”. Try another item name, location, or requirement.</div>
         )}
+        {filteredItems.length > visibleLimit && <div className="rr-item-load-more"><span>Showing {visibleItems.length.toLocaleString()} of {filteredItems.length.toLocaleString()} results</span><button type="button" onClick={() => setVisibleLimit((limit) => limit + 60)}>Show 60 more</button></div>}
       </section>
 
       <div className="rr-data-note rr-item-source-note">
