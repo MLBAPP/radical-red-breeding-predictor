@@ -3651,3 +3651,26 @@ body { color:var(--rr-mock-text); }
     font-size: 10px;
   }
 }
+
+
+/* The outer PC frame stays neutral; the box itself carries the real FRLG wallpaper. */
+.rr-pc-storage {
+  background: #e8e5d8 !important;
+  background-image: none !important;
+  border: 2px solid #71859a !important;
+  border-radius: 5px !important;
+  box-shadow: inset 0 0 0 2px #f7f1e4 !important;
+}
+.rr-pc-toolbar {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #b8c1c8;
+}
+.rr-pc-toolbar-title .rr-eyebrow {
+  color: #53657a;
+}
+.rr-pc-computer-mark {
+  color: #334e6c;
+  background: #dce6ed;
+  border-color: #8da1b3;
+  border-radius: 4px;
+}
