@@ -1,4 +1,4 @@
-import speciesData from '@/data/species.json';
+import abilityData from '@/data/ability-randomization.json';
 import {
   POOL_NORMAL,
   POOL_RESTRICTED,
@@ -10,10 +10,16 @@ import type { LoadedSave } from '@/contexts/save-context';
 
 const VERIFIED_TRAINER_ID = 3680165854;
 
+type AbilityData = {
+  abilityNames: Record<string, string>;
+};
+
+const abilityNames = (abilityData as AbilityData).abilityNames;
+
 export type AbilitySlotResult = {
   slot: 'Primary' | 'Secondary' | 'Hidden';
-  originalId: number | null;
-  originalName: string | null;
+  originalId: number;
+  originalName: string;
   randomizedId: number | null;
   randomizedName: string | null;
 };
@@ -25,21 +31,6 @@ export type AbilityPrediction = {
   selectedPool: 'restricted' | 'normal' | null;
   verificationNote: string | null;
 };
-
-const abilities = (
-  speciesData as SpeciesRecord[]
-).reduce<Map<number, string>>((index, species) => {
-  for (const [slotIndex, abilityId] of (
-    species.regularAbilityIds ?? []
-  ).entries()) {
-    const name = species.regularAbilities?.[slotIndex];
-    if (name) index.set(abilityId, name);
-  }
-  if (species.hiddenAbilityId && species.hiddenAbility) {
-    index.set(species.hiddenAbilityId, species.hiddenAbility);
-  }
-  return index;
-}, new Map());
 
 export function getAbilityPrediction(
   species: SpeciesRecord,
@@ -56,33 +47,37 @@ export function getAbilityPrediction(
       save?.trainerId === VERIFIED_TRAINER_ID &&
       loadedSave?.versionConfirmed === true,
   );
-  const originalIds: Array<number | null> = [
-    species.regularAbilityIds?.[0] ?? null,
-    species.regularAbilityIds?.[1] ?? null,
-    species.hiddenAbilityId ?? null,
+
+  const availableSlots: Array<{
+    slot: AbilitySlotResult['slot'];
+    originalId: number | null | undefined;
+  }> = [
+    { slot: 'Primary', originalId: species.regularAbilityIds?.[0] },
+    { slot: 'Secondary', originalId: species.regularAbilityIds?.[1] },
+    { slot: 'Hidden', originalId: species.hiddenAbilityId },
   ];
-  const slotNames: AbilitySlotResult['slot'][] = [
-    'Primary',
-    'Secondary',
-    'Hidden',
-  ];
-  const slots = originalIds.map((originalId, index) => {
-    const originalName = originalId !== null
-      ? abilities.get(originalId) ?? null
+
+  const slots: AbilitySlotResult[] = availableSlots.flatMap(({ slot, originalId }) => {
+    // A missing slot is not an ability and should not be shown as N/A.
+    if (originalId == null) return [];
+    const originalName = abilityNames[String(originalId)];
+    // Avoid presenting a broken ID/name lookup as a real ability.
+    if (!originalName) return [];
+
+    const randomizedId = verifiedForSave && save
+      ? randomizeAbility(originalId, species.id, save.trainerId, pool)
       : null;
-    const randomizedId =
-      verifiedForSave && save && originalId !== null
-        ? randomizeAbility(originalId, species.id, save.trainerId, pool)
-        : null;
-    return {
-      slot: slotNames[index],
+    const randomizedName = randomizedId == null
+      ? null
+      : abilityNames[String(randomizedId)] ?? null;
+
+    return [{
+      slot,
       originalId,
       originalName,
       randomizedId,
-      randomizedName: randomizedId
-        ? abilities.get(randomizedId) ?? null
-        : null,
-    };
+      randomizedName,
+    }];
   });
 
   return {
@@ -92,8 +87,8 @@ export function getAbilityPrediction(
     selectedPool,
     verificationNote: enabled
       ? verifiedForSave
-        ? 'Matches all 2,917 reference mappings for this Trainer ID and the Restricted pool. Other Trainer IDs and Normal-pool results are not verified.'
-        : 'Randomized abilities are not verified for this Trainer ID and pool. Original slot abilities are shown only as reference.'
+        ? 'Matches the verified Restricted-pool reference mappings for this save.'
+        : 'Randomized ability mapping is not verified for this Trainer ID and pool.'
       : null,
   };
 }
