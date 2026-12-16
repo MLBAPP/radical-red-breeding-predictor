@@ -5,7 +5,7 @@ import OfflineSpriteCacheButton from '@/components/offline-sprite-cache-button';
 
 const tabs = [
   { href: '/', label: 'Breeding', Icon: Egg },
-  { href: '/held-items', label: 'Held Items', Icon: ShoppingBag },
+  { href: '/held-items', label: 'Items', Icon: ShoppingBag },
   { href: '/mansion-shards', label: 'Mansion Shards', Icon: Gem },
 ];
 
