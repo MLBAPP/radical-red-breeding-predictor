@@ -2,6 +2,7 @@ import encounterData from '@/data/encounter-locations.json';
 import heldItemData from '@/data/held-items.json';
 import shardData from '@/data/mansion-shards.json';
 import speciesData from '@/data/species.json';
+import evolutionData from '@/data/evolutions.json';
 import {
   mapSpeciesFromRandomizerPool,
   type SpeciesPool,
@@ -52,6 +53,25 @@ export type ObservedPikachuFormOutcome = {
 
 export const species = speciesData as SpeciesRecord[];
 export const speciesById = new Map(species.map((entry) => [entry.id, entry]));
+
+export type EvolutionOption = { speciesId: number; requirement: string };
+const evolutionEntries = (evolutionData as { entries: { speciesId: number; evolutions: EvolutionOption[] }[] }).entries;
+const evolutionsBySpecies = new Map(evolutionEntries.map((entry) => [entry.speciesId, entry.evolutions]));
+const previousEvolutionBySpecies = new Map<number, { speciesId: number; requirement: string }[]>();
+for (const entry of evolutionEntries) {
+  for (const evolution of entry.evolutions) {
+    const previous = previousEvolutionBySpecies.get(evolution.speciesId) ?? [];
+    previous.push({ speciesId: entry.speciesId, requirement: evolution.requirement });
+    previousEvolutionBySpecies.set(evolution.speciesId, previous);
+  }
+}
+export function getEvolutionsForSpecies(speciesId: number): EvolutionOption[] {
+  return evolutionsBySpecies.get(speciesId) ?? [];
+}
+export function getPreviousEvolutionsForSpecies(speciesId: number) {
+  return previousEvolutionBySpecies.get(speciesId) ?? [];
+}
+
 export const encounterSourceRecords = (
   encounterData as { records: EncounterSourceRecord[] }
 ).records;
