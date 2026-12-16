@@ -1,5 +1,5 @@
 import { useLocation, Link } from 'wouter';
-import { AlertCircle, Check, Egg, FileUp, Gem, LoaderCircle, ShoppingBag } from 'lucide-react';
+import { AlertCircle, Check, Egg, FileUp, Gem, LoaderCircle, ShoppingBag, Settings } from 'lucide-react';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import OfflineSpriteCacheButton from '@/components/offline-sprite-cache-button';
 
@@ -62,6 +62,7 @@ export default function SiteHeader() {
               <span>{tab.label}</span>
             </Link>
           ))}
+          {save && <Link href="/settings" className={`rr-nav-link${location === '/settings' ? ' is-active' : ''}`} aria-current={location === '/settings' ? 'page' : undefined}><Settings size={19} /><span>Settings</span></Link>}
         </nav>
 
         <div className="rr-save-control">
