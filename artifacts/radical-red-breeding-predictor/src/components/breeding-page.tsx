@@ -319,28 +319,23 @@ export default function BreedingPage() {
       {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
       <section className="rr-species-picker rr-pc-storage" aria-label="Pokémon storage box">
-        <div className="rr-pc-toolbar">
-          <div className="rr-pc-toolbar-title">
-            <span className="rr-pc-computer-mark">PC</span>
-            <div>
-              <span className="rr-eyebrow">POKÉMON STORAGE</span>
-              <div className="rr-box-navigation"><button type="button" aria-label="Previous box" onClick={() => setBoxPage((page) => (page - 1 + pageCount) % pageCount)}><ChevronLeft size={17}/></button><input id="species-picker-title" className="rr-box-search-input" aria-label="Search Pokémon or select a box" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setBoxPage(0); }} placeholder={"Box " + (boxPage + 1)} autoComplete="off" /><button type="button" aria-label="Next box" onClick={() => setBoxPage((page) => (page + 1) % pageCount)}><ChevronRight size={17}/></button></div>
+        <div className="rr-pc-box-shell" style={{ "--rr-box-wallpaper": `url("${BOX_WALLPAPERS[boxPage % BOX_WALLPAPERS.length]}")` } as React.CSSProperties}>
+          <div className="rr-pc-toolbar rr-pc-wallpaper-controls">
+            <div className="rr-pc-toolbar-title">
+              <div className="rr-box-navigation">
+                <button type="button" aria-label="Previous box" onClick={() => setBoxPage((page) => (page - 1 + pageCount) % pageCount)}><ChevronLeft size={17}/></button>
+                <input id="species-picker-title" className="rr-box-search-input" aria-label="Search Pokémon or select a box" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setBoxPage(0); }} placeholder={"Box " + (boxPage + 1)} autoComplete="off" />
+                <button type="button" aria-label="Next box" onClick={() => setBoxPage((page) => (page + 1) % pageCount)}><ChevronRight size={17}/></button>
+              </div>
             </div>
           </div>
-          <div className="rr-pc-box-indicator">
-            <span className="rr-pc-led" />
-            <strong>POKÉDEX ORDER</strong>
-            <span>{visibleSpecies.length} Pokémon</span>
-          </div>
-        </div>
-        {filteredSpecies.length > 0 ? (
-          <>
-            <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon in the randomizer pool" style={{ "--rr-box-wallpaper": `url("${BOX_WALLPAPERS[boxPage % BOX_WALLPAPERS.length]}")`, "--rr-box-top-padding": boxPage === 0 ? "16%" : "14%" } as React.CSSProperties}>
+          {filteredSpecies.length > 0 ? (
+            <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon in the randomizer pool">
               {visibleSpecies.map((entry) => (
                 <button
                   key={entry.id}
                   type="button"
-                  className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`} style={{ minWidth: 0, minHeight: 0, height: "100%", padding: 0, margin: 0, overflow: "hidden" }}
+                  className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
                   onMouseEnter={() => setHoveredId(entry.id)}
                   onFocus={() => setHoveredId(entry.id)}
                   onClick={() => { setSelectedId(entry.id); setSearch(''); setPopupTab('info'); setPopupOpen(true); }}
@@ -352,11 +347,10 @@ export default function BreedingPage() {
                 </button>
               ))}
             </div>
-            <div className="rr-pc-page-count">{boxPage + 1} / {pageCount} · {filteredSpecies.length} Pokémon</div>
-          </>
-        ) : (
-          <div className="rr-empty-state">No Pokémon in this pool match “{search}”.</div>
-        )}
+          ) : (
+            <div className="rr-empty-state">No Pokémon in this pool match “{search}”.</div>
+          )}
+        </div>
       </section>
 
         </div>
