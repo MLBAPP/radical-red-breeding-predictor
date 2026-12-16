@@ -151,6 +151,7 @@ export default function BreedingPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   const supported = isSupportedSave(save);
 
@@ -161,6 +162,8 @@ export default function BreedingPage() {
 
   const selectedSpecies =
     selectedId === null ? null : speciesById.get(selectedId) ?? null;
+  const hoveredSpecies =
+    hoveredId === null ? null : speciesById.get(hoveredId) ?? null;
 
   const filteredSpecies = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -278,7 +281,7 @@ export default function BreedingPage() {
 
   return (
     <div className="rr-page">
-      <div className="rr-pc-workspace"><div className="rr-pc-main">
+      <div className="rr-pc-workspace" onMouseLeave={() => setHoveredId(null)}><div className="rr-pc-main">
       {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
       <section className="rr-species-picker rr-pc-storage" aria-labelledby="species-picker-title">
@@ -331,8 +334,8 @@ export default function BreedingPage() {
                   key={entry.id}
                   type="button"
                   className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
-                  onMouseEnter={() => setSelectedId(entry.id)}
-                  onFocus={() => setSelectedId(entry.id)}
+                  onMouseEnter={() => setHoveredId(entry.id)}
+                  onFocus={() => setHoveredId(entry.id)}
                   onClick={() => { setSelectedId(entry.id); setPopupOpen(true); }}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
@@ -350,20 +353,15 @@ export default function BreedingPage() {
       </section>
 
         </div>
-        <aside className="rr-pc-detail" aria-label="Selected Pokémon details">
-          {selectedSpecies ? (
-            <>
-              <header className="rr-pc-detail-heading">
-                <div><h2>{selectedSpecies.name}</h2><span>#{selectedSpecies.dexNumber}</span></div>
-                <span className={supported ? (getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
-              </header>
-              <PokemonInfoCard species={selectedSpecies} />
-
-            </>
-          ) : (
-            <div className="rr-detail-empty"><span className="rr-pc-computer-mark">PC</span><h2>Select a Pokémon</h2><p>Choose a species from storage to view types, randomized abilities, base stats, evolution family, and run availability.</p></div>
-          )}
-        </aside>
+        {hoveredSpecies && (
+          <aside className="rr-pc-detail rr-hover-panel" aria-label={hoveredSpecies.name + " quick information"}>
+            <header className="rr-pc-detail-heading">
+              <div><h2>{hoveredSpecies.name}</h2><span>#{hoveredSpecies.dexNumber}</span></div>
+              <span className={supported ? (getLocationsForSpecies(locationsBySpecies, hoveredSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, hoveredSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
+            </header>
+            <PokemonInfoCard species={hoveredSpecies} mode="hover" />
+          </aside>
+        )}
       </div>
 
 
@@ -372,7 +370,7 @@ export default function BreedingPage() {
           <section className="rr-info-modal rr-breeding-popup" role="dialog" aria-modal="true" aria-labelledby="rr-popup-title">
             <button type="button" className="rr-info-modal-close" onClick={() => setPopupOpen(false)} aria-label="Close Pokémon popup"><X size={20} /></button>
             <header className="rr-popup-heading"><div><span className="rr-eyebrow">POKÉMON DETAILS</span><h2 id="rr-popup-title">{selectedSpecies.name}</h2></div><span>#{selectedSpecies.dexNumber}</span></header>
-            <PokemonInfoCard species={selectedSpecies} />
+            <PokemonInfoCard species={selectedSpecies} mode="popup" />
             
                     <section className="rr-breeding-section" aria-labelledby="breeding-title">
                       <div className="rr-section-heading">
