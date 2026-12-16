@@ -7,6 +7,8 @@ on:
     paths:
       - "pnpm-workspace.yaml"
       - "pnpm-lock.yaml"
+      - "package.json"
+      - "artifacts/radical-red-breeding-predictor/package.json"
       - ".github/workflows/refresh-pnpm-lockfile.yml"
 
 permissions:
@@ -30,6 +32,10 @@ jobs:
           corepack prepare pnpm@10.12.1 --activate
       - name: Regenerate lockfile from workspace configuration
         run: pnpm install --lockfile-only --no-frozen-lockfile
+      - name: Verify frozen install with pinned pnpm
+        run: |
+          echo "Using pnpm $(pnpm --version)"
+          pnpm install --frozen-lockfile --ignore-scripts
       - name: Commit updated lockfile if needed
         run: |
           git config user.name "github-actions[bot]"
