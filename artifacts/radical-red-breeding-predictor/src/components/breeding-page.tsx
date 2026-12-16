@@ -329,7 +329,7 @@ export default function BreedingPage() {
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
                 >
-                  <SpeciesSprite speciesId={entry.id} name={entry.name} size="large" />
+                  <SpeciesSprite speciesId={entry.id} name={entry.name} size="large" variant="box" />
                 </button>
               ))}
             </div>
