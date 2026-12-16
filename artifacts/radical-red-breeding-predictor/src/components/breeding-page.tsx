@@ -151,7 +151,6 @@ export default function BreedingPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   const [boxPage, setBoxPage] = useState(0);
-  const [infoOpen, setInfoOpen] = useState(false);
 
   const supported = isSupportedSave(save);
 
@@ -232,15 +231,6 @@ export default function BreedingPage() {
     setSelectedParentId(null);
   }, [selectedId, save?.analysis.trainerId]);
 
-  useEffect(() => {
-    if (!infoOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setInfoOpen(false);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [infoOpen]);
-
   const selectedParent =
     parentChoices.find((choice) => choice.entry.id === selectedParentId) ??
     parentChoices[0] ??
@@ -268,6 +258,7 @@ export default function BreedingPage() {
 
   return (
     <div className="rr-page">
+      <div className="rr-pc-workspace"><div className="rr-pc-main">
       <section className="rr-breeding-hero">
         <div className="rr-breeding-hero-copy">
           <span className="rr-eyebrow">RADICAL RED 4.1 · DAY CARE</span>
@@ -341,7 +332,7 @@ export default function BreedingPage() {
                   key={entry.id}
                   type="button"
                   className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
-                  onClick={() => { setSelectedId(entry.id); setInfoOpen(true); }}
+                  onClick={() => setSelectedId(entry.id)}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
@@ -369,16 +360,37 @@ export default function BreedingPage() {
         )}
       </section>
 
-      {infoOpen && selectedSpecies && (
-        <div className="rr-info-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setInfoOpen(false); }}>
-          <section className="rr-info-modal" role="dialog" aria-modal="true" aria-labelledby="rr-info-modal-title">
-            <button type="button" className="rr-info-modal-close" onClick={() => setInfoOpen(false)} aria-label="Close Pokémon details">×</button>
-            <div className="rr-eyebrow">POKÉMON DETAILS</div>
-            <h2 id="rr-info-modal-title">{selectedSpecies.name}</h2>
-            <PokemonInfoCard species={selectedSpecies} />
-          </section>
         </div>
-      )}
+        <aside className="rr-pc-detail" aria-label="Selected Pokémon details">
+          {selectedSpecies ? (
+            <>
+              <header className="rr-pc-detail-heading">
+                <div><h2>{selectedSpecies.name}</h2><span>#{selectedSpecies.dexNumber}</span></div>
+                <span className={supported ? (getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
+              </header>
+              <PokemonInfoCard species={selectedSpecies} />
+              <section className="rr-detail-evolution">
+                <h3>Evolution Line</h3>
+                <div className="rr-evolution-line">
+                  {species.filter((entry) => entry.ancestorId === selectedSpecies.ancestorId || entry.id === selectedSpecies.ancestorId).sort((a, b) => a.dexNumber - b.dexNumber).map((entry) => (
+                    <div className={entry.id === selectedSpecies.id ? 'rr-evolution-member is-current' : 'rr-evolution-member'} key={entry.id}>
+                      <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
+                      <strong>{entry.name}</strong>
+                    </div>
+                  ))}
+                </div>
+                <p className="rr-detail-muted">Evolution levels and special requirements are not included in the current source data.</p>
+              </section>
+              <section className="rr-detail-locations">
+                <h3>Locations</h3>
+                <Availability supported={supported} locations={getLocationsForSpecies(locationsBySpecies, selectedSpecies.id)} />
+              </section>
+            </>
+          ) : (
+            <div className="rr-detail-empty"><span className="rr-pc-computer-mark">PC</span><h2>Select a Pokémon</h2><p>Choose a species from storage to view types, randomized abilities, base stats, evolution family, and run availability.</p></div>
+          )}
+        </aside>
+      </div>
 
       {selectedSpecies && (
         <section className="rr-breeding-section" aria-labelledby="breeding-title">
@@ -390,9 +402,7 @@ export default function BreedingPage() {
             <span className="rr-formula-note">Egg mapping is applied twice</span>
           </div>
 
-          <button type="button" className="rr-open-info" onClick={() => setInfoOpen(true)}>View {selectedSpecies.name} details</button>
-
-          <div className="rr-breeding-board">
+              <div className="rr-breeding-board">
             <div className="rr-pair-grid">
               <div className="rr-pair-column">
                 <SpeciesNode
