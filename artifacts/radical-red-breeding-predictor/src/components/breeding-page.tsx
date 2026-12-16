@@ -190,10 +190,16 @@ export default function BreedingPage() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [popupOpen]);
 
-  const previousEvolutionLinks = selectedSpecies ? getPreviousEvolutionsForSpecies(selectedSpecies.id) : [];
-  const previousEvolution = previousEvolutionLinks.length
-    ? speciesById.get(previousEvolutionLinks[0].speciesId) ?? null
-    : null;
+  const previousEvolutions = selectedSpecies
+    ? getPreviousEvolutionsForSpecies(selectedSpecies.id)
+        .flatMap((option) => {
+          const source = speciesById.get(option.speciesId);
+          return source ? [{ ...source, evolutionRequirement: option.requirement }] : [];
+        })
+        .filter((entry, index, entries) =>
+          entries.findIndex((candidate) => candidate.id === entry.id) === index,
+        )
+    : [];
   const nextEvolutions = selectedSpecies
     ? getEvolutionsForSpecies(selectedSpecies.id).flatMap((option) => {
         const target = speciesById.get(option.speciesId);
@@ -373,13 +379,20 @@ export default function BreedingPage() {
             <section className="rr-detail-evolution">
               <h3>Evolution path</h3>
               <div className="rr-evolution-flow">
-                {previousEvolution && (
-                  <button type="button" className="rr-evolution-previous" onClick={() => setSelectedId(previousEvolution.id)}>
+                {previousEvolutions.map((entry) => (
+                  <button
+                    type="button"
+                    className="rr-evolution-previous"
+                    key={entry.id}
+                    onClick={() => setSelectedId(entry.id)}
+                    title={entry.evolutionRequirement}
+                  >
                     <span className="rr-evolution-direction">← Previous stage</span>
-                    <SpeciesSprite speciesId={previousEvolution.id} name={previousEvolution.name} size="medium" />
-                    <strong>{previousEvolution.name}</strong>
+                    <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
+                    <strong>{entry.name}</strong>
+                    <span className="rr-evolution-direction">{entry.evolutionRequirement}</span>
                   </button>
-                )}
+                ))}
                 <div className="rr-evolution-current" aria-current="true">
                   <SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="medium" />
                   <strong>{selectedSpecies.name}</strong>
