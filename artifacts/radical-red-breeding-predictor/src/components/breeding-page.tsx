@@ -318,6 +318,7 @@ export default function BreedingPage() {
       <div className="rr-pc-workspace" onMouseLeave={() => setHoveredId(null)}><div className="rr-pc-main">
       {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
+      {catalogMode === "in-game" && <div className="rr-pool-count-row"><strong>{inGameSpecies.length.toLocaleString()} / {allCatalogSpecies.length.toLocaleString()}</strong><span>Pokémon in the in-game randomizer pool</span></div>}
       <section className="rr-species-picker rr-pc-storage" aria-label="Pokémon storage box">
         <div className="rr-pc-box-shell" style={{ "--rr-box-wallpaper": `url("${BOX_WALLPAPERS[boxPage % BOX_WALLPAPERS.length]}")` } as React.CSSProperties}>
           <div className="rr-pc-toolbar rr-pc-wallpaper-controls">
@@ -338,7 +339,7 @@ export default function BreedingPage() {
                   className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
                   onMouseEnter={() => setHoveredId(entry.id)}
                   onFocus={() => setHoveredId(entry.id)}
-                  onClick={() => { setSelectedId(entry.id); setSearch(''); setPopupTab('info'); setPopupOpen(true); }}
+                  onClick={() => { setSelectedId(entry.id); setPopupTab('info'); setPopupOpen(true); }}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
