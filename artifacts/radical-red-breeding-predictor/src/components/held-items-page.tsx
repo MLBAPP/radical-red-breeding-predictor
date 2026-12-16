@@ -81,7 +81,7 @@ export default function HeldItemsPage() {
           <p>Search items, key items, TMs, HMs, Mega Stones, Z-Crystals, and Pokémon held-item data. Search also checks locations and requirements.</p>
         </div>
         <div className="rr-pool-summary rr-item-catalogue-summary">
-          <span>Location records</span>
+          <span>Source guide entries · 65 areas</span>
           <strong>{(counts.overworld + counts.tms + counts.hms + counts.mega + counts.z).toLocaleString()}</strong>
           <small>{counts.overworld} overworld · {counts.tms} TMs · {counts.hms} HMs</small>
           <small>{counts.mega} Mega Stones · {counts.z} Z-Crystals</small>
