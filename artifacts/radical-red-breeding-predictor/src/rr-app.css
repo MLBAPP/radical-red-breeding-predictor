@@ -2537,3 +2537,104 @@ body {
     padding: 18px 10px 12px;
   }
 }
+
+
+/* Dark PC workstation layout matching the approved reference */
+:root {
+  --rr-paper:#081326; --rr-surface:#111d32; --rr-line:#2a3a55;
+  --rr-muted:#a5b3c8; --rr-ink:#eef4ff;
+}
+html,body,#root { background:#081326 !important; color:#eef4ff; }
+.rr-page { width:min(100%,1600px); margin:0 auto; padding:18px 14px 42px; color:#eef4ff; }
+.rr-breeding-hero,.rr-page > .rr-run-notice { display:none !important; }
+.rr-pc-workspace { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(330px,.82fr); align-items:start; gap:18px; }
+.rr-pc-main { min-width:0; }
+.rr-pc-storage,.rr-pc-detail,.rr-breeding-section,.rr-shard-group,.rr-game-corner {
+  color:#eef4ff; background:#101c30; border:1px solid #2b3b57; border-radius:16px;
+  box-shadow:0 12px 32px rgb(0 0 0 / 22%);
+}
+.rr-pc-storage { padding:16px; }
+.rr-pc-toolbar-title h2,.rr-pc-detail h2,.rr-pc-detail h3,.rr-breeding-section h2,.rr-shard-group h2 { color:#f4f7ff; }
+.rr-pc-computer-mark { color:#dce8ff; background:#1a2a44; border-color:#3b4f70; }
+.rr-pc-box-indicator,.rr-pc-pagination .rr-load-more { color:#e3edff; background:#17253c; border-color:#344762; }
+.rr-pc-box-indicator > span:last-child,.rr-pc-total-count,.rr-pc-pagination > span { color:#a6b7d0; }
+.rr-pc-grid { background:#0b1628; border-color:#263751; grid-template-rows:repeat(5,minmax(90px,auto)); gap:7px; }
+.rr-pc-grid .rr-pc-slot { background:#14223a; border-color:#2a3d5c; }
+.rr-pc-grid .rr-pc-slot:hover { background:#1b2c49; border-color:#8b66ff; }
+.rr-pc-grid .rr-pc-slot.is-selected { background:#24264c; border:2px solid #8b5cf6; box-shadow:0 0 0 2px rgb(139 92 246 / 18%); }
+.rr-pc-grid .rr-pc-slot .rr-species-tile-name { color:#f1f5ff; }
+.rr-pc-slot-number { color:#8798b3; }
+.rr-pc-empty-slot { background:#101c30 !important; border-color:#2b3b57 !important; }
+.rr-pc-detail { min-width:0; padding:18px; }
+.rr-pc-detail-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.rr-pc-detail-heading h2 { margin:0; font-size:25px; }
+.rr-pc-detail-heading span { color:#aebbd0; font-size:12px; }
+.rr-detail-status { padding:6px 9px; border:1px solid #3c4c65; border-radius:8px; font-size:9px !important; font-weight:800; letter-spacing:.08em; }
+.rr-detail-status.is-obtainable { color:#91e4b3; background:#15382f; border-color:#28634d; }
+.rr-detail-status.is-unavailable { color:#ffb0b0; background:#3b202c; border-color:#713a4b; }
+.rr-pokemon-card { width:100%; max-width:none; height:auto; margin:0; perspective:none; }
+.rr-pokemon-card-inner { display:grid; grid-template-columns:minmax(145px,.78fr) minmax(190px,1.22fr); gap:14px; height:auto; border:0; background:transparent; box-shadow:none; transform:none !important; cursor:default; }
+.rr-pokemon-card-face { position:relative; inset:auto; min-height:0; padding:14px; border:1px solid #2a3c59; border-radius:13px; color:#eef4ff; background:#15233a; backface-visibility:visible; transform:none !important; }
+.rr-pokemon-card-front { display:flex; flex-direction:column; align-items:center; }
+.rr-pokemon-card-front > .rr-pokemon-sprite-large { width:116px; height:116px; }
+.rr-pokemon-card-face h3 { color:#f5f7ff; }
+.rr-card-section-label { color:#9babc4; }
+.rr-card-types { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+.rr-card-abilities { width:100%; }
+.rr-card-ability-row { display:block; padding:7px 0; border:0; border-top:1px solid #30415d; border-radius:0; color:#eef4ff; background:transparent; }
+.rr-card-ability-row dt { color:#a9b8cf; }
+.rr-card-ability-row dd { margin:3px 0 0; color:#fff; font-weight:700; }
+.rr-card-randomized-ability { color:#b9c8dd; }
+.rr-card-flip-label { display:none; }
+.rr-pokemon-card-back { display:block; transform:none !important; }
+.rr-base-stats { display:grid; gap:8px; width:100%; }
+.rr-base-stats > div { display:grid; grid-template-columns:1fr 30px; gap:8px; align-items:center; }
+.rr-base-stats dt { color:#c6d2e5; }
+.rr-base-stats dd { color:#fff; font-weight:800; text-align:right; }
+.rr-base-stats > div:not(.rr-base-stat-total) { position:relative; }
+.rr-base-stats > div:not(.rr-base-stat-total)::after { content:""; grid-column:1 / -1; grid-row:2; height:7px; border-radius:9px; background:linear-gradient(90deg,#f59e0b,#facc15); opacity:.9; }
+.rr-base-stat-total { padding-top:8px; border-top:1px solid #354762; }
+.rr-detail-evolution,.rr-detail-locations { margin-top:14px; padding:13px; border:1px solid #2a3b57; border-radius:12px; background:#142239; }
+.rr-detail-evolution h3,.rr-detail-locations h3 { margin:0 0 10px; font-size:15px; }
+.rr-evolution-line { display:flex; align-items:center; justify-content:space-around; gap:8px; }
+.rr-evolution-member { display:flex; min-width:0; flex:1; flex-direction:column; align-items:center; padding:6px 3px; border:1px solid transparent; border-radius:10px; text-align:center; }
+.rr-evolution-member.is-current { border-color:#8b5cf6; background:#27264a; }
+.rr-evolution-member .rr-pokemon-sprite-medium { width:66px; height:66px; }
+.rr-evolution-member strong { color:#f2f5ff; font-size:11px; }
+.rr-detail-muted { margin:8px 0 0; color:#9eacc2; font-size:10px; }
+.rr-detail-locations .rr-availability,.rr-detail-locations .rr-location-list { color:#d7e2f3; }
+.rr-detail-locations .rr-all-locations summary { color:#c8d7ee; }
+.rr-detail-empty { display:grid; min-height:380px; place-content:center; justify-items:center; text-align:center; }
+.rr-detail-empty p { max-width:320px; color:#a9b8cf; line-height:1.6; }
+.rr-breeding-section { margin-top:18px; padding:18px; }
+.rr-breeding-section .rr-breeding-board,.rr-breeding-section .rr-pair-column { color:#eaf1ff; background:#142239; border-color:#2c3d59; }
+.rr-breeding-section .rr-breed-node h3,.rr-breeding-section .rr-parent-instruction { color:#eaf1ff; }
+.rr-breeding-section .rr-parent-select,.rr-breeding-section .rr-hatch-caption { color:#bdcbe0; }
+.rr-breeding-section select,.rr-search-field { color:#eef4ff; background:#0d192c; border-color:#344762; }
+.rr-search-field input { color:#eef4ff; }
+.rr-search-field input::placeholder { color:#8394ae; }
+.rr-data-note { color:#899bb5; }
+.rr-pokemon-card-inner { pointer-events:none; }
+.rr-info-modal-backdrop { display:none !important; }
+@media (max-width:900px) {
+  .rr-pc-workspace { grid-template-columns:minmax(0,1fr); }
+  .rr-pc-detail { order:2; }
+  .rr-pc-main { order:1; }
+}
+@media (max-width:560px) {
+  .rr-page { padding:10px 8px 28px; }
+  .rr-pc-workspace { gap:10px; }
+  .rr-pc-storage,.rr-pc-detail { padding:11px; border-radius:12px; }
+  .rr-pc-grid { grid-template-rows:repeat(5,minmax(74px,auto)); gap:3px; padding:5px; }
+  .rr-pc-grid .rr-pc-slot { min-height:72px; }
+  .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-medium { width:42px; height:42px; }
+  .rr-pc-grid .rr-pc-slot .rr-species-tile-name { font-size:7px; }
+  .rr-pokemon-card-inner { grid-template-columns:minmax(110px,.8fr) minmax(150px,1.2fr); gap:7px; }
+  .rr-pokemon-card-face { padding:9px 7px; }
+  .rr-pokemon-card-front > .rr-pokemon-sprite-large { width:84px; height:84px; }
+  .rr-pokemon-card-face h3 { font-size:16px; }
+  .rr-card-ability-row { font-size:9px; }
+  .rr-base-stats { gap:5px; font-size:10px; }
+  .rr-evolution-member .rr-pokemon-sprite-medium { width:48px; height:48px; }
+  .rr-evolution-member strong { font-size:9px; }
+}
