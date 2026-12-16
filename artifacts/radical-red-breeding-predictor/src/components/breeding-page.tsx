@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDown,
   ArrowRight,
   CircleAlert,
   Egg,
@@ -198,7 +197,12 @@ export default function BreedingPage() {
     >();
     for (const route of reverseRoutes) {
       for (const entry of route.parentSpecies) {
-        if (entry.id !== selectedSpecies?.id && !byId.has(entry.id)) {
+        // Ditto is an internal compatibility shortcut, not a Pokémon the player needs to obtain.
+        if (
+          entry.name.toLocaleLowerCase() !== 'ditto' &&
+          entry.id !== selectedSpecies?.id &&
+          !byId.has(entry.id)
+        ) {
           byId.set(entry.id, {
             entry,
             baseSpeciesId: route.baseSpecies.id,
@@ -264,21 +268,16 @@ export default function BreedingPage() {
 
   return (
     <div className="rr-page">
-      <section className="rr-page-intro">
-        <div>
-          <div className="rr-eyebrow">DAY CARE · RADICAL RED 4.1</div>
-          <h1>Know the egg before you breed.</h1>
-          <p>
-            Choose a Pokémon from the run pool. The lookup shows a compatible
-            parent route and the hatch result for the selected Pokémon. Ditto
-            remains in the calculations without cluttering the result display.
-          </p>
+      <section className="rr-breeding-hero">
+        <div className="rr-breeding-hero-copy">
+          <span className="rr-eyebrow">RADICAL RED 4.1 · DAY CARE</span>
+          <h1>Breeding PC</h1>
+          <p>Choose a Pokémon to see its compatible parent and predicted egg. Your save's Trainer ID drives every result.</p>
         </div>
-        <div className="rr-pool-summary">
-          <span>Randomizer pool</span>
-          <strong>{pool.count.toLocaleString()}</strong>
-          <small>ordered mapping slots</small>
-          <small>{uniquePoolCount.toLocaleString()} unique species</small>
+        <div className="rr-breeding-hero-stats">
+          <div><span>ORDERED POOL</span><strong>{pool.count.toLocaleString()}</strong></div>
+          <div><span>UNIQUE SPECIES</span><strong>{uniquePoolCount.toLocaleString()}</strong></div>
+          <div><span>BOX SIZE</span><strong>6 × 5</strong></div>
         </div>
       </section>
 
@@ -290,71 +289,83 @@ export default function BreedingPage() {
         <span>{runNote}</span>
       </div>
 
-      <section className="rr-species-picker" aria-labelledby="species-picker-title">
-        <div className="rr-section-heading">
-          <div>
-            <span className="rr-eyebrow">01 · PICK A POKÉMON</span>
-            <h2 id="species-picker-title">PC Box 1</h2>
+      <section className="rr-species-picker rr-pc-storage" aria-labelledby="species-picker-title">
+        <div className="rr-pc-toolbar">
+          <div className="rr-pc-toolbar-title">
+            <span className="rr-pc-computer-mark">PC</span>
+            <div>
+              <span className="rr-eyebrow">STORAGE SYSTEM</span>
+              <h2 id="species-picker-title">Pokémon Storage</h2>
+            </div>
           </div>
-          <span className="rr-result-count">
-            {filteredSpecies.length.toLocaleString()} Pokémon · Box {boxPage + 1} of {pageCount}
-          </span>
+          <div className="rr-pc-box-indicator">
+            <span className="rr-pc-led" />
+            <strong>BOX {boxPage + 1}</strong>
+            <span>{visibleSpecies.length} / 30 slots</span>
+          </div>
         </div>
-        <label className="rr-search-field">
-          <Search size={18} aria-hidden="true" />
-          <span className="visually-hidden">Search Pokémon by name or internal ID</span>
-          <input
-            value={search}
-            onChange={(event) => {
-              setSearch(event.currentTarget.value);
-              setBoxPage(0);
-            }}
-            placeholder="Search Pokémon to place in the box…"
-            autoComplete="off"
-          />
-          {search && (
-            <button
-              type="button"
-              className="rr-clear-search"
-              onClick={() => {
-                setSearch('');
+        <div className="rr-pc-search-row">
+          <label className="rr-search-field">
+            <Search size={18} aria-hidden="true" />
+            <span className="visually-hidden">Search Pokémon by name or internal ID</span>
+            <input
+              value={search}
+              onChange={(event) => {
+                setSearch(event.currentTarget.value);
                 setBoxPage(0);
               }}
-              aria-label="Clear search"
-            >
-              Clear
-            </button>
-          )}
-        </label>
+              placeholder="Find a Pokémon by name or ID…"
+              autoComplete="off"
+            />
+            {search && (
+              <button
+                type="button"
+                className="rr-clear-search"
+                onClick={() => {
+                  setSearch('');
+                  setBoxPage(0);
+                }}
+                aria-label="Clear search"
+              >
+                Clear
+              </button>
+            )}
+          </label>
+          <span className="rr-pc-total-count">{filteredSpecies.length.toLocaleString()} matches</span>
+        </div>
         {filteredSpecies.length > 0 ? (
           <>
-            <div className="rr-species-grid" role="list" aria-label="Pokémon in the randomizer pool">
-              {visibleSpecies.map((entry) => (
+            <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon in the randomizer pool">
+              {visibleSpecies.map((entry, index) => (
                 <button
                   key={entry.id}
                   type="button"
-                  className={`rr-species-tile${selectedId === entry.id ? ' is-selected' : ''}`}
+                  className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
                   onClick={() => { setSelectedId(entry.id); setInfoOpen(true); }}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
                 >
+                  <span className="rr-pc-slot-number">{String(boxPage * 30 + index + 1).padStart(2, '0')}</span>
                   <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
                   <span className="rr-species-tile-name">{entry.name}</span>
-                  <span className="rr-species-tile-id">ID {entry.id}</span>
                 </button>
               ))}
+              {Array.from({ length: Math.max(0, 30 - visibleSpecies.length) }, (_, index) => (
+                <div className="rr-pc-slot rr-pc-empty-slot" key={`empty-${boxPage}-${index}`} aria-hidden="true">
+                  <span className="rr-pc-slot-number">{String(visibleSpecies.length + index + 1).padStart(2, '0')}</span>
+                  <span className="rr-pc-empty-plus">＋</span>
+                </div>
+              ))}
             </div>
-            <div className="rr-box-pagination">
-              <button type="button" className="rr-load-more" disabled={boxPage === 0} onClick={() => setBoxPage((page) => Math.max(0, page - 1))}>Previous box</button>
-              <span>BOX {boxPage + 1} / {pageCount}</span>
-              <button type="button" className="rr-load-more" disabled={(boxPage + 1) * 30 >= filteredSpecies.length} onClick={() => setBoxPage((page) => Math.min(pageCount - 1, page + 1))}>Next box</button>
+            <div className="rr-box-pagination rr-pc-pagination">
+              <button type="button" className="rr-load-more" disabled={boxPage === 0} onClick={() => setBoxPage((page) => Math.max(0, page - 1))}>← Previous box</button>
+              <span>BOX {boxPage + 1} OF {pageCount}</span>
+              <button type="button" className="rr-load-more" disabled={(boxPage + 1) * 30 >= filteredSpecies.length} onClick={() => setBoxPage((page) => Math.min(pageCount - 1, page + 1))}>Next box →</button>
             </div>
           </>
         ) : (
-          <div className="rr-empty-state">
-            No Pokémon in this pool match “{search}”.
-          </div>
+          <div className="rr-empty-state">No Pokémon in this pool match “{search}”.</div>
         )}
       </section>
 
@@ -382,23 +393,6 @@ export default function BreedingPage() {
           <button type="button" className="rr-open-info" onClick={() => setInfoOpen(true)}>View {selectedSpecies.name} details</button>
 
           <div className="rr-breeding-board">
-            <SpeciesNode
-              entry={selectedSpecies}
-              label="Selected target"
-              role="target"
-              supported={supported}
-              locations={getLocationsForSpecies(
-                locationsBySpecies,
-                selectedSpecies.id,
-              )}
-              className="rr-target-node"
-            />
-
-            <div className="rr-target-connector" aria-hidden="true">
-              <span>Parent route to the selected Pokémon</span>
-              <ArrowDown size={18} />
-            </div>
-
             <div className="rr-pair-grid">
               <div className="rr-pair-column">
                 <SpeciesNode

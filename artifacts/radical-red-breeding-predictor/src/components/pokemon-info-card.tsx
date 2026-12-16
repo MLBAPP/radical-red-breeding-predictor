@@ -33,10 +33,7 @@ export default function PokemonInfoCard({
         <div className="rr-pokemon-card-face rr-pokemon-card-front">
           <SpeciesSprite speciesId={species.id} name={species.name} size="large" />
           <h3>{species.name}</h3>
-          <div className="rr-card-meta">
-            <span>Gender: Varies</span>
-            <span>Level: Varies</span>
-          </div>
+          <div className="rr-card-section-label">TYPE</div>
           <div className="rr-card-types">
             {(species.types ?? []).map((type) => (
               <span key={type} className={`rr-type rr-type-${type.toLowerCase()}`}>
@@ -44,6 +41,7 @@ export default function PokemonInfoCard({
               </span>
             ))}
           </div>
+          <div className="rr-card-section-label rr-card-ability-heading">ABILITIES</div>
           <dl className="rr-card-abilities">
             {abilityPrediction.slots.map((slot) => (
               <div className="rr-card-ability-row" key={slot.slot}>
