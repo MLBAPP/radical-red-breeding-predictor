@@ -80,6 +80,7 @@ export default function HeldItemsPage() {
           <strong>{(counts.overworld + counts.tms + counts.hms + counts.mega + counts.z).toLocaleString()}</strong>
           <small>{counts.overworld} overworld · {counts.tms} TMs · {counts.hms} HMs</small>
           <small>{counts.mega} Mega Stones · {counts.z} Z-Crystals</small>
+          <small>+ {heldItemRecords.length.toLocaleString()} wild-held item slots</small>
         </div>
       </section>
 
