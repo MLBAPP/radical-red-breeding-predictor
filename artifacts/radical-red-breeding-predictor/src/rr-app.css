@@ -2823,6 +2823,8 @@ body { color:var(--rr-mock-text); }
 }
 .rr-pc-main { grid-column:2; grid-row:1; min-width:0; }
 .rr-hover-panel { grid-column:1; grid-row:1; }
+.rr-pc-workspace:not(:has(.rr-hover-panel)) { grid-template-columns:minmax(0,1fr); }
+.rr-pc-workspace:not(:has(.rr-hover-panel)) .rr-pc-main { grid-column:1; }
 .rr-pc-storage {
   padding:12px; border:1px solid var(--rr-mock-line); border-radius:13px;
   background:linear-gradient(180deg,#111c31,#0d1729);
@@ -3025,6 +3027,8 @@ body { color:var(--rr-mock-text); }
 .rr-app:has(.rr-info-modal-backdrop) .rr-global-footer { display:none; }
 @media (max-width:900px) {
   .rr-pc-workspace { grid-template-columns:180px minmax(0,1fr); gap:8px; }
+  .rr-pc-workspace:not(:has(.rr-hover-panel)) { grid-template-columns:minmax(0,1fr); }
+  .rr-pc-workspace:not(:has(.rr-hover-panel)) .rr-pc-main { grid-column:1; }
   .rr-pc-grid { grid-auto-rows:72px; }
   .rr-hover-panel { padding:10px; }
   .rr-info-modal.rr-breeding-popup { width:min(43vw,500px); min-width:360px; }
