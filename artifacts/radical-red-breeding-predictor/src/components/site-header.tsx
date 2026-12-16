@@ -121,7 +121,7 @@ export default function SiteHeader() {
           <OfflineSpriteCacheButton />
         </div>
       </div>
-      {uploadError && (
+      {uploadError && location === '/' && (
         <div className="rr-upload-error" role="alert">
           <AlertCircle size={16} />
           <span>
