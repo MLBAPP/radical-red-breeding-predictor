@@ -13,7 +13,7 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
   const stats = species.baseStats;
   const statTone = (value: number) => value < 60 ? 'is-poor' : value < 100 ? 'is-average' : 'is-good';
   const statColor = (value: number) => value < 60 ? '#e34d55' : value < 100 ? '#e6c34e' : '#45c47c';
-  const statBar = (label: string, value: number) => <div className="rr-stat-row" key={label}><div className="rr-stat-label"><dt>{label}</dt><dd>{value}</dd></div><div className="rr-stat-track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={255} aria-valuenow={value}><span className={`rr-stat-fill ${statTone(value)}`} style={{ width: `${Math.min(100, Math.max(0, value / 255 * 100))}%`, backgroundColor: statColor(value) }} /></div></div>;
+  const statBar = (label: string, value: number) => <div className="rr-stat-row" key={label}><div className="rr-stat-label"><dt>{label}</dt><dd>{value}</dd></div><div className="rr-stat-track" role="meter" aria-label={`${label}: ${value} out of 255`} aria-valuemin={0} aria-valuemax={255} aria-valuenow={value}><span className={`rr-stat-fill ${statTone(value)}`} style={{ width: `${Math.min(100, Math.max(0, value / 255 * 100))}%`, backgroundColor: statColor(value) }} /></div></div>;
 
   return (
     <section className="rr-pokemon-card" aria-label={`${species.name} details`}>
