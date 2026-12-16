@@ -1,12 +1,12 @@
 import { useLocation, Link } from 'wouter';
-import { AlertCircle, Check, FileUp, LoaderCircle } from 'lucide-react';
+import { AlertCircle, Check, Egg, FileUp, Gem, LoaderCircle, ShoppingBag } from 'lucide-react';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import OfflineSpriteCacheButton from '@/components/offline-sprite-cache-button';
 
 const tabs = [
-  { href: '/', label: 'Breeding' },
-  { href: '/held-items', label: 'Held Items' },
-  { href: '/mansion-shards', label: 'Mansion Shards' },
+  { href: '/', label: 'Breeding', Icon: Egg },
+  { href: '/held-items', label: 'Held Items', Icon: ShoppingBag },
+  { href: '/mansion-shards', label: 'Mansion Shards', Icon: Gem },
 ];
 
 function getRunLabel(
@@ -16,7 +16,7 @@ function getRunLabel(
 ) {
   if (scaledSpeciesRandomizer) return 'Scaled randomizer · unsupported';
   if (!speciesRandomizer) return 'Species randomizer off';
-  return versionConfirmed ? 'RR 4.1 profile ready' : 'Confirm RR 4.1 profile';
+  return versionConfirmed ? 'RR 4.1 Profile Ready' : 'Confirm RR 4.1 Profile';
 }
 
 export default function SiteHeader() {
@@ -58,7 +58,8 @@ export default function SiteHeader() {
               className={`rr-nav-link${location === tab.href ? ' is-active' : ''}`}
               aria-current={location === tab.href ? 'page' : undefined}
             >
-              {tab.label}
+              <tab.Icon size={19} strokeWidth={2.2} aria-hidden="true" />
+              <span>{tab.label}</span>
             </Link>
           ))}
         </nav>

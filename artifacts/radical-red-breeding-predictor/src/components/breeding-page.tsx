@@ -20,6 +20,8 @@ import {
   buildRunAvailability,
   formatLocation,
   getLocationsForSpecies,
+  getEvolutionsForSpecies,
+  getPreviousEvolutionsForSpecies,
   species,
   speciesById,
   type RunLocation,
@@ -151,6 +153,8 @@ export default function BreedingPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
+  const [popupTab, setPopupTab] = useState<'info' | 'stats'>('info');
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   const supported = isSupportedSave(save);
 
@@ -161,6 +165,9 @@ export default function BreedingPage() {
 
   const selectedSpecies =
     selectedId === null ? null : speciesById.get(selectedId) ?? null;
+  const hoveredSpecies =
+    hoveredId === null ? null : speciesById.get(hoveredId) ?? null;
+  const panelSpecies = hoveredSpecies ?? (popupOpen ? selectedSpecies : null);
 
   const filteredSpecies = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -183,16 +190,21 @@ export default function BreedingPage() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [popupOpen]);
 
-  const evolutionFamily = selectedSpecies
-    ? species.filter((entry) => entry.id === selectedSpecies.ancestorId || entry.ancestorId === selectedSpecies.ancestorId)
-        .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id)
+  const previousEvolutions = selectedSpecies
+    ? getPreviousEvolutionsForSpecies(selectedSpecies.id)
+        .flatMap((option) => {
+          const source = speciesById.get(option.speciesId);
+          return source ? [{ ...source, evolutionRequirement: option.requirement }] : [];
+        })
+        .filter((entry, index, entries) =>
+          entries.findIndex((candidate) => candidate.id === entry.id) === index,
+        )
     : [];
-  const previousStages = selectedSpecies
-    ? evolutionFamily.filter((entry) => entry.dexNumber < selectedSpecies.dexNumber)
-    : [];
-  const previousEvolution = previousStages.length ? previousStages[previousStages.length - 1] : null;
   const nextEvolutions = selectedSpecies
-    ? evolutionFamily.filter((entry) => entry.dexNumber > selectedSpecies.dexNumber)
+    ? getEvolutionsForSpecies(selectedSpecies.id).flatMap((option) => {
+        const target = speciesById.get(option.speciesId);
+        return target ? [{ ...target, evolutionRequirement: option.requirement }] : [];
+      })
     : [];
 
   const reverseRoutes = useMemo(() => {
@@ -278,7 +290,7 @@ export default function BreedingPage() {
 
   return (
     <div className="rr-page">
-      <div className="rr-pc-workspace"><div className="rr-pc-main">
+      <div className="rr-pc-workspace" onMouseLeave={() => setHoveredId(null)}><div className="rr-pc-main">
       {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
       <section className="rr-species-picker rr-pc-storage" aria-labelledby="species-picker-title">
@@ -286,42 +298,37 @@ export default function BreedingPage() {
           <div className="rr-pc-toolbar-title">
             <span className="rr-pc-computer-mark">PC</span>
             <div>
-              <span className="rr-eyebrow">STORAGE SYSTEM</span>
-              <h2 id="species-picker-title">Pokémon Storage</h2>
+              <span className="rr-eyebrow">POKÉMON STORAGE</span>
+              <h2 id="species-picker-title">PC Box 1</h2>
             </div>
           </div>
           <div className="rr-pc-box-indicator">
             <span className="rr-pc-led" />
-            <strong>ALL BOXES</strong>
+            <strong>POKÉDEX ORDER</strong>
             <span>{visibleSpecies.length} Pokémon</span>
           </div>
-        </div>
-        <div className="rr-pc-search-row">
-          <label className="rr-search-field">
-            <Search size={18} aria-hidden="true" />
-            <span className="visually-hidden">Search Pokémon by name or internal ID</span>
-            <input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value);
-              }}
-              placeholder="Find a Pokémon by name or ID…"
-              autoComplete="off"
-            />
-            {search && (
-              <button
-                type="button"
-                className="rr-clear-search"
-                onClick={() => {
-                  setSearch('');
-                }}
-                aria-label="Clear search"
-              >
-                Clear
-              </button>
-            )}
-          </label>
-          <span className="rr-pc-total-count">{filteredSpecies.length.toLocaleString()} matches</span>
+          <div className="rr-pc-search-row">
+            <label className="rr-search-field">
+              <Search size={18} aria-hidden="true" />
+              <span className="visually-hidden">Search Pokémon by name or internal ID</span>
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.currentTarget.value)}
+                placeholder="Search..."
+                autoComplete="off"
+              />
+              {search && (
+                <button
+                  type="button"
+                  className="rr-clear-search"
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                >
+                  Clear
+                </button>
+              )}
+            </label>
+          </div>
         </div>
         {filteredSpecies.length > 0 ? (
           <>
@@ -331,9 +338,9 @@ export default function BreedingPage() {
                   key={entry.id}
                   type="button"
                   className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
-                  onMouseEnter={() => setSelectedId(entry.id)}
-                  onFocus={() => setSelectedId(entry.id)}
-                  onClick={() => { setSelectedId(entry.id); setPopupOpen(true); }}
+                  onMouseEnter={() => setHoveredId(entry.id)}
+                  onFocus={() => setHoveredId(entry.id)}
+                  onClick={() => { setSelectedId(entry.id); setPopupTab('info'); setPopupOpen(true); }}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
@@ -350,20 +357,15 @@ export default function BreedingPage() {
       </section>
 
         </div>
-        <aside className="rr-pc-detail" aria-label="Selected Pokémon details">
-          {selectedSpecies ? (
-            <>
-              <header className="rr-pc-detail-heading">
-                <div><h2>{selectedSpecies.name}</h2><span>#{selectedSpecies.dexNumber}</span></div>
-                <span className={supported ? (getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
-              </header>
-              <PokemonInfoCard species={selectedSpecies} />
-
-            </>
-          ) : (
-            <div className="rr-detail-empty"><span className="rr-pc-computer-mark">PC</span><h2>Select a Pokémon</h2><p>Choose a species from storage to view types, randomized abilities, base stats, evolution family, and run availability.</p></div>
-          )}
-        </aside>
+        {panelSpecies && (
+          <aside className="rr-pc-detail rr-hover-panel" aria-label={panelSpecies.name + " quick information"}>
+            <header className="rr-pc-detail-heading">
+              <div><h2>{panelSpecies.name}</h2><span>#{panelSpecies.dexNumber}</span></div>
+              <span className={supported ? (getLocationsForSpecies(locationsBySpecies, panelSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, panelSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
+            </header>
+            <PokemonInfoCard species={panelSpecies} mode="hover" />
+          </aside>
+        )}
       </div>
 
 
@@ -372,7 +374,46 @@ export default function BreedingPage() {
           <section className="rr-info-modal rr-breeding-popup" role="dialog" aria-modal="true" aria-labelledby="rr-popup-title">
             <button type="button" className="rr-info-modal-close" onClick={() => setPopupOpen(false)} aria-label="Close Pokémon popup"><X size={20} /></button>
             <header className="rr-popup-heading"><div><span className="rr-eyebrow">POKÉMON DETAILS</span><h2 id="rr-popup-title">{selectedSpecies.name}</h2></div><span>#{selectedSpecies.dexNumber}</span></header>
-            <PokemonInfoCard species={selectedSpecies} />
+            {popupTab === "info" && (
+            <section className="rr-detail-evolution">
+              <h3>Evolution path</h3>
+              <div className="rr-evolution-flow">
+                {previousEvolutions.map((entry) => (
+                  <button
+                    type="button"
+                    className="rr-evolution-previous"
+                    key={entry.id}
+                    onClick={() => setSelectedId(entry.id)}
+                    title={entry.evolutionRequirement}
+                  >
+                    <span className="rr-evolution-direction">← Previous stage</span>
+                    <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
+                    <strong>{entry.name}</strong>
+                    <span className="rr-evolution-direction">{entry.evolutionRequirement}</span>
+                  </button>
+                ))}
+                <div className="rr-evolution-current" aria-current="true">
+                  <SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="medium" />
+                  <strong>{selectedSpecies.name}</strong>
+                  <span className="rr-evolution-selected">Selected</span>
+                </div>
+                {nextEvolutions.length ? nextEvolutions.map((entry) => (
+                  <div className="rr-evolution-branch" key={entry.id}>
+                    <div className="rr-evolution-arrow" aria-hidden="true">→</div>
+                    <span className="rr-evolution-requirement">{entry.evolutionRequirement}</span>
+                    <button type="button" className="rr-evolution-choice" onClick={() => setSelectedId(entry.id)}>
+                      <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
+                      <strong>{entry.name}</strong>
+                    </button>
+                  </div>
+                )) : <span className="rr-evolution-placeholder">No next evolution listed</span>}
+              </div>
+            </section>
+            )}
+            <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab} />
+            {popupTab === "info" && <>
+
+
             
                     <section className="rr-breeding-section" aria-labelledby="breeding-title">
                       <div className="rr-section-heading">
@@ -489,19 +530,11 @@ export default function BreedingPage() {
                         </div>
                       )}
                     </section>
-            <section className="rr-detail-evolution">
-              <h3>Evolution</h3>
-              <div className="rr-evolution-navigation">
-                {previousEvolution ? <button type="button" onClick={() => setSelectedId(previousEvolution.id)}><span>← Previous</span><SpeciesSprite speciesId={previousEvolution.id} name={previousEvolution.name} size="medium" /><strong>{previousEvolution.name}</strong></button> : <span className="rr-evolution-placeholder">No previous stage</span>}
-                <div className="rr-evolution-current"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="medium" /><strong>{selectedSpecies.name}</strong></div>
-                <div className="rr-evolution-next">{nextEvolutions.length ? nextEvolutions.map((entry) => <button type="button" key={entry.id} onClick={() => setSelectedId(entry.id)}><span>Next →</span><SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" /><strong>{entry.name}</strong></button>) : <span className="rr-evolution-placeholder">No next stage listed</span>}</div>
-              </div>
-              <p className="rr-detail-muted">Evolution requirements are not present in the bundled Radical Red 4.1 data. No level, item, friendship, move, or time requirement is assumed.</p>
-            </section>
             <section className="rr-detail-locations">
               <h3>Locations</h3>
               {(() => { const locations = getLocationsForSpecies(locationsBySpecies, selectedSpecies.id); return !supported ? <Availability supported={false} locations={[]} /> : locations.length ? <><div className="rr-location-primary">{formatLocation(locations[0])}</div>{locations.length > 1 && <details className="rr-all-locations"><summary>Show {locations.length - 1} more locations</summary><ul className="rr-location-list">{locations.slice(1).map((location) => <li key={`${location.areaId}-${location.bucket}-${location.displayName ?? ''}`}>{formatLocation(location)}</li>)}</ul></details>}</> : <Availability supported locations={[]} />; })()}
             </section>
+            </>}
 
             
           </section>

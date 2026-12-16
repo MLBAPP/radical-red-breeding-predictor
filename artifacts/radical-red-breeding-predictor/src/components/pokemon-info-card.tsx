@@ -4,38 +4,39 @@ import type { SpeciesRecord } from '@/lib/breeding-engine';
 import { useLoadedSave } from '@/contexts/save-context';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 
-export default function PokemonInfoCard({ species }: { species: SpeciesRecord }) {
-  const [tab, setTab] = useState<'info' | 'stats'>('info');
+export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void }) {
+  const [localTab, setLocalTab] = useState<'info' | 'stats'>('info');
+  const tab = activeTab ?? localTab;
+  const changeTab = (next: 'info' | 'stats') => { setLocalTab(next); onTabChange?.(next); };
   const { save } = useLoadedSave();
   const abilityPrediction = getAbilityPrediction(species, save);
   const stats = species.baseStats;
 
   return (
     <section className="rr-pokemon-card" aria-label={`${species.name} details`}>
-      <div className="rr-pokemon-card-tabs" role="tablist" aria-label="Pokémon information">
-        <button type="button" role="tab" aria-selected={tab === 'info'} className={tab === 'info' ? 'is-active' : ''} onClick={() => setTab('info')}>Info</button>
-        <button type="button" role="tab" aria-selected={tab === 'stats'} className={tab === 'stats' ? 'is-active' : ''} onClick={() => setTab('stats')}>Stats</button>
-      </div>
-      {tab === 'info' ? (
+      {mode === 'popup' && <div className="rr-pokemon-card-tabs" role="tablist" aria-label="Pokémon information">
+        <button type="button" role="tab" aria-selected={tab === 'info'} className={tab === 'info' ? 'is-active' : ''} onClick={() => changeTab('info')}>Info</button>
+        <button type="button" role="tab" aria-selected={tab === 'stats'} className={tab === 'stats' ? 'is-active' : ''} onClick={() => changeTab('stats')}>Stats</button>
+      </div>}
+      {mode === 'hover' || tab === 'info' ? (
         <div className="rr-pokemon-card-face rr-pokemon-card-front">
           <SpeciesSprite speciesId={species.id} name={species.name} size="large" />
           <h3>{species.name}</h3>
-          <div className="rr-card-section-label">TYPE</div>
+          {mode === 'hover' && <><div className="rr-card-section-label">TYPE</div>
           <div className="rr-card-types">{(species.types ?? []).map((type) => <span key={type} className={`rr-type rr-type-${type.toLowerCase()}`}>{type}</span>)}</div>
           <div className="rr-card-section-label rr-card-ability-heading">ABILITIES</div>
           <dl className="rr-card-abilities">
             {abilityPrediction.slots.map((slot) => (
               <div className="rr-card-ability-row" key={slot.slot}>
-                <dt>{slot.slot === 'Hidden' ? 'Hidden ability' : `Ability ${slot.slot}`}</dt>
+                <dt><><span className={`rr-ability-kind ${slot.slot === 'Hidden' ? 'is-hidden' : 'is-regular'}`}>{slot.slot === 'Hidden' ? 'HIDDEN' : 'REGULAR'}</span><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : `Regular Ability ${slot.slot}`}</span></></dt>
                 <dd>{abilityPrediction.isVerifiedForSave ? `${slot.originalName ?? 'N/A'} → ${slot.randomizedName ?? 'N/A'}` : slot.originalName ?? 'N/A'}</dd>
               </div>
             ))}
           </dl>
-          {abilityPrediction.randomizationEnabled && <p className="rr-card-randomized-ability">{abilityPrediction.isVerifiedForSave ? 'Randomized abilities verified for this save.' : 'Randomized ability mapping is not verified for this save.'}</p>}
+          {abilityPrediction.randomizationEnabled && <p className="rr-card-randomized-ability">{abilityPrediction.isVerifiedForSave ? 'Randomized abilities verified for this save.' : 'Randomized ability mapping is not verified for this save.'}</p>}</>}
         </div>
       ) : (
         <div className="rr-pokemon-card-face rr-pokemon-card-back">
-          <h3>Base Stats</h3>
           {stats ? <dl className="rr-base-stats">
             <div><dt>HP</dt><dd>{stats.hp}</dd></div>
             <div><dt>Attack</dt><dd>{stats.attack}</dd></div>
