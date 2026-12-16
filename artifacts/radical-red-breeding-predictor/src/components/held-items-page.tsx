@@ -16,8 +16,10 @@ const data = itemData as {
 
 function buildItemRecords(): ItemRecord[] {
   const entries: ItemRecord[] = [];
+  const dedicatedNames = new Set([...data.megaStones, ...data.zCrystals].map((entry) => entry.name.toLocaleLowerCase()));
   for (const area of data.overworld) {
     for (const item of area.items) {
+      if (/^(TM|HM)\\s/i.test(item.name) || dedicatedNames.has(item.name.toLocaleLowerCase())) continue;
       const category: ItemCategory = /^TM\s/i.test(item.name) ? 'TM' : /^HM\s/i.test(item.name) ? 'HM' : 'Item';
       entries.push({ id: 'world:' + area.area + ':' + item.name + ':' + item.location, name: item.name, category, area: area.area, location: item.location, notes: [] });
     }
