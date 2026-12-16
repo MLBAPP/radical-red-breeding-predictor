@@ -2249,3 +2249,222 @@ body {
     padding: 7px 3px;
   }
 }
+
+
+/* Component redesign: PC storage screen */
+.rr-breeding-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin: 0 0 22px;
+  padding: 25px 28px;
+  border-radius: 18px;
+  color: #f8fbff;
+  background: linear-gradient(115deg, #172b49 0%, #28466d 100%);
+  box-shadow: 0 12px 30px rgb(23 43 73 / 15%);
+}
+.rr-breeding-hero .rr-eyebrow { color: #f2b17e; }
+.rr-breeding-hero h1 {
+  margin: 7px 0 7px;
+  color: #fff;
+  font-size: clamp(28px, 4vw, 38px);
+  letter-spacing: -.045em;
+}
+.rr-breeding-hero p {
+  max-width: 570px;
+  margin: 0;
+  color: #d7e2f0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.rr-breeding-hero-stats {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 20px;
+}
+.rr-breeding-hero-stats > div {
+  display: grid;
+  gap: 5px;
+  padding-left: 16px;
+  border-left: 1px solid rgb(255 255 255 / 20%);
+}
+.rr-breeding-hero-stats span {
+  color: #b9c9dc;
+  font: 700 8px var(--app-font-mono, monospace);
+  letter-spacing: .08em;
+}
+.rr-breeding-hero-stats strong {
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+}
+.rr-pc-storage {
+  padding: 20px;
+  border: 1px solid #d7e0eb;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 25px rgb(23 43 73 / 5%);
+}
+.rr-pc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rr-pc-toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rr-pc-toolbar-title h2 {
+  margin: 3px 0 0;
+  color: #1d304a;
+  font-size: 21px;
+  letter-spacing: -.035em;
+}
+.rr-pc-computer-mark {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #cbd8e8;
+  border-radius: 12px;
+  color: #315783;
+  background: #edf3fa;
+  font: 900 13px var(--app-font-mono, monospace);
+}
+.rr-pc-box-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+  color: #344a65;
+  background: #f7f9fc;
+  font-size: 10px;
+}
+.rr-pc-box-indicator > span:last-child { color: #75849a; }
+.rr-pc-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4a9b78;
+  box-shadow: 0 0 0 3px #e2f2e9;
+}
+.rr-pc-search-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0 12px;
+}
+.rr-pc-search-row .rr-search-field { flex: 1; margin: 0; }
+.rr-pc-total-count {
+  flex: 0 0 auto;
+  color: #74839a;
+  font: 700 9px var(--app-font-mono, monospace);
+}
+.rr-pc-grid {
+  grid-template-rows: repeat(5, minmax(112px, auto));
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid #dce4ed;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.rr-pc-grid .rr-pc-slot {
+  position: relative;
+  min-height: 108px;
+  justify-content: center;
+  gap: 2px;
+  padding: 9px 3px 6px;
+  overflow: hidden;
+  border: 1px solid #e0e7ef;
+  border-radius: 10px;
+  background: #fff;
+}
+.rr-pc-grid .rr-pc-slot:hover {
+  border-color: #9eb4d0;
+  background: #f5f8fc;
+  box-shadow: 0 5px 14px rgb(38 65 99 / 8%);
+}
+.rr-pc-grid .rr-pc-slot.is-selected {
+  border: 2px solid #5277a8;
+  background: #edf4ff;
+  box-shadow: 0 0 0 2px rgb(82 119 168 / 10%);
+}
+.rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-medium {
+  width: 72px;
+  height: 72px;
+  transition: transform 160ms ease;
+}
+.rr-pc-grid .rr-pc-slot:hover .rr-pokemon-sprite-medium { transform: translateY(-2px) scale(1.06); }
+.rr-pc-grid .rr-pc-slot .rr-species-tile-name {
+  color: #253852;
+  font-size: 10px;
+}
+.rr-pc-slot-number {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  color: #a0acbb;
+  font: 8px var(--app-font-mono, monospace);
+}
+.rr-pc-empty-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #dce4ed !important;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 45%) !important;
+}
+.rr-pc-empty-plus {
+  color: #d1d9e3;
+  font-size: 20px;
+  font-weight: 300;
+}
+.rr-pc-pagination {
+  padding-top: 12px;
+}
+.rr-pc-pagination .rr-load-more {
+  min-height: 36px;
+  padding: 0 13px;
+  border-color: #d5dfeb;
+  border-radius: 8px;
+  color: #385575;
+  background: #f7f9fc;
+}
+.rr-pc-pagination > span {
+  color: #63758e;
+  letter-spacing: .08em;
+}
+@media (max-width: 760px) {
+  .rr-breeding-hero { align-items: flex-start; flex-direction: column; gap: 18px; padding: 20px; }
+  .rr-breeding-hero-stats { width: 100%; justify-content: space-between; gap: 8px; }
+  .rr-breeding-hero-stats > div { padding-left: 10px; }
+  .rr-breeding-hero-stats strong { font-size: 17px; }
+}
+@media (max-width: 560px) {
+  .rr-breeding-hero { margin-bottom: 16px; padding: 18px 16px; border-radius: 14px; }
+  .rr-breeding-hero h1 { font-size: 27px; }
+  .rr-breeding-hero p { font-size: 10px; }
+  .rr-breeding-hero-stats span { font-size: 7px; }
+  .rr-breeding-hero-stats strong { font-size: 15px; }
+  .rr-pc-storage { padding: 12px; border-radius: 13px; }
+  .rr-pc-toolbar-title { gap: 8px; }
+  .rr-pc-computer-mark { width: 36px; height: 36px; border-radius: 9px; font-size: 11px; }
+  .rr-pc-toolbar-title h2 { font-size: 17px; }
+  .rr-pc-box-indicator { gap: 5px; padding: 7px; font-size: 8px; }
+  .rr-pc-box-indicator > span:last-child { display: none; }
+  .rr-pc-search-row { gap: 7px; }
+  .rr-pc-total-count { font-size: 8px; }
+  .rr-pc-grid { grid-template-rows: repeat(5, minmax(80px, auto)); gap: 4px; padding: 6px; }
+  .rr-pc-grid .rr-pc-slot { min-height: 78px; padding: 5px 1px; border-radius: 7px; }
+  .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-medium { width: 48px; height: 48px; }
+  .rr-pc-grid .rr-pc-slot .rr-species-tile-name { font-size: 7px; }
+  .rr-pc-slot-number { top: 3px; left: 4px; font-size: 6px; }
+  .rr-pc-pagination { gap: 5px; }
+  .rr-pc-pagination .rr-load-more { min-height: 32px; padding: 0 6px; font-size: 8px; }
+  .rr-pc-pagination > span { font-size: 8px; }
+}
