@@ -3899,3 +3899,64 @@ body { color:var(--rr-mock-text); }
 @media (max-width: 640px) {
   .rr-pc-grid { padding: 11% 5% 5% !important; }
 }
+
+
+/* Corrective layout: every Pokémon stays inside its own 6x5 wallpaper grid cell. */
+.rr-pc-grid {
+  display: grid !important;
+  box-sizing: border-box !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(5, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(0, 1fr) !important;
+  gap: 0 !important;
+  width: 100% !important;
+  aspect-ratio: 156 / 141 !important;
+  min-height: 0 !important;
+  padding: 11% 5% 5% !important;
+  overflow: hidden !important;
+  background-image: var(--rr-box-wallpaper) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+}
+.rr-pc-grid .rr-pc-slot {
+  display: flex !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+  display: block !important;
+  width: min(100%, 48px) !important;
+  height: min(100%, 48px) !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+@media (max-width: 640px) {
+  .rr-pc-grid { padding: 11% 4% 4% !important; }
+  .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+    width: min(100%, 42px) !important;
+    height: min(100%, 42px) !important;
+  }
+}
+
+/* Force the value-derived stat color through legacy background shorthand rules. */
+.rr-pokemon-card-back .rr-stat-fill {
+  background: var(--rr-stat-color) !important;
+  background-color: var(--rr-stat-color) !important;
+}
+
+/* Every type badge reads its color directly from the Pokémon type data. */
+.rr-card-types .rr-type {
+  background: var(--rr-type-color) !important;
+}
