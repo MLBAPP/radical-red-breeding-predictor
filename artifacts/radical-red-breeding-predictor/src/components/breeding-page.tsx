@@ -374,43 +374,37 @@ export default function BreedingPage() {
           <section className="rr-info-modal rr-breeding-popup" role="dialog" aria-modal="true" aria-labelledby="rr-popup-title">
             <button type="button" className="rr-info-modal-close" onClick={() => setPopupOpen(false)} aria-label="Close Pokémon popup"><X size={20} /></button>
             <header className="rr-popup-heading"><div><span className="rr-eyebrow">POKÉMON DETAILS</span><h2 id="rr-popup-title">{selectedSpecies.name}</h2></div><span>#{selectedSpecies.dexNumber}</span></header>
-            {popupTab === "info" && (
-            <section className="rr-detail-evolution">
-              <h3>Evolution path</h3>
-              <div className="rr-evolution-flow">
-                {previousEvolutions.map((entry) => (
-                  <button
-                    type="button"
-                    className="rr-evolution-previous"
-                    key={entry.id}
-                    onClick={() => setSelectedId(entry.id)}
-                    title={entry.evolutionRequirement}
-                  >
-                    <span className="rr-evolution-direction">← Previous stage</span>
-                    <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
-                    <strong>{entry.name}</strong>
-                    <span className="rr-evolution-direction">{entry.evolutionRequirement}</span>
-                  </button>
-                ))}
-                <div className="rr-evolution-current" aria-current="true">
-                  <SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="medium" />
-                  <strong>{selectedSpecies.name}</strong>
-                  <span className="rr-evolution-selected">Selected</span>
-                </div>
-                {nextEvolutions.length ? nextEvolutions.map((entry) => (
-                  <div className="rr-evolution-branch" key={entry.id}>
-                    <div className="rr-evolution-arrow" aria-hidden="true">→</div>
-                    <span className="rr-evolution-requirement">{entry.evolutionRequirement}</span>
-                    <button type="button" className="rr-evolution-choice" onClick={() => setSelectedId(entry.id)}>
-                      <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
-                      <strong>{entry.name}</strong>
+            <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab}>
+              <section className="rr-card-evolution" aria-label="Evolution path">
+                <span className="rr-card-evolution-label">EVOLUTION</span>
+                <div className="rr-card-evolution-track">
+                  {previousEvolutions.map((entry) => (
+                    <button type="button" className="rr-card-evolution-stage" key={entry.id} onClick={() => setSelectedId(entry.id)} title={entry.evolutionRequirement}>
+                      <SpeciesSprite speciesId={entry.id} name={entry.name} size="small" />
+                      <span>{entry.name}</span>
+                      <small>{entry.evolutionRequirement}</small>
                     </button>
+                  ))}
+                  {previousEvolutions.length > 0 && <span className="rr-card-evolution-arrow" aria-hidden="true">→</span>}
+                  <div className="rr-card-evolution-current">
+                    <SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="small" />
+                    <span>{selectedSpecies.name}</span>
+                    <small>Selected</small>
                   </div>
-                )) : <span className="rr-evolution-placeholder">No next evolution listed</span>}
-              </div>
-            </section>
-            )}
-            <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab} />
+                  {nextEvolutions.map((entry) => (
+                    <div className="rr-card-evolution-next" key={entry.id}>
+                      <span className="rr-card-evolution-arrow" aria-hidden="true">→</span>
+                      <button type="button" className="rr-card-evolution-stage" onClick={() => setSelectedId(entry.id)} title={entry.evolutionRequirement}>
+                        <SpeciesSprite speciesId={entry.id} name={entry.name} size="small" />
+                        <span>{entry.name}</span>
+                        <small>{entry.evolutionRequirement}</small>
+                      </button>
+                    </div>
+                  ))}
+                  {previousEvolutions.length === 0 && nextEvolutions.length === 0 && <span className="rr-card-evolution-none">No evolution data available</span>}
+                </div>
+              </section>
+            </PokemonInfoCard>
             {popupTab === "info" && <>
 
 
