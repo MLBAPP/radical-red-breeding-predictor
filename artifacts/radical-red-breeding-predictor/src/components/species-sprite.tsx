@@ -36,7 +36,10 @@ export default function SpeciesSprite({
     `${LOCAL_SPRITE_BASE}/0.png`,
   ];
   const artworkSources = [
-    ...(isAlternateForm ? [`${RR_SPRITE_BASE}/${spriteFileName(name)}.png`] : []),
+    ...(isAlternateForm ? [
+      `${RR_SPRITE_BASE}/${spriteFileName(name)}.png`,
+      `${RR_MINI_BASE}/${spriteSlug(name)}.png`,
+    ] : []),
     `${OFFICIAL_ARTWORK_BASE}/${nationalDexNumber}.png`,
     `${LOCAL_SPRITE_BASE}/0.png`,
   ];
