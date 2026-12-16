@@ -3569,3 +3569,85 @@ body { color:var(--rr-mock-text); }
   .rr-pc-grid .rr-pc-slot { min-height:68px!important; }
   .rr-shard-result { flex-basis:68px!important; min-height:80px; }
 }
+
+
+/* FireRed / LeafGreen PC box wallpaper treatment.
+   Uses the original in-game Simple wallpaper as a light, uncluttered box surface. */
+.rr-pc-grid {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 156 / 141;
+  min-height: 340px;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  padding: 29px 8px 9px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background-color: #e7e6a6;
+  background-image: url("https://archives.bulbagarden.net/media/upload/c/c4/Box_Simple_FRLG.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+}
+.rr-pc-wallpaper-title {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: 12%;
+  right: 12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 17px;
+  color: #554c83;
+  font: 900 11px var(--app-font-mono, monospace);
+  letter-spacing: .1em;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 75%);
+  pointer-events: none;
+}
+.rr-pc-grid .rr-pc-slot {
+  min-width: 0;
+  min-height: 0;
+  justify-content: center;
+  gap: 0;
+  padding: 1px;
+  overflow: visible;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.rr-pc-grid .rr-pc-slot:hover {
+  transform: none;
+}
+.rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-large {
+  width: clamp(42px, 8vw, 76px);
+  height: clamp(42px, 8vw, 76px);
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.rr-pc-grid .rr-pc-slot:hover .rr-pokemon-sprite-large {
+  transform: translateY(-2px) scale(1.08);
+  filter: drop-shadow(0 2px 2px rgb(35 49 69 / 28%));
+}
+.rr-pc-grid .rr-pc-slot.is-selected .rr-pokemon-sprite-large {
+  filter: drop-shadow(0 0 4px #315d9b) drop-shadow(0 0 2px #fff);
+}
+.rr-pc-grid .rr-pc-slot .rr-species-tile-name {
+  color: #26354b;
+}
+@media (max-width: 640px) {
+  .rr-pc-grid {
+    min-height: 310px;
+    padding: 27px 6px 8px;
+  }
+  .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-large {
+    width: clamp(34px, 10vw, 54px);
+    height: clamp(34px, 10vw, 54px);
+  }
+  .rr-pc-wallpaper-title {
+    top: 4px;
+    font-size: 10px;
+  }
+}
