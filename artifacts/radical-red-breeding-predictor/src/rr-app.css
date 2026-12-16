@@ -3997,3 +3997,133 @@ body { color:var(--rr-mock-text); }
   .rr-pc-grid { padding-top: var(--rr-box-top-padding, 14%) !important; }
   .rr-pc-grid::before { height: 18% !important; }
 }
+
+
+/* Restore each complete FRLG wallpaper as a single box surface. The search
+   controls sit over the original header plaque; sprites occupy the 6x5 field. */
+.rr-pc-storage {
+  padding: 10px !important;
+  background: #101c30 !important;
+}
+.rr-pc-box-shell {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 156 / 141 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background-image: var(--rr-box-wallpaper) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+}
+.rr-pc-wallpaper-controls {
+  position: absolute !important;
+  z-index: 5 !important;
+  top: 2.5% !important;
+  left: 10% !important;
+  right: 10% !important;
+  height: 10% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.rr-pc-wallpaper-controls .rr-pc-toolbar-title {
+  width: 100% !important;
+  justify-content: center !important;
+}
+.rr-pc-wallpaper-controls .rr-box-navigation {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: min(100%, 300px) !important;
+  margin: 0 auto !important;
+}
+.rr-pc-wallpaper-controls .rr-box-navigation button {
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 26px !important;
+  padding: 0 !important;
+  border: 1px solid #77749b !important;
+  border-radius: 5px !important;
+  color: #383657 !important;
+  background: rgb(255 255 255 / 78%) !important;
+}
+.rr-pc-wallpaper-controls .rr-box-search-input {
+  min-width: 0 !important;
+  width: min(100%, 220px) !important;
+  height: 27px !important;
+  padding: 3px 8px !important;
+  border: 1px solid #77749b !important;
+  border-radius: 5px !important;
+  color: #35334f !important;
+  background: rgb(255 255 255 / 88%) !important;
+  text-align: center !important;
+  font-weight: 800 !important;
+}
+.rr-pc-box-shell .rr-pc-grid {
+  position: absolute !important;
+  z-index: 2 !important;
+  top: 15% !important;
+  left: 5% !important;
+  right: 5% !important;
+  bottom: 5% !important;
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(5, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  aspect-ratio: auto !important;
+  overflow: visible !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.rr-pc-box-shell .rr-pc-grid .rr-pc-slot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.rr-pc-box-shell .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+  width: min(100%, 52px) !important;
+  height: min(100%, 52px) !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+.rr-pc-box-shell .rr-empty-state {
+  position: absolute !important;
+  inset: 16% 5% 5% !important;
+  display: grid !important;
+  place-items: center !important;
+  background: transparent !important;
+}
+@media (max-width: 640px) {
+  .rr-pc-storage { padding: 6px !important; }
+  .rr-pc-wallpaper-controls { top: 2% !important; left: 7% !important; right: 7% !important; height: 11% !important; }
+  .rr-pc-wallpaper-controls .rr-box-navigation { gap: 3px !important; }
+  .rr-pc-wallpaper-controls .rr-box-navigation button { flex-basis: 25px !important; width: 25px !important; height: 24px !important; }
+  .rr-pc-wallpaper-controls .rr-box-search-input { height: 25px !important; font-size: 12px !important; }
+  .rr-pc-box-shell .rr-pc-grid { top: 15% !important; left: 4% !important; right: 4% !important; bottom: 4% !important; }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box { width: min(100%, 46px) !important; height: min(100%, 46px) !important; }
+}
