@@ -299,33 +299,28 @@ export default function BreedingPage() {
             <strong>POKÉDEX ORDER</strong>
             <span>{visibleSpecies.length} Pokémon</span>
           </div>
-        </div>
-        <div className="rr-pc-search-row">
-          <label className="rr-search-field">
-            <Search size={18} aria-hidden="true" />
-            <span className="visually-hidden">Search Pokémon by name or internal ID</span>
-            <input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value);
-              }}
-              placeholder="Search..."
-              autoComplete="off"
-            />
-            {search && (
-              <button
-                type="button"
-                className="rr-clear-search"
-                onClick={() => {
-                  setSearch('');
-                }}
-                aria-label="Clear search"
-              >
-                Clear
-              </button>
-            )}
-          </label>
-          <span className="rr-pc-total-count">{filteredSpecies.length.toLocaleString()} matches</span>
+          <div className="rr-pc-search-row">
+            <label className="rr-search-field">
+              <Search size={18} aria-hidden="true" />
+              <span className="visually-hidden">Search Pokémon by name or internal ID</span>
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.currentTarget.value)}
+                placeholder="Search..."
+                autoComplete="off"
+              />
+              {search && (
+                <button
+                  type="button"
+                  className="rr-clear-search"
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                >
+                  Clear
+                </button>
+              )}
+            </label>
+          </div>
         </div>
         {filteredSpecies.length > 0 ? (
           <>
