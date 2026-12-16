@@ -1,10 +1,38 @@
 import { useState } from 'react';
 
-// Prefer transparent sprites; fall back to the app's local form artwork when a form is not in PokeAPI.
-const SPRITE_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+const ARTWORK_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+const RR_SPRITE_BASE = 'https://raw.githubusercontent.com/sangvo1991/Radical-Red-Pokedex/586393ab3f1eb6356aaac61f563f6e1ac17131ce/graphics/frontspr';
 
-export default function SpeciesSprite({ speciesId, name, size = 'medium' }: { speciesId: number; name: string; size?: 'small' | 'medium' | 'large' }) {
-  const [sourceMode, setSourceMode] = useState<'remote' | 'local' | 'missing'>('remote');
-  const source = sourceMode === 'remote' ? `${SPRITE_BASE}/${speciesId}.png` : sourceMode === 'local' ? `${import.meta.env.BASE_URL}sprites/species/${speciesId}.png` : `${SPRITE_BASE}/0.png`;
-  return <img className={`rr-pokemon-sprite rr-pokemon-sprite-${size}`} src={source} alt={`${name} sprite`} loading="lazy" decoding="async" onError={() => setSourceMode((mode) => mode === 'remote' ? 'local' : 'missing')} />;
+function radicalRedSpriteName(speciesId: number, name: string) {
+  const normalized = name.replace(/[^a-zA-Z0-9]/g, '');
+  return `${RR_SPRITE_BASE}/gFrontSprite${String(speciesId).padStart(3, '0')}${normalized}.png`;
+}
+
+export default function SpeciesSprite({
+  speciesId,
+  name,
+  size = 'medium',
+  variant = 'artwork',
+}: {
+  speciesId: number;
+  name: string;
+  size?: 'small' | 'medium' | 'large';
+  variant?: 'box' | 'artwork';
+}) {
+  const [failed, setFailed] = useState(false);
+  const source = variant === 'box'
+    ? radicalRedSpriteName(speciesId, name)
+    : `${ARTWORK_BASE}/${speciesId}.png`;
+
+  return (
+    <img
+      className={`rr-pokemon-sprite rr-pokemon-sprite-${size} ${variant === 'box' ? 'rr-pokemon-sprite-box' : 'rr-pokemon-sprite-artwork'}`}
+      src={failed ? `${RR_SPRITE_BASE}/gFrontSprite000None.png` : source}
+      alt={`${name} sprite`}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
 }
