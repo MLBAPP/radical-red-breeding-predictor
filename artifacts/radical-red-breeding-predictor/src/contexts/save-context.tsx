@@ -26,6 +26,8 @@ type SaveContextValue = {
   openSavePicker: () => void;
   clearSavedSave: () => void;
   confirmGameVersion: (confirmed: boolean) => void;
+  catalogMode: 'all' | 'in-game';
+  setCatalogMode: (mode: 'all' | 'in-game') => void;
 };
 
 const SaveContext = createContext<SaveContextValue | null>(null);
@@ -81,6 +83,8 @@ export function SaveProvider({ children }: { children: ReactNode }) {
       return null;
     }
   });
+  const [catalogMode, setCatalogModeState] = useState<'all' | 'in-game'>(() => localStorage.getItem('rr-catalog-mode') === 'in-game' ? 'in-game' : 'all');
+  const setCatalogMode = useCallback((mode: 'all' | 'in-game') => { setCatalogModeState(mode); localStorage.setItem('rr-catalog-mode', mode); }, []);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -173,6 +177,8 @@ export function SaveProvider({ children }: { children: ReactNode }) {
         openSavePicker,
         clearSavedSave,
         confirmGameVersion,
+        catalogMode,
+        setCatalogMode,
       }}
     >
       {children}
