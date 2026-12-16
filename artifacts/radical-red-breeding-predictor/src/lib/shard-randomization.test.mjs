@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const read = (name) => JSON.parse(readFileSync(new URL(`./src/data/${name}`, import.meta.url), 'utf8'));
+const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 const metadata = read('randomizer-metadata.json');
 const species = read('species.json');
 const shards = read('mansion-shards.json');
