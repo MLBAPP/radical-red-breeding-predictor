@@ -58,7 +58,7 @@ export default function MansionShardsPage() {
                   <div className="rr-shard-strip-label"><span className="rr-shard-gem" /><strong>{labels[index]}</strong></div>
                   <div className="rr-shard-strip-items">
                     {group.results.map((result, i) => result ? (
-                      <SpeciesSprite key={`${group.color}-${i}`} speciesId={result.id} name={result.name} size="large" />
+                      <div className="rr-shard-result" key={`${group.color}-${i}`}><SpeciesSprite speciesId={result.id} name={result.name} size="large" /><span>{result.name}</span></div>
                     ) : <span key={`${group.color}-${i}`} className="rr-shard-missing">N/A</span>)}
                   </div>
                 </div>
@@ -67,7 +67,7 @@ export default function MansionShardsPage() {
                 <div className="rr-shard-strip-label"><span className="rr-shard-gem" /><strong>Yellow Shard</strong></div>
                 <div className="rr-shard-strip-items">
                   {yellowResults.map((result, i) => result ? (
-                    <SpeciesSprite key={`yellow-${i}`} speciesId={result.id} name={result.name} size="large" />
+                    <div className="rr-shard-result" key={`yellow-${i}`}><SpeciesSprite speciesId={result.id} name={result.name} size="large" /><span>{result.name}</span></div>
                   ) : <span key={`yellow-${i}`} className="rr-shard-missing">N/A</span>)}
                 </div>
               </div>
