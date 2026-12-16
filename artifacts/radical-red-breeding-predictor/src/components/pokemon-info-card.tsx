@@ -26,7 +26,7 @@ export default function PokemonInfoCard({ species, mode = 'popup' }: { species: 
           <dl className="rr-card-abilities">
             {abilityPrediction.slots.map((slot) => (
               <div className="rr-card-ability-row" key={slot.slot}>
-                <dt>{slot.slot === 'Hidden' ? 'Hidden ability' : `Ability ${slot.slot}`}</dt>
+                <dt><><span className={`rr-ability-kind ${slot.slot === 'Hidden' ? 'is-hidden' : 'is-regular'}`}>{slot.slot === 'Hidden' ? 'HIDDEN' : 'REGULAR'}</span><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : `Regular Ability ${slot.slot}`}</span></></dt>
                 <dd>{abilityPrediction.isVerifiedForSave ? `${slot.originalName ?? 'N/A'} → ${slot.randomizedName ?? 'N/A'}` : slot.originalName ?? 'N/A'}</dd>
               </div>
             ))}
@@ -35,7 +35,6 @@ export default function PokemonInfoCard({ species, mode = 'popup' }: { species: 
         </div>
       ) : (
         <div className="rr-pokemon-card-face rr-pokemon-card-back">
-          <h3>Base Stats</h3>
           {stats ? <dl className="rr-base-stats">
             <div><dt>HP</dt><dd>{stats.hp}</dd></div>
             <div><dt>Attack</dt><dd>{stats.attack}</dd></div>
