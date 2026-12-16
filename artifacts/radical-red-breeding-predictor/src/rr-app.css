@@ -3467,3 +3467,13 @@ body { color:var(--rr-mock-text); }
  .rr-pc-search-row.rr-box-search { flex:1 1 100%; margin:0; }
  .rr-box-navigation button { width:30px;height:30px; }
 }
+
+.rr-box-search-input { width:min(220px,38vw); min-width:100px; padding:3px 6px; border:0; outline:0; color:#263449; background:transparent; font:800 17px 'Space Grotesk',sans-serif; }
+.rr-box-search-input::placeholder { color:#263449; opacity:1; }
+.rr-box-navigation { flex-wrap:nowrap; }
+.rr-pc-toolbar .rr-pc-search-row { display:none!important; }
+.rr-card-evolution-arrows { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; padding:0; border:0; }
+.rr-card-evolution-arrows button { display:inline-flex; align-items:center; gap:6px; min-height:28px; padding:4px 8px; border:1px solid #3a4a66; border-radius:7px; color:#f4f6fb; background:#17243a; cursor:pointer; }
+.rr-card-evolution-arrows button span { color:#b9a2ff; font-size:18px; font-weight:900; }
+.rr-card-evolution-arrows button strong { font-size:10px; }
+.rr-card-evolution-arrows button:hover { border-color:#a78bfa; background:#252044; }
