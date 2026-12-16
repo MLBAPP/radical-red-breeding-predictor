@@ -3477,3 +3477,15 @@ body { color:var(--rr-mock-text); }
 .rr-card-evolution-arrows button span { color:#b9a2ff; font-size:18px; font-weight:900; }
 .rr-card-evolution-arrows button strong { font-size:10px; }
 .rr-card-evolution-arrows button:hover { border-color:#a78bfa; background:#252044; }
+
+.rr-pokemon-identity-row { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; }
+.rr-pokemon-identity-row>.rr-pokemon-sprite { flex:0 0 auto; }
+.rr-pokemon-identity-row .rr-card-evolution-arrows { flex:1 1 auto; min-width:0; justify-content:flex-start; }
+.rr-pokemon-identity-row .rr-card-evolution-arrows button { max-width:100%; }
+.rr-pokemon-identity-row .rr-card-evolution-arrows button strong { overflow-wrap:anywhere; }
+@media(max-width:700px) {
+ .rr-pokemon-identity-row { gap:6px; }
+ .rr-pokemon-identity-row>.rr-pokemon-sprite { width:clamp(88px,28vw,132px)!important;height:clamp(88px,28vw,132px)!important; }
+ .rr-pokemon-identity-row .rr-card-evolution-arrows { gap:4px; }
+ .rr-pokemon-identity-row .rr-card-evolution-arrows button { min-height:30px; padding:4px 6px; }
+}
