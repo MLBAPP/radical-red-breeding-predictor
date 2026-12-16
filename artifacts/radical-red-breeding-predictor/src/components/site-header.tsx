@@ -133,7 +133,7 @@ export default function SiteHeader() {
           </span>
         </div>
       )}
-      {save && (
+      {save && !save.versionConfirmed && (
         <div className="rr-save-information" role="status">
           <span>
             {save.fileName} · {(save.size / 1024).toFixed(0)} KB ·{' '}
