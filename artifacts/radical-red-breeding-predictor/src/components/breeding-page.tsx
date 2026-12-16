@@ -324,7 +324,7 @@ export default function BreedingPage() {
                   className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
                   onMouseEnter={() => setHoveredId(entry.id)}
                   onFocus={() => setHoveredId(entry.id)}
-                  onClick={() => { setSelectedId(entry.id); setPopupTab('info'); setPopupOpen(true); }}
+                  onClick={() => { setSelectedId(entry.id); setSearch(''); setBoxPage(0); setPopupTab('info'); setPopupOpen(true); }}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
@@ -357,12 +357,12 @@ export default function BreedingPage() {
         <div className="rr-info-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPopupOpen(false); }}>
           <section className="rr-info-modal rr-breeding-popup" role="dialog" aria-modal="true" aria-label={`${selectedSpecies.name} details`}>
             <button type="button" className="rr-info-modal-close" onClick={() => setPopupOpen(false)} aria-label="Close Pokémon popup"><X size={20} /></button>
-            <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab}>
-              <section className="rr-card-evolution rr-card-evolution-arrows" aria-label="Evolution navigation">
-                {previousEvolutions.map((entry) => <button type="button" key={entry.id} onClick={() => setSelectedId(entry.id)} title={entry.evolutionRequirement} aria-label={"Previous evolution: " + entry.name}><span aria-hidden="true">←</span><strong>{entry.name}</strong></button>)}
-                {nextEvolutions.map((entry) => <button type="button" key={entry.id} onClick={() => setSelectedId(entry.id)} title={entry.evolutionRequirement} aria-label={"Next evolution: " + entry.name}><strong>{entry.name}</strong><span aria-hidden="true">→</span></button>)}
-                {previousEvolutions.length === 0 && nextEvolutions.length === 0 && <span className="rr-card-evolution-none">No evolution data available</span>}
-              </section>           </PokemonInfoCard>
+            <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab}
+              previousEvolution={previousEvolutions[0]?.name}
+              nextEvolution={nextEvolutions[0]?.name}
+              onPreviousEvolution={() => previousEvolutions[0] && setSelectedId(previousEvolutions[0].id)}
+              onNextEvolution={() => nextEvolutions[0] && setSelectedId(nextEvolutions[0].id)}
+            />
             {popupTab === "info" && <>
 
 
