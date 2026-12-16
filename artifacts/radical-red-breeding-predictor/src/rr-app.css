@@ -3427,3 +3427,25 @@ body { color:var(--rr-mock-text); }
   .rr-card-evolution-track { gap:4px; }
   .rr-card-evolution-stage,.rr-card-evolution-current { flex-basis:68px; min-width:68px; }
 }
+
+
+/* Requested information and navigation fixes */
+.rr-pokemon-card-back .rr-base-stats>div.is-poor { border-left:4px solid #e05252!important; background:#48262d!important; }
+.rr-pokemon-card-back .rr-base-stats>div.is-average { border-left:4px solid #e8c34d!important; background:#493f25!important; }
+.rr-pokemon-card-back .rr-base-stats>div.is-good { border-left:4px solid #45bf78!important; background:#1e4438!important; }
+.rr-pokemon-card-back .rr-base-stats>div.is-poor dd { color:#ff9696!important; }
+.rr-pokemon-card-back .rr-base-stats>div.is-average dd { color:#ffe38a!important; }
+.rr-pokemon-card-back .rr-base-stats>div.is-good dd { color:#91f0b4!important; }
+.rr-shard-result { display:flex; flex:0 0 66px; flex-direction:column; align-items:center; gap:2px; min-width:0; }
+.rr-shard-result .rr-pokemon-sprite { width:58px!important; height:58px!important; }
+.rr-shard-result>span { max-width:100%; color:#e1e7f1; font-size:9px; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
+.rr-held-list { max-height:min(72vh,850px); overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding-right:5px; }
+.rr-shard-strip-items { align-items:flex-start!important; }
+.rr-pc-storage { background:#dfe5ec!important; border-color:#b8c3d0!important; }
+.rr-pc-grid .rr-pc-slot, .rr-pc-grid .rr-pc-slot:hover, .rr-pc-grid .rr-pc-slot:focus-visible { background:transparent!important; }
+@media(max-width:700px) {
+ .rr-shard-result { flex-basis:60px; }
+ .rr-shard-result .rr-pokemon-sprite { width:52px!important;height:52px!important; }
+ .rr-shard-result>span { font-size:8px; }
+ .rr-held-list { max-height:calc(100dvh - 290px); }
+}
