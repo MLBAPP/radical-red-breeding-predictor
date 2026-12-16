@@ -1,17 +1,18 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import SpeciesSprite from '@/components/species-sprite';
 import type { SpeciesRecord } from '@/lib/breeding-engine';
 import { useLoadedSave } from '@/contexts/save-context';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 
-export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange, children }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void; children?: ReactNode }) {
+export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange, previousEvolution, nextEvolution, onPreviousEvolution, onNextEvolution }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void; previousEvolution?: string; nextEvolution?: string; onPreviousEvolution?: () => void; onNextEvolution?: () => void }) {
   const [localTab, setLocalTab] = useState<'info' | 'stats'>('info');
   const tab = activeTab ?? localTab;
   const changeTab = (next: 'info' | 'stats') => { setLocalTab(next); onTabChange?.(next); };
   const { save } = useLoadedSave();
   const abilityPrediction = getAbilityPrediction(species, save);
   const stats = species.baseStats;
-  const statTone = (value: number) => value < 50 ? 'is-poor' : value < 90 ? 'is-average' : 'is-good';
+  const statTone = (value: number) => value < 60 ? 'is-poor' : value < 100 ? 'is-average' : 'is-good';
+  const statBar = (label: string, value: number) => <div className="rr-stat-row" key={label}><div className="rr-stat-label"><dt>{label}</dt><dd>{value}</dd></div><div className="rr-stat-track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={255} aria-valuenow={value}><span className={`rr-stat-fill ${statTone(value)}`} style={{ width: `${Math.min(100, Math.max(0, value / 255 * 100))}%` }} /></div></div>;
 
   return (
     <section className="rr-pokemon-card" aria-label={`${species.name} details`}>
@@ -21,9 +22,10 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
       </div>}
       {mode === 'hover' || tab === 'info' ? (
         <div className="rr-pokemon-card-face rr-pokemon-card-front">
-          <div className="rr-pokemon-identity-row">
+          <div className={`rr-pokemon-identity-row ${mode === 'popup' ? 'has-evolution-controls' : ''}`}>
+            {mode === 'popup' && previousEvolution && <button type="button" className="rr-sprite-evolution-arrow is-left" onClick={onPreviousEvolution} aria-label={`Previous evolution: ${previousEvolution}`} title={previousEvolution}>‹</button>}
             <SpeciesSprite speciesId={species.id} name={species.name} size="large" />
-            {mode === 'popup' && tab === 'info' && children}
+            {mode === 'popup' && nextEvolution && <button type="button" className="rr-sprite-evolution-arrow is-right" onClick={onNextEvolution} aria-label={`Next evolution: ${nextEvolution}`} title={nextEvolution}>›</button>}
           </div>
           <h3>{species.name}</h3>
           {mode === 'popup' && tab === 'info' && <>
@@ -53,15 +55,15 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
         </div>
       ) : (
         <div className="rr-pokemon-card-face rr-pokemon-card-back">
-          {stats ? <dl className="rr-base-stats">
-            <div className={statTone(stats.hp)}><dt>HP</dt><dd>{stats.hp}</dd></div>
-            <div className={statTone(stats.attack)}><dt>Attack</dt><dd>{stats.attack}</dd></div>
-            <div className={statTone(stats.defense)}><dt>Defense</dt><dd>{stats.defense}</dd></div>
-            <div className={statTone(stats.specialAttack)}><dt>Special Attack</dt><dd>{stats.specialAttack}</dd></div>
-            <div className={statTone(stats.specialDefense)}><dt>Special Defense</dt><dd>{stats.specialDefense}</dd></div>
-            <div className={statTone(stats.speed)}><dt>Speed</dt><dd>{stats.speed}</dd></div>
-            <div className={`rr-base-stat-total ${statTone(species.baseStatTotal ?? 0)}`}><dt>Base Stat Total</dt><dd>{species.baseStatTotal ?? 0}</dd></div>
-          </dl> : <p>Base stats unavailable.</p>}
+          {stats ? <div className="rr-base-stats">
+            {statBar('HP', stats.hp)}
+            {statBar('Attack', stats.attack)}
+            {statBar('Defense', stats.defense)}
+            {statBar('Special Attack', stats.specialAttack)}
+            {statBar('Special Defense', stats.specialDefense)}
+            {statBar('Speed', stats.speed)}
+            <div className="rr-base-stat-total"><dt>Base Stat Total</dt><dd>{species.baseStatTotal ?? 0}</dd></div>
+          </div> : <p>Base stats unavailable.</p>}
         </div>
       )}
     </section>
