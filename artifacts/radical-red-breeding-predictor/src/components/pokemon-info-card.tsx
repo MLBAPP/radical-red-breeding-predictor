@@ -4,7 +4,7 @@ import type { SpeciesRecord } from '@/lib/breeding-engine';
 import { useLoadedSave } from '@/contexts/save-context';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 
-export default function PokemonInfoCard({ species }: { species: SpeciesRecord }) {
+export default function PokemonInfoCard({ species, mode = 'popup' }: { species: SpeciesRecord; mode?: 'hover' | 'popup' }) {
   const [tab, setTab] = useState<'info' | 'stats'>('info');
   const { save } = useLoadedSave();
   const abilityPrediction = getAbilityPrediction(species, save);
@@ -12,15 +12,15 @@ export default function PokemonInfoCard({ species }: { species: SpeciesRecord })
 
   return (
     <section className="rr-pokemon-card" aria-label={`${species.name} details`}>
-      <div className="rr-pokemon-card-tabs" role="tablist" aria-label="Pokémon information">
+      {mode === 'popup' && <div className="rr-pokemon-card-tabs" role="tablist" aria-label="Pokémon information">
         <button type="button" role="tab" aria-selected={tab === 'info'} className={tab === 'info' ? 'is-active' : ''} onClick={() => setTab('info')}>Info</button>
         <button type="button" role="tab" aria-selected={tab === 'stats'} className={tab === 'stats' ? 'is-active' : ''} onClick={() => setTab('stats')}>Stats</button>
-      </div>
-      {tab === 'info' ? (
+      </div>}
+      {mode === 'hover' || tab === 'info' ? (
         <div className="rr-pokemon-card-face rr-pokemon-card-front">
           <SpeciesSprite speciesId={species.id} name={species.name} size="large" />
           <h3>{species.name}</h3>
-          <div className="rr-card-section-label">TYPE</div>
+          {mode === 'hover' && <><div className="rr-card-section-label">TYPE</div>
           <div className="rr-card-types">{(species.types ?? []).map((type) => <span key={type} className={`rr-type rr-type-${type.toLowerCase()}`}>{type}</span>)}</div>
           <div className="rr-card-section-label rr-card-ability-heading">ABILITIES</div>
           <dl className="rr-card-abilities">
@@ -31,7 +31,7 @@ export default function PokemonInfoCard({ species }: { species: SpeciesRecord })
               </div>
             ))}
           </dl>
-          {abilityPrediction.randomizationEnabled && <p className="rr-card-randomized-ability">{abilityPrediction.isVerifiedForSave ? 'Randomized abilities verified for this save.' : 'Randomized ability mapping is not verified for this save.'}</p>}
+          {abilityPrediction.randomizationEnabled && <p className="rr-card-randomized-ability">{abilityPrediction.isVerifiedForSave ? 'Randomized abilities verified for this save.' : 'Randomized ability mapping is not verified for this save.'}</p>}</>}
         </div>
       ) : (
         <div className="rr-pokemon-card-face rr-pokemon-card-back">
