@@ -20,6 +20,8 @@ import {
   buildRunAvailability,
   formatLocation,
   getLocationsForSpecies,
+  getEvolutionsForSpecies,
+  getPreviousEvolutionsForSpecies,
   species,
   speciesById,
   type RunLocation,
@@ -188,16 +190,15 @@ export default function BreedingPage() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [popupOpen]);
 
-  const evolutionFamily = selectedSpecies
-    ? species.filter((entry) => entry.id === selectedSpecies.ancestorId || entry.ancestorId === selectedSpecies.ancestorId)
-        .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id)
-    : [];
-  const previousStages = selectedSpecies
-    ? evolutionFamily.filter((entry) => entry.dexNumber < selectedSpecies.dexNumber)
-    : [];
-  const previousEvolution = previousStages.length ? previousStages[previousStages.length - 1] : null;
+  const previousEvolutionLinks = selectedSpecies ? getPreviousEvolutionsForSpecies(selectedSpecies.id) : [];
+  const previousEvolution = previousEvolutionLinks.length
+    ? speciesById.get(previousEvolutionLinks[0].speciesId) ?? null
+    : null;
   const nextEvolutions = selectedSpecies
-    ? evolutionFamily.filter((entry) => entry.dexNumber > selectedSpecies.dexNumber)
+    ? getEvolutionsForSpecies(selectedSpecies.id).flatMap((option) => {
+        const target = speciesById.get(option.speciesId);
+        return target ? [{ ...target, evolutionRequirement: option.requirement }] : [];
+      })
     : [];
 
   const reverseRoutes = useMemo(() => {
@@ -387,7 +388,7 @@ export default function BreedingPage() {
                 {nextEvolutions.length ? nextEvolutions.map((entry) => (
                   <div className="rr-evolution-branch" key={entry.id}>
                     <div className="rr-evolution-arrow" aria-hidden="true">→</div>
-                    <span className="rr-evolution-requirement">Requirement not verified</span>
+                    <span className="rr-evolution-requirement">{entry.evolutionRequirement}</span>
                     <button type="button" className="rr-evolution-choice" onClick={() => setSelectedId(entry.id)}>
                       <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
                       <strong>{entry.name}</strong>
