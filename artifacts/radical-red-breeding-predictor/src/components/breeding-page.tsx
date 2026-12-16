@@ -374,19 +374,6 @@ export default function BreedingPage() {
             <header className="rr-popup-heading"><div><span className="rr-eyebrow">POKÉMON DETAILS</span><h2 id="rr-popup-title">{selectedSpecies.name}</h2></div><span>#{selectedSpecies.dexNumber}</span></header>
             <PokemonInfoCard species={selectedSpecies} />
             
-            <section className="rr-detail-evolution">
-              <h3>Evolution</h3>
-              <div className="rr-evolution-navigation">
-                {previousEvolution ? <button type="button" onClick={() => setSelectedId(previousEvolution.id)}><span>← Previous</span><SpeciesSprite speciesId={previousEvolution.id} name={previousEvolution.name} size="medium" /><strong>{previousEvolution.name}</strong></button> : <span className="rr-evolution-placeholder">No previous stage</span>}
-                <div className="rr-evolution-current"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="medium" /><strong>{selectedSpecies.name}</strong></div>
-                <div className="rr-evolution-next">{nextEvolutions.length ? nextEvolutions.map((entry) => <button type="button" key={entry.id} onClick={() => setSelectedId(entry.id)}><span>Next →</span><SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" /><strong>{entry.name}</strong></button>) : <span className="rr-evolution-placeholder">No next stage listed</span>}</div>
-              </div>
-              <p className="rr-detail-muted">Evolution requirements are not present in the bundled Radical Red 4.1 data. No level, item, friendship, move, or time requirement is assumed.</p>
-            </section>
-            <section className="rr-detail-locations">
-              <h3>Locations</h3>
-              {(() => { const locations = getLocationsForSpecies(locationsBySpecies, selectedSpecies.id); return !supported ? <Availability supported={false} locations={[]} /> : locations.length ? <><div className="rr-location-primary">{formatLocation(locations[0])}</div>{locations.length > 1 && <details className="rr-all-locations"><summary>Show {locations.length - 1} more locations</summary><ul className="rr-location-list">{locations.slice(1).map((location) => <li key={`${location.areaId}-${location.bucket}-${location.displayName ?? ''}`}>{formatLocation(location)}</li>)}</ul></details>}</> : <Availability supported locations={[]} />; })()}
-            </section>
                     <section className="rr-breeding-section" aria-labelledby="breeding-title">
                       <div className="rr-section-heading">
                         <div>
@@ -502,6 +489,20 @@ export default function BreedingPage() {
                         </div>
                       )}
                     </section>
+            <section className="rr-detail-evolution">
+              <h3>Evolution</h3>
+              <div className="rr-evolution-navigation">
+                {previousEvolution ? <button type="button" onClick={() => setSelectedId(previousEvolution.id)}><span>← Previous</span><SpeciesSprite speciesId={previousEvolution.id} name={previousEvolution.name} size="medium" /><strong>{previousEvolution.name}</strong></button> : <span className="rr-evolution-placeholder">No previous stage</span>}
+                <div className="rr-evolution-current"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="medium" /><strong>{selectedSpecies.name}</strong></div>
+                <div className="rr-evolution-next">{nextEvolutions.length ? nextEvolutions.map((entry) => <button type="button" key={entry.id} onClick={() => setSelectedId(entry.id)}><span>Next →</span><SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" /><strong>{entry.name}</strong></button>) : <span className="rr-evolution-placeholder">No next stage listed</span>}</div>
+              </div>
+              <p className="rr-detail-muted">Evolution requirements are not present in the bundled Radical Red 4.1 data. No level, item, friendship, move, or time requirement is assumed.</p>
+            </section>
+            <section className="rr-detail-locations">
+              <h3>Locations</h3>
+              {(() => { const locations = getLocationsForSpecies(locationsBySpecies, selectedSpecies.id); return !supported ? <Availability supported={false} locations={[]} /> : locations.length ? <><div className="rr-location-primary">{formatLocation(locations[0])}</div>{locations.length > 1 && <details className="rr-all-locations"><summary>Show {locations.length - 1} more locations</summary><ul className="rr-location-list">{locations.slice(1).map((location) => <li key={`${location.areaId}-${location.bucket}-${location.displayName ?? ''}`}>{formatLocation(location)}</li>)}</ul></details>}</> : <Availability supported locations={[]} />; })()}
+            </section>
+
             
           </section>
         </div>
