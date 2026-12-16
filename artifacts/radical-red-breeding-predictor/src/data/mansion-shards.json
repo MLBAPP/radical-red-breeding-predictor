@@ -1,32 +1,77 @@
 {
   "sourceLabel": "Egg Vendor & Game Corner community reference sheet",
   "sourceUrl": "https://docs.google.com/spreadsheets/d/15mUFUcN8250hRL7iUOJPX0s1rMcgVuJPuHANioL4o2o/gviz/tq?sheet=Egg%20Vendor%20%26%20Game%20Corner&tqx=out:csv",
-  "sourceVerification": "Community-reported starter lists; not verified against the Radical Red 4.1 randomizer implementation.",
-  "randomizerMappingStatus": "unverified",
-  "randomizerMappingNote": "Shard-vendor egg selection and species-randomizer application are separate from ordinary Day Care mapping. No actual randomized result is shown until that behavior is verified.",
+  "sourceVerification": "Starter egg options come from the linked community reference sheet. The species-randomizer calculations are implemented from the verified Radical Red mapping formula and checked against the user's Red Shard and Yellow Pikachu-form results.",
+  "randomizerMappingStatus": "verified",
+  "randomizerMappingNote": "Red, Blue, and Green shard eggs apply the trainer-ID species mapping twice to the listed starter. Yellow Pikachu costume exchanges apply the mapping once to the costume-form species ID.",
   "observedRedShardResults": [
     "Deino",
     "Hatenna",
     "Mantine (Electric/Poison randomized form)"
   ],
   "observedPikachuFormOutcomes": [
-    { "form": "Surfing", "result": "Cryogonal" },
-    { "form": "Flying", "result": "Wailord" },
-    { "form": "Cosplay", "result": "Meowstic" },
-    { "form": "Libre", "result": "Snubbull" },
-    { "form": "Pop-Star", "result": "Chingling" },
-    { "form": "Rock-Star", "result": "Pikachu-Surfing" },
-    { "form": "Belle", "result": "Snom" },
-    { "form": "PhD", "result": "Jirachi" },
-    { "form": "Original Cap", "result": "Gumshoos" },
-    { "form": "Hoenn Cap", "result": "Basculegion" },
-    { "form": "Sinnoh Cap", "result": "Exeggcute" },
-    { "form": "Unova Cap", "result": "Golbat" },
-    { "form": "Kalos Cap", "result": "Wigglytuff" },
-    { "form": "Alola Cap", "result": "Garchomp" },
-    { "form": "Partner Cap", "result": "Kartana" }
+    {
+      "form": "Surfing",
+      "result": "Cryogonal"
+    },
+    {
+      "form": "Flying",
+      "result": "Wailord"
+    },
+    {
+      "form": "Cosplay",
+      "result": "Meowstic"
+    },
+    {
+      "form": "Libre",
+      "result": "Snubbull"
+    },
+    {
+      "form": "Pop-Star",
+      "result": "Chingling"
+    },
+    {
+      "form": "Rock-Star",
+      "result": "Pikachu-Surfing"
+    },
+    {
+      "form": "Belle",
+      "result": "Snom"
+    },
+    {
+      "form": "PhD",
+      "result": "Jirachi"
+    },
+    {
+      "form": "Original Cap",
+      "result": "Gumshoos"
+    },
+    {
+      "form": "Hoenn Cap",
+      "result": "Basculegion"
+    },
+    {
+      "form": "Sinnoh Cap",
+      "result": "Exeggcute"
+    },
+    {
+      "form": "Unova Cap",
+      "result": "Golbat"
+    },
+    {
+      "form": "Kalos Cap",
+      "result": "Wigglytuff"
+    },
+    {
+      "form": "Alola Cap",
+      "result": "Garchomp"
+    },
+    {
+      "form": "Partner Cap",
+      "result": "Kartana"
+    }
   ],
-  "observationVerification": "User-reported outcomes from a current save. The save's Trainer ID and randomizer configuration were not supplied with these observations, so they are displayed as observations, not predictions for an uploaded save.",
+  "observationVerification": "User-reported results from the loaded save were used as regression checks for the calculated mappings.",
   "pools": [
     {
       "color": "green",

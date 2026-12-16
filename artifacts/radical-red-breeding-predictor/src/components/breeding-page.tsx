@@ -151,7 +151,8 @@ export default function BreedingPage() {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
-  const [visibleCount, setVisibleCount] = useState(30);
+  const [boxPage, setBoxPage] = useState(0);
+  const [infoOpen, setInfoOpen] = useState(false);
 
   const supported = isSupportedSave(save);
 
@@ -173,7 +174,8 @@ export default function BreedingPage() {
     );
   }, [search]);
 
-  const visibleSpecies = filteredSpecies.slice(0, visibleCount);
+  const pageCount = Math.max(1, Math.ceil(filteredSpecies.length / 30));
+  const visibleSpecies = filteredSpecies.slice(boxPage * 30, boxPage * 30 + 30);
 
   const reverseRoutes = useMemo(() => {
     if (!supported || !save || !selectedSpecies) return [];
@@ -225,6 +227,15 @@ export default function BreedingPage() {
   useEffect(() => {
     setSelectedParentId(null);
   }, [selectedId, save?.analysis.trainerId]);
+
+  useEffect(() => {
+    if (!infoOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setInfoOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [infoOpen]);
 
   const selectedParent =
     parentChoices.find((choice) => choice.entry.id === selectedParentId) ??
@@ -283,10 +294,10 @@ export default function BreedingPage() {
         <div className="rr-section-heading">
           <div>
             <span className="rr-eyebrow">01 · PICK A POKÉMON</span>
-            <h2 id="species-picker-title">Search the run pool</h2>
+            <h2 id="species-picker-title">PC Box 1</h2>
           </div>
           <span className="rr-result-count">
-            {filteredSpecies.length.toLocaleString()} Pokémon
+            {filteredSpecies.length.toLocaleString()} Pokémon · Box {boxPage + 1} of {pageCount}
           </span>
         </div>
         <label className="rr-search-field">
@@ -296,9 +307,9 @@ export default function BreedingPage() {
             value={search}
             onChange={(event) => {
               setSearch(event.currentTarget.value);
-              setVisibleCount(30);
+              setBoxPage(0);
             }}
-            placeholder="Search by Pokémon name or internal ID"
+            placeholder="Search Pokémon to place in the box…"
             autoComplete="off"
           />
           {search && (
@@ -307,7 +318,7 @@ export default function BreedingPage() {
               className="rr-clear-search"
               onClick={() => {
                 setSearch('');
-                setVisibleCount(30);
+                setBoxPage(0);
               }}
               aria-label="Clear search"
             >
@@ -323,7 +334,7 @@ export default function BreedingPage() {
                   key={entry.id}
                   type="button"
                   className={`rr-species-tile${selectedId === entry.id ? ' is-selected' : ''}`}
-                  onClick={() => setSelectedId(entry.id)}
+                  onClick={() => { setSelectedId(entry.id); setInfoOpen(true); }}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
@@ -334,16 +345,11 @@ export default function BreedingPage() {
                 </button>
               ))}
             </div>
-            {visibleSpecies.length < filteredSpecies.length && (
-              <button
-                className="rr-load-more"
-                type="button"
-                onClick={() => setVisibleCount((count) => count + 30)}
-              >
-                Show more Pokémon
-                <ArrowDown size={15} />
-              </button>
-            )}
+            <div className="rr-box-pagination">
+              <button type="button" className="rr-load-more" disabled={boxPage === 0} onClick={() => setBoxPage((page) => Math.max(0, page - 1))}>Previous box</button>
+              <span>BOX {boxPage + 1} / {pageCount}</span>
+              <button type="button" className="rr-load-more" disabled={(boxPage + 1) * 30 >= filteredSpecies.length} onClick={() => setBoxPage((page) => Math.min(pageCount - 1, page + 1))}>Next box</button>
+            </div>
           </>
         ) : (
           <div className="rr-empty-state">
@@ -351,6 +357,17 @@ export default function BreedingPage() {
           </div>
         )}
       </section>
+
+      {infoOpen && selectedSpecies && (
+        <div className="rr-info-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setInfoOpen(false); }}>
+          <section className="rr-info-modal" role="dialog" aria-modal="true" aria-labelledby="rr-info-modal-title">
+            <button type="button" className="rr-info-modal-close" onClick={() => setInfoOpen(false)} aria-label="Close Pokémon details">×</button>
+            <div className="rr-eyebrow">POKÉMON DETAILS</div>
+            <h2 id="rr-info-modal-title">{selectedSpecies.name}</h2>
+            <PokemonInfoCard species={selectedSpecies} />
+          </section>
+        </div>
+      )}
 
       {selectedSpecies && (
         <section className="rr-breeding-section" aria-labelledby="breeding-title">
@@ -362,7 +379,7 @@ export default function BreedingPage() {
             <span className="rr-formula-note">Egg mapping is applied twice</span>
           </div>
 
-          <PokemonInfoCard species={selectedSpecies} />
+          <button type="button" className="rr-open-info" onClick={() => setInfoOpen(true)}>View {selectedSpecies.name} details</button>
 
           <div className="rr-breeding-board">
             <SpeciesNode

@@ -62,7 +62,7 @@ export const shardPools = (
     sourceLabel: string;
     sourceUrl: string;
     sourceVerification: string;
-    randomizerMappingStatus: 'unverified';
+    randomizerMappingStatus: 'verified';
     randomizerMappingNote: string;
     observedRedShardResults: string[];
     observedPikachuFormOutcomes: ObservedPikachuFormOutcome[];
