@@ -3765,3 +3765,137 @@ body { color:var(--rr-mock-text); }
     height: clamp(30px, 9vw, 48px) !important;
   }
 }
+
+
+/* FINAL VISUAL FIXES: remove the legacy duplicate stat filler and keep one
+   value-scaled meter per stat. */
+.rr-pokemon-card-back .rr-base-stats > .rr-stat-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 5px !important;
+  padding: 0 0 3px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.rr-pokemon-card-back .rr-base-stats > .rr-stat-row::before,
+.rr-pokemon-card-back .rr-base-stats > .rr-stat-row::after {
+  content: none !important;
+  display: none !important;
+}
+.rr-pokemon-card-back .rr-stat-label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #e9edf5 !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+.rr-pokemon-card-back .rr-stat-label dt {
+  color: #d8e2f1 !important;
+  font-weight: 700 !important;
+}
+.rr-pokemon-card-back .rr-stat-label dd {
+  color: #ffffff !important;
+  font-variant-numeric: tabular-nums !important;
+  font-weight: 800 !important;
+}
+.rr-pokemon-card-back .rr-stat-track {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  height: 9px !important;
+  min-height: 9px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #29364c !important;
+  box-shadow: inset 0 1px 2px #0008 !important;
+}
+.rr-pokemon-card-back .rr-stat-fill {
+  display: block !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  border-radius: 999px !important;
+  transition: width .25s ease !important;
+}
+.rr-pokemon-card-back .rr-stat-fill.is-poor { background: #e34d55 !important; }
+.rr-pokemon-card-back .rr-stat-fill.is-average { background: #e6c34e !important; }
+.rr-pokemon-card-back .rr-stat-fill.is-good { background: #45c47c !important; }
+.rr-pokemon-card-back .rr-base-stats > .rr-base-stat-total {
+  display: flex !important;
+  justify-content: space-between !important;
+  padding: 8px 0 0 !important;
+  margin-top: 2px !important;
+  border: 0 !important;
+  border-top: 1px solid #394963 !important;
+  background: transparent !important;
+  color: #e9edf5 !important;
+}
+
+/* Pokémon type badges retain their names and use the familiar type palette. */
+.rr-card-types .rr-type {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 62px !important;
+  padding: 5px 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 24%) !important;
+}
+.rr-card-types .rr-type-normal { background:#a8a77a !important; border-color:#8e8e65 !important; }
+.rr-card-types .rr-type-fire { background:#ee8130 !important; border-color:#c66a27 !important; }
+.rr-card-types .rr-type-water { background:#6390f0 !important; border-color:#4c73c5 !important; }
+.rr-card-types .rr-type-electric { background:#f7d02c !important; border-color:#c6a51f !important; color:#30270a !important; text-shadow:none !important; }
+.rr-card-types .rr-type-grass { background:#7ac74c !important; border-color:#5d9d39 !important; color:#19330e !important; text-shadow:none !important; }
+.rr-card-types .rr-type-ice { background:#96d9d6 !important; border-color:#70b6b3 !important; color:#173c3b !important; text-shadow:none !important; }
+.rr-card-types .rr-type-fighting { background:#c22e28 !important; border-color:#98241f !important; }
+.rr-card-types .rr-type-poison { background:#a33ea1 !important; border-color:#7d307c !important; }
+.rr-card-types .rr-type-ground { background:#e2bf65 !important; border-color:#b99b50 !important; color:#382b0c !important; text-shadow:none !important; }
+.rr-card-types .rr-type-flying { background:#a98ff0 !important; border-color:#8872c5 !important; color:#251c45 !important; text-shadow:none !important; }
+.rr-card-types .rr-type-psychic { background:#f95587 !important; border-color:#c6406c !important; }
+.rr-card-types .rr-type-bug { background:#a6b91a !important; border-color:#829014 !important; color:#202506 !important; text-shadow:none !important; }
+.rr-card-types .rr-type-rock { background:#b6a136 !important; border-color:#8e7d29 !important; color:#28220a !important; text-shadow:none !important; }
+.rr-card-types .rr-type-ghost { background:#735797 !important; border-color:#594476 !important; }
+.rr-card-types .rr-type-dragon { background:#6f35fc !important; border-color:#5428c1 !important; }
+.rr-card-types .rr-type-dark { background:#705746 !important; border-color:#554234 !important; }
+.rr-card-types .rr-type-steel { background:#b7b7ce !important; border-color:#9191a6 !important; color:#29293c !important; text-shadow:none !important; }
+.rr-card-types .rr-type-fairy { background:#d685ad !important; border-color:#ad6689 !important; }
+
+/* The original wallpaper contains a printed "Box 1" heading. Crop that
+   strip out of the artwork and use the app's box selector as the only title. */
+.rr-pc-grid {
+  box-sizing: border-box !important;
+  padding: 11% 6% 5% !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+}
+.rr-pc-grid::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 1 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 10% !important;
+  background: #e5e4a2 !important;
+  pointer-events: none !important;
+}
+.rr-pc-wallpaper-title { display: none !important; }
+.rr-pc-grid .rr-pc-slot { position: relative !important; z-index: 2 !important; }
+@media (max-width: 640px) {
+  .rr-pc-grid { padding: 11% 5% 5% !important; }
+}
