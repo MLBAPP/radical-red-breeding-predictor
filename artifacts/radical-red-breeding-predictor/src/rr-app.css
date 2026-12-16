@@ -2864,3 +2864,5 @@ html, body, #root { min-height: 100%; background: var(--rr-mock-paper); color: v
   .rr-shard-strip { grid-template-columns: 1fr; gap: 7px; padding: 10px; }
   .rr-shard-strip-items .rr-pokemon-sprite { width: 58px; height: 58px; flex-basis: 58px; }
 }
+
+@media (max-width: 900px) { .rr-pc-workspace, .rr-pc-workspace:not(:has(.rr-hover-panel)) { grid-template-columns: minmax(0,1fr); } .rr-hover-panel { display:none; } }
