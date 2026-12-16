@@ -2480,3 +2480,60 @@ body {
 }
 .rr-card-ability-heading { margin-top: 5px; }
 .rr-pokemon-card-front .rr-card-types { margin: 5px 0 8px; }
+
+
+/* Final layout pass: the breeding map shows only the required parent and egg. */
+.rr-breeding-board {
+  display: block;
+  padding: 18px;
+}
+.rr-breeding-board > .rr-pair-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+}
+.rr-breeding-board .rr-pair-column {
+  min-width: 0;
+}
+.rr-breeding-board .rr-between-arrow {
+  align-self: center;
+}
+.rr-info-modal {
+  max-height: min(92vh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rr-info-modal-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-left: auto;
+}
+.rr-pc-grid .rr-pc-slot:focus-visible,
+.rr-pc-pagination button:focus-visible,
+.rr-info-modal button:focus-visible {
+  outline: 3px solid #7899c2;
+  outline-offset: 3px;
+}
+@media (max-width: 560px) {
+  .rr-breeding-board {
+    padding: 10px 7px;
+  }
+  .rr-breeding-board > .rr-pair-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .rr-breeding-board .rr-between-arrow {
+    justify-self: center;
+    margin: 2px 0;
+    transform: rotate(90deg);
+  }
+  .rr-info-modal {
+    width: min(100%, 470px);
+    max-height: 94dvh;
+    padding: 18px 10px 12px;
+  }
+}
