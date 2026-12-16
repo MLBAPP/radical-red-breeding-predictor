@@ -370,13 +370,32 @@ export default function BreedingPage() {
             <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab} />
             {popupTab === "info" && <>
             <section className="rr-detail-evolution">
-              <h3>Evolution</h3>
-              <div className="rr-evolution-navigation">
-                {previousEvolution ? <button type="button" onClick={() => setSelectedId(previousEvolution.id)}><span>← Previous</span><SpeciesSprite speciesId={previousEvolution.id} name={previousEvolution.name} size="medium" /><strong>{previousEvolution.name}</strong></button> : <span className="rr-evolution-placeholder">No previous stage</span>}
-                <div className="rr-evolution-current"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="medium" /><strong>{selectedSpecies.name}</strong></div>
-                <div className="rr-evolution-next">{nextEvolutions.length ? nextEvolutions.map((entry) => <button type="button" key={entry.id} onClick={() => setSelectedId(entry.id)}><span>Next →</span><SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" /><strong>{entry.name}</strong></button>) : <span className="rr-evolution-placeholder">No next stage listed</span>}</div>
+              <h3>Evolution path</h3>
+              <div className="rr-evolution-flow">
+                {previousEvolution && (
+                  <button type="button" className="rr-evolution-previous" onClick={() => setSelectedId(previousEvolution.id)}>
+                    <span className="rr-evolution-direction">← Previous stage</span>
+                    <SpeciesSprite speciesId={previousEvolution.id} name={previousEvolution.name} size="medium" />
+                    <strong>{previousEvolution.name}</strong>
+                  </button>
+                )}
+                <div className="rr-evolution-current" aria-current="true">
+                  <SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="medium" />
+                  <strong>{selectedSpecies.name}</strong>
+                  <span className="rr-evolution-selected">Selected</span>
+                </div>
+                {nextEvolutions.length ? nextEvolutions.map((entry) => (
+                  <div className="rr-evolution-branch" key={entry.id}>
+                    <div className="rr-evolution-arrow" aria-hidden="true">→</div>
+                    <span className="rr-evolution-requirement">Requirement not verified</span>
+                    <button type="button" className="rr-evolution-choice" onClick={() => setSelectedId(entry.id)}>
+                      <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
+                      <strong>{entry.name}</strong>
+                      <span className="rr-evolution-direction">Next evolution</span>
+                    </button>
+                  </div>
+                )) : <span className="rr-evolution-placeholder">No next evolution listed</span>}
               </div>
-              <p className="rr-evolution-requirement"><strong>Evolution requirement:</strong> Not yet verified in the bundled Radical Red 4.1 data.</p>
             </section>
 
             
