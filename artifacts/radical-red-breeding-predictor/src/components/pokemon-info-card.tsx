@@ -40,7 +40,6 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
                 <dd>{abilityPrediction.isVerifiedForSave ? (slot.randomizedName ? `${slot.originalName} → ${slot.randomizedName}` : slot.originalName) : slot.originalName}</dd>
               </div>)}
             </dl>
-            {abilityPrediction.randomizationEnabled && <p className="rr-card-randomized-ability">{abilityPrediction.isVerifiedForSave ? 'Randomized abilities verified for this save.' : 'Randomized ability mapping is not verified for this save.'}</p>}
           </>}
           {mode === 'hover' && <><div className="rr-card-section-label">TYPE</div>
           <div className="rr-card-types">{(species.types ?? []).map((type) => <span key={type} className={`rr-type rr-type-${type.toLowerCase()}`}>{type}</span>)}</div>
@@ -52,8 +51,7 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
                 <dd>{abilityPrediction.isVerifiedForSave ? `${slot.originalName ?? 'N/A'} → ${slot.randomizedName ?? 'N/A'}` : slot.originalName ?? 'N/A'}</dd>
               </div>
             ))}
-          </dl>
-          {abilityPrediction.randomizationEnabled && <p className="rr-card-randomized-ability">{abilityPrediction.isVerifiedForSave ? 'Randomized abilities verified for this save.' : 'Randomized ability mapping is not verified for this save.'}</p>}</>}
+          </dl></>}
         </div>
       ) : (
         <div className="rr-pokemon-card-face rr-pokemon-card-back">
