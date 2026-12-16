@@ -35,6 +35,7 @@ export default function SpeciesSprite({
   variant?: 'box' | 'artwork';
 }) {
   const nationalDexNumber = speciesById.get(speciesId)?.dexNumber ?? speciesId;
+  const baseFormSlug = name.includes('-') ? spriteSlug(name.split('-')[0]) : '';
   const [sourceStage, setSourceStage] = useState(variant === 'box' ? 0 : 1);
 
   useEffect(() => {
@@ -46,14 +47,16 @@ export default function SpeciesSprite({
       ? `${RR_MINI_BASE}/${spriteSlug(name)}.png`
       : sourceStage === 1
         ? `${RR_SPRITE_BASE}/${spriteFileName(name)}.png`
-        : sourceStage === 2
-          ? `${ARTWORK_BASE}/${nationalDexNumber}.png`
-          : `${LOCAL_SPRITE_BASE}/0.png`
+        : sourceStage === 2 && baseFormSlug
+          ? `${RR_MINI_BASE}/${baseFormSlug}.png`
+          : sourceStage <= 3
+            ? `${ARTWORK_BASE}/${nationalDexNumber}.png`
+            : `${LOCAL_SPRITE_BASE}/0.png`
     : sourceStage === 1
       ? `${ARTWORK_BASE}/${speciesId}.png`
       : `${LOCAL_SPRITE_BASE}/0.png`;
 
-  const lastStage = variant === 'box' ? 3 : 2;
+  const lastStage = variant === 'box' ? 4 : 2;
 
   return (
     <img
