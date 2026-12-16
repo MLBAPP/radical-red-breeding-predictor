@@ -3960,3 +3960,25 @@ body { color:var(--rr-mock-text); }
 .rr-card-types .rr-type {
   background: var(--rr-type-color) !important;
 }
+
+
+/* Final PC wallpaper alignment: preserve the complete header strip and
+   place the first sprite row below it; slightly enlarge the mini sprites. */
+.rr-pc-grid {
+  background-origin: border-box !important;
+  background-clip: border-box !important;
+  background-position: center center !important;
+  background-size: 100% 100% !important;
+  padding: 14% 6% 6% !important;
+}
+.rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+  width: min(100%, 52px) !important;
+  height: min(100%, 52px) !important;
+}
+@media (max-width: 640px) {
+  .rr-pc-grid { padding: 14% 5% 5% !important; }
+  .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+    width: min(100%, 46px) !important;
+    height: min(100%, 46px) !important;
+  }
+}
