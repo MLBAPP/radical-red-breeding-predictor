@@ -21,7 +21,10 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
       </div>}
       {mode === 'hover' || tab === 'info' ? (
         <div className="rr-pokemon-card-face rr-pokemon-card-front">
-          <SpeciesSprite speciesId={species.id} name={species.name} size="large" />
+          <div className="rr-pokemon-identity-row">
+            <SpeciesSprite speciesId={species.id} name={species.name} size="large" />
+            {mode === 'popup' && tab === 'info' && children}
+          </div>
           <h3>{species.name}</h3>
           {mode === 'popup' && tab === 'info' && <>
             <div className="rr-card-section-label">TYPE</div>
@@ -34,7 +37,6 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
               </div>)}
             </dl>
             {abilityPrediction.randomizationEnabled && <p className="rr-card-randomized-ability">{abilityPrediction.isVerifiedForSave ? 'Randomized abilities verified for this save.' : 'Randomized ability mapping is not verified for this save.'}</p>}
-            {children}
           </>}
           {mode === 'hover' && <><div className="rr-card-section-label">TYPE</div>
           <div className="rr-card-types">{(species.types ?? []).map((type) => <span key={type} className={`rr-type rr-type-${type.toLowerCase()}`}>{type}</span>)}</div>
