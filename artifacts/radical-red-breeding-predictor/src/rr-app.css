@@ -4172,3 +4172,7 @@ body { color:var(--rr-mock-text); }
 .rr-item-source-note svg { flex:0 0 auto; margin-top:2px; }
 .rr-item-source-note a { color:#245f93; font-weight:800; text-decoration:underline; }
 @media (max-width:640px) { .rr-item-catalogue-grid { grid-template-columns:minmax(0,1fr); } .rr-item-catalogue-summary { min-width:0; width:100%; } .rr-item-filter-row select { flex:1 1 190px; } }
+
+.rr-item-load-more { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:18px 0 4px; color:#435168; font-size:11px; font-weight:700; }
+.rr-item-load-more button { min-height:38px; padding:0 14px; border:1px solid #aebdcc; border-radius:7px; color:#1e3858; background:#eef3f8; font-size:11px; font-weight:900; cursor:pointer; }
+.rr-item-load-more button:hover { background:#e0eaf4; }
