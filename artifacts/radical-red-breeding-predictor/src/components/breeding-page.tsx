@@ -371,9 +371,8 @@ export default function BreedingPage() {
 
       {popupOpen && selectedSpecies && (
         <div className="rr-info-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPopupOpen(false); }}>
-          <section className="rr-info-modal rr-breeding-popup" role="dialog" aria-modal="true" aria-labelledby="rr-popup-title">
+          <section className="rr-info-modal rr-breeding-popup" role="dialog" aria-modal="true" aria-label={`${selectedSpecies.name} details`}>
             <button type="button" className="rr-info-modal-close" onClick={() => setPopupOpen(false)} aria-label="Close Pokémon popup"><X size={20} /></button>
-            <header className="rr-popup-heading"><div><span className="rr-eyebrow">POKÉMON DETAILS</span><h2 id="rr-popup-title">{selectedSpecies.name}</h2></div><span>#{selectedSpecies.dexNumber}</span></header>
             <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab}>
               <section className="rr-card-evolution" aria-label="Evolution path">
                 <span className="rr-card-evolution-label">EVOLUTION</span>
@@ -386,11 +385,6 @@ export default function BreedingPage() {
                     </button>
                   ))}
                   {previousEvolutions.length > 0 && <span className="rr-card-evolution-arrow" aria-hidden="true">→</span>}
-                  <div className="rr-card-evolution-current">
-                    <SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="small" />
-                    <span>{selectedSpecies.name}</span>
-                    <small>Selected</small>
-                  </div>
                   {nextEvolutions.map((entry) => (
                     <div className="rr-card-evolution-next" key={entry.id}>
                       <span className="rr-card-evolution-arrow" aria-hidden="true">→</span>
