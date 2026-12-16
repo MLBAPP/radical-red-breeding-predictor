@@ -18,10 +18,6 @@
         {
           "speciesId": 1281,
           "requirement": "at Lv 30"
-        },
-        {
-          "speciesId": 1281,
-          "requirement": "at Lv 30"
         }
       ]
     },
@@ -311,10 +307,6 @@
           "requirement": "at Lv 35 (night)"
         },
         {
-          "speciesId": 1215,
-          "requirement": "at Lv 35 (night)"
-        },
-        {
           "speciesId": 110,
           "requirement": "at Lv 35 (day)"
         }
@@ -398,10 +390,6 @@
         {
           "speciesId": 1026,
           "requirement": "with a Ice Stone"
-        },
-        {
-          "speciesId": 1026,
-          "requirement": "with a Ice Stone"
         }
       ]
     },
@@ -426,10 +414,6 @@
     {
       "speciesId": 1295,
       "evolutions": [
-        {
-          "speciesId": 1296,
-          "requirement": "with a Leaf Stone"
-        },
         {
           "speciesId": 1296,
           "requirement": "with a Leaf Stone"
@@ -606,22 +590,6 @@
     {
       "speciesId": 1183,
       "evolutions": [
-        {
-          "speciesId": 1184,
-          "requirement": "with a Dusk Stone"
-        },
-        {
-          "speciesId": 1184,
-          "requirement": "with a Dusk Stone"
-        },
-        {
-          "speciesId": 1207,
-          "requirement": "with a Water Stone"
-        },
-        {
-          "speciesId": 1207,
-          "requirement": "with a Water Stone"
-        },
         {
           "speciesId": 1184,
           "requirement": "with a Dusk Stone"
@@ -1503,10 +1471,6 @@
         {
           "speciesId": 1220,
           "requirement": "with a King's Rock"
-        },
-        {
-          "speciesId": 1212,
-          "requirement": "at Lv 37"
         }
       ]
     },
@@ -1526,10 +1490,6 @@
     {
       "speciesId": 1297,
       "evolutions": [
-        {
-          "speciesId": 1298,
-          "requirement": "at Lv 50 in overworld rain"
-        },
         {
           "speciesId": 1298,
           "requirement": "at Lv 50 in overworld rain"
@@ -1932,10 +1892,6 @@
         {
           "speciesId": 1024,
           "requirement": "with a Ice Stone"
-        },
-        {
-          "speciesId": 1024,
-          "requirement": "with a Ice Stone"
         }
       ]
     },
@@ -1969,10 +1925,6 @@
     {
       "speciesId": 555,
       "evolutions": [
-        {
-          "speciesId": 1300,
-          "requirement": "at Lv 36 (night)"
-        },
         {
           "speciesId": 1300,
           "requirement": "at Lv 36 (night)"
@@ -2020,10 +1972,6 @@
         {
           "speciesId": 681,
           "requirement": "at Lv 36 (day)"
-        },
-        {
-          "speciesId": 1269,
-          "requirement": "at Lv 36 (night)"
         }
       ]
     },
@@ -2104,10 +2052,6 @@
         {
           "speciesId": 1046,
           "requirement": "at Lv 25 (night)"
-        },
-        {
-          "speciesId": 1082,
-          "requirement": "at Lv 25 (dusk)"
         }
       ]
     },
@@ -2229,10 +2173,6 @@
         {
           "speciesId": 26,
           "requirement": "with a ThunderStone"
-        },
-        {
-          "speciesId": 1022,
-          "requirement": "with a Shiny Stone"
         }
       ]
     },
@@ -2502,20 +2442,12 @@
         {
           "speciesId": 1303,
           "requirement": "with a Leaf Stone"
-        },
-        {
-          "speciesId": 1303,
-          "requirement": "with a Leaf Stone"
         }
       ]
     },
     {
       "speciesId": 1029,
       "evolutions": [
-        {
-          "speciesId": 1030,
-          "requirement": "at Lv 28"
-        },
         {
           "speciesId": 1030,
           "requirement": "at Lv 28"
@@ -2775,10 +2707,6 @@
         {
           "speciesId": 1035,
           "requirement": "at Lv 40"
-        },
-        {
-          "speciesId": 1035,
-          "requirement": "at Lv 40"
         }
       ]
     },
@@ -2812,10 +2740,6 @@
     {
       "speciesId": 492,
       "evolutions": [
-        {
-          "speciesId": 1216,
-          "requirement": "with a Ice Stone"
-        },
         {
           "speciesId": 1216,
           "requirement": "with a Ice Stone"
@@ -2892,10 +2816,6 @@
     {
       "speciesId": 1160,
       "evolutions": [
-        {
-          "speciesId": 1161,
-          "requirement": "with a Shiny Stone"
-        },
         {
           "speciesId": 1161,
           "requirement": "with a Shiny Stone"
@@ -2977,10 +2897,6 @@
     {
       "speciesId": 104,
       "evolutions": [
-        {
-          "speciesId": 1039,
-          "requirement": "at Lv 28 (night)"
-        },
         {
           "speciesId": 1039,
           "requirement": "at Lv 28 (night)"
@@ -3608,10 +3524,6 @@
         {
           "speciesId": 1272,
           "requirement": "with a Fire Stone"
-        },
-        {
-          "speciesId": 1272,
-          "requirement": "with a Fire Stone"
         }
       ]
     },
@@ -3902,10 +3814,6 @@
           "requirement": "with a Sun Stone"
         },
         {
-          "speciesId": 1037,
-          "requirement": "with a Sun Stone"
-        },
-        {
           "speciesId": 103,
           "requirement": "with a Leaf Stone"
         }
@@ -4017,10 +3925,6 @@
     {
       "speciesId": 1027,
       "evolutions": [
-        {
-          "speciesId": 1028,
-          "requirement": "at Lv 22"
-        },
         {
           "speciesId": 1028,
           "requirement": "at Lv 22"
@@ -4151,10 +4055,6 @@
           "requirement": "at Lv 36 (day)"
         },
         {
-          "speciesId": 1301,
-          "requirement": "at Lv 36 (day)"
-        },
-        {
           "speciesId": 941,
           "requirement": "at Lv 36 (night)"
         }
@@ -4172,10 +4072,6 @@
     {
       "speciesId": 1225,
       "evolutions": [
-        {
-          "speciesId": 1226,
-          "requirement": "with a Ice Stone"
-        },
         {
           "speciesId": 1226,
           "requirement": "with a Ice Stone"
@@ -4511,10 +4407,6 @@
         {
           "speciesId": 821,
           "requirement": "at Lv 36"
-        },
-        {
-          "speciesId": 1309,
-          "requirement": "with a Ice Stone"
         }
       ]
     },
