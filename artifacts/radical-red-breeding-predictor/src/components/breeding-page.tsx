@@ -371,6 +371,7 @@ export default function BreedingPage() {
           <section className="rr-info-modal rr-breeding-popup" role="dialog" aria-modal="true" aria-label={`${selectedSpecies.name} details`}>
             <button type="button" className="rr-info-modal-close" onClick={() => setPopupOpen(false)} aria-label="Close Pokémon popup"><X size={20} /></button>
             <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab}
+              onSelectMega={(speciesId) => { setSelectedId(speciesId); setPopupTab("info"); setPopupOpen(true); }}
               previousEvolution={previousEvolutions[0]?.name}
               nextEvolution={nextEvolutions[0]?.name}
               onPreviousEvolution={() => previousEvolutions[0] && setSelectedId(previousEvolutions[0].id)}
