@@ -1,35 +1,85 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CircleHelp, ExternalLink, Info } from 'lucide-react';
+import { ArrowRight, CircleHelp, ExternalLink } from 'lucide-react';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import {
   getGameCornerMappings,
   runDataCounts,
   shardPools,
+  species,
   speciesById,
 } from '@/lib/run-data';
 import SpeciesSprite from '@/components/species-sprite';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import {
+  mapSpeciesFromRandomizerPool,
   selectRandomizerSpeciesPool,
   type RandomizerMetadata,
 } from '@/lib/breeding-engine';
 
 const colorLabels: Record<string, string> = {
-  green: 'Grass starter pool',
-  blue: 'Water starter pool',
-  red: 'Fire starter pool',
+  green: 'Grass starter eggs',
+  blue: 'Water starter eggs',
+  red: 'Fire starter eggs',
 };
 
 export default function MansionShardsPage() {
   const { save } = useLoadedSave();
   const [section, setSection] = useState<'shards' | 'game-corner'>('shards');
   const speciesRandomizerOn = isSupportedSave(save);
-  const pool = selectRandomizerSpeciesPool(
+  const selected = selectRandomizerSpeciesPool(
     randomizerMetadataData as RandomizerMetadata,
   );
+  const pool = selected?.pool ?? null;
+
+  // Red/Blue/Green shard rewards are eggs: the game's species mapping is
+  // applied to the listed starter, then applied again to the stored egg species.
+  const shardResults = useMemo(() => {
+    if (!speciesRandomizerOn || !save || !pool) return [];
+    return shardPools.pools.map((group) => ({
+      ...group,
+      results: group.entries.map((entry) => {
+        const intermediateId = mapSpeciesFromRandomizerPool(
+          entry.speciesId,
+          save.analysis.trainerId,
+          pool,
+        );
+        const resultId = mapSpeciesFromRandomizerPool(
+          intermediateId,
+          save.analysis.trainerId,
+          pool,
+        );
+        return {
+          ...entry,
+          intermediate: speciesById.get(intermediateId) ?? null,
+          result: speciesById.get(resultId) ?? null,
+        };
+      }),
+    }));
+  }, [pool, save, speciesRandomizerOn]);
+
+  // Yellow Shards exchange Pikachu costume forms directly, so only one
+  // species mapping is applied (not the two-step egg mapping).
+  const yellowResults = useMemo(() => {
+    if (!speciesRandomizerOn || !save || !pool) return [];
+    return species
+      .filter((entry) => entry.name.startsWith('Pikachu-'))
+      .sort((a, b) => a.id - b.id)
+      .map((form) => ({
+        form,
+        result:
+          speciesById.get(
+            mapSpeciesFromRandomizerPool(
+              form.id,
+              save.analysis.trainerId,
+              pool,
+            ),
+          ) ?? null,
+      }));
+  }, [pool, save, speciesRandomizerOn]);
+
   const gameCornerMappings = useMemo(() => {
     if (!speciesRandomizerOn || !save || !pool) return [];
-    return getGameCornerMappings(save.analysis.trainerId, pool.pool);
+    return getGameCornerMappings(save.analysis.trainerId, pool);
   }, [pool, save, speciesRandomizerOn]);
 
   return (
@@ -37,16 +87,17 @@ export default function MansionShardsPage() {
       <section className="rr-page-intro">
         <div>
           <div className="rr-eyebrow">CELADON MANSION · SHARD VENDOR</div>
-          <h1>Shard egg pools.</h1>
+          <h1>Shard egg results.</h1>
           <p>
-            Mansion Shards and Game Corner prizes are independent of Day Care
-            breeding. Their results are kept in separate subsections.
+            Red, Blue, and Green Shards use the two-step egg mapping. Yellow
+            Shards exchange Pikachu costume forms using one direct mapping.
           </p>
         </div>
-        <div className="rr-pool-summary rr-pool-summary-unknown">
-          <span>Randomizer result</span>
-          <strong>Unverified</strong>
-          <small>not inferred from pool_1032</small>
+        <div className="rr-pool-summary">
+          <span>Randomizer pool</span>
+          <strong>{pool?.count.toLocaleString() ?? '—'}</strong>
+          <small>{selected?.key ?? 'Pool unavailable'}</small>
+          <small>Ordered slots; duplicates preserved</small>
         </div>
       </section>
 
@@ -71,100 +122,93 @@ export default function MansionShardsPage() {
 
       {section === 'shards' ? (
         <>
-          <div className="rr-run-notice is-caution">
-            <CircleHelp size={18} />
-            <span>
-              Shard vendor outcomes are separate from the Day Care formula.
-              Listed pools are community data; randomized outcomes are not
-              predicted.
-            </span>
-          </div>
-
-          <section className="rr-shard-status" aria-label="Shard mapping status">
-            <Info size={17} />
-            <div>
-              <strong>Randomized shard outcomes are unverified.</strong>
-              <p>{shardPools.randomizerMappingNote}</p>
+          {!speciesRandomizerOn ? (
+            <div className="rr-run-notice is-caution">
+              <CircleHelp size={18} />
+              <span>
+                Load a supported Radical Red 4.1 save with the standard species
+                randomizer enabled to calculate the shard results for its
+                Trainer ID.
+              </span>
             </div>
-          </section>
+          ) : (
+            <div className="rr-run-notice is-ready">
+              <CircleHelp size={18} />
+              <span>
+                Calculated from this save's Trainer ID using pool {selected?.key}.
+                Red, Blue, and Green apply the mapping twice; Yellow applies it
+                once. These are separate from Day Care breeding.
+              </span>
+            </div>
+          )}
 
-          <section className="rr-shard-pools" aria-label="Community-listed shard pools">
-            {shardPools.pools.map((pool) => (
-              <article className="rr-shard-group" key={pool.color}>
-                <header className="rr-shard-group-heading">
-                  <div className={`rr-shard-mark is-${pool.color}`} aria-hidden="true" />
-                  <div>
-                    <h2>{pool.label}</h2>
-                    <span>{colorLabels[pool.color] ?? 'Listed starter pool'}</span>
-                  </div>
-                  <span className="rr-result-count">
-                    {pool.entries.length} listed options
-                  </span>
-                </header>
-                <div className="rr-species-grid rr-shard-grid" role="list">
-                  {pool.entries.map((entry, index) => {
-                    const speciesEntry = speciesById.get(entry.speciesId);
-                    return (
-                      <div
-                        className="rr-species-tile rr-shard-tile"
-                        key={`${pool.color}-${entry.position}-${index}`}
-                        role="listitem"
-                      >
-                        {speciesEntry && (
-                          <SpeciesSprite
-                            speciesId={entry.speciesId}
-                            name={speciesEntry.name}
-                            size="medium"
-                          />
-                        )}
-                        <span className="rr-species-tile-name">
-                          {speciesEntry?.name ?? entry.listedName}
-                        </span>
-                        <span className="rr-species-tile-id">
-                          Listed option {entry.position + 1}
-                        </span>
-                      </div>
-                    );
-                  })}
+          {shardResults.map((group) => (
+            <section className="rr-shard-group" key={group.color}>
+              <header className="rr-shard-group-heading">
+                <div className={`rr-shard-mark is-${group.color}`} aria-hidden="true" />
+                <div>
+                  <h2>{group.label}</h2>
+                  <span>{colorLabels[group.color] ?? 'Listed egg options'}</span>
                 </div>
-              </article>
-            ))}
-          </section>
-
-          <section className="rr-shard-group rr-observed-results">
-            <div className="rr-shard-group-heading">
-              <div className="rr-shard-mark is-red" aria-hidden="true" />
-              <div>
-                <h2>Observed Red Shard results</h2>
-                <span>Observations, not a complete outcome pool</span>
+                <span className="rr-result-count">
+                  {group.entries.length} results
+                </span>
+              </header>
+              <div className="rr-species-grid rr-shard-grid" role="list">
+                {group.results.map((entry, index) => (
+                  <div
+                    className="rr-species-tile rr-shard-tile"
+                    key={`${group.color}-${entry.position}-${index}`}
+                    role="listitem"
+                  >
+                    <span className="rr-species-tile-id">Egg option {entry.position + 1}</span>
+                    <span className="rr-shard-source-name">{entry.listedName}</span>
+                    {entry.result ? (
+                      <>
+                        <SpeciesSprite
+                          speciesId={entry.result.id}
+                          name={entry.result.name}
+                          size="medium"
+                        />
+                        <strong className="rr-species-tile-name">{entry.result.name}</strong>
+                        <span className="rr-species-tile-id">
+                          {entry.intermediate?.name
+                            ? `Egg species: ${entry.intermediate.name}`
+                            : 'Mapped egg result'}
+                        </span>
+                        <span className="rr-availability is-available">OBTAINABLE RESULT</span>
+                      </>
+                    ) : (
+                      <span className="rr-availability is-missing">NOT AVAILABLE · DATA MISSING</span>
+                    )}
+                  </div>
+                ))}
               </div>
-            </div>
-            <ul>
-              {shardPools.observedRedShardResults.map((result) => (
-                <li key={result}>{result}</li>
-              ))}
-            </ul>
-            <p className="rr-section-copy">{shardPools.observationVerification}</p>
-          </section>
+            </section>
+          ))}
 
           <section className="rr-shard-group rr-observed-results">
             <div className="rr-shard-group-heading">
               <div className="rr-shard-mark is-yellow" aria-hidden="true" />
               <div>
-                <h2>Yellow Shard · Pikachu-form observations</h2>
-                <span>Form exchange, not a starter category</span>
+                <h2>Yellow Shard · Pikachu costume exchanges</h2>
+                <span>One direct species mapping per costume form</span>
               </div>
-              <span className="rr-result-count">
-                {shardPools.observedPikachuFormOutcomes.length} observations
-              </span>
+              <span className="rr-result-count">{yellowResults.length} forms</span>
             </div>
-            <p className="rr-section-copy">{shardPools.observationVerification}</p>
             <div className="rr-observed-form-list">
-              {shardPools.observedPikachuFormOutcomes.map(({ form, result }) => (
-                <div className="rr-observed-form-row" key={form}>
-                  <span>{form}</span>
+              {yellowResults.map(({ form, result }) => (
+                <div className="rr-observed-form-row" key={form.id}>
+                  <span>{form.name.replace('Pikachu-', '')}</span>
                   <ArrowRight size={15} aria-hidden="true" />
-                  <strong>{result}</strong>
+                  {result ? (
+                    <span className="rr-shard-result-with-sprite">
+                      <SpeciesSprite speciesId={result.id} name={result.name} size="small" />
+                      <strong>{result.name}</strong>
+                    </span>
+                  ) : (
+                    <strong>NOT AVAILABLE</strong>
+                  )}
                 </div>
               ))}
             </div>
@@ -172,7 +216,7 @@ export default function MansionShardsPage() {
 
           <footer className="rr-shard-source">
             <div>
-              <strong>Source status</strong>
+              <strong>Source list</strong>
               <p>{shardPools.sourceVerification}</p>
             </div>
             <a
@@ -245,8 +289,8 @@ export default function MansionShardsPage() {
       )}
 
       <p className="rr-data-note">
-        Mansion Shards, Yellow Pikachu-form exchanges, and Game Corner prizes
-        remain separate from Day Care breeding.
+        Shard eggs, Yellow Pikachu-form exchanges, Game Corner prizes, and Day
+        Care breeding use their own game-specific mapping steps.
       </p>
     </div>
   );
