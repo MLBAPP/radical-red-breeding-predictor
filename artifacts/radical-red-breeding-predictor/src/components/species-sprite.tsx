@@ -56,10 +56,11 @@ export default function SpeciesSprite({
 
   const sources = variant === 'box' ? boxSources : artworkSources;
   const source = sources[Math.min(sourceStage, sources.length - 1)];
+  const isOfficialArtwork = source.startsWith(OFFICIAL_ARTWORK_BASE);
 
   return (
     <img
-      className={`rr-pokemon-sprite rr-pokemon-sprite-${size} ${variant === 'box' ? 'rr-pokemon-sprite-box' : 'rr-pokemon-sprite-artwork'}`}
+      className={`rr-pokemon-sprite rr-pokemon-sprite-${size} ${variant === 'box' ? 'rr-pokemon-sprite-box' : 'rr-pokemon-sprite-artwork'} ${isOfficialArtwork ? 'is-official-artwork' : 'is-pixel-sprite'}`}
       src={source}
       alt={`${name} sprite`}
       loading="lazy"
