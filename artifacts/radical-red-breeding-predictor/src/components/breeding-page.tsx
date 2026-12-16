@@ -3,7 +3,7 @@ import {
   ArrowRight,
   CircleAlert,
   Egg,
-  Info,
+  X,
   MapPin,
   Search,
 } from 'lucide-react';
@@ -45,7 +45,7 @@ const poolSpeciesIds = new Set(pool.speciesIds);
 const catalogSpecies = [...poolSpeciesIds]
   .map((id) => speciesById.get(id))
   .filter((entry): entry is SpeciesRecord => Boolean(entry))
-  .sort((a, b) => a.name.localeCompare(b.name));
+  .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
 const uniquePoolCount = poolSpeciesIds.size;
 
 function Availability({
@@ -150,7 +150,7 @@ export default function BreedingPage() {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
-  const [boxPage, setBoxPage] = useState(0);
+  const [popupOpen, setPopupOpen] = useState(false);
 
   const supported = isSupportedSave(save);
 
@@ -172,8 +172,27 @@ export default function BreedingPage() {
     );
   }, [search]);
 
-  const pageCount = Math.max(1, Math.ceil(filteredSpecies.length / 30));
-  const visibleSpecies = filteredSpecies.slice(boxPage * 30, boxPage * 30 + 30);
+  const visibleSpecies = filteredSpecies;
+
+  useEffect(() => {
+    if (!popupOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPopupOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [popupOpen]);
+
+  const evolutionFamily = selectedSpecies
+    ? species.filter((entry) => entry.id === selectedSpecies.ancestorId || entry.ancestorId === selectedSpecies.ancestorId)
+        .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id)
+    : [];
+  const previousEvolution = selectedSpecies
+    ? [...evolutionFamily].filter((entry) => entry.dexNumber < selectedSpecies.dexNumber).at(-1) ?? null
+    : null;
+  const nextEvolutions = selectedSpecies
+    ? evolutionFamily.filter((entry) => entry.dexNumber > selectedSpecies.dexNumber)
+    : [];
 
   const reverseRoutes = useMemo(() => {
     if (!supported || !save || !selectedSpecies) return [];
@@ -259,26 +278,7 @@ export default function BreedingPage() {
   return (
     <div className="rr-page">
       <div className="rr-pc-workspace"><div className="rr-pc-main">
-      <section className="rr-breeding-hero">
-        <div className="rr-breeding-hero-copy">
-          <span className="rr-eyebrow">RADICAL RED 4.1 · DAY CARE</span>
-          <h1>Breeding PC</h1>
-          <p>Choose a Pokémon to see its compatible parent and predicted egg. Your save's Trainer ID drives every result.</p>
-        </div>
-        <div className="rr-breeding-hero-stats">
-          <div><span>ORDERED POOL</span><strong>{pool.count.toLocaleString()}</strong></div>
-          <div><span>UNIQUE SPECIES</span><strong>{uniquePoolCount.toLocaleString()}</strong></div>
-          <div><span>BOX SIZE</span><strong>6 × 5</strong></div>
-        </div>
-      </section>
-
-      <div
-        className={`rr-run-notice${supported ? ' is-ready' : ''}`}
-        role="status"
-      >
-        <Info size={17} />
-        <span>{runNote}</span>
-      </div>
+      {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
       <section className="rr-species-picker rr-pc-storage" aria-labelledby="species-picker-title">
         <div className="rr-pc-toolbar">
@@ -291,8 +291,8 @@ export default function BreedingPage() {
           </div>
           <div className="rr-pc-box-indicator">
             <span className="rr-pc-led" />
-            <strong>BOX {boxPage + 1}</strong>
-            <span>{visibleSpecies.length} / 30 slots</span>
+            <strong>ALL BOXES</strong>
+            <span>{visibleSpecies.length} Pokémon</span>
           </div>
         </div>
         <div className="rr-pc-search-row">
@@ -303,7 +303,6 @@ export default function BreedingPage() {
               value={search}
               onChange={(event) => {
                 setSearch(event.currentTarget.value);
-                setBoxPage(0);
               }}
               placeholder="Find a Pokémon by name or ID…"
               autoComplete="off"
@@ -314,7 +313,6 @@ export default function BreedingPage() {
                 className="rr-clear-search"
                 onClick={() => {
                   setSearch('');
-                  setBoxPage(0);
                 }}
                 aria-label="Clear search"
               >
@@ -332,28 +330,18 @@ export default function BreedingPage() {
                   key={entry.id}
                   type="button"
                   className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
-                  onClick={() => setSelectedId(entry.id)}
+                  onMouseEnter={() => setSelectedId(entry.id)}
+                  onFocus={() => setSelectedId(entry.id)}
+                  onClick={() => { setSelectedId(entry.id); setPopupOpen(true); }}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
                 >
-                  <span className="rr-pc-slot-number">{String(boxPage * 30 + index + 1).padStart(2, '0')}</span>
-                  <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
-                  <span className="rr-species-tile-name">{entry.name}</span>
+                  <SpeciesSprite speciesId={entry.id} name={entry.name} size="large" />
                 </button>
               ))}
-              {Array.from({ length: Math.max(0, 30 - visibleSpecies.length) }, (_, index) => (
-                <div className="rr-pc-slot rr-pc-empty-slot" key={`empty-${boxPage}-${index}`} aria-hidden="true">
-                  <span className="rr-pc-slot-number">{String(visibleSpecies.length + index + 1).padStart(2, '0')}</span>
-                  <span className="rr-pc-empty-plus">＋</span>
-                </div>
-              ))}
             </div>
-            <div className="rr-box-pagination rr-pc-pagination">
-              <button type="button" className="rr-load-more" disabled={boxPage === 0} onClick={() => setBoxPage((page) => Math.max(0, page - 1))}>← Previous box</button>
-              <span>BOX {boxPage + 1} OF {pageCount}</span>
-              <button type="button" className="rr-load-more" disabled={(boxPage + 1) * 30 >= filteredSpecies.length} onClick={() => setBoxPage((page) => Math.min(pageCount - 1, page + 1))}>Next box →</button>
-            </div>
+
           </>
         ) : (
           <div className="rr-empty-state">No Pokémon in this pool match “{search}”.</div>
@@ -369,22 +357,7 @@ export default function BreedingPage() {
                 <span className={supported ? (getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
               </header>
               <PokemonInfoCard species={selectedSpecies} />
-              <section className="rr-detail-evolution">
-                <h3>Evolution Line</h3>
-                <div className="rr-evolution-line">
-                  {species.filter((entry) => entry.ancestorId === selectedSpecies.ancestorId || entry.id === selectedSpecies.ancestorId).sort((a, b) => a.dexNumber - b.dexNumber).map((entry) => (
-                    <div className={entry.id === selectedSpecies.id ? 'rr-evolution-member is-current' : 'rr-evolution-member'} key={entry.id}>
-                      <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
-                      <strong>{entry.name}</strong>
-                    </div>
-                  ))}
-                </div>
-                <p className="rr-detail-muted">Evolution levels and special requirements are not included in the current source data.</p>
-              </section>
-              <section className="rr-detail-locations">
-                <h3>Locations</h3>
-                <Availability supported={supported} locations={getLocationsForSpecies(locationsBySpecies, selectedSpecies.id)} />
-              </section>
+
             </>
           ) : (
             <div className="rr-detail-empty"><span className="rr-pc-computer-mark">PC</span><h2>Select a Pokémon</h2><p>Choose a species from storage to view types, randomized abilities, base stats, evolution family, and run availability.</p></div>
@@ -392,129 +365,146 @@ export default function BreedingPage() {
         </aside>
       </div>
 
-      {selectedSpecies && (
-        <section className="rr-breeding-section" aria-labelledby="breeding-title">
-          <div className="rr-section-heading">
-            <div>
-              <span className="rr-eyebrow">02 · DAY CARE OUTCOME</span>
-              <h2 id="breeding-title">Breeding map</h2>
-            </div>
-            <span className="rr-formula-note">Egg mapping is applied twice</span>
-          </div>
 
-              <div className="rr-breeding-board">
-            <div className="rr-pair-grid">
-              <div className="rr-pair-column">
-                <SpeciesNode
-                  entry={selectedParent?.entry ?? null}
-                  label="Required parent"
-                  role="parent"
-                  supported={supported}
-                  locations={
-                    selectedParent
-                      ? getLocationsForSpecies(
-                          locationsBySpecies,
-                          selectedParent.entry.id,
-                        )
-                      : []
-                  }
-                  emptyMessage={
-                    supported
-                      ? 'No compatible parent was found in the verified pool.'
-                      : 'Load a supported randomized save.'
-                  }
-                />
-                {parentChoices.length > 1 && (
-                  <label className="rr-parent-select">
-                    <span>Other compatible parents</span>
-                    <select
-                      value={selectedParent?.entry.id ?? ''}
-                      onChange={(event) =>
-                        setSelectedParentId(Number(event.currentTarget.value))
-                      }
-                    >
-                      {parentChoices.map(({ entry }) => (
-                        <option key={entry.id} value={entry.id}>
-                          {entry.name}
-                          {getLocationsForSpecies(locationsBySpecies, entry.id)
-                            .length === 0
-                            ? ' · no verified location'
-                            : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {selectedParent && (
-                  <div className="rr-parent-instruction">
-                    Breed <strong>{selectedParent.entry.name}</strong> to hatch
-                    the selected target. Route:{' '}
-                    <strong>
-                      Original/base{' '}
-                      {speciesById.get(selectedParent.baseSpeciesId)?.name ??
-                        selectedParent.entry.name}
-                      {' → First replacement '}
-                      {selectedParent.intermediateSpecies.name}
-                      {' → Final hatch '}
-                      {selectedSpecies.name}
-                    </strong>
-                  </div>
-                )}
+      {popupOpen && selectedSpecies && (
+        <div className="rr-info-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPopupOpen(false); }}>
+          <section className="rr-info-modal rr-breeding-popup" role="dialog" aria-modal="true" aria-labelledby="rr-popup-title">
+            <button type="button" className="rr-info-modal-close" onClick={() => setPopupOpen(false)} aria-label="Close Pokémon popup"><X size={20} /></button>
+            <header className="rr-popup-heading"><div><span className="rr-eyebrow">POKÉMON DETAILS</span><h2 id="rr-popup-title">{selectedSpecies.name}</h2></div><span>#{selectedSpecies.dexNumber}</span></header>
+            <PokemonInfoCard species={selectedSpecies} />
+            
+            <section className="rr-detail-evolution">
+              <h3>Evolution</h3>
+              <div className="rr-evolution-navigation">
+                {previousEvolution ? <button type="button" onClick={() => setSelectedId(previousEvolution.id)}><span>← Previous</span><SpeciesSprite speciesId={previousEvolution.id} name={previousEvolution.name} size="medium" /><strong>{previousEvolution.name}</strong></button> : <span className="rr-evolution-placeholder">No previous stage</span>}
+                <div className="rr-evolution-current"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="medium" /><strong>{selectedSpecies.name}</strong></div>
+                <div className="rr-evolution-next">{nextEvolutions.length ? nextEvolutions.map((entry) => <button type="button" key={entry.id} onClick={() => setSelectedId(entry.id)}><span>Next →</span><SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" /><strong>{entry.name}</strong></button>) : <span className="rr-evolution-placeholder">No next stage listed</span>}</div>
               </div>
-
-              <div className="rr-between-arrow" aria-hidden="true">
-                <ArrowRight size={21} />
-              </div>
-
-              <div className="rr-pair-column">
-                <SpeciesNode
-                  entry={forwardPrediction?.hatchSpecies ?? null}
-                  label={`${selectedSpecies.name} hatch result`}
-                  role="hatch"
-                  supported={supported}
-                  locations={
-                    forwardPrediction
-                      ? getLocationsForSpecies(
-                          locationsBySpecies,
-                          forwardPrediction.hatchSpecies.id,
-                        )
-                      : []
-                  }
-                  emptyMessage={
-                    supported
-                      ? canBreedWithDitto(selectedSpecies)
-                        ? 'No hatch result was found for this species.'
-                        : 'This Pokémon cannot produce an egg through the supported Day Care route.'
-                      : 'Load a supported randomized save.'
-                  }
-                />
-                {forwardPrediction && (
-                  <p className="rr-hatch-caption">
-                    Original/base {forwardPrediction.baseSpecies.name}
-                    {' → First replacement '}
-                    {forwardPrediction.intermediateSpecies.name}
-                    {' → Final hatch '}
-                    {forwardPrediction.hatchSpecies.name}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {supported && reverseRoutes.length === 0 && (
-            <div className="rr-inline-warning">
-              No compatible parent route for this target was found in the
-              bundled pool.
-            </div>
-          )}
-        </section>
+              <p className="rr-detail-muted">Evolution requirements are not present in the bundled Radical Red 4.1 data. No level, item, friendship, move, or time requirement is assumed.</p>
+            </section>
+            <section className="rr-detail-locations">
+              <h3>Locations</h3>
+              {(() => { const locations = getLocationsForSpecies(locationsBySpecies, selectedSpecies.id); return !supported ? <Availability supported={false} locations={[]} /> : locations.length ? <><div className="rr-location-primary">{formatLocation(locations[0])}</div>{locations.length > 1 && <details className="rr-all-locations"><summary>Show {locations.length - 1} more locations</summary><ul className="rr-location-list">{locations.slice(1).map((location) => <li key={`${location.areaId}-${location.bucket}-${location.displayName ?? ''}`}>{formatLocation(location)}</li>)}</ul></details>}</> : <Availability supported locations={[]} />; })()}
+            </section>
+                    <section className="rr-breeding-section" aria-labelledby="breeding-title">
+                      <div className="rr-section-heading">
+                        <div>
+                          <span className="rr-eyebrow">02 · DAY CARE OUTCOME</span>
+                          <h2 id="breeding-title">Breeding map</h2>
+                        </div>
+                        <span className="rr-formula-note">Egg mapping is applied twice</span>
+                      </div>
+            
+                          <div className="rr-breeding-board">
+                        <div className="rr-pair-grid">
+                          <div className="rr-pair-column">
+                            <SpeciesNode
+                              entry={selectedParent?.entry ?? null}
+                              label="Required parent"
+                              role="parent"
+                              supported={supported}
+                              locations={
+                                selectedParent
+                                  ? getLocationsForSpecies(
+                                      locationsBySpecies,
+                                      selectedParent.entry.id,
+                                    )
+                                  : []
+                              }
+                              emptyMessage={
+                                supported
+                                  ? 'No compatible parent was found in the verified pool.'
+                                  : 'Load a supported randomized save.'
+                              }
+                            />
+                            {parentChoices.length > 1 && (
+                              <label className="rr-parent-select">
+                                <span>Other compatible parents</span>
+                                <select
+                                  value={selectedParent?.entry.id ?? ''}
+                                  onChange={(event) =>
+                                    setSelectedParentId(Number(event.currentTarget.value))
+                                  }
+                                >
+                                  {parentChoices.map(({ entry }) => (
+                                    <option key={entry.id} value={entry.id}>
+                                      {entry.name}
+                                      {getLocationsForSpecies(locationsBySpecies, entry.id)
+                                        .length === 0
+                                        ? ' · no verified location'
+                                        : ''}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            )}
+                            {selectedParent && (
+                              <div className="rr-parent-instruction">
+                                Breed <strong>{selectedParent.entry.name}</strong> to hatch
+                                the selected target. Route:{' '}
+                                <strong>
+                                  Original/base{' '}
+                                  {speciesById.get(selectedParent.baseSpeciesId)?.name ??
+                                    selectedParent.entry.name}
+                                  {' → First replacement '}
+                                  {selectedParent.intermediateSpecies.name}
+                                  {' → Final hatch '}
+                                  {selectedSpecies.name}
+                                </strong>
+                              </div>
+                            )}
+                          </div>
+            
+                          <div className="rr-between-arrow" aria-hidden="true">
+                            <ArrowRight size={21} />
+                          </div>
+            
+                          <div className="rr-pair-column">
+                            <SpeciesNode
+                              entry={forwardPrediction?.hatchSpecies ?? null}
+                              label={`${selectedSpecies.name} hatch result`}
+                              role="hatch"
+                              supported={supported}
+                              locations={
+                                forwardPrediction
+                                  ? getLocationsForSpecies(
+                                      locationsBySpecies,
+                                      forwardPrediction.hatchSpecies.id,
+                                    )
+                                  : []
+                              }
+                              emptyMessage={
+                                supported
+                                  ? canBreedWithDitto(selectedSpecies)
+                                    ? 'No hatch result was found for this species.'
+                                    : 'This Pokémon cannot produce an egg through the supported Day Care route.'
+                                  : 'Load a supported randomized save.'
+                              }
+                            />
+                            {forwardPrediction && (
+                              <p className="rr-hatch-caption">
+                                Original/base {forwardPrediction.baseSpecies.name}
+                                {' → First replacement '}
+                                {forwardPrediction.intermediateSpecies.name}
+                                {' → Final hatch '}
+                                {forwardPrediction.hatchSpecies.name}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+            
+                      {supported && reverseRoutes.length === 0 && (
+                        <div className="rr-inline-warning">
+                          No compatible parent route for this target was found in the
+                          bundled pool.
+                        </div>
+                      )}
+                    </section>
+            
+          </section>
+        </div>
       )}
-
-      <p className="rr-data-note">
-        Encounter locations are mapped once from the pinned Radical Red
-        Pokédex source data. Red availability means no matching source location
-        was found; it does not rule out other unlisted ways to obtain a species.
-      </p>
     </div>
   );
 }
