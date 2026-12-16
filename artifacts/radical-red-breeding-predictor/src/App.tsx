@@ -49,8 +49,8 @@ function Router() {
               offers · {runDataCounts.shardPoolEntries} listed shard options
             </span>
             <span>
-              Mansion shard randomizer outcomes remain unverified; no guessed
-              results are shown.
+              Mansion shard outcomes use the verified one-step and two-step
+              species mapping rules for the loaded save.
             </span>
           </footer>
         </div>
