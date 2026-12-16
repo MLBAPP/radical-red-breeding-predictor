@@ -26,12 +26,12 @@ export default function PokemonInfoCard({ species }: { species: SpeciesRecord })
           <dl className="rr-card-abilities">
             {abilityPrediction.slots.map((slot) => (
               <div className="rr-card-ability-row" key={slot.slot}>
-                <dt>{slot.slot === 'hidden' ? 'Hidden ability' : `Ability ${slot.slot}`}</dt>
+                <dt>{slot.slot === 'Hidden' ? 'Hidden ability' : `Ability ${slot.slot}`}</dt>
                 <dd>{abilityPrediction.isVerifiedForSave ? `${slot.originalName ?? 'N/A'} → ${slot.randomizedName ?? 'N/A'}` : slot.originalName ?? 'N/A'}</dd>
               </div>
             ))}
           </dl>
-          {abilityPrediction.verificationNote && <p className="rr-card-randomized-ability">{abilityPrediction.verificationNote}</p>}
+          {abilityPrediction.randomizationEnabled && <p className="rr-card-randomized-ability">{abilityPrediction.isVerifiedForSave ? 'Randomized abilities verified for this save.' : 'Randomized ability mapping is not verified for this save.'}</p>}
         </div>
       ) : (
         <div className="rr-pokemon-card-face rr-pokemon-card-back">
