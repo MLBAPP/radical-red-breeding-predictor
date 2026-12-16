@@ -3674,3 +3674,94 @@ body { color:var(--rr-mock-text); }
   border-color: #8da1b3;
   border-radius: 4px;
 }
+
+
+/* FINAL PC BOX OVERRIDE: keep the actual FireRed/LeafGreen box wallpaper
+   on the six-by-five slot field, after all legacy theme rules. */
+.rr-pc-storage {
+  background: #101c30 !important;
+  border: 2px solid #71859a !important;
+  border-radius: 7px !important;
+  box-shadow: inset 0 0 0 2px #d7e1e9 !important;
+  padding: 12px !important;
+}
+.rr-pc-grid {
+  display: grid !important;
+  position: relative !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(5, minmax(0, 1fr)) !important;
+  grid-auto-rows: unset !important;
+  gap: 0 !important;
+  width: 100% !important;
+  aspect-ratio: 156 / 141 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: #e5e4a2 !important;
+  background-image: url("https://archives.bulbagarden.net/media/upload/c/c4/Box_Simple_FRLG.png") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+}
+.rr-pc-wallpaper-title {
+  position: absolute !important;
+  z-index: 2 !important;
+  top: 1.2% !important;
+  left: 12% !important;
+  right: 12% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 0 !important;
+  height: 11% !important;
+  color: #514b79 !important;
+  font: 900 clamp(8px, 1.2vw, 11px) var(--app-font-mono, monospace) !important;
+  letter-spacing: .08em !important;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 70%) !important;
+  pointer-events: none !important;
+}
+.rr-pc-grid .rr-pc-slot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.rr-pc-grid .rr-pc-slot:hover,
+.rr-pc-grid .rr-pc-slot.is-selected {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+  width: clamp(34px, 7vw, 70px) !important;
+  height: clamp(34px, 7vw, 70px) !important;
+  object-fit: contain !important;
+  image-rendering: pixelated !important;
+  filter: drop-shadow(1px 2px 1px rgb(35 45 55 / 22%));
+  transition: transform 140ms ease, filter 140ms ease;
+}
+.rr-pc-grid .rr-pc-slot:hover .rr-pokemon-sprite-box {
+  transform: translateY(-2px) scale(1.08) !important;
+}
+.rr-pc-grid .rr-pc-slot.is-selected .rr-pokemon-sprite-box {
+  filter: drop-shadow(0 0 3px #315d9b) drop-shadow(0 0 2px #fff);
+}
+@media (max-width: 640px) {
+  .rr-pc-storage { padding: 7px !important; }
+  .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+    width: clamp(30px, 9vw, 48px) !important;
+    height: clamp(30px, 9vw, 48px) !important;
+  }
+}
