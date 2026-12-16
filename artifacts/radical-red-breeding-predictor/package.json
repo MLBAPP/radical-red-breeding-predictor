@@ -75,5 +75,6 @@
     "vite": "catalog:",
     "wouter": "^3.3.5",
     "zod": "catalog:"
-  }
+  },
+  "packageManager": "pnpm@10.12.1"
 }
