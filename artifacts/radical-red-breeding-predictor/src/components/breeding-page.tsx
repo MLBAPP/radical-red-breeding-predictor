@@ -305,7 +305,7 @@ export default function BreedingPage() {
             <span className="rr-pc-computer-mark">PC</span>
             <div>
               <span className="rr-eyebrow">POKÉMON STORAGE</span>
-              <div className="rr-box-navigation"><button type="button" aria-label="Previous box" disabled={boxPage === 0} onClick={() => setBoxPage((page) => Math.max(0, page - 1))}><ChevronLeft size={17}/></button><input id="species-picker-title" className="rr-box-search-input" aria-label="Search Pokémon or select a box" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setBoxPage(0); }} placeholder={"Box " + (boxPage + 1) + " · Search"} autoComplete="off" /><button type="button" aria-label="Next box" disabled={(boxPage + 1) * pageSize >= filteredSpecies.length} onClick={() => setBoxPage((page) => Math.min(pageCount - 1, page + 1))}><ChevronRight size={17}/></button></div>
+              <div className="rr-box-navigation"><button type="button" aria-label="Previous box" disabled={boxPage === 0} onClick={() => setBoxPage((page) => Math.max(0, page - 1))}><ChevronLeft size={17}/></button><input id="species-picker-title" className="rr-box-search-input" aria-label="Search Pokémon or select a box" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setBoxPage(0); }} placeholder={"Box " + (boxPage + 1)} autoComplete="off" /><button type="button" aria-label="Next box" disabled={(boxPage + 1) * pageSize >= filteredSpecies.length} onClick={() => setBoxPage((page) => Math.min(pageCount - 1, page + 1))}><ChevronRight size={17}/></button></div>
             </div>
           </div>
           <div className="rr-pc-box-indicator">
