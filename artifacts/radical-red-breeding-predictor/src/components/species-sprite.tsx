@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { speciesById } from '@/lib/run-data';
+import artworkIds from '@/data/pokemon-artwork-ids.json';
 
 const OFFICIAL_ARTWORK_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
 const RR_MINI_BASE = 'https://raw.githubusercontent.com/JonnyGoldApple/RR-Sprites/main';
@@ -35,12 +36,16 @@ export default function SpeciesSprite({
     `${OFFICIAL_ARTWORK_BASE}/${nationalDexNumber}.png`,
     `${LOCAL_SPRITE_BASE}/0.png`,
   ];
+  const formArtworkId = (artworkIds as Record<string, number>)[String(speciesId)];
   const artworkSources = [
+    ...(formArtworkId ? [`${OFFICIAL_ARTWORK_BASE}/${formArtworkId}.png`] : []),
     ...(isAlternateForm ? [
+      `${LOCAL_SPRITE_BASE}/${speciesId}.png`,
       `${RR_SPRITE_BASE}/${spriteFileName(name)}.png`,
       `${RR_MINI_BASE}/${spriteSlug(name)}.png`,
     ] : []),
-    `${OFFICIAL_ARTWORK_BASE}/${nationalDexNumber}.png`,
+    ...(!formArtworkId ? [`${OFFICIAL_ARTWORK_BASE}/${nationalDexNumber}.png`] : []),
+    `${LOCAL_SPRITE_BASE}/${speciesId}.png`,
     `${LOCAL_SPRITE_BASE}/0.png`,
   ];
   const [sourceStage, setSourceStage] = useState(0);
