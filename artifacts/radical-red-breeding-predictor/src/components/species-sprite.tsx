@@ -1,26 +1,17 @@
 import { useEffect, useState } from 'react';
 import { speciesById } from '@/lib/run-data';
 
-const ARTWORK_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+const OFFICIAL_ARTWORK_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
 const RR_MINI_BASE = 'https://raw.githubusercontent.com/JonnyGoldApple/RR-Sprites/main';
 const RR_SPRITE_BASE = 'https://raw.githubusercontent.com/darkbooker/RadicalRedSprites/main/Sprites';
 const LOCAL_SPRITE_BASE = '/sprites/species';
 
 function spriteSlug(name: string) {
-  return name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
+  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
 function spriteFileName(name: string) {
-  return name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, '_')
-    .replace(/^_|_$/g, '');
+  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
 
 export default function SpeciesSprite({
@@ -35,26 +26,28 @@ export default function SpeciesSprite({
   variant?: 'box' | 'artwork';
 }) {
   const nationalDexNumber = speciesById.get(speciesId)?.dexNumber ?? speciesId;
+  const isAlternateForm = /-|mega|primal|gmax/i.test(name);
   const baseFormSlug = name.includes('-') ? spriteSlug(name.split('-')[0]) : '';
   const boxSources = [
     `${RR_MINI_BASE}/${spriteSlug(name)}.png`,
     `${RR_SPRITE_BASE}/${spriteFileName(name)}.png`,
     ...(baseFormSlug ? [`${RR_MINI_BASE}/${baseFormSlug}.png`] : []),
-    `${ARTWORK_BASE}/${nationalDexNumber}.png`,
+    `${OFFICIAL_ARTWORK_BASE}/${nationalDexNumber}.png`,
     `${LOCAL_SPRITE_BASE}/0.png`,
   ];
-  const [sourceStage, setSourceStage] = useState(variant === 'box' ? 0 : 1);
+  const artworkSources = [
+    ...(isAlternateForm ? [`${RR_SPRITE_BASE}/${spriteFileName(name)}.png`] : []),
+    `${OFFICIAL_ARTWORK_BASE}/${nationalDexNumber}.png`,
+    `${LOCAL_SPRITE_BASE}/0.png`,
+  ];
+  const [sourceStage, setSourceStage] = useState(0);
 
   useEffect(() => {
-    setSourceStage(variant === 'box' ? 0 : 1);
+    setSourceStage(0);
   }, [speciesId, name, variant]);
 
-  const source = variant === 'box'
-    ? boxSources[Math.min(sourceStage, boxSources.length - 1)]
-    : sourceStage === 1
-      ? `${ARTWORK_BASE}/${speciesId}.png`
-      : `${LOCAL_SPRITE_BASE}/0.png`;
-  const lastStage = variant === 'box' ? boxSources.length - 1 : 2;
+  const sources = variant === 'box' ? boxSources : artworkSources;
+  const source = sources[Math.min(sourceStage, sources.length - 1)];
 
   return (
     <img
@@ -65,7 +58,7 @@ export default function SpeciesSprite({
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => {
-        setSourceStage((stage) => Math.min(stage + 1, lastStage));
+        setSourceStage((stage) => Math.min(stage + 1, sources.length - 1));
       }}
     />
   );
