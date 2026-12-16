@@ -3238,3 +3238,36 @@ body { color:var(--rr-mock-text); }
     height:36px!important;
   }
 }
+
+
+/* Compact evolution path: selected Pokémon, then an arrow and requirement per outcome. */
+.rr-breeding-popup .rr-evolution-flow {
+  display:flex; align-items:center; gap:10px; overflow-x:auto; padding:4px 2px 8px;
+  scrollbar-width:thin; scrollbar-color:#56647e transparent;
+}
+.rr-breeding-popup .rr-evolution-current,
+.rr-breeding-popup .rr-evolution-previous,
+.rr-breeding-popup .rr-evolution-choice {
+  display:flex; flex:0 0 104px; min-width:104px; min-height:92px;
+  flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  padding:6px; border:1px solid #33415d; border-radius:9px;
+  background:#17243a; color:#fff; text-align:center;
+}
+.rr-breeding-popup .rr-evolution-current { border-color:#8b5cf6; background:#241b43; }
+.rr-breeding-popup .rr-evolution-current .rr-pokemon-sprite,
+.rr-breeding-popup .rr-evolution-choice .rr-pokemon-sprite,
+.rr-breeding-popup .rr-evolution-previous .rr-pokemon-sprite { width:48px; height:48px; }
+.rr-breeding-popup .rr-evolution-current strong,
+.rr-breeding-popup .rr-evolution-choice strong,
+.rr-breeding-popup .rr-evolution-previous strong { font-size:11px; color:#fff; }
+.rr-breeding-popup .rr-evolution-selected { color:#c4b5fd; font-size:9px; font-weight:800; text-transform:uppercase; }
+.rr-breeding-popup .rr-evolution-branch {
+  display:flex; flex:0 0 auto; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+}
+.rr-breeding-popup .rr-evolution-arrow { color:#b9a2ff; font-size:24px; line-height:1; }
+.rr-breeding-popup .rr-evolution-branch .rr-evolution-requirement {
+  margin:0!important; color:#f6d99d!important; font-size:9px!important; white-space:nowrap;
+}
+.rr-breeding-popup .rr-evolution-direction { color:#aab5c7; font-size:9px; }
+.rr-breeding-popup .rr-evolution-choice { cursor:pointer; }
+.rr-breeding-popup .rr-evolution-choice:hover { border-color:#9b7af5; background:#282044; }
