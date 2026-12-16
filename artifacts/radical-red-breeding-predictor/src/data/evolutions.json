@@ -1,0 +1,4665 @@
+{
+  "source": "Radical Red 4.1 evolution reference",
+  "sourceUrl": "https://radicalredtracker.com/evolutions",
+  "verifiedVersion": "4.1",
+  "entries": [
+    {
+      "speciesId": 41,
+      "evolutions": [
+        {
+          "speciesId": 42,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 1280,
+      "evolutions": [
+        {
+          "speciesId": 1281,
+          "requirement": "at Lv 30"
+        },
+        {
+          "speciesId": 1281,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 623,
+      "evolutions": [
+        {
+          "speciesId": 624,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 1222,
+      "evolutions": [
+        {
+          "speciesId": 1223,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 1223,
+      "evolutions": [
+        {
+          "speciesId": 1154,
+          "requirement": "at Lv 35 (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 288,
+      "evolutions": [
+        {
+          "speciesId": 289,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 1274,
+      "evolutions": [
+        {
+          "speciesId": 1275,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 575,
+      "evolutions": [
+        {
+          "speciesId": 576,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 951,
+      "evolutions": [
+        {
+          "speciesId": 952,
+          "requirement": "at Lv 16 (day)"
+        }
+      ]
+    },
+    {
+      "speciesId": 193,
+      "evolutions": [
+        {
+          "speciesId": 522,
+          "requirement": "on level up knowing Ancient Power"
+        }
+      ]
+    },
+    {
+      "speciesId": 1127,
+      "evolutions": [
+        {
+          "speciesId": 1128,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 1228,
+      "evolutions": [
+        {
+          "speciesId": 1159,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 615,
+      "evolutions": [
+        {
+          "speciesId": 616,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 177,
+      "evolutions": [
+        {
+          "speciesId": 178,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 290,
+      "evolutions": [
+        {
+          "speciesId": 291,
+          "requirement": "at Lv 7 (50% chance)"
+        },
+        {
+          "speciesId": 293,
+          "requirement": "at Lv 7 (50% chance)"
+        }
+      ]
+    },
+    {
+      "speciesId": 293,
+      "evolutions": [
+        {
+          "speciesId": 294,
+          "requirement": "at Lv 10"
+        }
+      ]
+    },
+    {
+      "speciesId": 291,
+      "evolutions": [
+        {
+          "speciesId": 292,
+          "requirement": "at Lv 10"
+        }
+      ]
+    },
+    {
+      "speciesId": 932,
+      "evolutions": [
+        {
+          "speciesId": 933,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 708,
+      "evolutions": [
+        {
+          "speciesId": 467,
+          "requirement": "at Lv 16 (male)"
+        },
+        {
+          "speciesId": 710,
+          "requirement": "at Lv 16 (female)"
+        }
+      ]
+    },
+    {
+      "speciesId": 930,
+      "evolutions": [
+        {
+          "speciesId": 931,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 194,
+      "evolutions": [
+        {
+          "speciesId": 195,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 1123,
+      "evolutions": [
+        {
+          "speciesId": 1124,
+          "requirement": "at Lv 24"
+        }
+      ]
+    },
+    {
+      "speciesId": 580,
+      "evolutions": [
+        {
+          "speciesId": 581,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 360,
+      "evolutions": [
+        {
+          "speciesId": 202,
+          "requirement": "at Lv 15"
+        }
+      ]
+    },
+    {
+      "speciesId": 309,
+      "evolutions": [
+        {
+          "speciesId": 310,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 984,
+      "evolutions": [
+        {
+          "speciesId": 985,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 39,
+      "evolutions": [
+        {
+          "speciesId": 40,
+          "requirement": "with a Moon Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 370,
+      "evolutions": [
+        {
+          "speciesId": 371,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 323,
+      "evolutions": [
+        {
+          "speciesId": 324,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 597,
+      "evolutions": [
+        {
+          "speciesId": 598,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 596,
+      "evolutions": [
+        {
+          "speciesId": 597,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 599,
+      "evolutions": [
+        {
+          "speciesId": 600,
+          "requirement": "with a Sun Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 109,
+      "evolutions": [
+        {
+          "speciesId": 1215,
+          "requirement": "at Lv 35 (night)"
+        },
+        {
+          "speciesId": 1215,
+          "requirement": "at Lv 35 (night)"
+        },
+        {
+          "speciesId": 110,
+          "requirement": "at Lv 35 (day)"
+        }
+      ]
+    },
+    {
+      "speciesId": 13,
+      "evolutions": [
+        {
+          "speciesId": 14,
+          "requirement": "at Lv 7"
+        }
+      ]
+    },
+    {
+      "speciesId": 14,
+      "evolutions": [
+        {
+          "speciesId": 15,
+          "requirement": "at Lv 10"
+        }
+      ]
+    },
+    {
+      "speciesId": 215,
+      "evolutions": [
+        {
+          "speciesId": 514,
+          "requirement": "with a Dusk Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1335,
+      "evolutions": [
+        {
+          "speciesId": 1336,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 8,
+      "evolutions": [
+        {
+          "speciesId": 9,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 7,
+      "evolutions": [
+        {
+          "speciesId": 8,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 342,
+      "evolutions": [
+        {
+          "speciesId": 343,
+          "requirement": "at Lv 44"
+        }
+      ]
+    },
+    {
+      "speciesId": 313,
+      "evolutions": [
+        {
+          "speciesId": 314,
+          "requirement": "at Lv 40"
+        }
+      ]
+    },
+    {
+      "speciesId": 1025,
+      "evolutions": [
+        {
+          "speciesId": 1026,
+          "requirement": "with a Ice Stone"
+        },
+        {
+          "speciesId": 1026,
+          "requirement": "with a Ice Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 37,
+      "evolutions": [
+        {
+          "speciesId": 38,
+          "requirement": "with a Fire Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 682,
+      "evolutions": [
+        {
+          "speciesId": 683,
+          "requirement": "at Lv 45"
+        }
+      ]
+    },
+    {
+      "speciesId": 1295,
+      "evolutions": [
+        {
+          "speciesId": 1296,
+          "requirement": "with a Leaf Stone"
+        },
+        {
+          "speciesId": 1296,
+          "requirement": "with a Leaf Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 100,
+      "evolutions": [
+        {
+          "speciesId": 101,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 689,
+      "evolutions": [
+        {
+          "speciesId": 690,
+          "requirement": "at Lv 59"
+        }
+      ]
+    },
+    {
+      "speciesId": 773,
+      "evolutions": [
+        {
+          "speciesId": 774,
+          "requirement": "at Lv 12"
+        }
+      ]
+    },
+    {
+      "speciesId": 772,
+      "evolutions": [
+        {
+          "speciesId": 773,
+          "requirement": "at Lv 9"
+        }
+      ]
+    },
+    {
+      "speciesId": 44,
+      "evolutions": [
+        {
+          "speciesId": 45,
+          "requirement": "with a Leaf Stone"
+        },
+        {
+          "speciesId": 182,
+          "requirement": "with a Sun Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 43,
+      "evolutions": [
+        {
+          "speciesId": 44,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 954,
+      "evolutions": [
+        {
+          "speciesId": 955,
+          "requirement": "with a ThunderStone"
+        }
+      ]
+    },
+    {
+      "speciesId": 70,
+      "evolutions": [
+        {
+          "speciesId": 71,
+          "requirement": "with a Leaf Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 69,
+      "evolutions": [
+        {
+          "speciesId": 70,
+          "requirement": "at Lv 21"
+        }
+      ]
+    },
+    {
+      "speciesId": 2,
+      "evolutions": [
+        {
+          "speciesId": 3,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 48,
+      "evolutions": [
+        {
+          "speciesId": 49,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 835,
+      "evolutions": [
+        {
+          "speciesId": 836,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 133,
+      "evolutions": [
+        {
+          "speciesId": 134,
+          "requirement": "with a Water Stone"
+        },
+        {
+          "speciesId": 808,
+          "requirement": "on level up with high friendship, knowing a Fairy-type move"
+        },
+        {
+          "speciesId": 523,
+          "requirement": "with a Leaf Stone"
+        },
+        {
+          "speciesId": 135,
+          "requirement": "with a ThunderStone"
+        },
+        {
+          "speciesId": 524,
+          "requirement": "with a Ice Stone"
+        },
+        {
+          "speciesId": 136,
+          "requirement": "with a Fire Stone"
+        },
+        {
+          "speciesId": 196,
+          "requirement": "on level up with high friendship (day)"
+        },
+        {
+          "speciesId": 197,
+          "requirement": "on level up with high friendship (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 636,
+      "evolutions": [
+        {
+          "speciesId": 637,
+          "requirement": "at Lv 44"
+        }
+      ]
+    },
+    {
+      "speciesId": 635,
+      "evolutions": [
+        {
+          "speciesId": 636,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 1183,
+      "evolutions": [
+        {
+          "speciesId": 1184,
+          "requirement": "with a Dusk Stone"
+        },
+        {
+          "speciesId": 1184,
+          "requirement": "with a Dusk Stone"
+        },
+        {
+          "speciesId": 1207,
+          "requirement": "with a Water Stone"
+        },
+        {
+          "speciesId": 1207,
+          "requirement": "with a Water Stone"
+        },
+        {
+          "speciesId": 1184,
+          "requirement": "with a Dusk Stone"
+        },
+        {
+          "speciesId": 1207,
+          "requirement": "with a Water Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1278,
+      "evolutions": [
+        {
+          "speciesId": 1279,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 217,
+      "evolutions": [
+        {
+          "speciesId": 1302,
+          "requirement": "at Lv 48"
+        }
+      ]
+    },
+    {
+      "speciesId": 216,
+      "evolutions": [
+        {
+          "speciesId": 217,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 804,
+      "evolutions": [
+        {
+          "speciesId": 805,
+          "requirement": "at Lv 39 (day)"
+        }
+      ]
+    },
+    {
+      "speciesId": 236,
+      "evolutions": [
+        {
+          "speciesId": 106,
+          "requirement": "at Lv 20 when Atk > Def"
+        },
+        {
+          "speciesId": 237,
+          "requirement": "at Lv 20 when Atk = Def"
+        },
+        {
+          "speciesId": 107,
+          "requirement": "at Lv 20 when Atk < Def"
+        }
+      ]
+    },
+    {
+      "speciesId": 247,
+      "evolutions": [
+        {
+          "speciesId": 248,
+          "requirement": "at Lv 55"
+        }
+      ]
+    },
+    {
+      "speciesId": 246,
+      "evolutions": [
+        {
+          "speciesId": 247,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 156,
+      "evolutions": [
+        {
+          "speciesId": 1299,
+          "requirement": "at Lv 36 (night)"
+        },
+        {
+          "speciesId": 157,
+          "requirement": "at Lv 36 (day)"
+        }
+      ]
+    },
+    {
+      "speciesId": 155,
+      "evolutions": [
+        {
+          "speciesId": 156,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 989,
+      "evolutions": [
+        {
+          "speciesId": 990,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 655,
+      "evolutions": [
+        {
+          "speciesId": 656,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 656,
+      "evolutions": [
+        {
+          "speciesId": 657,
+          "requirement": "with a ThunderStone"
+        }
+      ]
+    },
+    {
+      "speciesId": 588,
+      "evolutions": [
+        {
+          "speciesId": 589,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 589,
+      "evolutions": [
+        {
+          "speciesId": 590,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 440,
+      "evolutions": [
+        {
+          "speciesId": 441,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 441,
+      "evolutions": [
+        {
+          "speciesId": 442,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 979,
+      "evolutions": [
+        {
+          "speciesId": 980,
+          "requirement": "on level up knowing Stomp"
+        }
+      ]
+    },
+    {
+      "speciesId": 978,
+      "evolutions": [
+        {
+          "speciesId": 979,
+          "requirement": "at Lv 18"
+        }
+      ]
+    },
+    {
+      "speciesId": 949,
+      "evolutions": [
+        {
+          "speciesId": 950,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 948,
+      "evolutions": [
+        {
+          "speciesId": 949,
+          "requirement": "at Lv 14"
+        }
+      ]
+    },
+    {
+      "speciesId": 621,
+      "evolutions": [
+        {
+          "speciesId": 622,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 277,
+      "evolutions": [
+        {
+          "speciesId": 278,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 332,
+      "evolutions": [
+        {
+          "speciesId": 333,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 333,
+      "evolutions": [
+        {
+          "speciesId": 334,
+          "requirement": "at Lv 44"
+        }
+      ]
+    },
+    {
+      "speciesId": 1140,
+      "evolutions": [
+        {
+          "speciesId": 1141,
+          "requirement": "at Lv 30 (Amped natures)"
+        },
+        {
+          "speciesId": 1192,
+          "requirement": "at Lv 30 (Low-Key natures)"
+        }
+      ]
+    },
+    {
+      "speciesId": 506,
+      "evolutions": [
+        {
+          "speciesId": 507,
+          "requirement": "at Lv 37"
+        }
+      ]
+    },
+    {
+      "speciesId": 964,
+      "evolutions": [
+        {
+          "speciesId": 965,
+          "requirement": "at Lv 38"
+        }
+      ]
+    },
+    {
+      "speciesId": 158,
+      "evolutions": [
+        {
+          "speciesId": 159,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 159,
+      "evolutions": [
+        {
+          "speciesId": 160,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 280,
+      "evolutions": [
+        {
+          "speciesId": 281,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 281,
+      "evolutions": [
+        {
+          "speciesId": 282,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 176,
+      "evolutions": [
+        {
+          "speciesId": 521,
+          "requirement": "with a Shiny Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 175,
+      "evolutions": [
+        {
+          "speciesId": 176,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 1198,
+      "evolutions": [
+        {
+          "speciesId": 1199,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 617,
+      "evolutions": [
+        {
+          "speciesId": 618,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 841,
+      "evolutions": [
+        {
+          "speciesId": 842,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 840,
+      "evolutions": [
+        {
+          "speciesId": 841,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 585,
+      "evolutions": [
+        {
+          "speciesId": 586,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 586,
+      "evolutions": [
+        {
+          "speciesId": 587,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 1103,
+      "evolutions": [
+        {
+          "speciesId": 1104,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 1102,
+      "evolutions": [
+        {
+          "speciesId": 1103,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 551,
+      "evolutions": [
+        {
+          "speciesId": 552,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 552,
+      "evolutions": [
+        {
+          "speciesId": 553,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 72,
+      "evolutions": [
+        {
+          "speciesId": 73,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 1314,
+      "evolutions": [
+        {
+          "speciesId": 1315,
+          "requirement": "at Lv 15"
+        }
+      ]
+    },
+    {
+      "speciesId": 114,
+      "evolutions": [
+        {
+          "speciesId": 518,
+          "requirement": "on level up knowing Ancient Power"
+        }
+      ]
+    },
+    {
+      "speciesId": 1330,
+      "evolutions": [
+        {
+          "speciesId": 1331,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 770,
+      "evolutions": [
+        {
+          "speciesId": 771,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 769,
+      "evolutions": [
+        {
+          "speciesId": 770,
+          "requirement": "at Lv 17"
+        }
+      ]
+    },
+    {
+      "speciesId": 304,
+      "evolutions": [
+        {
+          "speciesId": 305,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 861,
+      "evolutions": [
+        {
+          "speciesId": 862,
+          "requirement": "with a ThunderStone"
+        }
+      ]
+    },
+    {
+      "speciesId": 792,
+      "evolutions": [
+        {
+          "speciesId": 793,
+          "requirement": "with a Shiny Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 220,
+      "evolutions": [
+        {
+          "speciesId": 221,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 633,
+      "evolutions": [
+        {
+          "speciesId": 634,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 284,
+      "evolutions": [
+        {
+          "speciesId": 285,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 283,
+      "evolutions": [
+        {
+          "speciesId": 284,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 367,
+      "evolutions": [
+        {
+          "speciesId": 368,
+          "requirement": "at Lv 26"
+        }
+      ]
+    },
+    {
+      "speciesId": 594,
+      "evolutions": [
+        {
+          "speciesId": 595,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 593,
+      "evolutions": [
+        {
+          "speciesId": 594,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 358,
+      "evolutions": [
+        {
+          "speciesId": 359,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 311,
+      "evolutions": [
+        {
+          "speciesId": 312,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 191,
+      "evolutions": [
+        {
+          "speciesId": 192,
+          "requirement": "with a Sun Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 487,
+      "evolutions": [
+        {
+          "speciesId": 488,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 976,
+      "evolutions": [
+        {
+          "speciesId": 977,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 95,
+      "evolutions": [
+        {
+          "speciesId": 208,
+          "requirement": "with a Metal Coat"
+        }
+      ]
+    },
+    {
+      "speciesId": 120,
+      "evolutions": [
+        {
+          "speciesId": 121,
+          "requirement": "with a Water Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 449,
+      "evolutions": [
+        {
+          "speciesId": 450,
+          "requirement": "at Lv 14"
+        }
+      ]
+    },
+    {
+      "speciesId": 450,
+      "evolutions": [
+        {
+          "speciesId": 451,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 234,
+      "evolutions": [
+        {
+          "speciesId": 1270,
+          "requirement": "at Lv 44"
+        }
+      ]
+    },
+    {
+      "speciesId": 790,
+      "evolutions": [
+        {
+          "speciesId": 791,
+          "requirement": "with a Shiny Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 921,
+      "evolutions": [
+        {
+          "speciesId": 922,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 922,
+      "evolutions": [
+        {
+          "speciesId": 923,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 351,
+      "evolutions": [
+        {
+          "speciesId": 352,
+          "requirement": "at Lv 32"
+        }
+      ]
+    },
+    {
+      "speciesId": 167,
+      "evolutions": [
+        {
+          "speciesId": 168,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 341,
+      "evolutions": [
+        {
+          "speciesId": 342,
+          "requirement": "at Lv 32"
+        }
+      ]
+    },
+    {
+      "speciesId": 21,
+      "evolutions": [
+        {
+          "speciesId": 22,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 630,
+      "evolutions": [
+        {
+          "speciesId": 631,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 631,
+      "evolutions": [
+        {
+          "speciesId": 632,
+          "requirement": "at Lv 41"
+        }
+      ]
+    },
+    {
+      "speciesId": 1007,
+      "evolutions": [
+        {
+          "speciesId": 1008,
+          "requirement": "at Lv 64 (day)"
+        },
+        {
+          "speciesId": 1009,
+          "requirement": "at Lv 64 (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 1108,
+      "evolutions": [
+        {
+          "speciesId": 1109,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 1109,
+      "evolutions": [
+        {
+          "speciesId": 1110,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 209,
+      "evolutions": [
+        {
+          "speciesId": 210,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 512,
+      "evolutions": [
+        {
+          "speciesId": 513,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 346,
+      "evolutions": [
+        {
+          "speciesId": 347,
+          "requirement": "at Lv 42"
+        },
+        {
+          "speciesId": 531,
+          "requirement": "with a Dawn Stone (female)"
+        }
+      ]
+    },
+    {
+      "speciesId": 499,
+      "evolutions": [
+        {
+          "speciesId": 143,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 1164,
+      "evolutions": [
+        {
+          "speciesId": 1165,
+          "requirement": "on level up with high friendship (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 548,
+      "evolutions": [
+        {
+          "speciesId": 549,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 549,
+      "evolutions": [
+        {
+          "speciesId": 550,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 1304,
+      "evolutions": [
+        {
+          "speciesId": 1305,
+          "requirement": "at Lv 47"
+        }
+      ]
+    },
+    {
+      "speciesId": 238,
+      "evolutions": [
+        {
+          "speciesId": 124,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 1324,
+      "evolutions": [
+        {
+          "speciesId": 1325,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 1325,
+      "evolutions": [
+        {
+          "speciesId": 1326,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 218,
+      "evolutions": [
+        {
+          "speciesId": 219,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 1211,
+      "evolutions": [
+        {
+          "speciesId": 1212,
+          "requirement": "at Lv 37"
+        },
+        {
+          "speciesId": 1220,
+          "requirement": "with a King's Rock"
+        },
+        {
+          "speciesId": 1212,
+          "requirement": "at Lv 37"
+        }
+      ]
+    },
+    {
+      "speciesId": 79,
+      "evolutions": [
+        {
+          "speciesId": 80,
+          "requirement": "at Lv 37"
+        },
+        {
+          "speciesId": 199,
+          "requirement": "with a King's Rock"
+        }
+      ]
+    },
+    {
+      "speciesId": 1297,
+      "evolutions": [
+        {
+          "speciesId": 1298,
+          "requirement": "at Lv 50 in overworld rain"
+        },
+        {
+          "speciesId": 1298,
+          "requirement": "at Lv 50 in overworld rain"
+        }
+      ]
+    },
+    {
+      "speciesId": 812,
+      "evolutions": [
+        {
+          "speciesId": 1297,
+          "requirement": "with a Metal Coat"
+        },
+        {
+          "speciesId": 813,
+          "requirement": "at Lv 40"
+        }
+      ]
+    },
+    {
+      "speciesId": 813,
+      "evolutions": [
+        {
+          "speciesId": 814,
+          "requirement": "at Lv 50 in overworld rain"
+        }
+      ]
+    },
+    {
+      "speciesId": 364,
+      "evolutions": [
+        {
+          "speciesId": 365,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 365,
+      "evolutions": [
+        {
+          "speciesId": 366,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 1111,
+      "evolutions": [
+        {
+          "speciesId": 1112,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 798,
+      "evolutions": [
+        {
+          "speciesId": 799,
+          "requirement": "at Lv 44"
+        }
+      ]
+    },
+    {
+      "speciesId": 504,
+      "evolutions": [
+        {
+          "speciesId": 505,
+          "requirement": "at Lv 40"
+        }
+      ]
+    },
+    {
+      "speciesId": 315,
+      "evolutions": [
+        {
+          "speciesId": 316,
+          "requirement": "with a Moon Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 780,
+      "evolutions": [
+        {
+          "speciesId": 781,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 925,
+      "evolutions": [
+        {
+          "speciesId": 926,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 924,
+      "evolutions": [
+        {
+          "speciesId": 925,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 1142,
+      "evolutions": [
+        {
+          "speciesId": 1143,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 1146,
+      "evolutions": [
+        {
+          "speciesId": 1147,
+          "requirement": "with a Moon Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1361,
+      "evolutions": [
+        {
+          "speciesId": 1362,
+          "requirement": "with a Leaf Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 566,
+      "evolutions": [
+        {
+          "speciesId": 567,
+          "requirement": "with a Fire Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 564,
+      "evolutions": [
+        {
+          "speciesId": 565,
+          "requirement": "with a Leaf Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 568,
+      "evolutions": [
+        {
+          "speciesId": 569,
+          "requirement": "with a Water Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1135,
+      "evolutions": [
+        {
+          "speciesId": 1136,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 377,
+      "evolutions": [
+        {
+          "speciesId": 378,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 306,
+      "evolutions": [
+        {
+          "speciesId": 307,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 1345,
+      "evolutions": [
+        {
+          "speciesId": 1346,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 456,
+      "evolutions": [
+        {
+          "speciesId": 457,
+          "requirement": "at Lv 15"
+        }
+      ]
+    },
+    {
+      "speciesId": 457,
+      "evolutions": [
+        {
+          "speciesId": 458,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 299,
+      "evolutions": [
+        {
+          "speciesId": 300,
+          "requirement": "with a Leaf Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 298,
+      "evolutions": [
+        {
+          "speciesId": 299,
+          "requirement": "at Lv 14"
+        }
+      ]
+    },
+    {
+      "speciesId": 463,
+      "evolutions": [
+        {
+          "speciesId": 464,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 669,
+      "evolutions": [
+        {
+          "speciesId": 670,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 711,
+      "evolutions": [
+        {
+          "speciesId": 712,
+          "requirement": "at Lv 32"
+        }
+      ]
+    },
+    {
+      "speciesId": 90,
+      "evolutions": [
+        {
+          "speciesId": 91,
+          "requirement": "with a Water Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 301,
+      "evolutions": [
+        {
+          "speciesId": 303,
+          "requirement": "when evolving to Ninjask, with an open party slot and a Poké Ball"
+        },
+        {
+          "speciesId": 302,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 330,
+      "evolutions": [
+        {
+          "speciesId": 331,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 161,
+      "evolutions": [
+        {
+          "speciesId": 162,
+          "requirement": "at Lv 15"
+        }
+      ]
+    },
+    {
+      "speciesId": 86,
+      "evolutions": [
+        {
+          "speciesId": 87,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 118,
+      "evolutions": [
+        {
+          "speciesId": 119,
+          "requirement": "at Lv 33"
+        }
+      ]
+    },
+    {
+      "speciesId": 117,
+      "evolutions": [
+        {
+          "speciesId": 230,
+          "requirement": "with a Prism Scale"
+        }
+      ]
+    },
+    {
+      "speciesId": 116,
+      "evolutions": [
+        {
+          "speciesId": 117,
+          "requirement": "at Lv 32"
+        }
+      ]
+    },
+    {
+      "speciesId": 123,
+      "evolutions": [
+        {
+          "speciesId": 212,
+          "requirement": "with a Metal Coat"
+        },
+        {
+          "speciesId": 1273,
+          "requirement": "with a King's Rock"
+        }
+      ]
+    },
+    {
+      "speciesId": 612,
+      "evolutions": [
+        {
+          "speciesId": 613,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 1105,
+      "evolutions": [
+        {
+          "speciesId": 1106,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 1106,
+      "evolutions": [
+        {
+          "speciesId": 1107,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 278,
+      "evolutions": [
+        {
+          "speciesId": 279,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 986,
+      "evolutions": [
+        {
+          "speciesId": 987,
+          "requirement": "at Lv 42"
+        }
+      ]
+    },
+    {
+      "speciesId": 1023,
+      "evolutions": [
+        {
+          "speciesId": 1024,
+          "requirement": "with a Ice Stone"
+        },
+        {
+          "speciesId": 1024,
+          "requirement": "with a Ice Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 27,
+      "evolutions": [
+        {
+          "speciesId": 28,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 604,
+      "evolutions": [
+        {
+          "speciesId": 605,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 605,
+      "evolutions": [
+        {
+          "speciesId": 606,
+          "requirement": "at Lv 40"
+        }
+      ]
+    },
+    {
+      "speciesId": 555,
+      "evolutions": [
+        {
+          "speciesId": 1300,
+          "requirement": "at Lv 36 (night)"
+        },
+        {
+          "speciesId": 1300,
+          "requirement": "at Lv 36 (night)"
+        },
+        {
+          "speciesId": 556,
+          "requirement": "at Lv 36 (day)"
+        }
+      ]
+    },
+    {
+      "speciesId": 974,
+      "evolutions": [
+        {
+          "speciesId": 975,
+          "requirement": "at Lv 33 (female)"
+        }
+      ]
+    },
+    {
+      "speciesId": 396,
+      "evolutions": [
+        {
+          "speciesId": 397,
+          "requirement": "at Lv 50"
+        }
+      ]
+    },
+    {
+      "speciesId": 395,
+      "evolutions": [
+        {
+          "speciesId": 396,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 680,
+      "evolutions": [
+        {
+          "speciesId": 1269,
+          "requirement": "at Lv 36 (night)"
+        },
+        {
+          "speciesId": 681,
+          "requirement": "at Lv 36 (day)"
+        },
+        {
+          "speciesId": 1269,
+          "requirement": "at Lv 36 (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 939,
+      "evolutions": [
+        {
+          "speciesId": 940,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 363,
+      "evolutions": [
+        {
+          "speciesId": 460,
+          "requirement": "with a Shiny Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 459,
+      "evolutions": [
+        {
+          "speciesId": 363,
+          "requirement": "on level up with high friendship (day)"
+        }
+      ]
+    },
+    {
+      "speciesId": 1113,
+      "evolutions": [
+        {
+          "speciesId": 1114,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 1114,
+      "evolutions": [
+        {
+          "speciesId": 1115,
+          "requirement": "at Lv 38"
+        }
+      ]
+    },
+    {
+      "speciesId": 1129,
+      "evolutions": [
+        {
+          "speciesId": 1130,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 577,
+      "evolutions": [
+        {
+          "speciesId": 578,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 961,
+      "evolutions": [
+        {
+          "speciesId": 1082,
+          "requirement": "at Lv 25 (dusk)"
+        },
+        {
+          "speciesId": 962,
+          "requirement": "at Lv 25 (day)"
+        },
+        {
+          "speciesId": 1046,
+          "requirement": "at Lv 25 (night)"
+        },
+        {
+          "speciesId": 1082,
+          "requirement": "at Lv 25 (dusk)"
+        }
+      ]
+    },
+    {
+      "speciesId": 500,
+      "evolutions": [
+        {
+          "speciesId": 501,
+          "requirement": "at Lv 30 (day)"
+        }
+      ]
+    },
+    {
+      "speciesId": 959,
+      "evolutions": [
+        {
+          "speciesId": 960,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 112,
+      "evolutions": [
+        {
+          "speciesId": 517,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 111,
+      "evolutions": [
+        {
+          "speciesId": 112,
+          "requirement": "at Lv 42"
+        }
+      ]
+    },
+    {
+      "speciesId": 223,
+      "evolutions": [
+        {
+          "speciesId": 224,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 1318,
+      "evolutions": [
+        {
+          "speciesId": 1319,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 1020,
+      "evolutions": [
+        {
+          "speciesId": 1021,
+          "requirement": "at Lv 16 (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 19,
+      "evolutions": [
+        {
+          "speciesId": 20,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 1209,
+      "evolutions": [
+        {
+          "speciesId": 1210,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 77,
+      "evolutions": [
+        {
+          "speciesId": 78,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 461,
+      "evolutions": [
+        {
+          "speciesId": 462,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 392,
+      "evolutions": [
+        {
+          "speciesId": 393,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 25,
+      "evolutions": [
+        {
+          "speciesId": 1022,
+          "requirement": "with a Shiny Stone"
+        },
+        {
+          "speciesId": 26,
+          "requirement": "with a ThunderStone"
+        },
+        {
+          "speciesId": 1022,
+          "requirement": "with a Shiny Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1307,
+      "evolutions": [
+        {
+          "speciesId": 1308,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 927,
+      "evolutions": [
+        {
+          "speciesId": 928,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 928,
+      "evolutions": [
+        {
+          "speciesId": 929,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 562,
+      "evolutions": [
+        {
+          "speciesId": 563,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 855,
+      "evolutions": [
+        {
+          "speciesId": 858,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 54,
+      "evolutions": [
+        {
+          "speciesId": 55,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 320,
+      "evolutions": [
+        {
+          "speciesId": 529,
+          "requirement": "with a Metal Coat"
+        }
+      ]
+    },
+    {
+      "speciesId": 57,
+      "evolutions": [
+        {
+          "speciesId": 937,
+          "requirement": "on level up knowing Shadow Punch"
+        }
+      ]
+    },
+    {
+      "speciesId": 56,
+      "evolutions": [
+        {
+          "speciesId": 57,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 946,
+      "evolutions": [
+        {
+          "speciesId": 947,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 233,
+      "evolutions": [
+        {
+          "speciesId": 527,
+          "requirement": "with a Dusk Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 137,
+      "evolutions": [
+        {
+          "speciesId": 233,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 945,
+      "evolutions": [
+        {
+          "speciesId": 946,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 286,
+      "evolutions": [
+        {
+          "speciesId": 287,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 61,
+      "evolutions": [
+        {
+          "speciesId": 62,
+          "requirement": "with a Water Stone"
+        },
+        {
+          "speciesId": 186,
+          "requirement": "with a King's Rock"
+        }
+      ]
+    },
+    {
+      "speciesId": 60,
+      "evolutions": [
+        {
+          "speciesId": 61,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 1074,
+      "evolutions": [
+        {
+          "speciesId": 1075,
+          "requirement": "on level up knowing Dragon Pulse"
+        }
+      ]
+    },
+    {
+      "speciesId": 446,
+      "evolutions": [
+        {
+          "speciesId": 447,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 447,
+      "evolutions": [
+        {
+          "speciesId": 448,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 204,
+      "evolutions": [
+        {
+          "speciesId": 205,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 221,
+      "evolutions": [
+        {
+          "speciesId": 526,
+          "requirement": "on level up knowing Ancient Power"
+        }
+      ]
+    },
+    {
+      "speciesId": 172,
+      "evolutions": [
+        {
+          "speciesId": 25,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 572,
+      "evolutions": [
+        {
+          "speciesId": 573,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 573,
+      "evolutions": [
+        {
+          "speciesId": 703,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 16,
+      "evolutions": [
+        {
+          "speciesId": 17,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 17,
+      "evolutions": [
+        {
+          "speciesId": 18,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 816,
+      "evolutions": [
+        {
+          "speciesId": 817,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 231,
+      "evolutions": [
+        {
+          "speciesId": 232,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 601,
+      "evolutions": [
+        {
+          "speciesId": 602,
+          "requirement": "with a Sun Stone"
+        },
+        {
+          "speciesId": 1303,
+          "requirement": "with a Leaf Stone"
+        },
+        {
+          "speciesId": 1303,
+          "requirement": "with a Leaf Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1029,
+      "evolutions": [
+        {
+          "speciesId": 1030,
+          "requirement": "at Lv 28"
+        },
+        {
+          "speciesId": 1030,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 52,
+      "evolutions": [
+        {
+          "speciesId": 53,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 1208,
+      "evolutions": [
+        {
+          "speciesId": 1155,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 677,
+      "evolutions": [
+        {
+          "speciesId": 678,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 844,
+      "evolutions": [
+        {
+          "speciesId": 845,
+          "requirement": "at Lv 32"
+        }
+      ]
+    },
+    {
+      "speciesId": 843,
+      "evolutions": [
+        {
+          "speciesId": 844,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 557,
+      "evolutions": [
+        {
+          "speciesId": 558,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 46,
+      "evolutions": [
+        {
+          "speciesId": 47,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 782,
+      "evolutions": [
+        {
+          "speciesId": 783,
+          "requirement": "at Lv 32 with a Dark-type Pokémon in the party"
+        }
+      ]
+    },
+    {
+      "speciesId": 863,
+      "evolutions": [
+        {
+          "speciesId": 864,
+          "requirement": "at Lv 38"
+        }
+      ]
+    },
+    {
+      "speciesId": 554,
+      "evolutions": [
+        {
+          "speciesId": 555,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 138,
+      "evolutions": [
+        {
+          "speciesId": 139,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 846,
+      "evolutions": [
+        {
+          "speciesId": 849,
+          "requirement": "at Lv 16 (female)"
+        },
+        {
+          "speciesId": 847,
+          "requirement": "at Lv 16 (male)"
+        }
+      ]
+    },
+    {
+      "speciesId": 1200,
+      "evolutions": [
+        {
+          "speciesId": 1186,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 1316,
+      "evolutions": [
+        {
+          "speciesId": 1317,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 339,
+      "evolutions": [
+        {
+          "speciesId": 340,
+          "requirement": "at Lv 33"
+        }
+      ]
+    },
+    {
+      "speciesId": 822,
+      "evolutions": [
+        {
+          "speciesId": 823,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 866,
+      "evolutions": [
+        {
+          "speciesId": 867,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 163,
+      "evolutions": [
+        {
+          "speciesId": 164,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 32,
+      "evolutions": [
+        {
+          "speciesId": 33,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 33,
+      "evolutions": [
+        {
+          "speciesId": 34,
+          "requirement": "with a Moon Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 29,
+      "evolutions": [
+        {
+          "speciesId": 30,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 30,
+      "evolutions": [
+        {
+          "speciesId": 31,
+          "requirement": "with a Moon Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1119,
+      "evolutions": [
+        {
+          "speciesId": 1120,
+          "requirement": "at Lv 18"
+        }
+      ]
+    },
+    {
+      "speciesId": 1340,
+      "evolutions": [
+        {
+          "speciesId": 1341,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 1341,
+      "evolutions": [
+        {
+          "speciesId": 1342,
+          "requirement": "at Lv 38"
+        }
+      ]
+    },
+    {
+      "speciesId": 198,
+      "evolutions": [
+        {
+          "speciesId": 483,
+          "requirement": "with a Dusk Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 570,
+      "evolutions": [
+        {
+          "speciesId": 571,
+          "requirement": "with a Moon Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1034,
+      "evolutions": [
+        {
+          "speciesId": 1035,
+          "requirement": "at Lv 40"
+        },
+        {
+          "speciesId": 1035,
+          "requirement": "at Lv 40"
+        }
+      ]
+    },
+    {
+      "speciesId": 88,
+      "evolutions": [
+        {
+          "speciesId": 89,
+          "requirement": "at Lv 40"
+        }
+      ]
+    },
+    {
+      "speciesId": 966,
+      "evolutions": [
+        {
+          "speciesId": 967,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 1216,
+      "evolutions": [
+        {
+          "speciesId": 1158,
+          "requirement": "at Lv 42"
+        }
+      ]
+    },
+    {
+      "speciesId": 492,
+      "evolutions": [
+        {
+          "speciesId": 1216,
+          "requirement": "with a Ice Stone"
+        },
+        {
+          "speciesId": 1216,
+          "requirement": "with a Ice Stone"
+        },
+        {
+          "speciesId": 122,
+          "requirement": "on level up knowing Mimic"
+        }
+      ]
+    },
+    {
+      "speciesId": 1152,
+      "evolutions": [
+        {
+          "speciesId": 1153,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 1151,
+      "evolutions": [
+        {
+          "speciesId": 1152,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 972,
+      "evolutions": [
+        {
+          "speciesId": 973,
+          "requirement": "at Lv 24"
+        }
+      ]
+    },
+    {
+      "speciesId": 200,
+      "evolutions": [
+        {
+          "speciesId": 482,
+          "requirement": "with a Dusk Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 625,
+      "evolutions": [
+        {
+          "speciesId": 626,
+          "requirement": "with a Shiny Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1285,
+      "evolutions": [
+        {
+          "speciesId": 1286,
+          "requirement": "with a Prism Scale"
+        }
+      ]
+    },
+    {
+      "speciesId": 328,
+      "evolutions": [
+        {
+          "speciesId": 329,
+          "requirement": "with a Prism Scale"
+        }
+      ]
+    },
+    {
+      "speciesId": 1160,
+      "evolutions": [
+        {
+          "speciesId": 1161,
+          "requirement": "with a Shiny Stone"
+        },
+        {
+          "speciesId": 1161,
+          "requirement": "with a Shiny Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 672,
+      "evolutions": [
+        {
+          "speciesId": 673,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 399,
+      "evolutions": [
+        {
+          "speciesId": 400,
+          "requirement": "at Lv 45"
+        }
+      ]
+    },
+    {
+      "speciesId": 398,
+      "evolutions": [
+        {
+          "speciesId": 399,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 1083,
+      "evolutions": [
+        {
+          "speciesId": 1084,
+          "requirement": "with a Metal Coat"
+        }
+      ]
+    },
+    {
+      "speciesId": 153,
+      "evolutions": [
+        {
+          "speciesId": 154,
+          "requirement": "at Lv 32"
+        }
+      ]
+    },
+    {
+      "speciesId": 152,
+      "evolutions": [
+        {
+          "speciesId": 153,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 356,
+      "evolutions": [
+        {
+          "speciesId": 357,
+          "requirement": "at Lv 37"
+        }
+      ]
+    },
+    {
+      "speciesId": 1349,
+      "evolutions": [
+        {
+          "speciesId": 1350,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 104,
+      "evolutions": [
+        {
+          "speciesId": 1039,
+          "requirement": "at Lv 28 (night)"
+        },
+        {
+          "speciesId": 1039,
+          "requirement": "at Lv 28 (night)"
+        },
+        {
+          "speciesId": 105,
+          "requirement": "at Lv 28 (day)"
+        }
+      ]
+    },
+    {
+      "speciesId": 183,
+      "evolutions": [
+        {
+          "speciesId": 184,
+          "requirement": "at Lv 18"
+        }
+      ]
+    },
+    {
+      "speciesId": 350,
+      "evolutions": [
+        {
+          "speciesId": 183,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 179,
+      "evolutions": [
+        {
+          "speciesId": 180,
+          "requirement": "at Lv 15"
+        }
+      ]
+    },
+    {
+      "speciesId": 180,
+      "evolutions": [
+        {
+          "speciesId": 181,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 1283,
+      "evolutions": [
+        {
+          "speciesId": 1284,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 511,
+      "evolutions": [
+        {
+          "speciesId": 226,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 337,
+      "evolutions": [
+        {
+          "speciesId": 338,
+          "requirement": "at Lv 26"
+        }
+      ]
+    },
+    {
+      "speciesId": 335,
+      "evolutions": [
+        {
+          "speciesId": 336,
+          "requirement": "at Lv 24"
+        }
+      ]
+    },
+    {
+      "speciesId": 82,
+      "evolutions": [
+        {
+          "speciesId": 515,
+          "requirement": "with a ThunderStone"
+        }
+      ]
+    },
+    {
+      "speciesId": 81,
+      "evolutions": [
+        {
+          "speciesId": 82,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 126,
+      "evolutions": [
+        {
+          "speciesId": 520,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 240,
+      "evolutions": [
+        {
+          "speciesId": 126,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 129,
+      "evolutions": [
+        {
+          "speciesId": 130,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 66,
+      "evolutions": [
+        {
+          "speciesId": 67,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 67,
+      "evolutions": [
+        {
+          "speciesId": 68,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 970,
+      "evolutions": [
+        {
+          "speciesId": 971,
+          "requirement": "at Lv 34 (day)"
+        }
+      ]
+    },
+    {
+      "speciesId": 509,
+      "evolutions": [
+        {
+          "speciesId": 510,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 296,
+      "evolutions": [
+        {
+          "speciesId": 297,
+          "requirement": "with a Water Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 295,
+      "evolutions": [
+        {
+          "speciesId": 296,
+          "requirement": "at Lv 14"
+        }
+      ]
+    },
+    {
+      "speciesId": 371,
+      "evolutions": [
+        {
+          "speciesId": 372,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 480,
+      "evolutions": [
+        {
+          "speciesId": 481,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 942,
+      "evolutions": [
+        {
+          "speciesId": 943,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 943,
+      "evolutions": [
+        {
+          "speciesId": 944,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 775,
+      "evolutions": [
+        {
+          "speciesId": 831,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 559,
+      "evolutions": [
+        {
+          "speciesId": 560,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 560,
+      "evolutions": [
+        {
+          "speciesId": 561,
+          "requirement": "at Lv 32"
+        }
+      ]
+    },
+    {
+      "speciesId": 388,
+      "evolutions": [
+        {
+          "speciesId": 389,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 108,
+      "evolutions": [
+        {
+          "speciesId": 516,
+          "requirement": "on level up knowing Rollout"
+        }
+      ]
+    },
+    {
+      "speciesId": 165,
+      "evolutions": [
+        {
+          "speciesId": 166,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 170,
+      "evolutions": [
+        {
+          "speciesId": 171,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 661,
+      "evolutions": [
+        {
+          "speciesId": 662,
+          "requirement": "with a Dusk Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 660,
+      "evolutions": [
+        {
+          "speciesId": 661,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 454,
+      "evolutions": [
+        {
+          "speciesId": 455,
+          "requirement": "at Lv 10"
+        }
+      ]
+    },
+    {
+      "speciesId": 98,
+      "evolutions": [
+        {
+          "speciesId": 99,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 1000,
+      "evolutions": [
+        {
+          "speciesId": 1001,
+          "requirement": "at Lv 45"
+        }
+      ]
+    },
+    {
+      "speciesId": 999,
+      "evolutions": [
+        {
+          "speciesId": 1000,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 653,
+      "evolutions": [
+        {
+          "speciesId": 654,
+          "requirement": "at Lv 49"
+        }
+      ]
+    },
+    {
+      "speciesId": 652,
+      "evolutions": [
+        {
+          "speciesId": 653,
+          "requirement": "at Lv 38"
+        }
+      ]
+    },
+    {
+      "speciesId": 393,
+      "evolutions": [
+        {
+          "speciesId": 394,
+          "requirement": "at Lv 30"
+        },
+        {
+          "speciesId": 528,
+          "requirement": "with a Dawn Stone (male)"
+        }
+      ]
+    },
+    {
+      "speciesId": 678,
+      "evolutions": [
+        {
+          "speciesId": 936,
+          "requirement": "at Lv 50"
+        }
+      ]
+    },
+    {
+      "speciesId": 641,
+      "evolutions": [
+        {
+          "speciesId": 642,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 140,
+      "evolutions": [
+        {
+          "speciesId": 141,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 188,
+      "evolutions": [
+        {
+          "speciesId": 189,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 187,
+      "evolutions": [
+        {
+          "speciesId": 188,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 648,
+      "evolutions": [
+        {
+          "speciesId": 649,
+          "requirement": "at Lv 32"
+        }
+      ]
+    },
+    {
+      "speciesId": 174,
+      "evolutions": [
+        {
+          "speciesId": 39,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 704,
+      "evolutions": [
+        {
+          "speciesId": 705,
+          "requirement": "at Lv 40"
+        }
+      ]
+    },
+    {
+      "speciesId": 1,
+      "evolutions": [
+        {
+          "speciesId": 2,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 794,
+      "evolutions": [
+        {
+          "speciesId": 795,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 444,
+      "evolutions": [
+        {
+          "speciesId": 445,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 443,
+      "evolutions": [
+        {
+          "speciesId": 444,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 96,
+      "evolutions": [
+        {
+          "speciesId": 97,
+          "requirement": "at Lv 26"
+        }
+      ]
+    },
+    {
+      "speciesId": 687,
+      "evolutions": [
+        {
+          "speciesId": 688,
+          "requirement": "at Lv 59"
+        }
+      ]
+    },
+    {
+      "speciesId": 686,
+      "evolutions": [
+        {
+          "speciesId": 687,
+          "requirement": "at Lv 44"
+        }
+      ]
+    },
+    {
+      "speciesId": 1363,
+      "evolutions": [
+        {
+          "speciesId": 1371,
+          "requirement": "at Lv 44"
+        }
+      ]
+    },
+    {
+      "speciesId": 373,
+      "evolutions": [
+        {
+          "speciesId": 374,
+          "requirement": "with a Water Stone"
+        },
+        {
+          "speciesId": 375,
+          "requirement": "with a Sun Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 859,
+      "evolutions": [
+        {
+          "speciesId": 860,
+          "requirement": "at Lv 30 (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 228,
+      "evolutions": [
+        {
+          "speciesId": 229,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 744,
+      "evolutions": [
+        {
+          "speciesId": 745,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 802,
+      "evolutions": [
+        {
+          "speciesId": 803,
+          "requirement": "with a Sun Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 664,
+      "evolutions": [
+        {
+          "speciesId": 665,
+          "requirement": "at Lv 44"
+        }
+      ]
+    },
+    {
+      "speciesId": 663,
+      "evolutions": [
+        {
+          "speciesId": 664,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 93,
+      "evolutions": [
+        {
+          "speciesId": 94,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 92,
+      "evolutions": [
+        {
+          "speciesId": 93,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 1149,
+      "evolutions": [
+        {
+          "speciesId": 1150,
+          "requirement": "at Lv 42"
+        }
+      ]
+    },
+    {
+      "speciesId": 1148,
+      "evolutions": [
+        {
+          "speciesId": 1149,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 953,
+      "evolutions": [
+        {
+          "speciesId": 954,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 1271,
+      "evolutions": [
+        {
+          "speciesId": 1272,
+          "requirement": "with a Fire Stone"
+        },
+        {
+          "speciesId": 1272,
+          "requirement": "with a Fire Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 58,
+      "evolutions": [
+        {
+          "speciesId": 59,
+          "requirement": "with a Fire Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 765,
+      "evolutions": [
+        {
+          "speciesId": 766,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 1032,
+      "evolutions": [
+        {
+          "speciesId": 1033,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 1031,
+      "evolutions": [
+        {
+          "speciesId": 1032,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 75,
+      "evolutions": [
+        {
+          "speciesId": 76,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 74,
+      "evolutions": [
+        {
+          "speciesId": 75,
+          "requirement": "at Lv 23"
+        }
+      ]
+    },
+    {
+      "speciesId": 1144,
+      "evolutions": [
+        {
+          "speciesId": 1145,
+          "requirement": "on level up knowing Taunt"
+        }
+      ]
+    },
+    {
+      "speciesId": 628,
+      "evolutions": [
+        {
+          "speciesId": 629,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 627,
+      "evolutions": [
+        {
+          "speciesId": 628,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 1121,
+      "evolutions": [
+        {
+          "speciesId": 1122,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 675,
+      "evolutions": [
+        {
+          "speciesId": 676,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 42,
+      "evolutions": [
+        {
+          "speciesId": 169,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 207,
+      "evolutions": [
+        {
+          "speciesId": 525,
+          "requirement": "with a Dusk Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1343,
+      "evolutions": [
+        {
+          "speciesId": 1344,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 484,
+      "evolutions": [
+        {
+          "speciesId": 485,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 203,
+      "evolutions": [
+        {
+          "speciesId": 868,
+          "requirement": "on level up knowing Twin Beam"
+        }
+      ]
+    },
+    {
+      "speciesId": 850,
+      "evolutions": [
+        {
+          "speciesId": 852,
+          "requirement": "at Lv 45"
+        }
+      ]
+    },
+    {
+      "speciesId": 578,
+      "evolutions": [
+        {
+          "speciesId": 579,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 851,
+      "evolutions": [
+        {
+          "speciesId": 852,
+          "requirement": "at Lv 45"
+        }
+      ]
+    },
+    {
+      "speciesId": 497,
+      "evolutions": [
+        {
+          "speciesId": 498,
+          "requirement": "at Lv 48"
+        }
+      ]
+    },
+    {
+      "speciesId": 496,
+      "evolutions": [
+        {
+          "speciesId": 497,
+          "requirement": "at Lv 24"
+        }
+      ]
+    },
+    {
+      "speciesId": 764,
+      "evolutions": [
+        {
+          "speciesId": 765,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 643,
+      "evolutions": [
+        {
+          "speciesId": 644,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 778,
+      "evolutions": [
+        {
+          "speciesId": 779,
+          "requirement": "with a Shiny Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 777,
+      "evolutions": [
+        {
+          "speciesId": 778,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 471,
+      "evolutions": [
+        {
+          "speciesId": 472,
+          "requirement": "at Lv 26"
+        }
+      ]
+    },
+    {
+      "speciesId": 1320,
+      "evolutions": [
+        {
+          "speciesId": 1321,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 1347,
+      "evolutions": [
+        {
+          "speciesId": 1348,
+          "requirement": "at Lv 26"
+        }
+      ]
+    },
+    {
+      "speciesId": 650,
+      "evolutions": [
+        {
+          "speciesId": 651,
+          "requirement": "at Lv 40"
+        }
+      ]
+    },
+    {
+      "speciesId": 761,
+      "evolutions": [
+        {
+          "speciesId": 762,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 762,
+      "evolutions": [
+        {
+          "speciesId": 763,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 102,
+      "evolutions": [
+        {
+          "speciesId": 1037,
+          "requirement": "with a Sun Stone"
+        },
+        {
+          "speciesId": 1037,
+          "requirement": "with a Sun Stone"
+        },
+        {
+          "speciesId": 103,
+          "requirement": "with a Leaf Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 582,
+      "evolutions": [
+        {
+          "speciesId": 583,
+          "requirement": "at Lv 31"
+        }
+      ]
+    },
+    {
+      "speciesId": 785,
+      "evolutions": [
+        {
+          "speciesId": 786,
+          "requirement": "at Lv 23 (male)"
+        },
+        {
+          "speciesId": 832,
+          "requirement": "at Lv 23 (female)"
+        }
+      ]
+    },
+    {
+      "speciesId": 658,
+      "evolutions": [
+        {
+          "speciesId": 659,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 239,
+      "evolutions": [
+        {
+          "speciesId": 125,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 125,
+      "evolutions": [
+        {
+          "speciesId": 519,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 23,
+      "evolutions": [
+        {
+          "speciesId": 24,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 610,
+      "evolutions": [
+        {
+          "speciesId": 611,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 362,
+      "evolutions": [
+        {
+          "speciesId": 530,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 361,
+      "evolutions": [
+        {
+          "speciesId": 362,
+          "requirement": "at Lv 37"
+        }
+      ]
+    },
+    {
+      "speciesId": 1176,
+      "evolutions": [
+        {
+          "speciesId": 1369,
+          "requirement": "at Lv 50"
+        }
+      ]
+    },
+    {
+      "speciesId": 206,
+      "evolutions": [
+        {
+          "speciesId": 1100,
+          "requirement": "on level up knowing Hyper Drill"
+        }
+      ]
+    },
+    {
+      "speciesId": 1027,
+      "evolutions": [
+        {
+          "speciesId": 1028,
+          "requirement": "at Lv 22"
+        },
+        {
+          "speciesId": 1028,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 50,
+      "evolutions": [
+        {
+          "speciesId": 51,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 478,
+      "evolutions": [
+        {
+          "speciesId": 479,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 1125,
+      "evolutions": [
+        {
+          "speciesId": 1126,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 148,
+      "evolutions": [
+        {
+          "speciesId": 149,
+          "requirement": "at Lv 55"
+        }
+      ]
+    },
+    {
+      "speciesId": 147,
+      "evolutions": [
+        {
+          "speciesId": 148,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 1178,
+      "evolutions": [
+        {
+          "speciesId": 1179,
+          "requirement": "at Lv 60"
+        }
+      ]
+    },
+    {
+      "speciesId": 1177,
+      "evolutions": [
+        {
+          "speciesId": 1178,
+          "requirement": "at Lv 50"
+        }
+      ]
+    },
+    {
+      "speciesId": 1276,
+      "evolutions": [
+        {
+          "speciesId": 1277,
+          "requirement": "at Lv 31"
+        }
+      ]
+    },
+    {
+      "speciesId": 84,
+      "evolutions": [
+        {
+          "speciesId": 85,
+          "requirement": "at Lv 31"
+        }
+      ]
+    },
+    {
+      "speciesId": 1132,
+      "evolutions": [
+        {
+          "speciesId": 1363,
+          "requirement": "at Lv 30"
+        },
+        {
+          "speciesId": 1133,
+          "requirement": "with a Leaf Stone"
+        },
+        {
+          "speciesId": 1134,
+          "requirement": "with a Sun Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 968,
+      "evolutions": [
+        {
+          "speciesId": 969,
+          "requirement": "at Lv 22"
+        }
+      ]
+    },
+    {
+      "speciesId": 740,
+      "evolutions": [
+        {
+          "speciesId": 743,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 940,
+      "evolutions": [
+        {
+          "speciesId": 1301,
+          "requirement": "at Lv 36 (day)"
+        },
+        {
+          "speciesId": 1301,
+          "requirement": "at Lv 36 (day)"
+        },
+        {
+          "speciesId": 941,
+          "requirement": "at Lv 36 (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 607,
+      "evolutions": [
+        {
+          "speciesId": 608,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 1225,
+      "evolutions": [
+        {
+          "speciesId": 1226,
+          "requirement": "with a Ice Stone"
+        },
+        {
+          "speciesId": 1226,
+          "requirement": "with a Ice Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1221,
+      "evolutions": [
+        {
+          "speciesId": 1156,
+          "requirement": "at Lv 38"
+        }
+      ]
+    },
+    {
+      "speciesId": 1170,
+      "evolutions": [
+        {
+          "speciesId": 1171,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 666,
+      "evolutions": [
+        {
+          "speciesId": 667,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 326,
+      "evolutions": [
+        {
+          "speciesId": 327,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 956,
+      "evolutions": [
+        {
+          "speciesId": 957,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 1006,
+      "evolutions": [
+        {
+          "speciesId": 1007,
+          "requirement": "at Lv 43"
+        }
+      ]
+    },
+    {
+      "speciesId": 468,
+      "evolutions": [
+        {
+          "speciesId": 469,
+          "requirement": "at Lv 21 (female)"
+        }
+      ]
+    },
+    {
+      "speciesId": 1130,
+      "evolutions": [
+        {
+          "speciesId": 1131,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 35,
+      "evolutions": [
+        {
+          "speciesId": 36,
+          "requirement": "with a Moon Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 173,
+      "evolutions": [
+        {
+          "speciesId": 35,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 1287,
+      "evolutions": [
+        {
+          "speciesId": 1288,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 800,
+      "evolutions": [
+        {
+          "speciesId": 801,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 486,
+      "evolutions": [
+        {
+          "speciesId": 411,
+          "requirement": "on level up with high friendship (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 758,
+      "evolutions": [
+        {
+          "speciesId": 759,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 759,
+      "evolutions": [
+        {
+          "speciesId": 760,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 473,
+      "evolutions": [
+        {
+          "speciesId": 474,
+          "requirement": "at Lv 25"
+        }
+      ]
+    },
+    {
+      "speciesId": 5,
+      "evolutions": [
+        {
+          "speciesId": 6,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 4,
+      "evolutions": [
+        {
+          "speciesId": 5,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 938,
+      "evolutions": [
+        {
+          "speciesId": 935,
+          "requirement": "with a Sun Stone"
+        },
+        {
+          "speciesId": 934,
+          "requirement": "with a Moon Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 113,
+      "evolutions": [
+        {
+          "speciesId": 242,
+          "requirement": "on level up with high friendship"
+        }
+      ]
+    },
+    {
+      "speciesId": 493,
+      "evolutions": [
+        {
+          "speciesId": 113,
+          "requirement": "with a Shiny Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1332,
+      "evolutions": [
+        {
+          "speciesId": 1333,
+          "requirement": "with a Ice Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1289,
+      "evolutions": [
+        {
+          "speciesId": 1290,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 10,
+      "evolutions": [
+        {
+          "speciesId": 11,
+          "requirement": "at Lv 7"
+        }
+      ]
+    },
+    {
+      "speciesId": 11,
+      "evolutions": [
+        {
+          "speciesId": 12,
+          "requirement": "at Lv 10"
+        }
+      ]
+    },
+    {
+      "speciesId": 1327,
+      "evolutions": [
+        {
+          "speciesId": 1328,
+          "requirement": "with a Fire Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 344,
+      "evolutions": [
+        {
+          "speciesId": 345,
+          "requirement": "at Lv 28"
+        }
+      ]
+    },
+    {
+      "speciesId": 767,
+      "evolutions": [
+        {
+          "speciesId": 768,
+          "requirement": "at Lv 20"
+        }
+      ]
+    },
+    {
+      "speciesId": 489,
+      "evolutions": [
+        {
+          "speciesId": 490,
+          "requirement": "at Lv 33"
+        }
+      ]
+    },
+    {
+      "speciesId": 1351,
+      "evolutions": [
+        {
+          "speciesId": 1352,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 491,
+      "evolutions": [
+        {
+          "speciesId": 185,
+          "requirement": "on level up knowing Mimic"
+        }
+      ]
+    },
+    {
+      "speciesId": 1116,
+      "evolutions": [
+        {
+          "speciesId": 1117,
+          "requirement": "at Lv 10"
+        }
+      ]
+    },
+    {
+      "speciesId": 1117,
+      "evolutions": [
+        {
+          "speciesId": 1118,
+          "requirement": "at Lv 27"
+        }
+      ]
+    },
+    {
+      "speciesId": 796,
+      "evolutions": [
+        {
+          "speciesId": 797,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 452,
+      "evolutions": [
+        {
+          "speciesId": 453,
+          "requirement": "at Lv 15"
+        }
+      ]
+    },
+    {
+      "speciesId": 820,
+      "evolutions": [
+        {
+          "speciesId": 1309,
+          "requirement": "with a Ice Stone"
+        },
+        {
+          "speciesId": 821,
+          "requirement": "at Lv 36"
+        },
+        {
+          "speciesId": 1309,
+          "requirement": "with a Ice Stone"
+        }
+      ]
+    },
+    {
+      "speciesId": 1196,
+      "evolutions": [
+        {
+          "speciesId": 1197,
+          "requirement": "at Lv 54"
+        }
+      ]
+    },
+    {
+      "speciesId": 1195,
+      "evolutions": [
+        {
+          "speciesId": 1196,
+          "requirement": "at Lv 35"
+        }
+      ]
+    },
+    {
+      "speciesId": 603,
+      "evolutions": [
+        {
+          "speciesId": 1268,
+          "requirement": "at Lv 44 (male)"
+        },
+        {
+          "speciesId": 1306,
+          "requirement": "at Lv 44 (female)"
+        }
+      ]
+    },
+    {
+      "speciesId": 736,
+      "evolutions": [
+        {
+          "speciesId": 1306,
+          "requirement": "at Lv 44 (female)"
+        },
+        {
+          "speciesId": 1268,
+          "requirement": "at Lv 44 (male)"
+        }
+      ]
+    },
+    {
+      "speciesId": 1138,
+      "evolutions": [
+        {
+          "speciesId": 1139,
+          "requirement": "at Lv 26"
+        }
+      ]
+    },
+    {
+      "speciesId": 318,
+      "evolutions": [
+        {
+          "speciesId": 319,
+          "requirement": "at Lv 36"
+        }
+      ]
+    },
+    {
+      "speciesId": 382,
+      "evolutions": [
+        {
+          "speciesId": 383,
+          "requirement": "at Lv 32"
+        }
+      ]
+    },
+    {
+      "speciesId": 383,
+      "evolutions": [
+        {
+          "speciesId": 384,
+          "requirement": "at Lv 42"
+        }
+      ]
+    },
+    {
+      "speciesId": 619,
+      "evolutions": [
+        {
+          "speciesId": 620,
+          "requirement": "at Lv 34"
+        }
+      ]
+    },
+    {
+      "speciesId": 390,
+      "evolutions": [
+        {
+          "speciesId": 391,
+          "requirement": "at Lv 30"
+        }
+      ]
+    },
+    {
+      "speciesId": 190,
+      "evolutions": [
+        {
+          "speciesId": 477,
+          "requirement": "on level up knowing Double Hit"
+        }
+      ]
+    },
+    {
+      "speciesId": 806,
+      "evolutions": [
+        {
+          "speciesId": 807,
+          "requirement": "at Lv 39 (night)"
+        }
+      ]
+    },
+    {
+      "speciesId": 64,
+      "evolutions": [
+        {
+          "speciesId": 65,
+          "requirement": "with a Link Cable"
+        }
+      ]
+    },
+    {
+      "speciesId": 63,
+      "evolutions": [
+        {
+          "speciesId": 64,
+          "requirement": "at Lv 16"
+        }
+      ]
+    },
+    {
+      "speciesId": 787,
+      "evolutions": [
+        {
+          "speciesId": 788,
+          "requirement": "at Lv 35"
+        }
+      ]
+    }
+  ]
+}
