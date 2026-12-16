@@ -198,7 +198,12 @@ export default function BreedingPage() {
     >();
     for (const route of reverseRoutes) {
       for (const entry of route.parentSpecies) {
-        if (entry.id !== selectedSpecies?.id && !byId.has(entry.id)) {
+        // Ditto is an internal compatibility shortcut, not a Pokémon the player needs to obtain.
+        if (
+          entry.name.toLocaleLowerCase() !== 'ditto' &&
+          entry.id !== selectedSpecies?.id &&
+          !byId.has(entry.id)
+        ) {
           byId.set(entry.id, {
             entry,
             baseSpeciesId: route.baseSpecies.id,
@@ -389,23 +394,6 @@ export default function BreedingPage() {
           <button type="button" className="rr-open-info" onClick={() => setInfoOpen(true)}>View {selectedSpecies.name} details</button>
 
           <div className="rr-breeding-board">
-            <SpeciesNode
-              entry={selectedSpecies}
-              label="Selected target"
-              role="target"
-              supported={supported}
-              locations={getLocationsForSpecies(
-                locationsBySpecies,
-                selectedSpecies.id,
-              )}
-              className="rr-target-node"
-            />
-
-            <div className="rr-target-connector" aria-hidden="true">
-              <span>Parent route to the selected Pokémon</span>
-              <ArrowDown size={18} />
-            </div>
-
             <div className="rr-pair-grid">
               <div className="rr-pair-column">
                 <SpeciesNode
