@@ -16,7 +16,7 @@ function getRunLabel(
 ) {
   if (scaledSpeciesRandomizer) return 'Scaled randomizer · unsupported';
   if (!speciesRandomizer) return 'Species randomizer off';
-  return versionConfirmed ? 'RR 4.1 profile ready' : 'Confirm RR 4.1 profile';
+  return versionConfirmed ? 'RR 4.1 Profile Ready' : 'Confirm RR 4.1 Profile';
 }
 
 export default function SiteHeader() {
