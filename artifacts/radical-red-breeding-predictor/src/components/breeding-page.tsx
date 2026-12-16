@@ -5,7 +5,6 @@ import {
   Egg,
   X,
   MapPin,
-  Search,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
