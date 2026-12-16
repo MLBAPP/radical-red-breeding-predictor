@@ -41,6 +41,25 @@ function getSelectedPool() {
   return result;
 }
 
+const BOX_WALLPAPERS = [
+  "https://archives.bulbagarden.net/media/upload/c/c4/Box_Simple_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/a/a7/Box_Forest_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/c/ce/Box_City_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/b/ba/Box_Desert_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/e/ed/Box_Savanna_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/5/55/Box_Crag_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/8/84/Box_Volcano_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/5/54/Box_Snow_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/9/90/Box_Cave_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/b/b0/Box_Beach_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/5/59/Box_Seafloor_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/5/54/Box_River_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/7/7e/Box_Sky_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/3/3e/Box_Stars_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/e/e7/Box_Pok%C3%A9Center_FRLG.png",
+  "https://archives.bulbagarden.net/media/upload/0/0a/Box_Tiles_FRLG.png"
+];
+
 const selectedPool = getSelectedPool();
 const pool = selectedPool.pool;
 const poolKey = selectedPool.key;
@@ -316,12 +335,12 @@ export default function BreedingPage() {
         </div>
         {filteredSpecies.length > 0 ? (
           <>
-            <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon in the randomizer pool">
+            <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon in the randomizer pool" style={{ "--rr-box-wallpaper": `url("${BOX_WALLPAPERS[boxPage % BOX_WALLPAPERS.length]}")` } as React.CSSProperties}>
               {visibleSpecies.map((entry) => (
                 <button
                   key={entry.id}
                   type="button"
-                  className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
+                  className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`} style={{ minWidth: 0, minHeight: 0, height: "100%", padding: 0, margin: 0, overflow: "hidden" }}
                   onMouseEnter={() => setHoveredId(entry.id)}
                   onFocus={() => setHoveredId(entry.id)}
                   onClick={() => { setSelectedId(entry.id); setSearch(''); setPopupTab('info'); setPopupOpen(true); }}
@@ -329,7 +348,7 @@ export default function BreedingPage() {
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
                 >
-                  <SpeciesSprite speciesId={entry.id} name={entry.name} size="large" variant="box" />
+                  <SpeciesSprite speciesId={entry.id} name={entry.name} size="small" variant="box" />
                 </button>
               ))}
             </div>
