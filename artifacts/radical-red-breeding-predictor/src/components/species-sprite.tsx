@@ -4,8 +4,16 @@ const ARTWORK_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/s
 const RR_SPRITE_BASE = 'https://raw.githubusercontent.com/sangvo1991/Radical-Red-Pokedex/586393ab3f1eb6356aaac61f563f6e1ac17131ce/graphics/frontspr';
 
 function radicalRedSpriteName(speciesId: number, name: string) {
-  const normalized = name.replace(/[^a-zA-Z0-9]/g, '');
-  return `${RR_SPRITE_BASE}/gFrontSprite${String(speciesId).padStart(3, '0')}${normalized}.png`;
+  const parts = name.split('-');
+  const baseName = parts[0].replace(/[^a-zA-Z0-9]/g, '');
+  const form = parts.slice(1).join('-').toLowerCase();
+  const formSuffix = form === 'alola' ? 'A'
+    : form === 'galar' ? 'G'
+    : form === 'hisui' || form === 'hisuian' ? 'H'
+    : form === 'paldea' ? 'P'
+    : parts.length > 1 ? parts.slice(1).join('').replace(/[^a-zA-Z0-9]/g, '')
+    : '';
+  return `${RR_SPRITE_BASE}/gFrontSprite${String(speciesId).padStart(3, '0')}${baseName}${formSuffix}.png`;
 }
 
 export default function SpeciesSprite({
