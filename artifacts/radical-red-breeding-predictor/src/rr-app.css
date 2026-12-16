@@ -3982,3 +3982,18 @@ body { color:var(--rr-mock-text); }
     height: min(100%, 46px) !important;
   }
 }
+
+
+/* Final polish requested: completely mask the baked-in box-number plaque.
+   Keep box 1's first sprite row a touch lower to clear the wallpaper border. */
+.rr-pc-grid {
+  padding-top: var(--rr-box-top-padding, 14%) !important;
+}
+.rr-pc-grid::before {
+  height: 18% !important;
+  background: #e5e4a2 !important;
+}
+@media (max-width: 640px) {
+  .rr-pc-grid { padding-top: var(--rr-box-top-padding, 14%) !important; }
+  .rr-pc-grid::before { height: 18% !important; }
+}
