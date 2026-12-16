@@ -3449,3 +3449,21 @@ body { color:var(--rr-mock-text); }
  .rr-shard-result>span { font-size:8px; }
  .rr-held-list { max-height:calc(100dvh - 290px); }
 }
+
+
+.rr-box-navigation { display:flex; align-items:center; gap:5px; }
+.rr-box-navigation h2 { margin:0; }
+.rr-box-navigation button { display:grid; place-items:center; width:26px; height:26px; border:1px solid #9ba9ba; border-radius:6px; color:#27384e; background:#f8fafc; cursor:pointer; }
+.rr-box-navigation button:disabled { opacity:.3; cursor:not-allowed; }
+.rr-pc-search-row.rr-box-search { margin-left:auto; flex:0 1 260px; }
+.rr-pc-page-count { padding:4px 8px 0; color:#43536a; font:700 10px 'DM Mono',monospace; text-align:right; }
+.rr-setting-choice { display:flex; align-items:flex-start; gap:12px; padding:14px 0; border-top:1px solid #34435d; color:#f4f6fb; cursor:pointer; }
+.rr-setting-choice input { margin-top:4px; accent-color:#8b5cf6; }
+.rr-setting-choice span { display:grid; gap:4px; }
+.rr-setting-choice small { color:#aab5c7; line-height:1.5; }
+.rr-settings-page .rr-listing-section { padding:20px; }
+@media(max-width:700px) {
+ .rr-pc-toolbar-title { flex:1 1 100%; }
+ .rr-pc-search-row.rr-box-search { flex:1 1 100%; margin:0; }
+ .rr-box-navigation button { width:30px;height:30px; }
+}
