@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const ARTWORK_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
 const LOCAL_SPRITE_BASE = '/sprites/species';
@@ -14,10 +14,13 @@ export default function SpeciesSprite({
   size?: 'small' | 'medium' | 'large';
   variant?: 'box' | 'artwork';
 }) {
-  const [sourceStage, setSourceStage] = useState(0);
-  const source = variant === 'box'
-    ? sourceStage === 0 ? `${LOCAL_SPRITE_BASE}/${speciesId}.png` : `${ARTWORK_BASE}/${speciesId}.png`
-    : `${ARTWORK_BASE}/${speciesId}.png`;
+  const [sourceStage, setSourceStage] = useState(variant === 'box' ? 0 : 1);
+  useEffect(() => { setSourceStage(variant === 'box' ? 0 : 1); }, [speciesId, variant]);
+  const source = sourceStage === 0
+    ? `${LOCAL_SPRITE_BASE}/${speciesId}.png`
+    : sourceStage === 1
+      ? `${ARTWORK_BASE}/${speciesId}.png`
+      : `${LOCAL_SPRITE_BASE}/0.png`;
 
   return (
     <img
@@ -27,7 +30,7 @@ export default function SpeciesSprite({
       loading="lazy"
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => { if (variant === 'box' && sourceStage === 0) setSourceStage(1); }}
+      onError={() => { if (sourceStage < 2) setSourceStage((stage) => stage + 1); }}
     />
   );
 }
