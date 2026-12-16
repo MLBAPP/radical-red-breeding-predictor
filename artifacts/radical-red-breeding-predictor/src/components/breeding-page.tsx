@@ -299,7 +299,7 @@ export default function BreedingPage() {
       <div className="rr-pc-workspace" onMouseLeave={() => setHoveredId(null)}><div className="rr-pc-main">
       {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
-      <section className="rr-species-picker rr-pc-storage" aria-labelledby="species-picker-title">
+      <section className="rr-species-picker rr-pc-storage" aria-label="Pokémon storage box">
         <div className="rr-pc-toolbar">
           <div className="rr-pc-toolbar-title">
             <span className="rr-pc-computer-mark">PC</span>
