@@ -12,8 +12,9 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
   const abilityPrediction = getAbilityPrediction(species, save);
   const stats = species.baseStats;
   const statTone = (value: number) => value < 60 ? 'is-poor' : value < 100 ? 'is-average' : 'is-good';
+  const typeColor = (type: string) => ({ Normal: '#A8A77A', Fire: '#EE8130', Water: '#6390F0', Electric: '#F7D02C', Grass: '#7AC74C', Ice: '#96D9D6', Fighting: '#C22E28', Poison: '#A33EA1', Ground: '#E2BF65', Flying: '#A98FF0', Psychic: '#F95587', Bug: '#A6B91A', Rock: '#B6A136', Ghost: '#735797', Dragon: '#6F35FC', Dark: '#705746', Steel: '#B7B7CE', Fairy: '#D685AD' } as Record<string, string>)[type] ?? '#718096';
   const statColor = (value: number) => value < 60 ? '#e34d55' : value < 100 ? '#e6c34e' : '#45c47c';
-  const statBar = (label: string, value: number) => <div className="rr-stat-row" key={label}><div className="rr-stat-label"><dt>{label}</dt><dd>{value}</dd></div><div className="rr-stat-track" role="meter" aria-label={`${label}: ${value} out of 255`} aria-valuemin={0} aria-valuemax={255} aria-valuenow={value}><span className={`rr-stat-fill ${statTone(value)}`} style={{ width: `${Math.min(100, Math.max(0, value / 255 * 100))}%`, backgroundColor: statColor(value) }} /></div></div>;
+  const statBar = (label: string, value: number) => <div className="rr-stat-row" key={label}><div className="rr-stat-label"><dt>{label}</dt><dd>{value}</dd></div><div className="rr-stat-track" role="meter" aria-label={`${label}: ${value} out of 255`} aria-valuemin={0} aria-valuemax={255} aria-valuenow={value}><span className={`rr-stat-fill ${statTone(value)}`} style={{ width: `${Math.min(100, Math.max(0, value / 255 * 100))}%`, "--rr-stat-color": statColor(value) } as React.CSSProperties} /></div></div>;
 
   return (
     <section className="rr-pokemon-card" aria-label={`${species.name} details`}>
@@ -31,7 +32,7 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
           <h3>{species.name}</h3>
           {mode === 'popup' && tab === 'info' && <>
             <div className="rr-card-section-label">TYPE</div>
-            <div className="rr-card-types">{(species.types ?? []).map((type) => <span key={type} className={`rr-type rr-type-${type.toLowerCase()}`}>{type}</span>)}</div>
+            <div className="rr-card-types">{(species.types ?? []).map((type) => <span key={type} className={`rr-type rr-type-${type.toLowerCase()}`} style={{ "--rr-type-color": typeColor(type) } as React.CSSProperties}>{type}</span>)}</div>
             <div className="rr-card-section-label rr-card-ability-heading">ABILITIES</div>
             <dl className="rr-card-abilities">
               {abilityPrediction.slots.map((slot) => <div className="rr-card-ability-row" key={slot.slot}>
