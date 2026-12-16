@@ -164,6 +164,7 @@ export default function BreedingPage() {
     selectedId === null ? null : speciesById.get(selectedId) ?? null;
   const hoveredSpecies =
     hoveredId === null ? null : speciesById.get(hoveredId) ?? null;
+  const panelSpecies = hoveredSpecies ?? (popupOpen ? selectedSpecies : null);
 
   const filteredSpecies = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -289,13 +290,13 @@ export default function BreedingPage() {
           <div className="rr-pc-toolbar-title">
             <span className="rr-pc-computer-mark">PC</span>
             <div>
-              <span className="rr-eyebrow">STORAGE SYSTEM</span>
-              <h2 id="species-picker-title">Pokémon Storage</h2>
+              <span className="rr-eyebrow">POKÉMON STORAGE</span>
+              <h2 id="species-picker-title">PC Box 1</h2>
             </div>
           </div>
           <div className="rr-pc-box-indicator">
             <span className="rr-pc-led" />
-            <strong>ALL BOXES</strong>
+            <strong>POKÉDEX ORDER</strong>
             <span>{visibleSpecies.length} Pokémon</span>
           </div>
         </div>
@@ -308,7 +309,7 @@ export default function BreedingPage() {
               onChange={(event) => {
                 setSearch(event.currentTarget.value);
               }}
-              placeholder="Find a Pokémon by name or ID…"
+              placeholder="Search..."
               autoComplete="off"
             />
             {search && (
@@ -353,13 +354,13 @@ export default function BreedingPage() {
       </section>
 
         </div>
-        {hoveredSpecies && (
-          <aside className="rr-pc-detail rr-hover-panel" aria-label={hoveredSpecies.name + " quick information"}>
+        {panelSpecies && (
+          <aside className="rr-pc-detail rr-hover-panel" aria-label={panelSpecies.name + " quick information"}>
             <header className="rr-pc-detail-heading">
-              <div><h2>{hoveredSpecies.name}</h2><span>#{hoveredSpecies.dexNumber}</span></div>
-              <span className={supported ? (getLocationsForSpecies(locationsBySpecies, hoveredSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, hoveredSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
+              <div><h2>{panelSpecies.name}</h2><span>#{panelSpecies.dexNumber}</span></div>
+              <span className={supported ? (getLocationsForSpecies(locationsBySpecies, panelSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, panelSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
             </header>
-            <PokemonInfoCard species={hoveredSpecies} mode="hover" />
+            <PokemonInfoCard species={panelSpecies} mode="hover" />
           </aside>
         )}
       </div>
