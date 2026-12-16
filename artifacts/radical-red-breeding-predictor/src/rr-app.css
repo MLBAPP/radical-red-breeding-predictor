@@ -3271,3 +3271,27 @@ body { color:var(--rr-mock-text); }
 .rr-breeding-popup .rr-evolution-direction { color:#aab5c7; font-size:9px; }
 .rr-breeding-popup .rr-evolution-choice { cursor:pointer; }
 .rr-breeding-popup .rr-evolution-choice:hover { border-color:#9b7af5; background:#282044; }
+
+/* Keep the evolution selector compact so the breeding details retain space. */
+.rr-breeding-popup .rr-evolution-flow { gap:7px; }
+.rr-breeding-popup .rr-evolution-current,
+.rr-breeding-popup .rr-evolution-previous,
+.rr-breeding-popup .rr-evolution-choice {
+  flex:0 0 82px; min-width:82px; min-height:76px; gap:2px; padding:4px;
+}
+.rr-breeding-popup .rr-evolution-current .rr-pokemon-sprite,
+.rr-breeding-popup .rr-evolution-choice .rr-pokemon-sprite,
+.rr-breeding-popup .rr-evolution-previous .rr-pokemon-sprite { width:40px; height:40px; }
+.rr-breeding-popup .rr-evolution-current strong,
+.rr-breeding-popup .rr-evolution-choice strong,
+.rr-breeding-popup .rr-evolution-previous strong { font-size:10px; }
+.rr-breeding-popup .rr-evolution-branch { gap:2px; }
+.rr-breeding-popup .rr-evolution-branch .rr-evolution-requirement { font-size:8px!important; }
+@media(max-width:700px) {
+  .rr-breeding-popup .rr-evolution-current,
+  .rr-breeding-popup .rr-evolution-previous,
+  .rr-breeding-popup .rr-evolution-choice { flex-basis:72px; min-width:72px; min-height:70px; }
+  .rr-breeding-popup .rr-evolution-current .rr-pokemon-sprite,
+  .rr-breeding-popup .rr-evolution-choice .rr-pokemon-sprite,
+  .rr-breeding-popup .rr-evolution-previous .rr-pokemon-sprite { width:36px; height:36px; }
+}
