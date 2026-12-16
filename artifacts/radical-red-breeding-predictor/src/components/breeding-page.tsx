@@ -404,7 +404,6 @@ export default function BreedingPage() {
                     <button type="button" className="rr-evolution-choice" onClick={() => setSelectedId(entry.id)}>
                       <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
                       <strong>{entry.name}</strong>
-                      <span className="rr-evolution-direction">Next evolution</span>
                     </button>
                   </div>
                 )) : <span className="rr-evolution-placeholder">No next evolution listed</span>}
