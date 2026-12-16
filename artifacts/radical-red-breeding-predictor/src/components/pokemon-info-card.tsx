@@ -65,7 +65,7 @@ export default function PokemonInfoCard({
         </div>
 
         <div className="rr-pokemon-card-face rr-pokemon-card-back">
-          <h3>{species.name}</h3>
+          <h3>Base Stats</h3>
           {stats && (
             <dl className="rr-base-stats">
               <div><dt>HP</dt><dd>{stats.hp}</dd></div>
