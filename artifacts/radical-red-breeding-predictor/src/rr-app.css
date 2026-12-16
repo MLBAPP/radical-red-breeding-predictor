@@ -2844,7 +2844,7 @@ body { color:var(--rr-mock-text); }
 .rr-pc-box-indicator { display:flex; align-items:center; gap:7px; color:#aeb9ca; font:9px 'DM Mono',monospace; }
 .rr-pc-box-indicator strong { color:#c4b5fd; }
 .rr-pc-led { width:7px; height:7px; border-radius:50%; background:#50d28b; box-shadow:0 0 9px rgba(80,210,139,.6); }
-.rr-pc-search-row { display:flex; align-items:center; gap:8px; padding:10px 0 8px; }
+.rr-pc-search-row { flex:1 1 180px; min-width:140px; display:flex; align-items:center; gap:8px; padding:0; }
 .rr-pc-search-row .rr-search-field {
   flex:1; max-width:none; min-height:37px; margin:0; padding:0 10px;
   border:1px solid #34425d; border-radius:9px; color:#aeb9ca; background:#0c172a;
@@ -3047,6 +3047,8 @@ body { color:var(--rr-mock-text); }
   .rr-pc-main { order:1; width:100%; }
   .rr-hover-panel { display:none; }
   .rr-pc-storage { padding:8px; }
+  .rr-pc-toolbar { flex-wrap:wrap; }
+  .rr-pc-search-row { flex:1 1 100%; }
   .rr-pc-toolbar-title h2 { font-size:16px; }
   .rr-pc-grid { grid-template-columns:repeat(6,minmax(0,1fr)); grid-auto-rows:clamp(52px,14vw,68px); max-height:calc(100dvh - 220px); padding:3px; }
   .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite { width:clamp(42px,11vw,58px); height:clamp(42px,11vw,58px); }
