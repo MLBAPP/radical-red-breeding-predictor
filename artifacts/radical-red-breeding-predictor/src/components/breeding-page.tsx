@@ -324,7 +324,7 @@ export default function BreedingPage() {
                   className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
                   onMouseEnter={() => setHoveredId(entry.id)}
                   onFocus={() => setHoveredId(entry.id)}
-                  onClick={() => { setSelectedId(entry.id); setSearch(''); setBoxPage(0); setPopupTab('info'); setPopupOpen(true); }}
+                  onClick={() => { setSelectedId(entry.id); setSearch(''); setPopupTab('info'); setPopupOpen(true); }}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
