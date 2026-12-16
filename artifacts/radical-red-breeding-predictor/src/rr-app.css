@@ -2468,3 +2468,15 @@ body {
   .rr-pc-pagination .rr-load-more { min-height: 32px; padding: 0 6px; font-size: 8px; }
   .rr-pc-pagination > span { font-size: 8px; }
 }
+
+
+.rr-card-section-label {
+  width: 100%;
+  margin: 2px 0 0;
+  color: #74849a;
+  font: 800 8px var(--app-font-mono, monospace);
+  letter-spacing: .14em;
+  text-align: center;
+}
+.rr-card-ability-heading { margin-top: 5px; }
+.rr-pokemon-card-front .rr-card-types { margin: 5px 0 8px; }
