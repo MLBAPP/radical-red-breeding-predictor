@@ -3,14 +3,19 @@ import SpeciesSprite from '@/components/species-sprite';
 import type { SpeciesRecord } from '@/lib/breeding-engine';
 import { useLoadedSave } from '@/contexts/save-context';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
+import { species as allSpecies } from '@/lib/run-data';
 
-export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange, previousEvolution, nextEvolution, onPreviousEvolution, onNextEvolution }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void; previousEvolution?: string; nextEvolution?: string; onPreviousEvolution?: () => void; onNextEvolution?: () => void }) {
+export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange, previousEvolution, nextEvolution, onPreviousEvolution, onNextEvolution, onSelectMega }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void; previousEvolution?: string; nextEvolution?: string; onPreviousEvolution?: () => void; onNextEvolution?: () => void; onSelectMega?: (speciesId: number) => void }) {
   const [localTab, setLocalTab] = useState<'info' | 'stats'>('info');
   const tab = activeTab ?? localTab;
   const changeTab = (next: 'info' | 'stats') => { setLocalTab(next); onTabChange?.(next); };
   const { save } = useLoadedSave();
   const abilityPrediction = getAbilityPrediction(species, save);
   const stats = species.baseStats;
+  const megaBaseName = species.name.replace(/-Mega(?:-[XY])?$/i, '');
+  const isMegaForm = /-Mega(?:-[XY])?$/i.test(species.name);
+  const megaForms = allSpecies.filter((entry) => entry.name.toLowerCase().startsWith((megaBaseName + '-Mega').toLowerCase()) && /^-Mega(?:-[XY])?$/i.test(entry.name.slice(megaBaseName.length))).sort((a, b) => a.name.localeCompare(b.name));
+  const baseForm = isMegaForm ? allSpecies.find((entry) => entry.name.toLowerCase() === megaBaseName.toLowerCase()) : undefined;
   const statTone = (value: number) => value < 60 ? 'is-poor' : value < 100 ? 'is-average' : 'is-good';
   const typeColor = (type: string) => ({ Normal: '#A8A77A', Fire: '#EE8130', Water: '#6390F0', Electric: '#F7D02C', Grass: '#7AC74C', Ice: '#96D9D6', Fighting: '#C22E28', Poison: '#A33EA1', Ground: '#E2BF65', Flying: '#A98FF0', Psychic: '#F95587', Bug: '#A6B91A', Rock: '#B6A136', Ghost: '#735797', Dragon: '#6F35FC', Dark: '#705746', Steel: '#B7B7CE', Fairy: '#D685AD' } as Record<string, string>)[type] ?? '#718096';
   const statColor = (value: number) => value < 60 ? '#e34d55' : value < 100 ? '#e6c34e' : '#45c47c';
@@ -33,6 +38,7 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
           {mode === 'popup' && tab === 'info' && <>
             <div className="rr-card-section-label">TYPE</div>
             <div className="rr-card-types">{(species.types ?? []).map((type) => <span key={type} className={`rr-type rr-type-${type.toLowerCase()}`} style={{ "--rr-type-color": typeColor(type) } as React.CSSProperties}>{type}</span>)}</div>
+            {(megaForms.length > 0 || (isMegaForm && baseForm)) && <div className="rr-mega-links"><div className="rr-card-section-label">{isMegaForm ? "BASE POKÉMON" : "MEGA EVOLUTION"}</div><div className="rr-mega-link-list">{isMegaForm && baseForm && <button type="button" className="rr-mega-link" onClick={() => onSelectMega?.(baseForm.id)} disabled={!onSelectMega}><SpeciesSprite speciesId={baseForm.id} name={baseForm.name} size="small" /><span>{baseForm.name}</span></button>}{!isMegaForm && megaForms.map((mega) => <button type="button" className="rr-mega-link" key={mega.id} onClick={() => onSelectMega?.(mega.id)} disabled={!onSelectMega}><SpeciesSprite speciesId={mega.id} name={mega.name} size="small" /><span>{mega.name.replace(megaBaseName + "-", "Mega ")}</span></button>)}</div></div>}
             <div className="rr-card-section-label rr-card-ability-heading">ABILITIES</div>
             <dl className="rr-card-abilities">
               {abilityPrediction.slots.map((slot) => <div className="rr-card-ability-row" key={slot.slot}>
