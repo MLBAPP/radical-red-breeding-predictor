@@ -317,7 +317,6 @@ export default function BreedingPage() {
         {filteredSpecies.length > 0 ? (
           <>
             <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon in the randomizer pool">
-              <div className="rr-pc-wallpaper-title" aria-hidden="true">BOX {boxPage + 1}</div>
               {visibleSpecies.map((entry) => (
                 <button
                   key={entry.id}
