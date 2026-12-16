@@ -187,9 +187,10 @@ export default function BreedingPage() {
     ? species.filter((entry) => entry.id === selectedSpecies.ancestorId || entry.ancestorId === selectedSpecies.ancestorId)
         .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id)
     : [];
-  const previousEvolution = selectedSpecies
-    ? [...evolutionFamily].filter((entry) => entry.dexNumber < selectedSpecies.dexNumber).at(-1) ?? null
-    : null;
+  const previousStages = selectedSpecies
+    ? evolutionFamily.filter((entry) => entry.dexNumber < selectedSpecies.dexNumber)
+    : [];
+  const previousEvolution = previousStages.length ? previousStages[previousStages.length - 1] : null;
   const nextEvolutions = selectedSpecies
     ? evolutionFamily.filter((entry) => entry.dexNumber > selectedSpecies.dexNumber)
     : [];
