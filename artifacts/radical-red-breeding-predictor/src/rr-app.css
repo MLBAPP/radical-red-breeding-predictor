@@ -3517,3 +3517,10 @@ body { color:var(--rr-mock-text); }
  .rr-pokemon-identity-row.has-evolution-controls>.rr-pokemon-sprite { width:116px!important;height:116px!important; }
  .rr-sprite-evolution-arrow { width:34px;height:42px; }
 }
+
+
+/* Stat rows are neutral; only the meter fill communicates stat quality. */
+.rr-pokemon-card-back .rr-base-stats>.rr-stat-row { display:grid!important; gap:5px!important; padding:0!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; }
+.rr-pokemon-card-back .rr-base-stats>.rr-stat-row .rr-stat-label { background:transparent!important; border:0!important; }
+.rr-pokemon-card-back .rr-base-stats>.rr-stat-row .rr-stat-track { background:#29364c!important; }
+.rr-pokemon-card-back .rr-base-stats>.rr-base-stat-total { background:transparent!important; border:0!important; border-top:1px solid #394963!important; border-radius:0!important; box-shadow:none!important; }
