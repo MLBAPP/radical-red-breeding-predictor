@@ -4131,3 +4131,12 @@ body { color:var(--rr-mock-text); }
 
 /* The old wallpaper-label mask is no longer needed: the full artwork is restored. */
 .rr-pc-box-shell .rr-pc-grid::before { display: none !important; content: none !important; }
+
+
+/* Linked base/Mega form shortcuts in the Pokémon info popup */
+.rr-mega-links { width: 100%; margin: 12px 0 4px; }
+.rr-mega-link-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 7px; }
+.rr-mega-link { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 4px 9px; border: 1px solid rgba(120, 135, 155, .35); border-radius: 10px; background: rgba(255,255,255,.08); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.rr-mega-link:disabled { cursor: default; opacity: .8; }
+.rr-mega-link:not(:disabled):hover { border-color: var(--rr-accent, #6c91d8); background: rgba(108,145,216,.12); }
+.rr-mega-link .rr-pokemon-sprite { width: 34px; height: 34px; object-fit: contain; }
