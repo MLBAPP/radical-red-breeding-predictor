@@ -80,7 +80,7 @@ const ITEM_ALIASES: Record<string, string> = {
   mewium: 'mewniumz',
   aloraichium: 'alorichiumz',
   ultranecrozium: 'necroziumz',
-  pikashunium: 'pikashuniumz',
+  pikashunium: 'pikaniumz',
 };
 
 function cleanItemName(name: string) {
@@ -128,14 +128,16 @@ function itemSpriteUrls(entry: ItemRecord): string[] {
     pokevial: 'potion',
     dexnav: 'poke-radar',
     infiniterepel: 'max-repel',
-    'helixfossil/domefossil': 'helix-fossil',
-    'charizarditex/y': 'charizardite-x',
-    'charizarditey/x': 'charizardite-y',
-    'gardevoiritecameruptite': 'gardevoirite',
-    hiddencostume: 'costume-trunk',
+    helixfossildomefossil: 'helix-fossil',
+    charizarditexy: 'charizardite-x',
+    gardevoiritecameruptite: 'gardevoirite',
   };
   const customSlug = customFallbacks[normalized];
   if (customSlug) urls.push(POKEAPI_ITEM_BASE + '/' + customSlug + '.png');
+  if (normalized === 'dexnav') urls.push('https://raw.githubusercontent.com/msikma/pokesprite/master/icons/key-item/poke-radar.png');
+  if (normalized === 'infiniterepel') urls.push('https://raw.githubusercontent.com/msikma/pokesprite/master/icons/other-item/max-repel.png');
+  if (normalized === 'pokevial') urls.push(POKEAPI_ITEM_BASE + '/potion.png');
+  if (normalized === 'hiddencostume') urls.push('https://raw.githubusercontent.com/msikma/pokesprite/master/icons/storage/clothing-trunk.png');
   urls.push('https://raw.githubusercontent.com/msikma/pokesprite/master/icons/etc/unknown-item.png');
   return [...new Set(urls)];
 }
