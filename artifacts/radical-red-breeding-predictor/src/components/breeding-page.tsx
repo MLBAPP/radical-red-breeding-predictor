@@ -318,7 +318,7 @@ export default function BreedingPage() {
       <div className="rr-pc-workspace" onMouseLeave={() => setHoveredId(null)}><div className="rr-pc-main">
       {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
-      {catalogMode === "in-game" && <div className="rr-pool-count-row"><strong>{inGameSpecies.length.toLocaleString()} / {allCatalogSpecies.length.toLocaleString()}</strong><span>Pokémon in the in-game randomizer pool</span></div>}
+      {catalogMode === "in-game" && <div className="rr-pool-count-row" aria-label="In-game Pokémon pool count"><strong>{inGameSpecies.length.toLocaleString()} / {allCatalogSpecies.length.toLocaleString()}</strong><span>in-game pool</span></div>}
       <section className="rr-species-picker rr-pc-storage" aria-label="Pokémon storage box">
         <div className="rr-pc-box-shell" style={{ "--rr-box-wallpaper": `url("${BOX_WALLPAPERS[boxPage % BOX_WALLPAPERS.length]}")` } as React.CSSProperties}>
           <div className="rr-pc-toolbar rr-pc-wallpaper-controls">
