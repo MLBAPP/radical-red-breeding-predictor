@@ -37,14 +37,17 @@ export default function SpeciesSprite({
     `${LOCAL_SPRITE_BASE}/0.png`,
   ];
   const formArtworkId = (artworkIds as Record<string, number>)[String(speciesId)];
+  const baseArtwork = `${OFFICIAL_ARTWORK_BASE}/${nationalDexNumber}.png`;
   const artworkSources = [
     ...(formArtworkId ? [`${OFFICIAL_ARTWORK_BASE}/${formArtworkId}.png`] : []),
+    // Unmapped Radical Red forms (including custom Mega forms) use the clean,
+    // high-resolution base artwork before any pixel-art fallback.
     ...(isAlternateForm ? [
-      `${LOCAL_SPRITE_BASE}/${speciesId}.png`,
+      baseArtwork,
       `${RR_SPRITE_BASE}/${spriteFileName(name)}.png`,
       `${RR_MINI_BASE}/${spriteSlug(name)}.png`,
     ] : []),
-    ...(!formArtworkId ? [`${OFFICIAL_ARTWORK_BASE}/${nationalDexNumber}.png`] : []),
+    ...(!formArtworkId && !isAlternateForm ? [baseArtwork] : []),
     `${LOCAL_SPRITE_BASE}/${speciesId}.png`,
     `${LOCAL_SPRITE_BASE}/0.png`,
   ];
