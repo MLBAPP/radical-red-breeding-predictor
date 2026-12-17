@@ -6,6 +6,7 @@ import SpeciesSprite from '@/components/species-sprite';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
 import { buildRunAvailability, formatLocation, getLocationsForSpecies, heldItemRecords } from '@/lib/run-data';
+import { getBestSearchMatchRank, getSearchMatchRank } from '@/lib/search-ranking';
 
 type ItemCategory = 'Item' | 'TM' | 'HM' | 'Mega Stone' | 'Z-Crystal' | 'Wild-held item';
 type ItemRecord = {
@@ -191,11 +192,25 @@ export default function HeldItemsPage() {
   }, [save, supported]);
   const filteredItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return allItems.filter((entry) => {
-      if (category !== 'All categories' && entry.category !== category) return false;
-      if (!query) return true;
-      return [entry.name, entry.category, entry.area, entry.location, ...entry.notes].some((value) => value.toLocaleLowerCase().includes(query));
-    });
+    const matchingItems = allItems
+      .filter((entry) => category === 'All categories' || entry.category === category);
+    if (!query) return matchingItems;
+    return matchingItems
+      .map((entry, index) => {
+        const nameRank = getSearchMatchRank(entry.name, query);
+        const detailRank = getBestSearchMatchRank(
+          [entry.category, entry.area, entry.location, ...entry.notes],
+          query,
+        );
+        return {
+          entry,
+          index,
+          rank: Number.isFinite(nameRank) ? nameRank : Number.isFinite(detailRank) ? 4 + detailRank : Number.POSITIVE_INFINITY,
+        };
+      })
+      .filter((result) => Number.isFinite(result.rank))
+      .sort((a, b) => a.rank - b.rank || a.index - b.index)
+      .map((result) => result.entry);
   }, [allItems, search, category]);
   const visibleItems = filteredItems.slice(0, visibleLimit);
 
