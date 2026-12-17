@@ -62,9 +62,9 @@ function buildItemRecords(heldRecords: typeof heldItemRecords): ItemRecord[] {
   return [...deduped.values()].sort((a, b) => a.name.localeCompare(b.name) || a.area.localeCompare(b.area));
 }
 
-const ITEM_SPRITE_BASE = 'https://raw.githubusercontent.com/idoggiebites-oss/radical-red-tracker/main/public/sprites';
-const RRDEX_ITEM_BASE = 'https://raw.githubusercontent.com/JwowSquared/Radical-Red-Pokedex/master/graphics/items';
-const POKEAPI_ITEM_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items';
+const ITEM_SPRITE_BASE = 'https://cdn.jsdelivr.net/gh/idoggiebites-oss/radical-red-tracker@main/public/sprites';
+const RRDEX_ITEM_BASE = 'https://cdn.jsdelivr.net/gh/JwowSquared/Radical-Red-Pokedex@master/graphics/items';
+const POKEAPI_ITEM_BASE = 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/items';
 const ITEM_ALIASES: Record<string, string> = {
   abomasnite: 'abomasite',
   blastoisinite: 'blastoisnite',
