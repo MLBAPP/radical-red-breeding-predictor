@@ -4179,3 +4179,90 @@ body { color:var(--rr-mock-text); }
 
 .rr-pokemon-sprite.is-official-artwork { image-rendering:auto !important; }
 .rr-pokemon-sprite.is-pixel-sprite { image-rendering:pixelated !important; }
+
+
+/* Item catalogue: return to the app's dark, restrained visual language. */
+.rr-item-catalogue-card {
+  display:flex !important;
+  flex-direction:column !important;
+  gap:9px !important;
+  padding:13px !important;
+  border:1px solid #35445f !important;
+  border-radius:10px !important;
+  background:#15233a !important;
+  box-shadow:0 5px 14px rgb(0 0 0 / 12%) !important;
+}
+.rr-item-card-main { display:flex; align-items:center; gap:11px; min-width:0; }
+.rr-item-image-wrap {
+  display:grid;
+  place-items:center;
+  flex:0 0 48px;
+  width:48px;
+  height:48px;
+  border:1px solid #35445f;
+  border-radius:9px;
+  background:#0f1b2e;
+  color:#9eacc1;
+}
+.rr-item-image { display:block; width:38px; height:38px; object-fit:contain; image-rendering:auto; background:transparent !important; }
+.rr-item-card-title { min-width:0; }
+.rr-item-catalogue-card h3 { margin:0; color:#f0f4fb !important; font-size:14px; font-weight:850; line-height:1.3; overflow-wrap:anywhere; }
+.rr-item-catalogue-card-heading { margin:0 0 5px; }
+.rr-item-area { color:#aab8cc !important; }
+.rr-item-category { color:#d8e3f2 !important; background:#293b55 !important; }
+.rr-item-category-mega-stone { color:#f4d9a6 !important; background:#59452a !important; }
+.rr-item-category-z-crystal { color:#ddd3ff !important; background:#40365e !important; }
+.rr-item-category-tm, .rr-item-category-hm { color:#bce9db !important; background:#234c48 !important; }
+.rr-item-category-wild-held-item { color:#d5dce7 !important; background:#35445a !important; }
+.rr-item-location-label { margin:2px 0 0 !important; color:#aebbd0 !important; }
+.rr-item-catalogue-card p { color:#e0e7f1 !important; font-size:12px !important; }
+.rr-item-notes { color:#f0d7a6 !important; background:#382f25 !important; border-left-color:#b98c4d !important; }
+.rr-item-filter-row { color:#c4cfdf !important; }
+.rr-item-filter-row select, .rr-item-filter-row button {
+  color:#e7edf7 !important;
+  border-color:#40516c !important;
+  background:#1a2a42 !important;
+}
+.rr-item-load-more { color:#aebbd0 !important; }
+.rr-item-load-more button { color:#e2eaf5 !important; border-color:#40516c !important; background:#1a2a42 !important; }
+.rr-item-source-note { color:#aab8cc !important; }
+.rr-item-source-note a { color:#9ecbff !important; }
+.rr-held-item-holder { display:flex; align-items:center; gap:9px; min-width:0; padding:7px 9px; border:1px solid #34445f; border-radius:8px; background:#101d31; }
+.rr-held-item-holder .rr-pokemon-sprite { width:42px !important; height:42px !important; flex:0 0 42px; object-fit:contain !important; background:transparent !important; }
+.rr-held-item-holder > div { display:grid; gap:2px; min-width:0; }
+.rr-held-item-holder strong { color:#edf3fc; font-size:12px; }
+.rr-held-item-holder span { color:#aab8cc; font-size:10px; }
+.rr-held-run-locations { display:grid; gap:4px; margin:0; padding-left:18px; color:#e0e7f1; font-size:11px; line-height:1.45; }
+.rr-item-all-locations { color:#a9c9f0; font-size:11px; }
+.rr-item-all-locations summary { cursor:pointer; font-weight:800; }
+.rr-item-catalogue-card .rr-held-run-locations { margin-top:1px; }
+@media(max-width:640px) {
+  .rr-item-catalogue-card { padding:11px !important; }
+  .rr-item-image-wrap { flex-basis:44px; width:44px; height:44px; }
+  .rr-item-image { width:35px; height:35px; }
+}
+
+/* The in-game pool count is deliberately quiet and does not create a large box. */
+.rr-pool-count-row {
+  display:inline-flex !important;
+  align-items:baseline !important;
+  gap:6px !important;
+  margin:0 0 7px 3px !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  color:#aab8cc !important;
+  background:transparent !important;
+}
+.rr-pool-count-row strong { color:#c5d2e4 !important; font-size:11px !important; font-weight:800 !important; }
+.rr-pool-count-row span { color:#93a3ba !important; font-size:10px !important; font-weight:650 !important; }
+
+/* Prefer transparent high-resolution artwork for popup and Mansion sprites. */
+.rr-pokemon-sprite-artwork {
+  background:transparent !important;
+  object-fit:contain !important;
+  image-rendering:auto !important;
+}
+.rr-shard-result .rr-pokemon-sprite,
+.rr-game-corner-mon .rr-pokemon-sprite,
+.rr-held-item-holder .rr-pokemon-sprite { background:transparent !important; }
