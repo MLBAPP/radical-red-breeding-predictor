@@ -112,11 +112,9 @@ export default function OfflineSpriteCacheButton() {
   const targets = useMemo(buildCacheTargets, []);
 
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
-    const updateAvailability = () => setAvailable(Boolean(navigator.serviceWorker.controller));
-    updateAvailability();
-    navigator.serviceWorker.addEventListener('controllerchange', updateAvailability);
-    return () => navigator.serviceWorker.removeEventListener('controllerchange', updateAvailability);
+    // Cache Storage can prepare offline images even before the service worker
+    // takes control of this tab. Do not hide the control while that happens.
+    setAvailable('caches' in window);
   }, []);
 
   async function cacheArtwork() {
