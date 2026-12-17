@@ -64,22 +64,67 @@ function buildItemRecords(heldRecords: typeof heldItemRecords): ItemRecord[] {
 
 function itemSpriteSlug(entry: ItemRecord) {
   if (entry.category === 'TM' || entry.category === 'HM') {
-    const number = entry.name.match(/^(?:TM|HM)\s*(\d+)/i)?.[1];
+    const number = entry.name.match(/^(?:TM|HM)\\s*(\\d+)/i)?.[1];
     if (number) return entry.category.toLowerCase() + String(Number(number)).padStart(2, '0');
   }
-  let name = entry.name.replace(/\s*\[x\d+\]/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  let slug = name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  if (entry.category === 'Z-Crystal' && !slug.endsWith('-z')) slug += '-z';
-  return slug;
+  return entry.name
+    .replace(/^TM\\s*\\d+\\s*[-–:]\\s*/i, '')
+    .replace(/^HM\\s*\\d+\\s*[-–:]\\s*/i, '')
+    .replace(/\\s*\\[x\\d+\\]/i, '')
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+const ITEM_ICON_BASE = 'https://raw.githubusercontent.com/msikma/pokesprite/master/icons';
+const ITEM_ICON_FOLDERS = [
+  'medicine', 'ball', 'battle-item', 'berry', 'ev-item', 'evo-item',
+  'fossil', 'gem', 'hold-item', 'incense', 'key-item', 'mail', 'mega-stone',
+  'memory', 'mint', 'mulch', 'other-item', 'plate', 'shard', 'valuable-item',
+  'flute', 'storage', 'apricorn', 'exp-candy', 'petal', 'scarf',
+];
+
+function itemSpriteCandidates(entry: ItemRecord) {
+  const slug = itemSpriteSlug(entry);
+  const candidates: string[] = [];
+  if (entry.category === 'Mega Stone') {
+    candidates.push(ITEM_ICON_BASE + '/mega-stone/' + slug + '.png');
+  } else if (entry.category === 'Z-Crystal') {
+    candidates.push(ITEM_ICON_BASE + '/z-crystals/' + slug + '--bag.png');
+    candidates.push(ITEM_ICON_BASE + '/z-crystals/' + slug + '--held.png');
+  } else if (entry.category === 'TM') {
+    candidates.push(ITEM_ICON_BASE + '/tm/normal.png');
+  } else if (entry.category === 'HM') {
+    candidates.push(ITEM_ICON_BASE + '/hm/water.png');
+  } else {
+    for (const folder of ITEM_ICON_FOLDERS) {
+      candidates.push(ITEM_ICON_BASE + '/' + folder + '/' + slug + '.png');
+    }
+  }
+  candidates.push('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/' + slug + '.png');
+  candidates.push(ITEM_ICON_BASE + '/etc/unknown-item.png');
+  return [...new Set(candidates)];
 }
 
 function ItemSprite({ entry }: { entry: ItemRecord }) {
-  const src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/' + itemSpriteSlug(entry) + '.png';
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
+  const sources = useMemo(() => itemSpriteCandidates(entry), [entry.id]);
+  const [sourceIndex, setSourceIndex] = useState(0);
+  useEffect(() => setSourceIndex(0), [entry.id]);
   return (
     <div className="rr-item-image-wrap">
-      {!failed ? <img className="rr-item-image" src={src} alt={entry.name} loading="lazy" decoding="async" onError={() => setFailed(true)} /> : <Package size={25} aria-label="Item image unavailable" />}
+      {sourceIndex < sources.length ? (
+        <img
+          className="rr-item-image"
+          src={sources[sourceIndex]}
+          alt={entry.name}
+          title={entry.name}
+          loading="lazy"
+          decoding="async"
+          onError={() => setSourceIndex((index) => Math.min(index + 1, sources.length))}
+        />
+      ) : <Package size={25} aria-label="Item image unavailable" />}
     </div>
   );
 }
