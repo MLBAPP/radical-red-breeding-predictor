@@ -1,7 +1,6 @@
 import { useLocation, Link } from 'wouter';
 import { AlertCircle, Check, Egg, FileUp, Gem, LoaderCircle, ShoppingBag, Settings } from 'lucide-react';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
-import OfflineSpriteCacheButton from '@/components/offline-sprite-cache-button';
 
 const tabs = [
   { href: '/', label: 'Breeding', Icon: Egg },
@@ -26,8 +25,7 @@ export default function SiteHeader() {
     uploading,
     uploadError,
     openSavePicker,
-    clearSavedSave,
-    confirmGameVersion,
+      confirmGameVersion,
   } = useLoadedSave();
   const runLabel = save
     ? getRunLabel(
@@ -108,18 +106,6 @@ export default function SiteHeader() {
             <FileUp size={16} />
             <span>{save ? 'Replace save' : 'Load save'}</span>
           </button>
-          {save && (
-            <button
-              className="rr-clear-save-button"
-              type="button"
-              onClick={clearSavedSave}
-              aria-label="Clear locally saved save configuration"
-              title="Clear locally saved save configuration"
-            >
-              Clear
-            </button>
-          )}
-          <OfflineSpriteCacheButton />
         </div>
       </div>
       {uploadError && location === '/' && (
