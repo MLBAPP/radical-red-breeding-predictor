@@ -4266,3 +4266,25 @@ body { color:var(--rr-mock-text); }
 .rr-shard-result .rr-pokemon-sprite,
 .rr-game-corner-mon .rr-pokemon-sprite,
 .rr-held-item-holder .rr-pokemon-sprite { background:transparent !important; }
+
+
+/* Keep pixel-art inventory icons crisp when displayed larger than their source. */
+.rr-item-image-wrap {
+  width:54px !important;
+  height:54px !important;
+  flex-basis:54px !important;
+  background:#101d31 !important;
+  border-color:#40516c !important;
+}
+.rr-item-image {
+  width:48px !important;
+  height:48px !important;
+  object-fit:contain !important;
+  image-rendering:pixelated !important;
+  background:transparent !important;
+  filter:drop-shadow(0 1px 1px rgb(0 0 0 / 30%));
+}
+@media(max-width:640px) {
+  .rr-item-image-wrap { width:50px !important; height:50px !important; flex-basis:50px !important; }
+  .rr-item-image { width:44px !important; height:44px !important; }
+}
