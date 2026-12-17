@@ -148,7 +148,9 @@ export default function OfflineSpriteCacheButton() {
           failed += 1;
         } finally {
           done += 1;
-          setProgress({ done, total: targets.length });
+          if (done % 8 === 0 || done === targets.length) {
+            setProgress({ done, total: targets.length });
+          }
         }
       }
     };
