@@ -62,54 +62,86 @@ function buildItemRecords(heldRecords: typeof heldItemRecords): ItemRecord[] {
   return [...deduped.values()].sort((a, b) => a.name.localeCompare(b.name) || a.area.localeCompare(b.area));
 }
 
-function itemSpriteSlug(entry: ItemRecord) {
-  if (entry.category === 'TM' || entry.category === 'HM') {
-    const number = entry.name.match(/^(?:TM|HM)\\s*(\\d+)/i)?.[1];
-    if (number) return entry.category.toLowerCase() + String(Number(number)).padStart(2, '0');
-  }
-  return entry.name
-    .replace(/^TM\\s*\\d+\\s*[-–:]\\s*/i, '')
-    .replace(/^HM\\s*\\d+\\s*[-–:]\\s*/i, '')
-    .replace(/\\s*\\[x\\d+\\]/i, '')
-    .normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '')
-    .toLocaleLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+const ITEM_SPRITE_BASE = 'https://raw.githubusercontent.com/idoggiebites-oss/radical-red-tracker/main/public/sprites';
+const RRDEX_ITEM_BASE = 'https://raw.githubusercontent.com/JwowSquared/Radical-Red-Pokedex/master/graphics/items';
+const POKEAPI_ITEM_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items';
+const ITEM_ALIASES: Record<string, string> = {
+  abomasnite: 'abomasite',
+  blastoisinite: 'blastoisnite',
+  kangaskhanite: 'kangaskanite',
+  houndoominite: 'houndoomnite',
+  heavydboots: 'heavydutyboots',
+  leek: 'leekstick',
+  cornermask: 'cornerstonemask',
+  hearthmask: 'hearthflamemask',
+  wellmask: 'wellspringmask',
+  beedrilite: 'beedrillite',
+  bugium: 'buginiumz',
+  mewium: 'mewniumz',
+  aloraichium: 'alorichiumz',
+  ultranecrozium: 'necroziumz',
+  pikashunium: 'pikashuniumz',
+};
+
+function cleanItemName(name: string) {
+  return name.replace(/\[.*?\]/g, '').replace(/\s+x\d+$/i, '');
 }
 
-const ITEM_ICON_BASE = 'https://raw.githubusercontent.com/msikma/pokesprite/master/icons';
-const ITEM_ICON_FOLDERS = [
-  'medicine', 'ball', 'battle-item', 'berry', 'ev-item', 'evo-item',
-  'fossil', 'gem', 'hold-item', 'incense', 'key-item', 'mail', 'mega-stone',
-  'memory', 'mint', 'mulch', 'other-item', 'plate', 'shard', 'valuable-item',
-  'flute', 'storage', 'apricorn', 'exp-candy', 'petal', 'scarf',
-];
+function normalizeItemName(name: string) {
+  return cleanItemName(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+}
 
-function itemSpriteCandidates(entry: ItemRecord) {
-  const slug = itemSpriteSlug(entry);
-  const candidates: string[] = [];
-  if (entry.category === 'Mega Stone') {
-    candidates.push(ITEM_ICON_BASE + '/mega-stone/' + slug + '.png');
-  } else if (entry.category === 'Z-Crystal') {
-    candidates.push(ITEM_ICON_BASE + '/z-crystals/' + slug + '--bag.png');
-    candidates.push(ITEM_ICON_BASE + '/z-crystals/' + slug + '--held.png');
-  } else if (entry.category === 'TM') {
-    candidates.push(ITEM_ICON_BASE + '/tm/normal.png');
-  } else if (entry.category === 'HM') {
-    candidates.push(ITEM_ICON_BASE + '/hm/water.png');
+function itemSpriteUrls(entry: ItemRecord): string[] {
+  const cleanName = cleanItemName(entry.name);
+  const normalized = normalizeItemName(entry.name);
+  const spriteIds = (data as typeof data & { spriteIds?: Record<string, number> }).spriteIds ?? {};
+  const tmHm = entry.name.trim().match(/^(TM|HM)\s*0*(\d+)/i);
+  let itemId: number | null = null;
+  if (tmHm) {
+    const key = tmHm[1].toLowerCase() + tmHm[2].padStart(2, '0');
+    itemId = spriteIds[key] ?? null;
   } else {
-    for (const folder of ITEM_ICON_FOLDERS) {
-      candidates.push(ITEM_ICON_BASE + '/' + folder + '/' + slug + '.png');
+    const key = ITEM_ALIASES[normalized] ?? normalized;
+    itemId = spriteIds[key] ?? spriteIds[key + 'z'] ?? null;
+    if (itemId === null && normalized.endsWith('z')) {
+      const withoutZ = normalized.slice(0, -1);
+      itemId = spriteIds[ITEM_ALIASES[withoutZ] ?? withoutZ] ?? null;
     }
   }
-  candidates.push('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/' + slug + '.png');
-  candidates.push(ITEM_ICON_BASE + '/etc/unknown-item.png');
-  return [...new Set(candidates)];
+
+  const slug = cleanName.toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’'.]/g, '')
+    .trim()
+    .replace(/[ _]+/g, '-')
+    .replace(/[^a-z0-9-]+/g, '');
+  const urls: string[] = [];
+  if (itemId !== null) urls.push(ITEM_SPRITE_BASE + '/items/' + itemId + '.png');
+  if (slug) urls.push(ITEM_SPRITE_BASE + '/items-name/' + slug + '.png');
+  if (slug) urls.push(POKEAPI_ITEM_BASE + '/' + slug + '.png');
+  if (itemId !== null) urls.push(RRDEX_ITEM_BASE + '/' + itemId + '.png');
+  // These Radical Red names have no separate dex ID; use the closest matching
+  // inventory artwork rather than leaving their catalogue cards blank.
+  const customFallbacks: Record<string, string> = {
+    timechanger: 'max-repel',
+    pokedex: 'pokedex',
+    pokevial: 'potion',
+    dexnav: 'poke-radar',
+    infiniterepel: 'max-repel',
+    'helixfossil/domefossil': 'helix-fossil',
+    'charizarditex/y': 'charizardite-x',
+    'charizarditey/x': 'charizardite-y',
+    'gardevoiritecameruptite': 'gardevoirite',
+    hiddencostume: 'costume-trunk',
+  };
+  const customSlug = customFallbacks[normalized];
+  if (customSlug) urls.push(POKEAPI_ITEM_BASE + '/' + customSlug + '.png');
+  urls.push('https://raw.githubusercontent.com/msikma/pokesprite/master/icons/etc/unknown-item.png');
+  return [...new Set(urls)];
 }
 
 function ItemSprite({ entry }: { entry: ItemRecord }) {
-  const sources = useMemo(() => itemSpriteCandidates(entry), [entry.id]);
+  const sources = useMemo(() => itemSpriteUrls(entry), [entry.id]);
   const [sourceIndex, setSourceIndex] = useState(0);
   useEffect(() => setSourceIndex(0), [entry.id]);
   return (
