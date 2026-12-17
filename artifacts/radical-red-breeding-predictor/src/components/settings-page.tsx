@@ -1,4 +1,5 @@
 import { useLoadedSave, isSupportedSave } from '@/contexts/save-context';
+import OfflineSpriteCacheButton from '@/components/offline-sprite-cache-button';
 
 export default function SettingsPage() {
   const { save, catalogMode, setCatalogMode } = useLoadedSave();
@@ -6,6 +7,11 @@ export default function SettingsPage() {
   return <div className="rr-page rr-settings-page">
     <div className="rr-eyebrow">APP PREFERENCES</div>
     <h1>Settings</h1>
+    <section className="rr-listing-section rr-offline-settings-section">
+      <h2>Offline images</h2>
+      <p>Save Pokémon and item artwork on this device so images are available when you are offline. Keep this page open until the download finishes.</p>
+      <OfflineSpriteCacheButton />
+    </section>
     <section className="rr-listing-section">
       <h2>Pokémon and held-item catalog</h2>
       <p>Choose which species and their held-item records are displayed throughout the app.</p>
