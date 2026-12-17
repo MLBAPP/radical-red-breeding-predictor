@@ -1,6 +1,7 @@
-const CACHE_VERSION = 'rr-tool-v2';
+const CACHE_VERSION = 'rr-tool-v3';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const SPRITE_CACHE = `${CACHE_VERSION}-sprites`;
+const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -51,7 +52,8 @@ self.addEventListener('activate', (event) => {
               (key) =>
                 key.startsWith('rr-tool-') &&
                 key !== APP_CACHE &&
-                key !== SPRITE_CACHE,
+                key !== SPRITE_CACHE &&
+                key !== IMAGE_CACHE,
             )
             .map((key) => caches.delete(key)),
         ),
@@ -65,6 +67,31 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Item and Pokémon artwork is served by trusted external CDNs. Cache every
+  // successfully loaded image so previously viewed artwork remains available
+  // when the installed PWA is opened without a connection.
+  if (request.destination === 'image' && url.origin !== self.location.origin) {
+    event.respondWith(
+      caches.open(IMAGE_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        try {
+          const response = await fetch(request);
+          if (response.ok || response.type === 'opaque') {
+            await cache.put(request, response.clone());
+          }
+          return response;
+        } catch (error) {
+          const offlineCopy = await cache.match(request);
+          if (offlineCopy) return offlineCopy;
+          throw error;
+        }
+      }),
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
