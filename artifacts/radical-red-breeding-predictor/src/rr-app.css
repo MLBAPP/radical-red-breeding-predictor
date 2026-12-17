@@ -2786,7 +2786,7 @@ body { color:var(--rr-mock-text); }
   min-height:40px; border:1px solid #3b4a66; border-radius:9px;
   color:#e3e9f3; background:#17243a;
 }
-.rr-offline-cache-control { display:none; }
+.rr-offline-cache-control { display:flex; align-items:center; }
 .rr-nav {
   order:3; align-self:auto; width:100%; min-height:52px; flex:1 0 100%;
   display:flex; align-items:center; gap:10px; padding:0 0 10px;
