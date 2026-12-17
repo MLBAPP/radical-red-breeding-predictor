@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Info, Search, Package, MapPin } from 'lucide-react';
+import { Info, Search, Package, MapPin, Clock3, BookOpen, FlaskConical, Radar, ShieldCheck, Shirt, Gem, Sparkles } from 'lucide-react';
 import itemData from '@/data/radical-red-items.json';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
@@ -138,7 +138,6 @@ function itemSpriteUrls(entry: ItemRecord): string[] {
   if (normalized === 'infiniterepel') urls.push('https://raw.githubusercontent.com/msikma/pokesprite/master/icons/other-item/max-repel.png');
   if (normalized === 'pokevial') urls.push(POKEAPI_ITEM_BASE + '/potion.png');
   if (normalized === 'hiddencostume') urls.push('https://raw.githubusercontent.com/msikma/pokesprite/master/icons/storage/clothing-trunk.png');
-  urls.push('https://raw.githubusercontent.com/msikma/pokesprite/master/icons/etc/unknown-item.png');
   return [...new Set(urls)];
 }
 
@@ -146,6 +145,16 @@ function ItemSprite({ entry }: { entry: ItemRecord }) {
   const sources = useMemo(() => itemSpriteUrls(entry), [entry.id]);
   const [sourceIndex, setSourceIndex] = useState(0);
   useEffect(() => setSourceIndex(0), [entry.id]);
+  const normalized = normalizeItemName(entry.name);
+  const FallbackIcon =
+    normalized === 'timechanger' ? Clock3 :
+    normalized === 'pokedex' ? BookOpen :
+    normalized === 'pokevial' ? FlaskConical :
+    normalized === 'dexnav' ? Radar :
+    normalized === 'infiniterepel' ? ShieldCheck :
+    normalized === 'hiddencostume' ? Shirt :
+    entry.category === 'Mega Stone' ? Gem :
+    entry.category === 'Z-Crystal' ? Sparkles : Package;
   return (
     <div className="rr-item-image-wrap">
       {sourceIndex < sources.length ? (
@@ -158,7 +167,7 @@ function ItemSprite({ entry }: { entry: ItemRecord }) {
           decoding="async"
           onError={() => setSourceIndex((index) => Math.min(index + 1, sources.length))}
         />
-      ) : <Package size={25} aria-label="Item image unavailable" />}
+      ) : <FallbackIcon size={25} aria-label={entry.name + ' artwork fallback'} />}
     </div>
   );
 }
