@@ -1,6 +1,5 @@
 /**
- * Ranks search matches so exact and intentional word matches appear before
- * incidental matches inside unrelated words.
+ * Ranks exact, prefix, whole-word, and incidental substring matches in that order.
  */
 export function getSearchMatchRank(value: string, query: string): number {
   const text = value.trim().toLocaleLowerCase();
@@ -8,11 +7,19 @@ export function getSearchMatchRank(value: string, query: string): number {
   if (!text || !term) return Number.POSITIVE_INFINITY;
   if (text === term) return 0;
   if (text.startsWith(term)) return 1;
-  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const wholeWord = new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}($|[^\\p{L}\\p{N}])`, "u");
-  if (wholeWord.test(text)) return 2;
-  if (text.includes(term)) return 3;
-  return Number.POSITIVE_INFINITY;
+
+  let index = text.indexOf(term);
+  while (index !== -1) {
+    const before = index > 0 ? text[index - 1] : "";
+    const afterIndex = index + term.length;
+    const after = afterIndex < text.length ? text[afterIndex] : "";
+    const beforeIsWord = before !== "" && /[\p{L}\p{N}]/u.test(before);
+    const afterIsWord = after !== "" && /[\p{L}\p{N}]/u.test(after);
+    if (!beforeIsWord && !afterIsWord) return 2;
+    index = text.indexOf(term, index + 1);
+  }
+
+  return text.includes(term) ? 3 : Number.POSITIVE_INFINITY;
 }
 
 export function getBestSearchMatchRank(values: string[], query: string): number {
