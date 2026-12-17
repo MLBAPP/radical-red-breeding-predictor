@@ -9,6 +9,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
+import { getSearchMatchRank } from '@/lib/search-ranking';
 import {
   canBreedWithDitto,
   findReverseBreedingRoutes,
@@ -195,11 +196,15 @@ export default function BreedingPage() {
     const query = search.trim().toLocaleLowerCase();
     const sourceSpecies = catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies;
     if (!query) return sourceSpecies;
-    return sourceSpecies.filter(
-      (entry) =>
-        entry.name.toLocaleLowerCase().includes(query) ||
-        String(entry.id) === query,
-    );
+    return sourceSpecies
+      .map((entry, index) => ({
+        entry,
+        index,
+        rank: String(entry.id) === query ? 0 : getSearchMatchRank(entry.name, query),
+      }))
+      .filter((result) => Number.isFinite(result.rank))
+      .sort((a, b) => a.rank - b.rank || a.index - b.index)
+      .map((result) => result.entry);
   }, [search, catalogMode]);
 
   const pageSize = 30;
