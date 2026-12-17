@@ -54,6 +54,9 @@ function Router() {
               Mansion shard outcomes use the verified one-step and two-step
               species mapping rules for the loaded save.
             </span>
+            <span>
+              Item guide: 658 location records · 442 overworld · 120 TMs · 8 HMs · 62 Mega Stones · 26 Z-Crystals.
+            </span>
           </footer>
         </div>
       </WouterRouter>
