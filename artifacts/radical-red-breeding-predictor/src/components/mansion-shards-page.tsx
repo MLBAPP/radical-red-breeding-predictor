@@ -83,7 +83,7 @@ export default function MansionShardsPage() {
                 <div className="rr-game-corner-row" key={`${mapping.originalSpeciesId}-${index}`}>
                   <div className="rr-game-corner-mon">
                     {mapping.originalSpecies && <SpeciesSprite speciesId={mapping.originalSpecies.id} name={mapping.originalSpecies.name} size="small" />}
-                    <span>Casino prize</span>
+                    <strong>{mapping.originalSpecies?.name ?? "N/A"}</strong>
                   </div>
                   <ArrowRight size={15} aria-hidden="true" />
                   <div className="rr-game-corner-mon">
