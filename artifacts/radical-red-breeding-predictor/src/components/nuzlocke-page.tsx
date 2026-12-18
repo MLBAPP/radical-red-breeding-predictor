@@ -229,7 +229,7 @@ export default function NuzlockePage() {
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
   const [manualStarterRegion, setManualStarterRegion] = useState<string>(() => readStarterRegionOverride());
-  const detectedStarterRegion = save
+  const detectedStarterRegion = save && typeof save.analysis.starterRegionValue === 'number'
     ? STARTER_REGION_BY_VALUE[save.analysis.starterRegionValue] ?? ''
     : '';
   const selectedStarterRegion = manualStarterRegion || detectedStarterRegion;
@@ -349,11 +349,13 @@ export default function NuzlockePage() {
           ? 'Manual override active'
           : !save
             ? 'Upload a save to detect automatically'
-            : detectedStarterRegion
-              ? save.analysis.starterRegionValue === 0
-                ? 'Detected: Kanto (default or declined)'
-                : `Detected: ${STARTER_REGIONS.find((region) => region.id === detectedStarterRegion)?.label ?? detectedStarterRegion}`
-              : `Unknown save value (${save.analysis.starterRegionValue}) — choose a region manually`}</small>
+            : typeof save.analysis.starterRegionValue !== 'number'
+              ? 'Region not present in this saved configuration — re-upload the save or choose manually'
+              : detectedStarterRegion
+                ? save.analysis.starterRegionValue === 0
+                  ? 'Detected: Kanto (default or declined)'
+                  : `Detected: ${STARTER_REGIONS.find((region) => region.id === detectedStarterRegion)?.label ?? detectedStarterRegion}`
+                : `Unknown save value (${save.analysis.starterRegionValue}) — choose a region manually`}</small>
       </label>
       <button type="button" onClick={toggleAll}>
         {allExpanded ? <ListCollapse size={16}/> : <Layers size={16}/>}
