@@ -4786,3 +4786,10 @@ body { color:var(--rr-mock-text); }
   .rr-encounter-modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rr-encounter-modal-actions button { width: 100%; }
 }
+
+
+/* Manual regional starter choice for the Nuzlocke encounter list. */
+.rr-starter-region-control{display:flex;align-items:center;gap:8px;min-width:0;color:#c4d0e1;font-size:11px;font-weight:700}
+.rr-starter-region-control select{max-width:170px;padding:8px 28px 8px 10px;border:1px solid #40536f;border-radius:7px;color:#f3f6fc;background:#142239;font:inherit}
+.rr-starter-region-prompt{margin:0;padding:15px 16px;color:#c3d0e2;font-size:12px;line-height:1.5}
+@media(max-width:700px){.rr-nuzlocke-toolbar{align-items:stretch;flex-wrap:wrap}.rr-starter-region-control{width:100%;justify-content:space-between;order:3}.rr-starter-region-control select{flex:0 1 170px}}
