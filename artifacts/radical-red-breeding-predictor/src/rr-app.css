@@ -4793,3 +4793,18 @@ body { color:var(--rr-mock-text); }
 .rr-starter-region-control select{max-width:170px;padding:8px 28px 8px 10px;border:1px solid #40536f;border-radius:7px;color:#f3f6fc;background:#142239;font:inherit}
 .rr-starter-region-prompt{margin:0;padding:15px 16px;color:#c3d0e2;font-size:12px;line-height:1.5}
 @media(max-width:700px){.rr-nuzlocke-toolbar{align-items:stretch;flex-wrap:wrap}.rr-starter-region-control{width:100%;justify-content:space-between;order:3}.rr-starter-region-control select{flex:0 1 170px}}
+
+
+/* Settings stays out of primary navigation and lives beside save upload. */
+.rr-settings-gear{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border:1px solid #3b4a66;border-radius:9px;color:#e2e8f3;background:#17243a;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.rr-settings-gear:hover,.rr-settings-gear[aria-current="page"]{color:#fff;border-color:#8b5cf6;background:#24344f}
+.rr-settings-gear:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+
+/* Per-route encounter time filters. */
+.rr-route-time-tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0;border-bottom:1px solid #30415d}
+.rr-route-time-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid transparent;border-bottom:2px solid transparent;border-radius:7px 7px 0 0;color:#b8c7dc;background:transparent;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.rr-route-time-tabs button.is-active{color:#fff;background:#1b2b45;border-color:#405574;border-bottom-color:#f0a05f}
+.rr-route-time-tabs button span{min-width:17px;padding:2px 5px;border-radius:10px;color:#cbd7e8;background:#30415d;font-size:9px;text-align:center}
+.rr-route-time-tabs button.is-active span{color:#1c2a40;background:#f0a05f}
+.rr-route-encounters .rr-route-grid{padding-top:10px}
+@media(max-width:700px){.rr-settings-gear{width:35px;height:35px}.rr-route-time-tabs{padding-left:8px}.rr-route-time-tabs button{min-height:32px;padding:0 9px}}
