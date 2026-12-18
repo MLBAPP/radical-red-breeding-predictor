@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - nuzlocke-route-tracker
+      - cloudflare-nuzlocke-preview
   pull_request:
     branches:
       - main
+      - cloudflare-workers-deploy
   workflow_dispatch:
 
 jobs:
