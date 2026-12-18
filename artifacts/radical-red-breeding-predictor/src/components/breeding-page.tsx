@@ -349,7 +349,7 @@ export default function BreedingPage() {
     const query = normalizeSearchValue(search.trim());
     return sourceSpecies.filter((entry) => {
       const pokemonFilters = activeFilters.filter((filter) => filter.kind === 'pokemon');
-      const otherFilters = activeFilters.filter((filter) => filter.kind !== 'pokemon');
+      const otherFilters = activeFilters.filter((filter) => filter.kind !== 'pokemon' && filter.kind !== 'location');
       if (pokemonFilters.length && !pokemonFilters.some((filter) => entry.id === filter.speciesId)) return false;
       const locationFilters = otherFilters.filter((filter) => filter.kind === 'location');
       if (locationFilters.length) {
