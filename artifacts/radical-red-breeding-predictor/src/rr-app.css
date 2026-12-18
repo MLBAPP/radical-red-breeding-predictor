@@ -4411,3 +4411,26 @@ body { color:var(--rr-mock-text); }
 .rr-pc-grid.rr-pc-rows-4 { grid-template-rows: repeat(4, minmax(0, 1fr)) !important; }
 .rr-pc-grid.rr-pc-rows-5 { grid-template-rows: repeat(5, minmax(0, 1fr)) !important; }
 
+/* Final landscape alignment: keep the first row clear of the box controls and
+   place it on the yellow storage surface. The tile hit areas now start below
+   the navigation strip, not underneath the right-arrow button. */
+@media screen and (orientation: landscape) and (max-height: 600px) {
+  .rr-pc-box-shell .rr-pc-grid {
+    top: 22% !important;
+    bottom: 5% !important;
+    z-index: 2 !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+    width: min(100%, 100px) !important;
+    height: min(100%, 100px) !important;
+    transform: scale(1.42) !important;
+    transform-origin: center center !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot:hover .rr-pokemon-sprite-box {
+    transform: translateY(-2px) scale(1.48) !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot.is-selected .rr-pokemon-sprite-box {
+    transform: scale(1.42) !important;
+  }
+}
+
