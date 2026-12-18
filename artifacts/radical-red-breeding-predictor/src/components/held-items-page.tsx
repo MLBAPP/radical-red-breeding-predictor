@@ -5,6 +5,8 @@ import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
+import { detectScaledSpeciesState, getScaledMilestonePool, SCALED_MILESTONES, type ScaledMilestoneValue } from '@/lib/scaled-species';
+import { speciesById } from '@/lib/run-data';
 import { buildRunAvailability, formatLocation, getLocationsForSpecies, heldItemRecords } from '@/lib/run-data';
 import { getBestSearchMatchRank, getSearchMatchRank } from '@/lib/search-ranking';
 
@@ -27,8 +29,6 @@ const data = itemData as {
   megaStones: { name: string; location: string }[];
   zCrystals: { name: string; location: string }[];
 };
-const selectedPool = selectRandomizerSpeciesPool(randomizerMetadataData as RandomizerMetadata);
-const inGameSpeciesIds = new Set(selectedPool?.pool.speciesIds ?? []);
 
 function buildItemRecords(heldRecords: typeof heldItemRecords): ItemRecord[] {
   const entries: ItemRecord[] = [];
@@ -180,16 +180,32 @@ export default function HeldItemsPage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All categories');
   const [visibleLimit, setVisibleLimit] = useState(60);
-  const supported = isSupportedSave(save);
-  const heldRecords = useMemo(
-    () => catalogMode === 'in-game' ? heldItemRecords.filter((record) => inGameSpeciesIds.has(record.speciesId)) : heldItemRecords,
-    [catalogMode],
-  );
+  const [availabilityView, setAvailabilityView] = useState<ScaledMilestoneValue>(() => {
+    const saved = localStorage.getItem('rr-scaled-species-milestone');
+    return saved === 'current' || SCALED_MILESTONES.some((item) => item.value === saved) ? saved as ScaledMilestoneValue : 'current';
+  });
+  const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
+  const defaultPool = selectRandomizerSpeciesPool(randomizerMetadataData as RandomizerMetadata)?.pool ?? null;
+  const activePool = scaledState.enabled ? getScaledMilestonePool(availabilityView, scaledState.pool) : defaultPool;
+  const supported = Boolean(save?.versionConfirmed && activePool && (scaledState.enabled || isSupportedSave(save)));
+  useEffect(() => { localStorage.setItem('rr-scaled-species-milestone', availabilityView); }, [availabilityView]);
+  const heldRecords = useMemo(() => {
+    if (!scaledState.enabled) return catalogMode === 'in-game' && activePool
+      ? heldItemRecords.filter((record) => activePool.speciesIds.includes(record.speciesId))
+      : heldItemRecords;
+    if (!save || !activePool) return [];
+    return heldItemRecords.flatMap((record) => {
+      const mappedId = activePool.speciesIds[(Math.imul(record.speciesId, save.analysis.trainerId >>> 0) >>> 0) % activePool.count];
+      const mappedSpecies = speciesById.get(mappedId);
+      if (!mappedSpecies || (catalogMode === 'in-game' && !activePool.speciesIds.includes(mappedId))) return [];
+      return [{ ...record, speciesId: mappedId, speciesName: mappedSpecies.name }];
+    });
+  }, [catalogMode, scaledState.enabled, activePool, save]);
   const allItems = useMemo(() => buildItemRecords(heldRecords), [heldRecords]);
   const locationsBySpecies = useMemo(() => {
-    if (!supported || !save || !selectedPool) return null;
-    return buildRunAvailability(save.analysis.trainerId, selectedPool.pool);
-  }, [save, supported]);
+    if (!supported || !save || !activePool) return null;
+    return buildRunAvailability(save.analysis.trainerId, activePool);
+  }, [save, supported, activePool]);
   const filteredItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     const matchingItems = allItems
@@ -233,9 +249,11 @@ export default function HeldItemsPage() {
         </div>
       </section>
 
+      {scaledState.enabled && <div className="rr-item-filter-row" aria-label="Scaled Species milestone preview"><label htmlFor="rr-held-milestone">Species milestone</label><select id="rr-held-milestone" value={availabilityView} onChange={(event) => setAvailabilityView(event.currentTarget.value as ScaledMilestoneValue)}><option value="current">Current save · {scaledState.checkpoint}</option>{SCALED_MILESTONES.map((milestone) => <option key={milestone.value} value={milestone.value}>{milestone.label} · {milestone.count.toLocaleString()} slots</option>)}</select></div>}
+
       <div className="rr-run-notice is-ready">
         <Info size={17} />
-        <span>Item locations are fixed game data and are not changed by the Pokémon species, ability, or moveset randomizers. Mode restrictions and prerequisites are shown in each entry when documented.</span>
+        <span>Item locations are fixed game data. Wild-held item IDs and slots stay attached to their source records; with Scaled Species enabled, the holder Pokémon shown here is mapped through the selected progression pool.</span>
       </div>
 
       <section className="rr-listing-section" aria-labelledby="item-catalogue-title">
@@ -285,7 +303,7 @@ export default function HeldItemsPage() {
                   )}
                   <div className="rr-item-location-label"><MapPin size={14} /> {entry.speciesId ? 'Pokémon location in this run' : 'Location & requirements'}</div>
                   {entry.speciesId ? (
-                    !supported ? <p>Load and confirm a supported randomized save to show this Pokémon's run locations.</p>
+                    !supported ? <p>Load and confirm a supported Radical Red save with a recognized species pool to show this Pokémon's run locations.</p>
                     : heldLocations.length ? (
                       <ul className="rr-held-run-locations">
                         {heldLocations.slice(0, 3).map((location) => <li key={location.areaId + ':' + location.bucket}>{formatLocation(location)}</li>)}
