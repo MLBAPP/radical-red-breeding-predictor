@@ -12,7 +12,7 @@ export type RadicalRedSaveAnalysis = {
   flags: RadicalRedSaveFlags;
   detectedSaveLayout: 'firered-128k';
   sectorCount: number;
-  starterRegionValue: number;
+  starterRegionValue?: number;
   scaledSpeciesEventFlags?: Record<string, boolean>;
 };
 
