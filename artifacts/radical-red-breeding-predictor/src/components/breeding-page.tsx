@@ -335,7 +335,7 @@ export default function BreedingPage() {
         const typeMatch = (entry.types ?? []).some((type) => normalizeSearchValue(type).includes(query));
         const prediction = getAbilityPrediction(entry, save);
         const abilityMatch = prediction.slots.some((slot) => normalizeSearchValue(prediction.randomizationEnabled ? (slot.randomizedName ?? '') : slot.originalName).includes(query));
-        const moveMatch = !moveSearchUnavailable && Boolean([...speciesMoveNamesById.get(entry.id) ?? []].some((move) => move.includes(query)));
+        const moveMatch = !moveSearchUnavailable && Array.from(speciesMoveNamesById.get(entry.id) ?? []).some((move) => move.includes(query));
         if (!nameMatch && !typeMatch && !abilityMatch && !moveMatch) return false;
       }
       return otherFilters.every((filter) => {
