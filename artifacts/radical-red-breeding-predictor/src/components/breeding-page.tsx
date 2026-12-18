@@ -68,7 +68,7 @@ const BOX_WALLPAPERS = [
 
 type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move'; value: string; speciesId?: number };
 type LearnsetData = { moves: Record<string, string>; species: Record<string, LearnsetRecord> };
-const learnsets = learnsetData as LearnsetData;
+const learnsets = learnsetData as unknown as LearnsetData;
 const moveNamesById = learnsets.moves;
 const normalizeSearchValue = (value: string) => value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 function getSuggestionRank(value: string, query: string) {
