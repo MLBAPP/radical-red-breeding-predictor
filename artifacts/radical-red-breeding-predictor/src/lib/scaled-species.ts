@@ -27,6 +27,12 @@ export function detectScaledSpeciesState(enabled:boolean,eventFlags:Record<strin
  if(!pool||pool.speciesIds.length!==pool.count)return{enabled,status:'unrecognized',branchKey,checkpoint,poolKey:null,pool:null,note:'Selected pool is missing or failed its ordered-slot count check.'};
  return{enabled,status:'deterministic-pool',branchKey,checkpoint,poolKey:branch.poolKey,pool,note:checkpoint+' checkpoint · '+pool.count.toLocaleString()+' ordered slots. Formula matched the tested starting and post-Misty observations.'};
 }
+export function getAllMilestonesSpeciesPool(): SpeciesPool | null {
+ const branch = branches.direct_1032;
+ if (!branch?.deterministic || !branch.poolKey) return null;
+ const finalPool = pools[branch.poolKey];
+ return finalPool && finalPool.speciesIds.length === finalPool.count ? finalPool : null;
+}
 export type ScaledMappingResult={status:'mapped';predictedSpeciesId:number;slot:number;verification:'EMPIRICALLY VERIFIED';reason:string}|{status:'unknown';predictedSpeciesId:null;slot:null;verification:'NOT VERIFIED';reason:string};
 export function mapScaledSpecies(originalSpeciesId:number,trainerId:number,pool:SpeciesPool|null):ScaledMappingResult{
  if(!pool||!pool.count||pool.speciesIds.length!==pool.count||!Number.isInteger(originalSpeciesId)||originalSpeciesId<=0||!Number.isInteger(trainerId))return{status:'unknown',predictedSpeciesId:null,slot:null,verification:'NOT VERIFIED',reason:'A valid species ID, Trainer ID, and ordered progression pool are required.'};
