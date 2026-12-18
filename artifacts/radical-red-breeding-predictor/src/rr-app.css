@@ -2778,3 +2778,87 @@ html,body,#root { background:#081326 !important; color:#eef4ff; }
 .rr-route-summary>svg{flex:0 0 auto}
 .rr-route-card.is-collapsing .rr-route-grid{opacity:0;transform:translateY(-5px);transition:opacity .3s ease,transform .3s ease}
 @media(max-width:700px){.rr-route-summary{max-width:62%;gap:4px}.rr-route-status,.rr-route-untouched{font-size:8px;padding:3px 5px}}
+
+/* Nuzlocke encounter detail and ability dialog. */
+.rr-encounter-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(3, 8, 18, .76);
+  backdrop-filter: blur(5px);
+}
+.rr-encounter-modal {
+  position: relative;
+  width: min(430px, 100%);
+  max-height: min(82vh, 680px);
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid #465875;
+  border-radius: 18px;
+  color: #f3f6fc;
+  background: #111d31;
+  box-shadow: 0 24px 70px #000b;
+}
+.rr-encounter-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #40516c;
+  border-radius: 9px;
+  color: #e7edf8;
+  background: #1b2a42;
+}
+.rr-encounter-modal-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 94px;
+  padding-right: 28px;
+}
+.rr-encounter-modal-heading .rr-pokemon-sprite { width: 88px; height: 88px; object-fit: contain; }
+.rr-encounter-modal-heading h2 { margin: 0 0 5px; font-size: 23px; }
+.rr-encounter-modal-heading p { margin: 0; color: #aebbd0; font-size: 13px; }
+.rr-encounter-abilities { margin-top: 16px; }
+.rr-encounter-abilities h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: #b8c5d9; }
+.rr-encounter-ability-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 11px;
+  margin-top: 6px;
+  border: 1px solid #344661;
+  border-radius: 9px;
+  background: #192941;
+}
+.rr-encounter-ability-row span { color: #aebbd0; font-size: 12px; }
+.rr-encounter-ability-row strong { color: #f2edff; font-size: 13px; text-align: right; }
+.rr-encounter-ability-note { margin: 10px 2px 0; color: #aebbd0; font-size: 11px; line-height: 1.5; }
+.rr-encounter-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.rr-encounter-modal-actions button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid #8d75ca;
+  border-radius: 9px;
+  color: #fff;
+  background: #533b8c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.rr-encounter-modal-actions button.is-secondary { border-color: #465875; background: #24344c; }
+.rr-encounter-current-status { align-self: center; margin-right: auto; color: #9de2b3; font-size: 13px; font-weight: 800; }
+.rr-encounter-current-status.is-dead { color: #ff9a9a; }
+@media (max-width: 480px) {
+  .rr-encounter-modal { padding: 18px; }
+  .rr-encounter-modal-heading .rr-pokemon-sprite { width: 76px; height: 76px; }
+  .rr-encounter-modal-heading h2 { font-size: 20px; }
+  .rr-encounter-modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rr-encounter-modal-actions button { width: 100%; }
+}
