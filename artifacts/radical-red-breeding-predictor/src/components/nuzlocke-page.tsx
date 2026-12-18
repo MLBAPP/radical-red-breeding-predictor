@@ -196,26 +196,46 @@ function getPool() {
 }
 
 function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRegion: string) {
-  type RouteGroup = { id: number; name: string; dayIds: Set<number>; nightIds: Set<number>; otherIds: Set<number> };
+  type RouteGroup = { id: number; name: string; dayIds: number[]; nightIds: number[]; otherIds: number[] };
   const groups = new Map<number, RouteGroup>();
+  const starterRegion = STARTER_REGIONS.find((candidate) => candidate.id === selectedStarterRegion);
   for (const records of locations.values()) {
     for (const record of records) {
       if (record.kind === 'breeding') continue;
-      if (record.areaName === "Pallet Town Oak's Lab") {
-        const region = STARTER_REGIONS.find((candidate) => candidate.id === selectedStarterRegion);
-        if (!region || !region.speciesIds.some((id) => id === record.originalSpeciesId)) continue;
+      const isOakLab = record.areaName === "Pallet Town Oak's Lab";
+      if (isOakLab) {
+        if (!starterRegion) continue;
+        // buildRunAvailability merges records when multiple original slots map
+        // to the same randomized species. Preserve every matching Oak's Lab
+        // source slot so all three starter choices remain visible.
+        const matchingStarterSlots = (record.originalSpeciesIds?.length
+          ? record.originalSpeciesIds
+          : [record.originalSpeciesId]
+        ).filter((id) => starterRegion.speciesIds.includes(id));
+        if (!matchingStarterSlots.length) continue;
       }
       let group = groups.get(record.areaId);
       if (!group) {
-        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, dayIds: new Set(), nightIds: new Set(), otherIds: new Set() };
+        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, dayIds: [], nightIds: [], otherIds: [] };
         groups.set(record.areaId, group);
       }
-      (record.timeOfDay === 'Day' ? group.dayIds : record.timeOfDay === 'Night' ? group.nightIds : group.otherIds).add(record.actualSpeciesId);
+      const target = record.timeOfDay === 'Day' ? group.dayIds : record.timeOfDay === 'Night' ? group.nightIds : group.otherIds;
+      if (isOakLab) {
+        const matchingStarterSlots = (record.originalSpeciesIds?.length
+          ? record.originalSpeciesIds
+          : [record.originalSpeciesId]
+        ).filter((id) => starterRegion!.speciesIds.includes(id));
+        // Intentionally retain duplicate randomized species here: they can
+        // represent separate starter choices from the three original slots.
+        for (const _slot of matchingStarterSlots) target.push(record.actualSpeciesId);
+      } else if (!target.includes(record.actualSpeciesId)) {
+        target.push(record.actualSpeciesId);
+      }
     }
   }
-  if (!groups.has(3)) groups.set(3, { id: 3, name: "Pallet Town Oak's Lab", dayIds: new Set(), nightIds: new Set(), otherIds: new Set() });
+  if (!groups.has(3)) groups.set(3, { id: 3, name: "Pallet Town Oak's Lab", dayIds: [], nightIds: [], otherIds: [] });
   const order = new Map(PROGRESSION_ORDER.map((name, index) => [name, index]));
-  const toSpecies = (ids: Set<number>) => [...ids].map((id) => speciesById.get(id)).filter((entry): entry is NonNullable<typeof entry> => Boolean(entry)).sort((a, b) => a.name.localeCompare(b.name));
+  const toSpecies = (ids: number[]) => ids.map((id) => speciesById.get(id)).filter((entry): entry is NonNullable<typeof entry> => Boolean(entry)).sort((a, b) => a.name.localeCompare(b.name));
   return [...groups.values()]
     .map((group) => ({ ...group, daySpecies: toSpecies(group.dayIds), nightSpecies: toSpecies(group.nightIds), otherSpecies: toSpecies(group.otherIds) }))
     .sort((a, b) => (order.get(a.name) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.name) ?? Number.MAX_SAFE_INTEGER) || a.id - b.id)
