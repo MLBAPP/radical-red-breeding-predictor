@@ -4,9 +4,26 @@ Mode detection and progression event flags are separate from the normal Species 
 
 Pools: Start 330, Misty 569, Erika 904, Giovanni (Silph Co.) 927, Sabrina 979, Clair 1032. Original ordering and duplicate slots are preserved.
 
-## Mapping formula is unknown
-No recovered source establishes how an original species maps to a Scaled output slot. Production mapScaledSpecies therefore always returns unknown / NOT VERIFIED and is not based on the normal Trainer ID multiplication.
+## Empirically verified mapping formula
 
-The workbench has three generic test-only candidates: FNV-1a over Trainer ID, checkpoint, and species; Xorshift32 seeded by XOR of those values; and a species-only integer hash to test whether Trainer ID/checkpoint are ignored. These are hypotheses, not known Radical Red algorithms, and never drive production predictions. Test multiple species, checkpoints, and distinct Trainer IDs; a few matches are not proof.
+For the tested Radical Red 4.1 Scaled Species save, the deterministic mapping is:
 
-Community reports and the Radical Red 4.1 changelog support wild encounter reshuffles after Misty, Erika, Giovanni at Silph Co., Sabrina, and Clair, including day/night tables. Boss names are used rather than badge ordinals because community descriptions conflict about Sabrina's ordinal. Chillet trade remains Chillet. Mythicals unlock after Clair except Arceus and Eternatus. Reports about eggs, gifts, raids, vendors, and shard eggs do not establish that every source uses the same transformation.
+```ts
+const slot = (Math.imul(originalSpeciesId, trainerId >>> 0) >>> 0) % pool.count;
+const mappedSpeciesId = pool.speciesIds[slot];
+```
+
+The game uses internal Radical Red species IDs. The active progression pool is selected from the save's checkpoint flags. Pool order and duplicate slots are significant and must remain unchanged. The normal Species Randomizer implementation remains untouched; Scaled Species has its own mapping entry point.
+
+Evidence from the user's save:
+- 21/21 wild encounter observations matched: nine starting Route 1 species, nine post-Misty Route 1 species, plus the starter observations.
+- Day Care tests at the starting 330-slot checkpoint: Wooper × Wooper hatched Archen; Tynamo × Tynamo hatched Venipede. Both match the two-step egg route (base species → first replacement → final hatch).
+- The same Route 1 source encounters remap after Misty using the 569-slot pool.
+
+This verifies the formula for the tested starting and post-Misty checkpoints. Later checkpoints and special non-deterministic branches remain separately identified by save flags; do not extrapolate the empirical test coverage beyond those checkpoints.
+
+## Breeding and encounter scope
+
+Wild/gift/trade/raid source records use one mapping step. Ordinary Day Care egg prediction uses two mapping steps. A species' wild encounter milestone does not by itself determine whether it can be produced by breeding; parent eligibility still depends on its Egg Group and the Day Care rules. Undiscovered-group species such as Groudon cannot be Day Care parents.
+
+The source encounter records do not currently encode a verified badge-unlock milestone for every individual location. Do not invent a badge suffix. Add a location requirement only when its exact progression gate is supported by source data or a direct in-game observation.
