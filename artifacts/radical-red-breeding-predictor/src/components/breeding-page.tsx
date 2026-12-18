@@ -66,7 +66,7 @@ const BOX_WALLPAPERS = [
   "https://archives.bulbagarden.net/media/upload/0/0a/Box_Tiles_FRLG.png"
 ];
 
-type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move'; value: string; speciesId?: number };
+type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move' | 'type'; value: string; speciesId?: number };
 type LearnsetData = { moves: Record<string, string>; species: Record<string, LearnsetRecord> };
 const learnsets = learnsetData as unknown as LearnsetData;
 const moveNamesById = learnsets.moves;
@@ -300,6 +300,8 @@ export default function BreedingPage() {
     if (query.length < 1) return [];
     const candidates: SearchFilter[] = [];
     for (const entry of sourceSpecies) candidates.push({ id: 'pokemon:' + entry.id, kind: 'pokemon', value: entry.name, speciesId: entry.id });
+    const availableTypes = new Set(sourceSpecies.flatMap((entry) => entry.types ?? []));
+    for (const name of availableTypes) candidates.push({ id: 'type:' + normalizeSearchValue(name), kind: 'type', value: name });
     const availableAbilities = new Set<string>();
     if (!abilitySearchUnavailable) {
       for (const entry of sourceSpecies) {
@@ -324,6 +326,7 @@ export default function BreedingPage() {
   const filteredSpecies = useMemo(() => {
     return sourceSpecies.filter((entry) => activeFilters.every((filter) => {
       if (filter.kind === 'pokemon') return entry.id === filter.speciesId;
+      if (filter.kind === 'type') return (entry.types ?? []).some((type) => normalizeSearchValue(type) === normalizeSearchValue(filter.value));
       if (filter.kind === 'ability') {
         const prediction = getAbilityPrediction(entry, save);
         if (prediction.randomizationEnabled && !prediction.isVerifiedForSave) return false;
@@ -466,7 +469,7 @@ export default function BreedingPage() {
               </div>
               {search.trim() && <div className="rr-universal-search-suggestions" role="listbox" aria-label="Search suggestions">
                 {searchSuggestions.length ? searchSuggestions.map((suggestion) => <button type="button" role="option" aria-selected="false" key={suggestion.id} onClick={() => addSearchFilter(suggestion)}>
-                  <span className={"rr-search-kind is-" + suggestion.kind}>{suggestion.kind === 'pokemon' ? 'Pokémon' : suggestion.kind === 'ability' ? 'Ability' : 'Move'}</span><span>{suggestion.value}</span><span className="rr-search-add">+</span>
+                  <span className={"rr-search-kind is-" + suggestion.kind}>{suggestion.kind === 'pokemon' ? 'Pokémon' : suggestion.kind === 'ability' ? 'Ability' : suggestion.kind === 'move' ? 'Move' : 'Type'}</span><span>{suggestion.value}</span><span className="rr-search-add">+</span>
                 </button>) : <p>No matching suggestions. Try another spelling.</p>}
               </div>}
             </div>
