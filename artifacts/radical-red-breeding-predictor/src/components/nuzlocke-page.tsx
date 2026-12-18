@@ -24,11 +24,25 @@ const STARTER_REGIONS = [
   { id: 'galar', label: 'Galar', speciesIds: [1102, 1105, 1108] },
   { id: 'paldea', label: 'Paldea', speciesIds: [921, 924, 927] },
 ] as const;
-const STARTER_REGION_STORAGE_KEY = 'rr-nuzlocke-starter-region-v1';
+const STARTER_REGION_OVERRIDE_STORAGE_KEY = 'rr-nuzlocke-starter-region-override-v1';
+const STARTER_REGION_BY_VALUE: Record<number, string> = {
+  0: 'kanto',
+  1: 'kanto',
+  2: 'johto',
+  3: 'hoenn',
+  4: 'sinnoh',
+  5: 'unova',
+  6: 'kalos',
+  7: 'alola',
+  8: 'galar',
+  9: 'paldea',
+};
 
-function readStarterRegion(): string {
+function readStarterRegionOverride(): string {
   try {
-    return typeof window === 'undefined' ? '' : window.localStorage.getItem(STARTER_REGION_STORAGE_KEY) ?? '';
+    return typeof window === 'undefined'
+      ? ''
+      : window.localStorage.getItem(STARTER_REGION_OVERRIDE_STORAGE_KEY) ?? '';
   } catch {
     return '';
   }
@@ -214,9 +228,11 @@ export default function NuzlockePage() {
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
-  // The currently loaded personal run is confirmed by the player to use Galar starters.
-  // Keep the selector editable so a different save/run can be changed without code edits.
-  const [selectedStarterRegion, setSelectedStarterRegion] = useState<string>(() => readStarterRegion() || 'galar');
+  const [manualStarterRegion, setManualStarterRegion] = useState<string>(() => readStarterRegionOverride());
+  const detectedStarterRegion = save && typeof save.analysis.starterRegionValue === 'number'
+    ? STARTER_REGION_BY_VALUE[save.analysis.starterRegionValue] ?? ''
+    : '';
+  const selectedStarterRegion = manualStarterRegion || detectedStarterRegion;
   const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, 'Day' | 'Night' | 'Other'>>({});
   const supported = Boolean(
     save?.versionConfirmed &&
@@ -232,12 +248,15 @@ export default function NuzlockePage() {
 
   useEffect(() => {
     try {
-      if (selectedStarterRegion) window.localStorage.setItem(STARTER_REGION_STORAGE_KEY, selectedStarterRegion);
-      else window.localStorage.removeItem(STARTER_REGION_STORAGE_KEY);
+      if (manualStarterRegion) {
+        window.localStorage.setItem(STARTER_REGION_OVERRIDE_STORAGE_KEY, manualStarterRegion);
+      } else {
+        window.localStorage.removeItem(STARTER_REGION_OVERRIDE_STORAGE_KEY);
+      }
     } catch {
-      // Keep the selection for this session if browser storage is unavailable.
+      // Keep the override for this session if browser storage is unavailable.
     }
-  }, [selectedStarterRegion]);
+  }, [manualStarterRegion]);
 
   useEffect(() => {
     try {
@@ -321,11 +340,22 @@ export default function NuzlockePage() {
     <div className="rr-nuzlocke-toolbar">
       <span>{routes.length} route / encounter areas</span>
       <label className="rr-starter-region-control">
-        <span>Starter region selected in game</span>
-        <select value={selectedStarterRegion} onChange={(event) => setSelectedStarterRegion(event.currentTarget.value)}>
-          <option value="">Choose region</option>
+        <span>Starter region</span>
+        <select value={manualStarterRegion} onChange={(event) => setManualStarterRegion(event.currentTarget.value)}>
+          <option value="">Use detected region</option>
           {STARTER_REGIONS.map((region) => <option key={region.id} value={region.id}>{region.label}</option>)}
         </select>
+        <small>{manualStarterRegion
+          ? 'Manual override active'
+          : !save
+            ? 'Upload a save to detect automatically'
+            : typeof save.analysis.starterRegionValue !== 'number'
+              ? 'Region not present in this saved configuration — re-upload the save or choose manually'
+              : detectedStarterRegion
+                ? save.analysis.starterRegionValue === 0
+                  ? 'Detected: Kanto (default or declined)'
+                  : `Detected: ${STARTER_REGIONS.find((region) => region.id === detectedStarterRegion)?.label ?? detectedStarterRegion}`
+                : `Unknown save value (${save.analysis.starterRegionValue}) — choose a region manually`}</small>
       </label>
       <button type="button" onClick={toggleAll}>
         {allExpanded ? <ListCollapse size={16}/> : <Layers size={16}/>}
