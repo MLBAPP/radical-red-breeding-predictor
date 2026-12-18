@@ -1,11 +1,10 @@
-name: Radical Red app checks # Cloudflare header and Nuzlocke validation
+name: Radical Red app checks # Cloudflare Nuzlocke validation (final type guard)
 
 on:
   push:
     branches:
       - nuzlocke-route-tracker
       - cloudflare-nuzlocke-preview
-      - cloudflare-header-controls
   pull_request:
     branches:
       - main
