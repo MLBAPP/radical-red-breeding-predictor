@@ -10,6 +10,9 @@ import {
 } from 'lucide-react';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import { getSearchMatchRank } from '@/lib/search-ranking';
+import learnsetData from '@/data/radical-red-learnsets.json';
+import abilityData from '@/data/ability-randomization.json';
+import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import {
   canBreedWithDitto,
   findReverseBreedingRoutes,
@@ -62,6 +65,17 @@ const BOX_WALLPAPERS = [
   "https://archives.bulbagarden.net/media/upload/0/0a/Box_Tiles_FRLG.png"
 ];
 
+type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move'; value: string; speciesId?: number };
+type LearnsetRecord = { l?: [number, number][]; t?: number[]; u?: number[]; e?: number[] };
+type LearnsetData = { moves: Record<string, string>; species: Record<string, LearnsetRecord> };
+const learnsets = learnsetData as LearnsetData;
+const moveNamesById = learnsets.moves;
+const moveNames = [...new Set(Object.values(moveNamesById))].sort((a, b) => a.localeCompare(b));
+const normalizeSearchValue = (value: string) => value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const speciesMoveNames = new Map(Object.entries(learnsets.species).map(([name, record]) => {
+  const ids = [...(record.l ?? []).map(([id]) => id), ...(record.t ?? []), ...(record.u ?? []), ...(record.e ?? [])];
+  return [normalizeSearchValue(name), new Set(ids.map((id) => moveNamesById[String(id)]).filter(Boolean).map(normalizeSearchValue))];
+}));
 const selectedPool = getSelectedPool();
 const pool = selectedPool.pool;
 const poolKey = selectedPool.key;
@@ -173,6 +187,7 @@ function SpeciesNode({
 export default function BreedingPage() {
   const { save, catalogMode } = useLoadedSave();
   const [search, setSearch] = useState('');
+  const [activeFilters, setActiveFilters] = useState<SearchFilter[]>([]);
   const [boxPage, setBoxPage] = useState(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
@@ -208,20 +223,51 @@ export default function BreedingPage() {
     hoveredId === null ? null : speciesById.get(hoveredId) ?? null;
   const panelSpecies = hoveredSpecies ?? (popupOpen ? selectedSpecies : null);
 
-  const filteredSpecies = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
+  const abilitySearchUnavailable = Boolean(save?.analysis.flags.abilityRandomizer && (!displayCatalogSpecies[0] || !getAbilityPrediction(displayCatalogSpecies[0], save).isVerifiedForSave));
+  const moveSearchUnavailable = Boolean(save?.analysis.flags.learnsetRandomizer);
+  const searchSuggestions = useMemo(() => {
+    const query = search.trim();
+    if (query.length < 1) return [];
+    const candidates: SearchFilter[] = [];
     const sourceSpecies = scaledState.enabled ? displayCatalogSpecies : catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies;
-    if (!query) return sourceSpecies;
-    return sourceSpecies
-      .map((entry, index) => ({
-        entry,
-        index,
-        rank: String(entry.id) === query ? 0 : getSearchMatchRank(entry.name, query),
-      }))
-      .filter((result) => Number.isFinite(result.rank))
-      .sort((a, b) => a.rank - b.rank || a.index - b.index)
-      .map((result) => result.entry);
-  }, [search, catalogMode, scaledState.enabled, displayCatalogSpecies]);
+    for (const entry of sourceSpecies) candidates.push({ id: 'pokemon:' + entry.id, kind: 'pokemon', value: entry.name, speciesId: entry.id });
+    const availableAbilities = new Set<string>();
+    if (!abilitySearchUnavailable) {
+      for (const entry of sourceSpecies) {
+        const prediction = getAbilityPrediction(entry, save);
+        for (const slot of prediction.slots) {
+          const name = prediction.randomizationEnabled ? slot.randomizedName : slot.originalName;
+          if (name) availableAbilities.add(name);
+        }
+      }
+    }
+    for (const name of availableAbilities) candidates.push({ id: 'ability:' + normalizeSearchValue(name), kind: 'ability', value: name });
+    if (!moveSearchUnavailable) for (const name of moveNames) candidates.push({ id: 'move:' + normalizeSearchValue(name), kind: 'move', value: name });
+    return candidates
+      .map((candidate) => ({ candidate, rank: getSearchMatchRank(candidate.value, query) }))
+      .filter((item) => Number.isFinite(item.rank))
+      .sort((a, b) => a.rank - b.rank || a.candidate.kind.localeCompare(b.candidate.kind) || a.candidate.value.localeCompare(b.candidate.value))
+      .filter((item, index, list) => list.findIndex((other) => other.candidate.id === item.candidate.id) === index)
+      .slice(0, 10)
+      .map((item) => item.candidate);
+  }, [search, scaledState.enabled, displayCatalogSpecies, catalogMode, save, abilitySearchUnavailable, moveSearchUnavailable]);
+
+  const filteredSpecies = useMemo(() => {
+    const sourceSpecies = scaledState.enabled ? displayCatalogSpecies : catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies;
+    return sourceSpecies.filter((entry) => activeFilters.every((filter) => {
+      if (filter.kind === 'pokemon') return entry.id === filter.speciesId;
+      if (filter.kind === 'ability') {
+        const prediction = getAbilityPrediction(entry, save);
+        if (prediction.randomizationEnabled && !prediction.isVerifiedForSave) return false;
+        return prediction.slots.some((slot) => normalizeSearchValue(prediction.randomizationEnabled ? (slot.randomizedName ?? '') : slot.originalName) === normalizeSearchValue(filter.value));
+      }
+      const availableMoves = speciesMoveNames.get(normalizeSearchValue(entry.name));
+      return Boolean(availableMoves?.has(normalizeSearchValue(filter.value)));
+    }));
+  }, [activeFilters, catalogMode, scaledState.enabled, displayCatalogSpecies, save]);
+
+  const addSearchFilter = (filter: SearchFilter) => { setActiveFilters((current) => current.some((item) => item.id === filter.id) ? current : [...current, filter]); setSearch(''); setBoxPage(0); };
+  const removeSearchFilter = (id: string) => setActiveFilters((current) => current.filter((item) => item.id !== id));
 
   const pageSize = 30;
   const pageCount = Math.max(1, Math.ceil(filteredSpecies.length / pageSize));
@@ -345,13 +391,19 @@ export default function BreedingPage() {
             <div className="rr-pc-toolbar-title">
               <div className="rr-box-navigation">
                 <button type="button" aria-label="Previous box" onClick={() => setBoxPage((page) => (page - 1 + pageCount) % pageCount)}><ChevronLeft size={17}/></button>
-                <input id="species-picker-title" className="rr-box-search-input" aria-label="Search Pokémon or select a box" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setBoxPage(0); }} placeholder={"Box " + (boxPage + 1)} autoComplete="off" />
+                <input id="species-picker-title" className="rr-box-search-input" aria-label="Search Pokémon, abilities or moves" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setBoxPage(0); }} placeholder="Search Pokémon, abilities or moves..." autoComplete="off" />
+                {search && <button type="button" className="rr-search-clear-inline" aria-label="Clear search text" onClick={() => setSearch('')}><X size={16}/></button>}
                 <button type="button" aria-label="Next box" onClick={() => setBoxPage((page) => (page + 1) % pageCount)}><ChevronRight size={17}/></button>
               </div>
+              {search.trim() && <div className="rr-universal-search-suggestions" role="listbox" aria-label="Search suggestions">
+                {searchSuggestions.length ? searchSuggestions.map((suggestion) => <button type="button" role="option" aria-selected="false" key={suggestion.id} onClick={() => addSearchFilter(suggestion)}>
+                  <span className={"rr-search-kind is-" + suggestion.kind}>{suggestion.kind === 'pokemon' ? 'Pokémon' : suggestion.kind === 'ability' ? 'Ability' : 'Move'}</span><span>{suggestion.value}</span><span className="rr-search-add">+</span>
+                </button>) : <p>No matching suggestions. Try another spelling.</p>}
+              </div>}
             </div>
           </div>
           {filteredSpecies.length > 0 ? (
-            <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon in the randomizer pool">
+            <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon matching the active search filters">
               {visibleSpecies.map((entry) => (
                 <button
                   key={entry.id}
@@ -369,12 +421,17 @@ export default function BreedingPage() {
               ))}
             </div>
           ) : (
-            <div className="rr-empty-state">No Pokémon in this pool match “{search}”.</div>
+            <div className="rr-empty-state">No Pokémon match all selected filters.</div>
           )}
         </div>
       </section>
 
         </div>
+        {activeFilters.length > 0 && <section className="rr-active-search-filters" aria-label="Active search filters">
+          <div className="rr-active-search-heading"><span>{filteredSpecies.length.toLocaleString()} matching Pokémon</span><button type="button" onClick={() => { setActiveFilters([]); setSearch(''); setBoxPage(0); }}>Clear all</button></div>
+          <div className="rr-active-search-chips">{activeFilters.map((filter) => <button type="button" className={"rr-search-chip is-" + filter.kind} key={filter.id} onClick={() => removeSearchFilter(filter.id)} aria-label={"Remove " + filter.value + " filter"}><span>{filter.value}</span><X size={13}/></button>)}</div>
+        </section>}
+        {(abilitySearchUnavailable || moveSearchUnavailable) && <p className="rr-search-data-note" role="status">{abilitySearchUnavailable ? 'Randomized ability search is unavailable because this save’s ability mapping is not verified. ' : ''}{moveSearchUnavailable ? 'Move search is disabled while Learnset Randomizer is enabled; randomized learnsets cannot be reliably reconstructed from the save alone.' : ''}</p>}
         {panelSpecies && (
           <aside className="rr-pc-detail rr-hover-panel" aria-label={panelSpecies.name + " quick information"}>
             <header className="rr-pc-detail-heading">
