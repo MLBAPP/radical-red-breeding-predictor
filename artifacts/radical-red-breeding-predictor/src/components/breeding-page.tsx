@@ -460,7 +460,7 @@ export default function BreedingPage() {
             <div className="rr-pc-toolbar-title">
               <div className="rr-box-navigation">
                 <button type="button" aria-label="Previous box" onClick={() => setBoxPage((page) => (page - 1 + pageCount) % pageCount)}><ChevronLeft size={17}/></button>
-                <input id="species-picker-title" className="rr-box-search-input" aria-label="Search Pokémon, abilities or moves" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setBoxPage(0); }} placeholder={"Box " + (boxPage + 1) + " · Search..."} autoComplete="off" />
+                <input id="species-picker-title" className="rr-box-search-input" aria-label="Search Pokémon, abilities or moves" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setBoxPage(0); }} placeholder={"Box " + (boxPage + 1)} autoComplete="off" />
                 {search && <button type="button" className="rr-search-clear-inline" aria-label="Clear search text" onClick={() => setSearch('')}><X size={16}/></button>}
                 <button type="button" aria-label="Next box" onClick={() => setBoxPage((page) => (page + 1) % pageCount)}><ChevronRight size={17}/></button>
               </div>
