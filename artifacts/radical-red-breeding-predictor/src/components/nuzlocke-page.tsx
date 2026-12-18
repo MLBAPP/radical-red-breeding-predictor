@@ -13,6 +13,27 @@ type Log = Record<string, LogEntry>;
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 const RESET_EVENT = 'rr-nuzlocke-reset';
 
+const STARTER_REGIONS = [
+  { id: 'kanto', label: 'Kanto', speciesIds: [1, 4, 7] },
+  { id: 'johto', label: 'Johto', speciesIds: [152, 155, 158] },
+  { id: 'hoenn', label: 'Hoenn', speciesIds: [277, 280, 283] },
+  { id: 'sinnoh', label: 'Sinnoh', speciesIds: [440, 443, 446] },
+  { id: 'unova', label: 'Unova', speciesIds: [548, 551, 554] },
+  { id: 'kalos', label: 'Kalos', speciesIds: [758, 761, 764] },
+  { id: 'alola', label: 'Alola', speciesIds: [939, 942, 945] },
+  { id: 'galar', label: 'Galar', speciesIds: [1102, 1105, 1108] },
+  { id: 'paldea', label: 'Paldea', speciesIds: [921, 924, 927] },
+] as const;
+const STARTER_REGION_STORAGE_KEY = 'rr-nuzlocke-starter-region-v1';
+
+function readStarterRegion(): string {
+  try {
+    return typeof window === 'undefined' ? '' : window.localStorage.getItem(STARTER_REGION_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
 // Explicit Radical Red 4.1 story/travel order. Internal area IDs are data keys,
 // not progression numbers, so they must never determine the displayed order.
 const PROGRESSION_ORDER = [
@@ -159,12 +180,15 @@ function getPool() {
   return selected?.pool ?? null;
 }
 
-function groupLocations(locations: Map<number, RunLocation[]>) {
+function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRegion: string) {
   const groups = new Map<number, { id: number; name: string; speciesIds: Set<number> }>();
   for (const records of locations.values()) {
     for (const record of records) {
       if (record.kind === 'breeding') continue;
-      if (record.areaName === "Pallet Town Oak's Lab" && !record.originalSpeciesIds.some((id) => [1, 4, 7].includes(id))) continue;
+      if (record.areaName === "Pallet Town Oak's Lab") {
+        const region = STARTER_REGIONS.find((candidate) => candidate.id === selectedStarterRegion);
+        if (!region || !region.speciesIds.some((id) => id === record.originalSpeciesId)) continue;
+      }
       let group = groups.get(record.areaId);
       if (!group) {
         group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, speciesIds: new Set() };
@@ -172,6 +196,9 @@ function groupLocations(locations: Map<number, RunLocation[]>) {
       }
       group.speciesIds.add(record.actualSpeciesId);
     }
+  }
+  if (!groups.has(3)) {
+    groups.set(3, { id: 3, name: "Pallet Town Oak's Lab", speciesIds: new Set() });
   }
   const order = new Map(PROGRESSION_ORDER.map((name, index) => [name, index]));
   return [...groups.values()]
@@ -197,6 +224,7 @@ export default function NuzlockePage() {
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
+  const [selectedStarterRegion, setSelectedStarterRegion] = useState<string>(() => readStarterRegion());
   const supported = Boolean(
     save?.versionConfirmed &&
     save.analysis.flags.speciesRandomizer &&
@@ -207,7 +235,16 @@ export default function NuzlockePage() {
     const pool = getPool();
     return pool ? buildRunAvailability(save.analysis.trainerId, pool) : null;
   }, [save, supported]);
-  const routes = useMemo(() => locations ? groupLocations(locations) : [], [locations]);
+  const routes = useMemo(() => locations ? groupLocations(locations, selectedStarterRegion) : [], [locations, selectedStarterRegion]);
+
+  useEffect(() => {
+    try {
+      if (selectedStarterRegion) window.localStorage.setItem(STARTER_REGION_STORAGE_KEY, selectedStarterRegion);
+      else window.localStorage.removeItem(STARTER_REGION_STORAGE_KEY);
+    } catch {
+      // Keep the selection for this session if browser storage is unavailable.
+    }
+  }, [selectedStarterRegion]);
 
   useEffect(() => {
     try {
@@ -290,6 +327,13 @@ export default function NuzlockePage() {
     </header>
     <div className="rr-nuzlocke-toolbar">
       <span>{routes.length} route / encounter areas</span>
+      <label className="rr-starter-region-control">
+        <span>Starter region selected in game</span>
+        <select value={selectedStarterRegion} onChange={(event) => setSelectedStarterRegion(event.currentTarget.value)}>
+          <option value="">Choose region</option>
+          {STARTER_REGIONS.map((region) => <option key={region.id} value={region.id}>{region.label}</option>)}
+        </select>
+      </label>
       <button type="button" onClick={toggleAll}>
         {allExpanded ? <ListCollapse size={16}/> : <Layers size={16}/>}
         {allExpanded ? 'Collapse all' : 'Expand all'}
@@ -327,7 +371,9 @@ export default function NuzlockePage() {
             {isExpanded ? <ChevronDown size={18}/> : <ChevronRight size={18}/>}
           </span>
         </button>
-        {isExpanded && <div className="rr-route-grid">{route.species.map((pokemon) => {
+        {isExpanded && (route.name === "Pallet Town Oak's Lab" && !selectedStarterRegion
+          ? <p className="rr-starter-region-prompt">Select the region you chose in-game to show its three randomized starter Pokémon here.</p>
+          : <div className="rr-route-grid">{route.species.map((pokemon) => {
           const entry = log[String(pokemon.id)];
           return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id}>
             <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
@@ -339,7 +385,7 @@ export default function NuzlockePage() {
             </button>
 
           </div>;
-        })}</div>}
+        })}</div>)}
       </section>;
     })}
     {selectedSpeciesId !== null && (() => {
