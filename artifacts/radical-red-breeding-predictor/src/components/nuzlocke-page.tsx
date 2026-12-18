@@ -28,7 +28,7 @@ const STARTER_REGION_STORAGE_KEY = 'rr-nuzlocke-starter-region-v1';
 
 function readStarterRegion(): string {
   try {
-    return window.localStorage.getItem(STARTER_REGION_STORAGE_KEY) ?? '';
+    return typeof window === 'undefined' ? '' : window.localStorage.getItem(STARTER_REGION_STORAGE_KEY) ?? '';
   } catch {
     return '';
   }
@@ -187,7 +187,7 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
       if (record.kind === 'breeding') continue;
       if (record.areaName === "Pallet Town Oak's Lab") {
         const region = STARTER_REGIONS.find((candidate) => candidate.id === selectedStarterRegion);
-        if (!region || !region.speciesIds.includes(record.originalSpeciesId as never)) continue;
+        if (!region || !region.speciesIds.some((id) => id === record.originalSpeciesId)) continue;
       }
       let group = groups.get(record.areaId);
       if (!group) {
@@ -276,7 +276,6 @@ export default function NuzlockePage() {
       setCollapsing([]);
       setSelectedSpeciesId(null);
       setSelectedRouteId(null);
-      setSelectedStarterRegion('');
     };
     window.addEventListener(RESET_EVENT, reset);
     return () => window.removeEventListener(RESET_EVENT, reset);
