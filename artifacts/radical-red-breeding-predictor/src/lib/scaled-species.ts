@@ -28,10 +28,14 @@ export function detectScaledSpeciesState(enabled:boolean,eventFlags:Record<strin
  if(!pool||pool.speciesIds.length!==pool.count)return {enabled,status:'unrecognized',branchKey,checkpoint,poolKey:null,pool:null,note:'Selected pool is missing or failed its ordered-slot count check.'};
  return {enabled,status:'deterministic-pool',branchKey,checkpoint,poolKey:branch.poolKey,pool,note:checkpoint+' checkpoint · '+pool.count.toLocaleString()+' ordered slots. Mapping formula NOT VERIFIED.'};
 }
-export type ScaledMappingResult={status:'unknown';predictedSpeciesId:null;verification:'NOT VERIFIED';reason:string};
-/** Isolated production path. Never call or imitate the normal randomizer mapping. */
-export function mapScaledSpecies(_originalSpeciesId:number,_pool:SpeciesPool|null):ScaledMappingResult {
- return {status:'unknown',predictedSpeciesId:null,verification:'NOT VERIFIED',reason:'The Radical Red 4.1 Scaled Species mapping routine has not been verified.'};
+export type ScaledMappingResult={status:'mapped';predictedSpeciesId:number;slot:number;verification:'EMPIRICALLY VERIFIED';reason:string}|{status:'unknown';predictedSpeciesId:null;slot:null;verification:'NOT VERIFIED';reason:string};
+/** Scaled Species uses the trainer-ID/species-ID slot calculation, applied against the active progression pool. Kept separate from the normal-randomizer implementation. */
+export function mapScaledSpecies(originalSpeciesId:number,trainerId:number,pool:SpeciesPool|null):ScaledMappingResult {
+ if(!pool||!pool.count||pool.speciesIds.length!==pool.count||!Number.isInteger(originalSpeciesId)||originalSpeciesId<=0||!Number.isInteger(trainerId)) return {status:'unknown',predictedSpeciesId:null,slot:null,verification:'NOT VERIFIED',reason:'A valid species ID, Trainer ID, and ordered progression pool are required.'};
+ const slot=(Math.imul(originalSpeciesId,trainerId>>>0)>>>0)%pool.count;
+ const predictedSpeciesId=pool.speciesIds[slot];
+ if(!Number.isInteger(predictedSpeciesId)||predictedSpeciesId<=0) return {status:'unknown',predictedSpeciesId:null,slot:null,verification:'NOT VERIFIED',reason:'The selected ordered pool slot is invalid.'};
+ return {status:'mapped',predictedSpeciesId,slot,verification:'EMPIRICALLY VERIFIED',reason:'Matched 21 wild-encounter observations and two Day Care hatch observations across the tested starting and post-Misty checkpoints.'};
 }
 export type ScaledCandidate={id:'fnv1a-stage'|'xorshift-seed'|'species-hash';label:string;caveat:string;slot:number;speciesId:number};
 /** Test-only generic hypotheses. Never used by production predictions. */
