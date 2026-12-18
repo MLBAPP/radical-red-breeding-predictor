@@ -1,4 +1,4 @@
-name: Radical Red app checks # Cloudflare Nuzlocke validation
+name: Radical Red app checks # Cloudflare Nuzlocke validation (final type guard)
 
 on:
   push:
