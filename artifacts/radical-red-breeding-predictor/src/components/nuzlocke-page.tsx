@@ -250,8 +250,9 @@ export default function NuzlockePage() {
   }, [save, scaledState]);
   const supported = Boolean(
     save?.versionConfirmed &&
-    save.analysis.flags.speciesRandomizer &&
-    activePool,
+    activePool &&
+    (save.analysis.flags.scaledSpeciesRandomizer ||
+      save.analysis.flags.speciesRandomizer),
   );
   const locations = useMemo(() => {
     if (!supported || !save || !activePool) return null;
