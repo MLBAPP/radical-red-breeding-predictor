@@ -52,10 +52,20 @@ const uniquePoolCount = poolSpeciesIds.size;
 function Availability({
   supported,
   locations,
+  unverified = false,
 }: {
   supported: boolean;
   locations: RunLocation[];
+  unverified?: boolean;
 }) {
+  if (unverified) {
+    return (
+      <div className="rr-availability is-neutral">
+        <CircleAlert size={14} />
+        <span>NOT VERIFIED · Scaled Species mapping is unknown</span>
+      </div>
+    );
+  }
   if (!supported) {
     return (
       <div className="rr-availability is-neutral">
@@ -111,6 +121,7 @@ function SpeciesNode({
   role,
   supported,
   locations,
+  unverified,
   emptyMessage,
   className = '',
 }: {
@@ -119,6 +130,7 @@ function SpeciesNode({
   role: 'target' | 'parent' | 'hatch';
   supported: boolean;
   locations: RunLocation[];
+  unverified?: boolean;
   emptyMessage?: string;
   className?: string;
 }) {
@@ -134,7 +146,7 @@ function SpeciesNode({
           />
           <h3>{entry.name}</h3>
           <span className="rr-internal-id">Internal ID {entry.id}</span>
-          <Availability supported={supported} locations={locations} />
+          <Availability supported={supported} locations={locations} unverified={unverified} />
         </>
       ) : (
         <div className="rr-node-empty">
@@ -399,6 +411,7 @@ export default function BreedingPage() {
                               label="Required parent"
                               role="parent"
                               supported={supported}
+                              unverified={scaledState.enabled}
                               locations={
                                 selectedParent
                                   ? getLocationsForSpecies(
@@ -408,8 +421,10 @@ export default function BreedingPage() {
                                   : []
                               }
                               emptyMessage={
-                                supported
-                                  ? 'No compatible parent was found in the verified pool.'
+                                scaledState.enabled
+                                  ? 'Scaled Species breeding mapping is not verified yet.'
+                                  : supported
+                                    ? 'No compatible parent was found in the verified pool.'
                                   : 'Load a supported randomized save.'
                               }
                             />
@@ -461,6 +476,7 @@ export default function BreedingPage() {
                               label={`${selectedSpecies.name} hatch result`}
                               role="hatch"
                               supported={supported}
+                              unverified={scaledState.enabled}
                               locations={
                                 forwardPrediction
                                   ? getLocationsForSpecies(
@@ -470,8 +486,10 @@ export default function BreedingPage() {
                                   : []
                               }
                               emptyMessage={
-                                supported
-                                  ? canBreedWithDitto(selectedSpecies)
+                                scaledState.enabled
+                                  ? 'Scaled Species hatch mapping is not verified yet.'
+                                  : supported
+                                    ? canBreedWithDitto(selectedSpecies)
                                     ? 'No hatch result was found for this species.'
                                     : 'This Pokémon cannot produce an egg through the supported Day Care route.'
                                   : 'Load a supported randomized save.'
@@ -490,7 +508,7 @@ export default function BreedingPage() {
                         </div>
                       </div>
             
-                      {supported && reverseRoutes.length === 0 && (
+                      {supported && !scaledState.enabled && reverseRoutes.length === 0 && (
                         <div className="rr-inline-warning">
                           No compatible parent route for this target was found in the
                           bundled pool.
@@ -508,7 +526,7 @@ export default function BreedingPage() {
             </section>
             <section className="rr-detail-locations">
               <h3>Locations</h3>
-              {(() => { const locations = getLocationsForSpecies(locationsBySpecies, selectedSpecies.id); return !supported ? <Availability supported={false} locations={[]} /> : locations.length ? <><div className="rr-location-primary">{formatLocation(locations[0])}</div>{locations.length > 1 && <details className="rr-all-locations"><summary>Show {locations.length - 1} more locations</summary><ul className="rr-location-list">{locations.slice(1).map((location) => <li key={`${location.areaId}-${location.bucket}-${location.displayName ?? ''}`}>{formatLocation(location)}</li>)}</ul></details>}</> : <Availability supported locations={[]} />; })()}
+              {(() => { const locations = getLocationsForSpecies(locationsBySpecies, selectedSpecies.id); return scaledState.enabled ? <Availability supported locations={[]} unverified /> : !supported ? <Availability supported={false} locations={[]} /> : locations.length ? <><div className="rr-location-primary">{formatLocation(locations[0])}</div>{locations.length > 1 && <details className="rr-all-locations"><summary>Show {locations.length - 1} more locations</summary><ul className="rr-location-list">{locations.slice(1).map((location) => <li key={`${location.areaId}-${location.bucket}-${location.displayName ?? ''}`}>{formatLocation(location)}</li>)}</ul></details>}</> : <Availability supported locations={[]} />; })()}
             </section>
 
             
