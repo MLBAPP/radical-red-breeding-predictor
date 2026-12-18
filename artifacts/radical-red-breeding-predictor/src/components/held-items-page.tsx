@@ -4,7 +4,7 @@ import itemData from '@/data/radical-red-items.json';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
-import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
+import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
 import { detectScaledSpeciesState, getScaledMilestonePool, SCALED_MILESTONES, type ScaledMilestoneValue } from '@/lib/scaled-species';
 import { buildRunAvailability, formatLocation, getLocationsForSpecies, heldItemRecords, speciesById } from '@/lib/run-data';
 import { getBestSearchMatchRank, getSearchMatchRank } from '@/lib/search-ranking';
@@ -194,7 +194,7 @@ export default function HeldItemsPage() {
       : heldItemRecords;
     if (!save || !activePool) return [];
     return heldItemRecords.flatMap((record) => {
-      const mappedId = activePool.speciesIds[(Math.imul(record.speciesId, save.analysis.trainerId >>> 0) >>> 0) % activePool.count];
+      const mappedId = mapSpeciesFromRandomizerPool(record.speciesId, save.analysis.trainerId, activePool);
       const mappedSpecies = speciesById.get(mappedId);
       if (!mappedSpecies || (catalogMode === 'in-game' && !activePool.speciesIds.includes(mappedId))) return [];
       return [{ ...record, speciesId: mappedId, speciesName: mappedSpecies.name }];
