@@ -72,6 +72,28 @@ const learnsets = learnsetData as LearnsetData;
 const moveNamesById = learnsets.moves;
 const moveNames = [...new Set(Object.values(moveNamesById))].sort((a, b) => a.localeCompare(b));
 const normalizeSearchValue = (value: string) => value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+function getSuggestionRank(value: string, query: string) {
+  const directRank = getSearchMatchRank(value, query);
+  if (Number.isFinite(directRank)) return directRank;
+  const target = normalizeSearchValue(value);
+  const input = normalizeSearchValue(query);
+  if (input.length < 3 || target.length < 3) return Number.POSITIVE_INFINITY;
+  const previous = Array.from({ length: target.length + 1 }, (_, index) => index);
+  let current = new Array<number>(target.length + 1);
+  for (let row = 1; row <= input.length; row++) {
+    current[0] = row;
+    for (let column = 1; column <= target.length; column++) {
+      current[column] = Math.min(
+        current[column - 1] + 1,
+        previous[column] + 1,
+        previous[column - 1] + (input[row - 1] === target[column - 1] ? 0 : 1),
+      );
+    }
+    for (let column = 0; column <= target.length; column++) previous[column] = current[column];
+  }
+  const distance = previous[target.length];
+  return distance <= Math.max(1, Math.floor(input.length * 0.22)) ? 4 + distance : Number.POSITIVE_INFINITY;
+}
 const speciesMoveNames = new Map(Object.entries(learnsets.species).map(([name, record]) => {
   const ids = [...(record.l ?? []).map(([id]) => id), ...(record.t ?? []), ...(record.u ?? []), ...(record.e ?? [])];
   return [normalizeSearchValue(name), new Set(ids.map((id) => moveNamesById[String(id)]).filter(Boolean).map(normalizeSearchValue))];
@@ -245,7 +267,7 @@ export default function BreedingPage() {
     for (const name of availableAbilities) candidates.push({ id: 'ability:' + normalizeSearchValue(name), kind: 'ability', value: name });
     if (!moveSearchUnavailable) for (const name of moveNames) candidates.push({ id: 'move:' + normalizeSearchValue(name), kind: 'move', value: name });
     return candidates
-      .map((candidate) => ({ candidate, rank: getSearchMatchRank(candidate.value, query) }))
+      .map((candidate) => ({ candidate, rank: getSuggestionRank(candidate.value, query) }))
       .filter((item) => Number.isFinite(item.rank))
       .sort((a, b) => a.rank - b.rank || a.candidate.kind.localeCompare(b.candidate.kind) || a.candidate.value.localeCompare(b.candidate.value))
       .filter((item, index, list) => list.findIndex((other) => other.candidate.id === item.candidate.id) === index)
