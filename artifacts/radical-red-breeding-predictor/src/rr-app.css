@@ -2766,3 +2766,15 @@ html,body,#root { background:#081326 !important; color:#eef4ff; }
 .rr-encounter-menu button:first-child{color:#bff2d1;background:#24503d}.rr-encounter-menu button:nth-child(2){color:#ffd0ca;background:#65343a}
 .rr-nuzlocke-footnote{margin-top:18px;color:#93a2b9;font-size:10px;line-height:1.5}
 @media(max-width:700px){.rr-nuzlocke-heading{align-items:flex-start;flex-direction:column}.rr-nuzlocke-counts{width:100%;justify-content:center;box-sizing:border-box}.rr-route-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;padding:8px}.rr-encounter-main .rr-pokemon-sprite{width:58px;height:58px}.rr-route-header{padding:9px 10px}.rr-route-title strong{font-size:12px}.rr-nuzlocke-page{width:calc(100% - 20px);padding-top:20px}}
+
+
+/* Nuzlocke route status summary and delayed collapse */
+.rr-route-summary{min-width:0;max-width:68%;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px}
+.rr-route-status,.rr-route-untouched{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:4px 6px;border-radius:5px;font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+.rr-route-status-caught{color:#a9edc6;background:#1b4938}
+.rr-route-status-failed{color:#ffc0ba;background:#58343a}
+.rr-route-status-dead{color:#e1e5eb;background:#414956}
+.rr-route-untouched{color:#aebbd0;background:#25364e}
+.rr-route-summary>svg{flex:0 0 auto}
+.rr-route-card.is-collapsing .rr-route-grid{opacity:0;transform:translateY(-5px);transition:opacity .3s ease,transform .3s ease}
+@media(max-width:700px){.rr-route-summary{max-width:62%;gap:4px}.rr-route-status,.rr-route-untouched{font-size:8px;padding:3px 5px}}
