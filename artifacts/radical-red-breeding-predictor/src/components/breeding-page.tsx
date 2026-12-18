@@ -27,6 +27,7 @@ import {
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import PokemonInfoCard from '@/components/pokemon-info-card';
+import { detectScaledSpeciesState } from '@/lib/scaled-species';
 
 function getSelectedPool() {
   const result = selectRandomizerSpeciesPool(
@@ -269,7 +270,7 @@ export default function BreedingPage() {
   const runNote = !save
     ? 'Load your Radical Red 4.1 save to calculate outcomes for its Trainer ID.'
     : save.analysis.flags.scaledSpeciesRandomizer
-      ? 'This save uses scaled species randomization. The bundled direct species pool does not apply.'
+      ? (() => { const state = detectScaledSpeciesState(true, save.analysis.scaledSpeciesEventFlags); return state.pool ? `Scaled Species · ${state.checkpoint} checkpoint · ${state.pool.count.toLocaleString()} ordered pool slots · mapping NOT VERIFIED. Use Scaled Research to test real observations.` : `Scaled Species · ${state.checkpoint} · ${state.note} Use Scaled Research to test real observations.`; })()
       : !save.analysis.flags.speciesRandomizer
         ? 'This save does not have the standard species randomizer enabled.'
         : !save.versionConfirmed
