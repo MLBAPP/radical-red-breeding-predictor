@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Info, Search, Package, MapPin, Clock3, BookOpen, FlaskConical, Radar, ShieldCheck, Shirt, Gem, Sparkles } from 'lucide-react';
+import { Info, Search, Package, MapPin, Clock3, BookOpen, FlaskConical, Radar, ShieldCheck, Shirt, Gem, Sparkles, X } from 'lucide-react';
 import itemData from '@/data/radical-red-items.json';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
