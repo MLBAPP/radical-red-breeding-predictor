@@ -13,6 +13,7 @@ import { getSearchMatchRank } from '@/lib/search-ranking';
 import learnsetData from '@/data/radical-red-learnsets.json';
 import abilityData from '@/data/ability-randomization.json';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
+import { getMappedLearnset, type LearnsetRecord } from '@/lib/move-randomizer';
 import {
   canBreedWithDitto,
   findReverseBreedingRoutes,
@@ -66,11 +67,9 @@ const BOX_WALLPAPERS = [
 ];
 
 type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move'; value: string; speciesId?: number };
-type LearnsetRecord = { l?: [number, number][]; t?: number[]; u?: number[]; e?: number[] };
 type LearnsetData = { moves: Record<string, string>; species: Record<string, LearnsetRecord> };
 const learnsets = learnsetData as LearnsetData;
 const moveNamesById = learnsets.moves;
-const moveNames = [...new Set(Object.values(moveNamesById))].sort((a, b) => a.localeCompare(b));
 const normalizeSearchValue = (value: string) => value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 function getSuggestionRank(value: string, query: string) {
   const directRank = getSearchMatchRank(value, query);
@@ -93,15 +92,6 @@ function getSuggestionRank(value: string, query: string) {
   }
   const distance = previous[target.length];
   return distance <= Math.max(1, Math.floor(input.length * 0.22)) ? 4 + distance : Number.POSITIVE_INFINITY;
-}
-const speciesMoveNames = new Map<string, Set<string>>();
-for (const [name, record] of Object.entries(learnsets.species)) {
-  const ids = [...(record.l ?? []).map(([id]) => id), ...(record.t ?? []), ...(record.u ?? []), ...(record.e ?? [])];
-  const names = ids.flatMap((id) => {
-    const moveName = moveNamesById[String(id)];
-    return moveName ? [normalizeSearchValue(moveName)] : [];
-  });
-  speciesMoveNames.set(normalizeSearchValue(name), new Set(names));
 }
 const selectedPool = getSelectedPool();
 const pool = selectedPool.pool;
@@ -252,12 +242,63 @@ export default function BreedingPage() {
 
   const abilityProbeSpecies = displayCatalogSpecies[0] ?? allCatalogSpecies[0];
   const abilitySearchUnavailable = Boolean(save?.analysis.flags.abilityRandomizer && (!abilityProbeSpecies || !getAbilityPrediction(abilityProbeSpecies, save).isVerifiedForSave));
-  const moveSearchUnavailable = Boolean(save?.analysis.flags.learnsetRandomizer);
+  const moveSearchUnavailable = Boolean(save?.analysis.flags.learnsetRandomizer && !save.versionConfirmed);
+  const randomizedLearnsets = Boolean(save?.analysis.flags.learnsetRandomizer && save.versionConfirmed);
+  const sourceSpecies = useMemo(
+    () => scaledState.enabled ? displayCatalogSpecies : catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies,
+    [scaledState.enabled, displayCatalogSpecies, catalogMode],
+  );
+  const speciesMoveNamesById = useMemo(() => {
+    const result = new Map<number, Set<string>>();
+    for (const entry of sourceSpecies) {
+      const record = getMappedLearnset(
+        learnsets.species[entry.name],
+        entry.id,
+        save?.analysis.trainerId ?? 0,
+        randomizedLearnsets,
+        save?.analysis.flags.restricted === true,
+      );
+      const ids = [
+        ...(record?.l ?? []).map(([id]) => id),
+        ...(record?.t ?? []),
+        ...(record?.u ?? []),
+        ...(record?.e ?? []),
+      ];
+      const names = new Set(ids.flatMap((id) => {
+        const moveName = moveNamesById[String(id)];
+        return moveName ? [normalizeSearchValue(moveName)] : [];
+      }));
+      result.set(entry.id, names);
+    }
+    return result;
+  }, [sourceSpecies, save, randomizedLearnsets]);
+  const searchableMoveNames = useMemo(() => {
+    const names = new Set<string>();
+    for (const entry of sourceSpecies) {
+      const record = getMappedLearnset(
+        learnsets.species[entry.name],
+        entry.id,
+        save?.analysis.trainerId ?? 0,
+        randomizedLearnsets,
+        save?.analysis.flags.restricted === true,
+      );
+      const ids = [
+        ...(record?.l ?? []).map(([id]) => id),
+        ...(record?.t ?? []),
+        ...(record?.u ?? []),
+        ...(record?.e ?? []),
+      ];
+      for (const id of ids) {
+        const name = moveNamesById[String(id)];
+        if (name) names.add(name);
+      }
+    }
+    return [...names].sort((a, b) => a.localeCompare(b));
+  }, [sourceSpecies, save, randomizedLearnsets]);
   const searchSuggestions = useMemo(() => {
     const query = search.trim();
     if (query.length < 1) return [];
     const candidates: SearchFilter[] = [];
-    const sourceSpecies = scaledState.enabled ? displayCatalogSpecies : catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies;
     for (const entry of sourceSpecies) candidates.push({ id: 'pokemon:' + entry.id, kind: 'pokemon', value: entry.name, speciesId: entry.id });
     const availableAbilities = new Set<string>();
     if (!abilitySearchUnavailable) {
@@ -270,7 +311,7 @@ export default function BreedingPage() {
       }
     }
     for (const name of availableAbilities) candidates.push({ id: 'ability:' + normalizeSearchValue(name), kind: 'ability', value: name });
-    if (!moveSearchUnavailable) for (const name of moveNames) candidates.push({ id: 'move:' + normalizeSearchValue(name), kind: 'move', value: name });
+    if (!moveSearchUnavailable) for (const name of searchableMoveNames) candidates.push({ id: 'move:' + normalizeSearchValue(name), kind: 'move', value: name });
     return candidates
       .map((candidate) => ({ candidate, rank: getSuggestionRank(candidate.value, query) }))
       .filter((item) => Number.isFinite(item.rank))
@@ -278,10 +319,9 @@ export default function BreedingPage() {
       .filter((item, index, list) => list.findIndex((other) => other.candidate.id === item.candidate.id) === index)
       .slice(0, 10)
       .map((item) => item.candidate);
-  }, [search, scaledState.enabled, displayCatalogSpecies, catalogMode, save, abilitySearchUnavailable, moveSearchUnavailable]);
+  }, [search, sourceSpecies, save, abilitySearchUnavailable, moveSearchUnavailable, searchableMoveNames]);
 
   const filteredSpecies = useMemo(() => {
-    const sourceSpecies = scaledState.enabled ? displayCatalogSpecies : catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies;
     return sourceSpecies.filter((entry) => activeFilters.every((filter) => {
       if (filter.kind === 'pokemon') return entry.id === filter.speciesId;
       if (filter.kind === 'ability') {
@@ -290,10 +330,10 @@ export default function BreedingPage() {
         return prediction.slots.some((slot) => normalizeSearchValue(prediction.randomizationEnabled ? (slot.randomizedName ?? '') : slot.originalName) === normalizeSearchValue(filter.value));
       }
       if (moveSearchUnavailable) return false;
-      const availableMoves = speciesMoveNames.get(normalizeSearchValue(entry.name));
+      const availableMoves = speciesMoveNamesById.get(entry.id);
       return Boolean(availableMoves?.has(normalizeSearchValue(filter.value)));
     }));
-  }, [activeFilters, catalogMode, scaledState.enabled, displayCatalogSpecies, save, moveSearchUnavailable]);
+  }, [activeFilters, sourceSpecies, save, moveSearchUnavailable, speciesMoveNamesById]);
 
   const addSearchFilter = (filter: SearchFilter) => { setActiveFilters((current) => current.some((item) => item.id === filter.id) ? current : [...current, filter]); setSearch(''); setBoxPage(0); };
   const removeSearchFilter = (id: string) => setActiveFilters((current) => current.filter((item) => item.id !== id));
@@ -470,7 +510,7 @@ export default function BreedingPage() {
         <div className="rr-active-search-heading"><span>{filteredSpecies.length.toLocaleString()} matching Pokémon</span><button type="button" onClick={() => { setActiveFilters([]); setSearch(''); setBoxPage(0); }}>Clear all</button></div>
         <div className="rr-active-search-chips">{activeFilters.map((filter) => <button type="button" className={"rr-search-chip is-" + filter.kind} key={filter.id} onClick={() => removeSearchFilter(filter.id)} aria-label={"Remove " + filter.value + " filter"}><span>{filter.value}</span><X size={13}/></button>)}</div>
       </section>}
-      {(abilitySearchUnavailable || moveSearchUnavailable) && <p className="rr-search-data-note" role="status">{abilitySearchUnavailable ? 'Randomized ability search is unavailable because this save’s ability mapping is not verified. ' : ''}{moveSearchUnavailable ? 'Move search is disabled while Learnset Randomizer is enabled; randomized learnsets cannot be reliably reconstructed from the save alone.' : ''}</p>}
+      {(abilitySearchUnavailable || moveSearchUnavailable) && <p className="rr-search-data-note" role="status">{abilitySearchUnavailable ? 'Randomized ability search is unavailable because this save’s ability mapping is not verified. ' : ''}{moveSearchUnavailable ? 'Confirm this uploaded save is Radical Red 4.1 to enable its Trainer ID-specific randomized move search.' : ''}</p>}
 
 
       {popupOpen && selectedSpecies && (
