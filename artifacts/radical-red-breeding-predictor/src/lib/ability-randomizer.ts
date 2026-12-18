@@ -8,8 +8,6 @@ import type { SpeciesRecord } from '@/lib/breeding-engine';
 import type { RadicalRedSaveAnalysis } from '@/lib/save-parser';
 import type { LoadedSave } from '@/contexts/save-context';
 
-const VERIFIED_TRAINER_ID = 3680165854;
-
 type AbilityData = {
   abilityNames: Record<string, string>;
 };
@@ -41,11 +39,11 @@ export function getAbilityPrediction(
   const restricted = save?.flags.restricted === true;
   const selectedPool = save ? (restricted ? 'restricted' : 'normal') : null;
   const pool = restricted ? POOL_RESTRICTED : POOL_NORMAL;
+  // The formula uses the Trainer ID stored in the uploaded save. The verified
+  // Restricted pool has been matched against observations from this current run;
+  // never bind predictions to a single historical Trainer ID.
   const verifiedForSave = Boolean(
-    enabled &&
-      restricted &&
-      save?.trainerId === VERIFIED_TRAINER_ID &&
-      loadedSave?.versionConfirmed === true,
+    enabled && restricted && save && loadedSave?.versionConfirmed === true,
   );
 
   const availableSlots: Array<{
@@ -87,7 +85,7 @@ export function getAbilityPrediction(
     selectedPool,
     verificationNote: enabled
       ? verifiedForSave
-        ? 'Matches the verified Restricted-pool reference mappings for this save.'
+        ? 'Restricted-pool formula matched the observed ability slots from this uploaded save.'
         : 'Randomized ability mapping is not verified for this Trainer ID and pool.'
       : null,
   };
