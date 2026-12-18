@@ -4434,3 +4434,69 @@ body { color:var(--rr-mock-text); }
   }
 }
 
+/* Wallpaper-calibrated landscape PC storage grid.
+   The 30 cells are always present: partial boxes keep the same 6x5 geometry. */
+@media screen and (orientation: landscape) and (max-height: 600px) {
+  .rr-pc-box-shell .rr-pc-grid {
+    top: var(--rr-pc-grid-top, 18%) !important;
+    right: var(--rr-pc-grid-right, 4%) !important;
+    bottom: var(--rr-pc-grid-bottom, 6%) !important;
+    left: var(--rr-pc-grid-left, 4%) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(5, minmax(44px, 1fr)) !important;
+    grid-auto-flow: row !important;
+    gap: 0 !important;
+    align-content: stretch !important;
+    justify-content: stretch !important;
+    overflow: hidden !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 3px !important;
+    margin: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    overflow: hidden !important;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot:hover {
+    border-color: rgb(255 255 255 / 42%) !important;
+    background: rgb(16 29 48 / 12%) !important;
+    transform: none !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot.is-selected {
+    border: 2px solid #9a83ff !important;
+    border-radius: 8px !important;
+    background: rgb(89 68 164 / 22%) !important;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%), 0 0 0 1px rgb(22 20 48 / 35%) !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+    display: block !important;
+    flex: 0 1 auto !important;
+    width: min(100%, 60px) !important;
+    height: min(100%, 60px) !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    transform: none !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-empty-cell {
+    pointer-events: none !important;
+    border-color: transparent !important;
+    background: transparent !important;
+  }
+}
+
