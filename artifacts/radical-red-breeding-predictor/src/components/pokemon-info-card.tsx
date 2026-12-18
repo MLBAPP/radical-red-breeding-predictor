@@ -1,12 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SpeciesSprite from '@/components/species-sprite';
 import type { SpeciesRecord } from '@/lib/breeding-engine';
 import { useLoadedSave } from '@/contexts/save-context';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { species as allSpecies } from '@/lib/run-data';
+import abilityDescriptionData from '@/data/ability-descriptions.json';
+
+const abilityDescriptions = abilityDescriptionData.descriptions as Record<string, { name: string; shortEffect: string; effect: string; source: string }>;
+const normalizeAbilityName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange, previousEvolution, nextEvolution, previousEvolutionRequirement, nextEvolutionRequirement, onPreviousEvolution, onNextEvolution, onSelectMega }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void; previousEvolution?: string; nextEvolution?: string; previousEvolutionRequirement?: string; nextEvolutionRequirement?: string; onPreviousEvolution?: () => void; onNextEvolution?: () => void; onSelectMega?: (speciesId: number) => void }) {
   const [localTab, setLocalTab] = useState<'info' | 'stats'>('info');
+  const [activeAbility, setActiveAbility] = useState<{ name: string; description: string; source: string } | null>(null);
+  const abilityPopoverRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      if (activeAbility && !abilityPopoverRef.current?.contains(event.target as Node)) setActiveAbility(null);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveAbility(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeAbility]);
+  const showAbilityDescription = (name?: string) => {
+    const abilityName = name?.trim();
+    if (!abilityName) return;
+    const entry = abilityDescriptions[normalizeAbilityName(abilityName)];
+    setActiveAbility({
+      name: abilityName,
+      description: entry?.effect?.trim() || `The exact effect of ${abilityName} could not be confirmed in the available Radical Red ability references. This description is shown instead of leaving the ability information blank.`,
+      source: entry?.source ?? 'Unverified Radical Red ability reference',
+    });
+  };
+  const abilityNameButton = (name?: string) => name ? <button type="button" className="rr-ability-name-button" onClick={(event) => { event.stopPropagation(); showAbilityDescription(name); }} aria-haspopup="dialog">{name}</button> : <span>N/A</span>;
   const tab = activeTab ?? localTab;
   const changeTab = (next: 'info' | 'stats') => { setLocalTab(next); onTabChange?.(next); };
   const { save } = useLoadedSave();
@@ -43,7 +74,7 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
             <dl className="rr-card-abilities">
               {abilityPrediction.slots.map((slot) => <div className="rr-card-ability-row" key={slot.slot}>
                 <dt><span className={`rr-ability-kind ${slot.slot === 'Hidden' ? 'is-hidden' : 'is-regular'}`}>{slot.slot === 'Hidden' ? 'HIDDEN' : 'REGULAR'}</span><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : `Regular Ability ${slot.slot}`}</span></dt>
-                <dd>{abilityPrediction.isVerifiedForSave ? (slot.randomizedName ? `${slot.originalName} → ${slot.randomizedName}` : slot.originalName) : slot.originalName}</dd>
+                <dd>{abilityPrediction.isVerifiedForSave && slot.randomizedName ? <>{abilityNameButton(slot.originalName)} <span className="rr-ability-arrow">→</span> {abilityNameButton(slot.randomizedName)}</> : abilityNameButton(slot.originalName)}</dd>
               </div>)}
             </dl>
           </>}
@@ -54,7 +85,7 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
             {abilityPrediction.slots.map((slot) => (
               <div className="rr-card-ability-row" key={slot.slot}>
                 <dt><><span className={`rr-ability-kind ${slot.slot === 'Hidden' ? 'is-hidden' : 'is-regular'}`}>{slot.slot === 'Hidden' ? 'HIDDEN' : 'REGULAR'}</span><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : `Regular Ability ${slot.slot}`}</span></></dt>
-                <dd>{abilityPrediction.isVerifiedForSave ? `${slot.originalName ?? 'N/A'} → ${slot.randomizedName ?? 'N/A'}` : slot.originalName ?? 'N/A'}</dd>
+                <dd>{abilityPrediction.isVerifiedForSave && slot.randomizedName ? <>{abilityNameButton(slot.originalName)} <span className="rr-ability-arrow">→</span> {abilityNameButton(slot.randomizedName)}</> : abilityNameButton(slot.originalName)}</dd>
               </div>
             ))}
           </dl></>}
@@ -72,6 +103,14 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
           </div> : <p>Base stats unavailable.</p>}
         </div>
       )}
+      {activeAbility && <div ref={abilityPopoverRef} className="rr-ability-description-popover" role="dialog" aria-label={`${activeAbility.name} ability description`} onClick={(event) => event.stopPropagation()}>
+        <div className="rr-ability-description-header">
+          <strong>{activeAbility.name}</strong>
+          <button type="button" className="rr-ability-description-close" onClick={() => setActiveAbility(null)} aria-label="Close ability description">×</button>
+        </div>
+        <p>{activeAbility.description}</p>
+        <span className="rr-ability-description-source">{activeAbility.source}</span>
+      </div>}
     </section>
   );
 }
