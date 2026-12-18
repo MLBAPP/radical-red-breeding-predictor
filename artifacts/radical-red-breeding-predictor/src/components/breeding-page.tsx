@@ -163,9 +163,9 @@ export default function BreedingPage() {
   }, [scaledState.pool]);
 
   const locationsBySpecies = useMemo(() => {
-    if (!supported || !save) return null;
+    if (!supported || !save || scaledState.enabled) return null;
     return buildRunAvailability(save.analysis.trainerId, pool);
-  }, [save, supported]);
+  }, [save, supported, scaledState.enabled]);
 
   const selectedSpecies =
     selectedId === null ? null : speciesById.get(selectedId) ?? null;
@@ -204,14 +204,14 @@ export default function BreedingPage() {
     : [];
 
   const reverseRoutes = useMemo(() => {
-    if (!supported || !save || !selectedSpecies) return [];
+    if (!supported || !save || !selectedSpecies || scaledState.enabled) return [];
     return findReverseBreedingRoutes(
       selectedSpecies.id,
       save.analysis.trainerId,
       pool,
       species,
     );
-  }, [save, selectedSpecies, supported]);
+  }, [save, selectedSpecies, supported, scaledState.enabled]);
 
   const parentChoices = useMemo(() => {
     const byId = new Map<
@@ -265,19 +265,19 @@ export default function BreedingPage() {
     null;
 
   const forwardPrediction = useMemo(() => {
-    if (!supported || !save || !selectedSpecies) return null;
+    if (!supported || !save || !selectedSpecies || scaledState.enabled) return null;
     return predictDayCareEgg(
       selectedSpecies.id,
       save.analysis.trainerId,
       pool,
       speciesById,
     );
-  }, [save, selectedSpecies, supported]);
+  }, [save, selectedSpecies, supported, scaledState.enabled]);
 
   const runNote = !save
     ? 'Load your Radical Red 4.1 save to calculate outcomes for its Trainer ID.'
     : save.analysis.flags.scaledSpeciesRandomizer
-      ? scaledState.pool ? `Scaled Species · ${scaledState.checkpoint} checkpoint · ${scaledState.pool.count.toLocaleString()} ordered pool slots shown below as candidates only; mapping NOT VERIFIED. Use Scaled Research to test real observations.` : `Scaled Species · ${scaledState.checkpoint} · ${scaledState.note} Use Scaled Research to test real observations.`
+      ? scaledState.pool ? `SCALED SPECIES · ${scaledState.checkpoint} · ${scaledState.pool.count.toLocaleString()} pool slots. Species mapping, breeding results, and randomized locations are NOT VERIFIED yet.` : `SCALED SPECIES · ${scaledState.checkpoint} · ${scaledState.note} Individual species predictions are NOT VERIFIED.`
       : !save.analysis.flags.speciesRandomizer
         ? 'This save does not have the standard species randomizer enabled.'
         : !save.versionConfirmed
@@ -287,7 +287,7 @@ export default function BreedingPage() {
   return (
     <div className="rr-page">
       <div className="rr-pc-workspace"><div className="rr-pc-main">
-      {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
+      {runNote !== '' && (scaledState.enabled || !supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
       <section className="rr-species-picker rr-pc-storage" aria-labelledby="species-picker-title">
         <div className="rr-pc-toolbar">
@@ -363,7 +363,7 @@ export default function BreedingPage() {
             <>
               <header className="rr-pc-detail-heading">
                 <div><h2>{selectedSpecies.name}</h2><span>#{selectedSpecies.dexNumber}</span></div>
-                <span className={supported ? (getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
+                <span className={scaledState.enabled ? 'rr-detail-status' : supported ? (getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{scaledState.enabled ? 'NOT VERIFIED' : !supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
               </header>
               <PokemonInfoCard species={selectedSpecies} />
 
