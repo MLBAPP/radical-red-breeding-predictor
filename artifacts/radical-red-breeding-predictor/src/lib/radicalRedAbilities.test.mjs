@@ -28,3 +28,11 @@ assert.equal(randomizeAbility(19, 10, fx.trainerId), 49);
 assert.equal(randomizeAbility(50, 10, fx.trainerId), 27);
 assert.equal(randomizeAbility(34, 1, fx.trainerId), 70);
 console.log("In-game checks pass (Caterpie, Bulbasaur).");
+
+// Current Scaled Species run spot-checks (Trainer ID 0xFBECCF21).
+// Rockruff primary Screen Cleaner, Archen primary Blaze, Venipede secondary Shed Skin.
+const currentRunTrainerId = 0xFBECCF21;
+assert.equal(randomizeAbility(190, 961, currentRunTrainerId, POOL_RESTRICTED), 253);
+assert.equal(randomizeAbility(144, 619, currentRunTrainerId, POOL_RESTRICTED), 66);
+assert.equal(randomizeAbility(68, 596, currentRunTrainerId, POOL_RESTRICTED), 61);
+console.log("Current-run ability observations pass (Rockruff, Archen, Venipede).");
