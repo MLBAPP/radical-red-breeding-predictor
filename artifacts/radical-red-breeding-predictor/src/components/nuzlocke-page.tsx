@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Circle, Skull, X, RotateCcw, Layers, ListCollapse } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, encounterSourceRecords, formatLocation, speciesById, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, speciesById, type RunLocation } from '@/lib/run-data';
 import { detectScaledSpeciesState } from '@/lib/scaled-species';
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
@@ -50,8 +50,6 @@ export default function NuzlockePage() {
   const [log, setLog] = useState<Log>(() => readLog());
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [menuFor, setMenuFor] = useState<number | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const scaled = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
   const supported = Boolean(save?.versionConfirmed && save.analysis.flags.speciesRandomizer && !save.analysis.flags.scaledSpeciesRandomizer);
   const locations = useMemo(() => supported && save ? buildRunAvailability(save.analysis.trainerId, getPool()!) : null, [save, supported]);
   const routes = useMemo(() => locations ? groupLocations(locations) : [], [locations]);
@@ -61,12 +59,24 @@ export default function NuzlockePage() {
   }, [log]);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const markedRouteIds = Object.values(log).map((entry) => entry.routeId);
+      setExpanded((current) => {
+        const next = { ...current };
+        markedRouteIds.forEach((id) => { next[id] = false; });
+        return next;
+      });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [log]);
+
+  useEffect(() => {
     const reset = () => setLog({});
     window.addEventListener(RESET_EVENT, reset);
     return () => window.removeEventListener(RESET_EVENT, reset);
   }, []);
 
-  const caught = Object.values(log).filter((entry) => entry.status === 'caught' && !entry.dead).length;
+  const caught = Object.values(log).filter((entry) => entry.status === 'caught').length;
   const failed = Object.values(log).filter((entry) => entry.status === 'failed').length;
   const dead = Object.values(log).filter((entry) => entry.status === 'caught' && entry.dead).length;
 
