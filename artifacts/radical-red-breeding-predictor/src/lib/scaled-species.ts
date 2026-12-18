@@ -27,11 +27,21 @@ export function detectScaledSpeciesState(enabled:boolean,eventFlags:Record<strin
  if(!pool||pool.speciesIds.length!==pool.count)return{enabled,status:'unrecognized',branchKey,checkpoint,poolKey:null,pool:null,note:'Selected pool is missing or failed its ordered-slot count check.'};
  return{enabled,status:'deterministic-pool',branchKey,checkpoint,poolKey:branch.poolKey,pool,note:checkpoint+' checkpoint · '+pool.count.toLocaleString()+' ordered slots. Formula matched the tested starting and post-Misty observations.'};
 }
-export function getAllMilestonesSpeciesPool(): SpeciesPool | null {
- const branch = branches.direct_1032;
+export const SCALED_MILESTONES = [
+ { value: 'direct_330', label: 'Start', count: 330 },
+ { value: 'direct_569', label: 'Misty', count: 569 },
+ { value: 'direct_904', label: 'Erika', count: 904 },
+ { value: 'direct_927', label: 'Silph Co. · Giovanni', count: 927 },
+ { value: 'direct_979', label: 'Sabrina', count: 979 },
+ { value: 'direct_1032', label: 'Clair', count: 1032 },
+] as const;
+export type ScaledMilestoneValue = typeof SCALED_MILESTONES[number]['value'] | 'current';
+export function getScaledMilestonePool(value: ScaledMilestoneValue, current: SpeciesPool | null): SpeciesPool | null {
+ if (value === 'current') return current;
+ const branch = branches[value];
  if (!branch?.deterministic || !branch.poolKey) return null;
- const finalPool = pools[branch.poolKey];
- return finalPool && finalPool.speciesIds.length === finalPool.count ? finalPool : null;
+ const selected = pools[branch.poolKey];
+ return selected && selected.speciesIds.length === selected.count ? selected : null;
 }
 export type ScaledMappingResult={status:'mapped';predictedSpeciesId:number;slot:number;verification:'EMPIRICALLY VERIFIED';reason:string}|{status:'unknown';predictedSpeciesId:null;slot:null;verification:'NOT VERIFIED';reason:string};
 export function mapScaledSpecies(originalSpeciesId:number,trainerId:number,pool:SpeciesPool|null):ScaledMappingResult{
