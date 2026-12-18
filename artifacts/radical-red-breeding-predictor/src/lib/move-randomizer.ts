@@ -49,7 +49,7 @@ export function getMappedLearnset(
     l: record.l?.map(([moveId, level]) => [
       randomizeLearnsetMove(moveId, speciesId, trainerId, restricted),
       level,
-    ]),
+    ] as [number, number]),
     t: record.t?.map((moveId) =>
       randomizeLearnsetMove(moveId, speciesId, trainerId, restricted),
     ),
