@@ -231,7 +231,7 @@ export default function BreedingPage() {
   const activePool = scaledState.enabled ? getScaledMilestonePool(availabilityView, scaledState.pool) : pool;
   const supported = Boolean(save?.versionConfirmed && (scaledState.enabled ? activePool !== null : isSupportedSave(save)));
   const displayCatalogSpecies = useMemo(() => {
-    const allowedIds = catalogMode === 'in-game' ? poolSpeciesIds : null;
+    const allowedIds = catalogMode === 'in-game' && !scaledState.enabled ? poolSpeciesIds : null;
     const ids = scaledState.enabled ? (activePool?.speciesIds ?? []) : [...poolSpeciesIds];
     return [...new Set(ids)]
       .filter((id) => !allowedIds || allowedIds.has(id))
