@@ -477,7 +477,7 @@ export default function BreedingPage() {
                               label={`${selectedSpecies.name} hatch result`}
                               role="hatch"
                               supported={supported}
-                              unverified={scaledState.enabled}
+                              unverified={!supported}
                               locations={
                                 forwardPrediction
                                   ? getLocationsForSpecies(
