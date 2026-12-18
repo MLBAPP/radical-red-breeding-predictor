@@ -175,7 +175,7 @@ export default function OfflineSpriteCacheButton() {
         {progress === null ? <Download size={15} /> : <LoaderCircle size={15} className="rr-spin" />}
         <span>
           {progress === null
-            ? 'Cache sprites'
+            ? 'Prepare offline images'
             : `${progress.done.toLocaleString()}/${progress.total.toLocaleString()}`}
         </span>
       </button>
