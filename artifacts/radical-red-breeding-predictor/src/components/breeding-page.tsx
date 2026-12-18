@@ -76,7 +76,7 @@ const PC_GRID_BOUNDS_BY_WALLPAPER: Record<number, PcGridBounds> = {
   1: { top: 21, right: 3, bottom: 6, left: 3 },  // Forest / Box 2: green inner panel
   // Box 12 uses the safe fallback until its wallpaper is measured directly.
 };
-type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move' | 'type'; value: string; speciesId?: number };
+type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move' | 'type' | 'location'; value: string; speciesId?: number };
 type LearnsetData = { moves: Record<string, string>; species: Record<string, LearnsetRecord> };
 const learnsets = learnsetData as unknown as LearnsetData;
 const moveNamesById = learnsets.moves;
@@ -324,6 +324,18 @@ export default function BreedingPage() {
     }
     for (const name of availableAbilities) candidates.push({ id: 'ability:' + normalizeSearchValue(name), kind: 'ability', value: name });
     if (!moveSearchUnavailable) for (const name of searchableMoveNames) candidates.push({ id: 'move:' + normalizeSearchValue(name), kind: 'move', value: name });
+    if (supported && locationsBySpecies) {
+      const locationOptions = new Map<string, string>();
+      for (const locations of locationsBySpecies.values()) {
+        for (const location of locations) {
+          const id = `${location.areaId}:${location.bucket}:${location.displayName ?? ''}`;
+          locationOptions.set(id, formatLocation(location));
+        }
+      }
+      for (const [id, name] of locationOptions) {
+        candidates.push({ id: 'location:' + id, kind: 'location', value: name });
+      }
+    }
     return candidates
       .map((candidate) => ({ candidate, rank: getSuggestionRank(candidate.value, query) }))
       .filter((item) => Number.isFinite(item.rank))
@@ -331,7 +343,7 @@ export default function BreedingPage() {
       .filter((item, index, list) => list.findIndex((other) => other.candidate.id === item.candidate.id) === index)
       .slice(0, 10)
       .map((item) => item.candidate);
-  }, [search, sourceSpecies, save, abilitySearchUnavailable, moveSearchUnavailable, searchableMoveNames]);
+  }, [search, sourceSpecies, save, abilitySearchUnavailable, moveSearchUnavailable, searchableMoveNames, supported, locationsBySpecies]);
 
   const filteredSpecies = useMemo(() => {
     const query = normalizeSearchValue(search.trim());
@@ -339,6 +351,14 @@ export default function BreedingPage() {
       const pokemonFilters = activeFilters.filter((filter) => filter.kind === 'pokemon');
       const otherFilters = activeFilters.filter((filter) => filter.kind !== 'pokemon');
       if (pokemonFilters.length && !pokemonFilters.some((filter) => entry.id === filter.speciesId)) return false;
+      const locationFilters = otherFilters.filter((filter) => filter.kind === 'location');
+      if (locationFilters.length) {
+        const speciesLocations = locationsBySpecies?.get(entry.id) ?? [];
+        if (!locationFilters.every((filter) => {
+          const locationId = filter.id.slice('location:'.length);
+          return speciesLocations.some((location) => `${location.areaId}:${location.bucket}:${location.displayName ?? ''}` === locationId);
+        })) return false;
+      }
       if (query) {
         const nameMatch = normalizeSearchValue(entry.name).includes(query);
         const typeMatch = (entry.types ?? []).some((type) => normalizeSearchValue(type).includes(query));
@@ -360,7 +380,7 @@ export default function BreedingPage() {
       return Boolean(availableMoves?.has(normalizeSearchValue(filter.value)));
       });
     });
-  }, [activeFilters, sourceSpecies, save, moveSearchUnavailable, speciesMoveNamesById, search]);
+  }, [activeFilters, sourceSpecies, save, moveSearchUnavailable, speciesMoveNamesById, search, locationsBySpecies]);
 
   const addSearchFilter = (filter: SearchFilter) => { setActiveFilters((current) => current.some((item) => item.id === filter.id) ? current : [...current, filter]); setSearch(''); setSuggestionsOpen(true); setBoxPage(0); };
   const removeSearchFilter = (id: string) => setActiveFilters((current) => current.filter((item) => item.id !== id));
@@ -495,7 +515,7 @@ export default function BreedingPage() {
               </div>
               {search.trim() && suggestionsOpen && <div className="rr-universal-search-suggestions" role="listbox" aria-label="Search suggestions">
                 {searchSuggestions.length ? searchSuggestions.map((suggestion) => <button type="button" role="option" aria-selected="false" key={suggestion.id} onClick={() => addSearchFilter(suggestion)}>
-                  <span className={"rr-search-kind is-" + suggestion.kind}>{suggestion.kind === 'pokemon' ? 'Pokémon' : suggestion.kind === 'ability' ? 'Ability' : suggestion.kind === 'move' ? 'Move' : 'Type'}</span><span>{suggestion.value}</span><span className="rr-search-add">+</span>
+                  <span className={"rr-search-kind is-" + suggestion.kind}>{suggestion.kind === 'pokemon' ? 'Pokémon' : suggestion.kind === 'ability' ? 'Ability' : suggestion.kind === 'move' ? 'Move' : suggestion.kind === 'location' ? 'Location' : 'Type'}</span><span>{suggestion.value}</span><span className="rr-search-add">+</span>
                 </button>) : <p>No matching suggestions. Try another spelling.</p>}
               </div>}
             </div>
