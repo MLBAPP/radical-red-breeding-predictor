@@ -4562,3 +4562,102 @@ body { color:var(--rr-mock-text); }
   }
 }
 
+/* Route/location checkbox popover attached to the PC box navigation. */
+.rr-pc-toolbar .rr-box-navigation { position: relative; }
+.rr-location-filter-toggle {
+  display: grid !important;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px !important;
+  height: 34px !important;
+  margin-left: 3px;
+  border: 1px solid #52627d !important;
+  border-radius: 9px !important;
+  color: #e6eaf4 !important;
+  background: #17243a !important;
+}
+.rr-location-filter-toggle.is-active {
+  color: #fff !important;
+  border-color: #a78bfa !important;
+  background: #5632a4 !important;
+}
+.rr-location-filter-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(62vh, 440px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid #52627d;
+  border-radius: 12px;
+  color: #f4f6fb;
+  background: #111e33;
+  box-shadow: 0 14px 34px #000b;
+  text-align: left;
+}
+.rr-location-filter-panel > header,
+.rr-location-filter-panel > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rr-location-filter-panel > header strong { font-size: 13px; }
+.rr-location-filter-panel > header button,
+.rr-location-filter-panel > footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid #435471;
+  border-radius: 7px;
+  color: #e5d9ff;
+  background: #202f49;
+  font-size: 11px;
+  font-weight: 700;
+}
+.rr-location-filter-panel > p,
+.rr-location-filter-panel > footer span {
+  margin: 0;
+  color: #aebbd0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.rr-location-filter-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rr-location-filter-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 6px;
+  border-radius: 7px;
+  color: #eef2fa;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.rr-location-filter-options label:has(input:checked) { background: #34265a; }
+.rr-location-filter-options input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  accent-color: #a78bfa;
+}
+.rr-location-filter-options label span { overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .rr-location-filter-options { grid-template-columns: 1fr; }
+}
+
