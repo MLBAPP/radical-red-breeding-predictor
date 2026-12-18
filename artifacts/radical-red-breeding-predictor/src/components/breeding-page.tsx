@@ -31,7 +31,7 @@ import {
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import PokemonInfoCard from '@/components/pokemon-info-card';
-import { detectScaledSpeciesState, getAllMilestonesSpeciesPool } from '@/lib/scaled-species';
+import { detectScaledSpeciesState, getScaledMilestonePool, SCALED_MILESTONES, type ScaledMilestoneValue } from '@/lib/scaled-species';
 
 function getSelectedPool() {
   const result = selectRandomizerSpeciesPool(
@@ -179,12 +179,14 @@ export default function BreedingPage() {
   const [popupOpen, setPopupOpen] = useState(false);
   const [popupTab, setPopupTab] = useState<'info' | 'stats'>('info');
   const [hoveredId, setHoveredId] = useState<number | null>(null);
-  const [availabilityView, setAvailabilityView] = useState<'current' | 'all-milestones'>('current');
+  const [availabilityView, setAvailabilityView] = useState<ScaledMilestoneValue>(() => {
+    const saved = localStorage.getItem('rr-scaled-species-milestone');
+    return saved === 'current' || SCALED_MILESTONES.some((item) => item.value === saved) ? saved as ScaledMilestoneValue : 'current';
+  });
 
   const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
-  const allMilestonesPool = useMemo(() => getAllMilestonesSpeciesPool(), []);
-  const previewingAllMilestones = scaledState.enabled && availabilityView === 'all-milestones';
-  const activePool = scaledState.enabled ? (previewingAllMilestones ? allMilestonesPool : scaledState.pool) : pool;
+  const previewingMilestone = scaledState.enabled && availabilityView !== 'current';
+  const activePool = scaledState.enabled ? getScaledMilestonePool(availabilityView, scaledState.pool) : pool;
   const supported = Boolean(save?.versionConfirmed && (scaledState.enabled ? activePool !== null : isSupportedSave(save)));
   const displayCatalogSpecies = useMemo(() => {
     const ids = scaledState.enabled ? (activePool?.speciesIds ?? []) : [...poolSpeciesIds];
@@ -330,10 +332,8 @@ export default function BreedingPage() {
   return (
     <div className="rr-page">
       <div className="rr-pc-workspace" onMouseLeave={() => setHoveredId(null)}><div className="rr-pc-main">
-      {scaledState.enabled && <div className="rr-availability-mode"><label htmlFor="rr-availability-view">Species availability</label><select id="rr-availability-view" value={availabilityView} onChange={(event) => { setAvailabilityView(event.currentTarget.value as 'current' | 'all-milestones'); setBoxPage(0); setSelectedId(null); setPopupOpen(false); }}><option value="current">Current progress · {scaledState.pool?.count ?? 'N/A'} slots</option><option value="all-milestones" disabled={!allMilestonesPool}>All milestones · {allMilestonesPool?.count ?? 'N/A'} slots</option></select>{previewingAllMilestones && <p>Preview only — this does not change your save or current in-game progress.</p>}</div>}
-      {runNote !== '' && (scaledState.enabled || !supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{previewingAllMilestones ? `ALL MILESTONES PREVIEW · ${activePool?.count.toLocaleString()} ordered pool slots. Breeding calculations use the final progression pool.` : runNote}</p>}
-
-      {catalogMode === "in-game" && <div className="rr-pool-count-row" aria-label="In-game Pokémon pool count"><strong>{inGameSpecies.length.toLocaleString()} / {allCatalogSpecies.length.toLocaleString()}</strong><span>in-game pool</span></div>}
+      {scaledState.enabled && <div className="rr-availability-mode"><select id="rr-availability-view" aria-label="Species availability milestone" value={availabilityView} onChange={(event) => { const value = event.currentTarget.value as ScaledMilestoneValue; setAvailabilityView(value); localStorage.setItem('rr-scaled-species-milestone', value); setBoxPage(0); setSelectedId(null); setPopupOpen(false); }}><option value="current">Current progress</option>{SCALED_MILESTONES.map((milestone) => <option key={milestone.value} value={milestone.value}>{milestone.label}</option>)}</select></div>}
+      {runNote !== '' && !scaledState.enabled && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
       <section className="rr-species-picker rr-pc-storage" aria-label="Pokémon storage box">
         <div className="rr-pc-box-shell" style={{ "--rr-box-wallpaper": `url("${BOX_WALLPAPERS[boxPage % BOX_WALLPAPERS.length]}")` } as React.CSSProperties}>
           <div className="rr-pc-toolbar rr-pc-wallpaper-controls">
