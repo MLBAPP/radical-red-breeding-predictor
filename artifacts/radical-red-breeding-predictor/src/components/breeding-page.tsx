@@ -394,7 +394,9 @@ export default function BreedingPage() {
             <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab}
               onSelectMega={(speciesId) => { setSelectedId(speciesId); setPopupTab("info"); setPopupOpen(true); }}
               previousEvolution={previousEvolutions[0]?.name}
+              previousEvolutionRequirement={previousEvolutions[0]?.evolutionRequirement}
               nextEvolution={nextEvolutions[0]?.name}
+              nextEvolutionRequirement={nextEvolutions[0]?.evolutionRequirement}
               onPreviousEvolution={() => previousEvolutions[0] && setSelectedId(previousEvolutions[0].id)}
               onNextEvolution={() => nextEvolutions[0] && setSelectedId(nextEvolutions[0].id)}
             />
