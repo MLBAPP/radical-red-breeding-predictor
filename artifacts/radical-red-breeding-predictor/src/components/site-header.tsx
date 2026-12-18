@@ -2,6 +2,7 @@ import { useLocation, Link } from 'wouter';
 import { AlertCircle, Check, ClipboardList, Egg, FileUp, Gem, LoaderCircle, ShoppingBag, Settings } from 'lucide-react';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import { detectScaledSpeciesState } from '@/lib/scaled-species';
+import OfflineSpriteCacheButton from '@/components/offline-sprite-cache-button';
 
 const tabs = [
   { href: '/', label: 'Breeding', Icon: Egg },
@@ -27,7 +28,8 @@ export default function SiteHeader() {
     uploading,
     uploadError,
     openSavePicker,
-      confirmGameVersion,
+    clearSavedSave,
+    confirmGameVersion,
   } = useLoadedSave();
   const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
   const runLabel = save
@@ -63,7 +65,6 @@ export default function SiteHeader() {
               <span>{tab.label}</span>
             </Link>
           ))}
-          {save && <Link href="/settings" className={`rr-nav-link${location === '/settings' ? ' is-active' : ''}`} aria-current={location === '/settings' ? 'page' : undefined}><Settings size={19} /><span>Settings</span></Link>}
         </nav>
 
         <div className="rr-save-control">
@@ -110,6 +111,23 @@ export default function SiteHeader() {
             <FileUp size={16} />
             <span>{save ? 'Replace save' : 'Load save'}</span>
           </button>
+          {save && <button className="rr-clear-save-button" type="button" onClick={clearSavedSave} aria-label="Clear locally saved save configuration" title="Clear locally saved save configuration">Clear</button>}
+          <details className="rr-settings-menu">
+            <summary className="rr-settings-button" aria-label="Open settings" title="Settings"><Settings size={18}/></summary>
+            <div className="rr-settings-popover">
+              <strong>Settings</strong>
+              <Link href="/settings">App settings</Link>
+              <span>Nuzlocke progress is saved locally in this browser.</span>
+              <button type="button" onClick={(event) => {
+                if (window.confirm('Reset all Nuzlocke encounter progress? This cannot be undone.')) {
+                  localStorage.removeItem('rr-nuzlocke-log-v1');
+                  window.dispatchEvent(new Event('rr-nuzlocke-reset'));
+                }
+                event.currentTarget.closest('details')?.removeAttribute('open');
+              }}>Reset Nuzlocke tracker</button>
+            </div>
+          </details>
+          <OfflineSpriteCacheButton />
         </div>
       </div>
       {uploadError && location === '/' && (
@@ -123,7 +141,7 @@ export default function SiteHeader() {
           </span>
         </div>
       )}
-      {save && !save.versionConfirmed && (
+      {save && (
         <div className="rr-save-information" role="status">
           <span>
             {save.fileName} · {(save.size / 1024).toFixed(0)} KB ·{' '}
