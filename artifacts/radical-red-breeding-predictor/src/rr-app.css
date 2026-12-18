@@ -3495,6 +3495,11 @@ body { color:var(--rr-mock-text); }
 .rr-pokemon-sprite { background:transparent!important; image-rendering:pixelated; object-fit:contain; }
 .rr-pokemon-identity-row.has-evolution-controls { position:relative; display:flex; align-items:center; justify-content:center; width:100%; min-height:132px; padding:0 38px; }
 .rr-pokemon-identity-row.has-evolution-controls>.rr-pokemon-sprite { width:132px!important; height:132px!important; }
+.rr-evolution-control { position:absolute; top:50%; z-index:3; display:flex; flex-direction:column; align-items:center; gap:7px; transform:translateY(-22%); width:76px; }
+.rr-evolution-control.is-left { left:0; }
+.rr-evolution-control.is-right { right:0; }
+.rr-evolution-control .rr-sprite-evolution-arrow { position:static; transform:none; }
+.rr-evolution-requirement { display:block; max-width:100%; color:#aebbd0; font-size:10px; font-weight:700; line-height:1.25; text-align:center; overflow-wrap:anywhere; }
 .rr-sprite-evolution-arrow { position:absolute; top:50%; z-index:2; transform:translateY(-50%); display:grid; place-items:center; width:34px; height:44px; border:1px solid #586987; border-radius:9px; color:#fff; background:#18263d; font-size:34px; line-height:1; font-weight:500; cursor:pointer; box-shadow:0 3px 10px #0005; }
 .rr-sprite-evolution-arrow:hover { border-color:#b6a1ff; background:#34275b; }
 .rr-sprite-evolution-arrow.is-left { left:2px; }
