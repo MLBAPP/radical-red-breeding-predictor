@@ -6,8 +6,7 @@ import SpeciesSprite from '@/components/species-sprite';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
 import { detectScaledSpeciesState, getScaledMilestonePool, SCALED_MILESTONES, type ScaledMilestoneValue } from '@/lib/scaled-species';
-import { speciesById } from '@/lib/run-data';
-import { buildRunAvailability, formatLocation, getLocationsForSpecies, heldItemRecords } from '@/lib/run-data';
+import { buildRunAvailability, formatLocation, getLocationsForSpecies, heldItemRecords, speciesById } from '@/lib/run-data';
 import { getBestSearchMatchRank, getSearchMatchRank } from '@/lib/search-ranking';
 
 type ItemCategory = 'Item' | 'TM' | 'HM' | 'Mega Stone' | 'Z-Crystal' | 'Wild-held item';
