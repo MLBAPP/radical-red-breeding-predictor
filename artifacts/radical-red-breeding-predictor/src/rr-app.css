@@ -4298,3 +4298,35 @@ body { color:var(--rr-mock-text); }
 .rr-availability-mode { display:flex; justify-content:flex-end; margin:0 0 10px; }
 .rr-availability-mode select { width:auto; max-width:100%; min-height:38px; padding:7px 34px 7px 11px; border:1px solid #344763; border-radius:9px; color:#eef3ff; background:#142239; font:600 12px var(--app-font, system-ui); }
 .rr-availability-mode select:focus-visible { outline:2px solid #8eabed; outline-offset:2px; }
+
+
+/* Universal PC-box search, autocomplete and stackable filter chips */
+.rr-pc-toolbar-title { position:relative; min-width:0; }
+.rr-box-navigation { position:relative; }
+.rr-box-search-input { width:min(390px,52vw); min-width:110px; text-align:left; font-size:14px; }
+.rr-box-search-input::placeholder { color:#65738b; font-size:13px; }
+.rr-search-clear-inline { display:inline-grid; place-items:center; flex:0 0 auto; width:28px; height:28px; border:0; border-radius:50%; color:#9eacc2; background:transparent; cursor:pointer; }
+.rr-search-clear-inline:hover { color:#fff; background:#34435d; }
+.rr-universal-search-suggestions { position:absolute; z-index:30; top:calc(100% + 8px); left:0; right:0; max-height:300px; overflow-y:auto; padding:6px; border:1px solid #465776; border-radius:12px; background:#111e33; box-shadow:0 12px 30px #0009; }
+.rr-universal-search-suggestions button { display:flex; align-items:center; gap:9px; width:100%; min-height:38px; padding:7px 9px; border:0; border-radius:8px; color:#f4f6fb; background:transparent; text-align:left; cursor:pointer; }
+.rr-universal-search-suggestions button:hover { background:#263653; }
+.rr-universal-search-suggestions p { margin:6px 8px; color:#aab5c7; font-size:12px; line-height:1.4; }
+.rr-search-kind { flex:0 0 auto; min-width:58px; padding:3px 6px; border-radius:5px; color:#d8dff0; background:#34435d; font-size:9px; font-weight:800; text-align:center; text-transform:uppercase; }
+.rr-search-kind.is-ability { color:#e2c5ff; background:#422b68; }
+.rr-search-kind.is-move { color:#b9e5ff; background:#204965; }
+.rr-search-add { margin-left:auto; color:#bca5ff; font-size:20px; font-weight:800; }
+.rr-active-search-filters { display:grid; gap:9px; margin:14px 0 18px; padding:12px 14px; border:1px solid #34445f; border-radius:12px; background:#111e33; }
+.rr-active-search-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#c5d0e1; font-size:12px; font-weight:700; }
+.rr-active-search-heading button { border:0; color:#c5aaff; background:transparent; font-size:12px; font-weight:800; cursor:pointer; }
+.rr-active-search-chips { display:flex; flex-wrap:wrap; gap:7px; }
+.rr-search-chip { display:inline-flex; align-items:center; gap:7px; min-height:30px; padding:5px 9px; border:1px solid #586987; border-radius:999px; color:#f4f6fb; background:#263653; font-size:12px; font-weight:700; cursor:pointer; }
+.rr-search-chip.is-ability { border-color:#7955a8; background:#34244e; }
+.rr-search-chip.is-move { border-color:#397ca0; background:#1d3b52; }
+.rr-search-data-note { margin:8px 0 14px; color:#aab5c7; font-size:11px; line-height:1.5; }
+.rr-search-field { position:relative; }
+.rr-search-field .rr-search-clear-inline { margin-left:auto; }
+@media(max-width:700px) {
+ .rr-box-search-input { width:min(52vw,290px); font-size:12px; }
+ .rr-universal-search-suggestions { left:-4px; right:-4px; }
+ .rr-active-search-filters { margin-top:10px; }
+}
