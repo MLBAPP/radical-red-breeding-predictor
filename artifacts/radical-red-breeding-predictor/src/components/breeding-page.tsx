@@ -27,6 +27,7 @@ import {
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import PokemonInfoCard from '@/components/pokemon-info-card';
+import { detectScaledSpeciesState } from '@/lib/scaled-species';
 
 function getSelectedPool() {
   const result = selectRandomizerSpeciesPool(
@@ -51,10 +52,20 @@ const uniquePoolCount = poolSpeciesIds.size;
 function Availability({
   supported,
   locations,
+  unverified = false,
 }: {
   supported: boolean;
   locations: RunLocation[];
+  unverified?: boolean;
 }) {
+  if (unverified) {
+    return (
+      <div className="rr-availability is-neutral">
+        <CircleAlert size={14} />
+        <span>NOT VERIFIED · Scaled Species mapping is unknown</span>
+      </div>
+    );
+  }
   if (!supported) {
     return (
       <div className="rr-availability is-neutral">
@@ -110,6 +121,7 @@ function SpeciesNode({
   role,
   supported,
   locations,
+  unverified,
   emptyMessage,
   className = '',
 }: {
@@ -118,6 +130,7 @@ function SpeciesNode({
   role: 'target' | 'parent' | 'hatch';
   supported: boolean;
   locations: RunLocation[];
+  unverified?: boolean;
   emptyMessage?: string;
   className?: string;
 }) {
@@ -133,7 +146,7 @@ function SpeciesNode({
           />
           <h3>{entry.name}</h3>
           <span className="rr-internal-id">Internal ID {entry.id}</span>
-          <Availability supported={supported} locations={locations} />
+          <Availability supported={supported} locations={locations} unverified={unverified} />
         </>
       ) : (
         <div className="rr-node-empty">
@@ -152,25 +165,33 @@ export default function BreedingPage() {
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
 
-  const supported = isSupportedSave(save);
+  const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
+  const supported = Boolean(save?.versionConfirmed && (save.analysis.flags.scaledSpeciesRandomizer ? scaledState.status === 'deterministic-pool' : isSupportedSave(save)));
+  const activePool = scaledState.enabled ? scaledState.pool : pool;
+  const displayCatalogSpecies = useMemo(() => {
+    const ids = scaledState.enabled ? (scaledState.pool?.speciesIds ?? []) : [...poolSpeciesIds];
+    return [...new Set(ids)].map((id) => speciesById.get(id))
+      .filter((entry): entry is SpeciesRecord => Boolean(entry))
+      .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
+  }, [scaledState.pool]);
 
   const locationsBySpecies = useMemo(() => {
-    if (!supported || !save) return null;
-    return buildRunAvailability(save.analysis.trainerId, pool);
-  }, [save, supported]);
+    if (!supported || !save || !activePool) return null;
+    return buildRunAvailability(save.analysis.trainerId, activePool);
+  }, [save, supported, activePool]);
 
   const selectedSpecies =
     selectedId === null ? null : speciesById.get(selectedId) ?? null;
 
   const filteredSpecies = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    if (!query) return catalogSpecies;
-    return catalogSpecies.filter(
+    if (!query) return displayCatalogSpecies;
+    return displayCatalogSpecies.filter(
       (entry) =>
         entry.name.toLocaleLowerCase().includes(query) ||
         String(entry.id) === query,
     );
-  }, [search]);
+  }, [search, displayCatalogSpecies]);
 
   const visibleSpecies = filteredSpecies;
 
@@ -196,14 +217,14 @@ export default function BreedingPage() {
     : [];
 
   const reverseRoutes = useMemo(() => {
-    if (!supported || !save || !selectedSpecies) return [];
+    if (!supported || !save || !selectedSpecies || !activePool) return [];
     return findReverseBreedingRoutes(
       selectedSpecies.id,
       save.analysis.trainerId,
-      pool,
+      activePool,
       species,
     );
-  }, [save, selectedSpecies, supported]);
+  }, [save, selectedSpecies, supported, activePool]);
 
   const parentChoices = useMemo(() => {
     const byId = new Map<
@@ -257,19 +278,19 @@ export default function BreedingPage() {
     null;
 
   const forwardPrediction = useMemo(() => {
-    if (!supported || !save || !selectedSpecies) return null;
+    if (!supported || !save || !selectedSpecies || !activePool) return null;
     return predictDayCareEgg(
       selectedSpecies.id,
       save.analysis.trainerId,
-      pool,
+      activePool,
       speciesById,
     );
-  }, [save, selectedSpecies, supported]);
+  }, [save, selectedSpecies, supported, activePool]);
 
   const runNote = !save
     ? 'Load your Radical Red 4.1 save to calculate outcomes for its Trainer ID.'
     : save.analysis.flags.scaledSpeciesRandomizer
-      ? 'This save uses scaled species randomization. The bundled direct species pool does not apply.'
+      ? scaledState.pool ? `SCALED SPECIES · ${scaledState.checkpoint} · ${scaledState.pool.count.toLocaleString()} ordered pool slots. Species and Day Care mapping are empirically verified for the tested checkpoints.` : `SCALED SPECIES · ${scaledState.checkpoint} · ${scaledState.note} Predictions are unavailable for this branch.`
       : !save.analysis.flags.speciesRandomizer
         ? 'This save does not have the standard species randomizer enabled.'
         : !save.versionConfirmed
@@ -279,7 +300,7 @@ export default function BreedingPage() {
   return (
     <div className="rr-page">
       <div className="rr-pc-workspace"><div className="rr-pc-main">
-      {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
+      {runNote !== '' && (scaledState.enabled || !supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
       <section className="rr-species-picker rr-pc-storage" aria-labelledby="species-picker-title">
         <div className="rr-pc-toolbar">
@@ -355,7 +376,7 @@ export default function BreedingPage() {
             <>
               <header className="rr-pc-detail-heading">
                 <div><h2>{selectedSpecies.name}</h2><span>#{selectedSpecies.dexNumber}</span></div>
-                <span className={supported ? (getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'rr-detail-status is-obtainable' : 'rr-detail-status is-unavailable') : 'rr-detail-status'}>{!supported ? 'LOAD SAVE' : getLocationsForSpecies(locationsBySpecies, selectedSpecies.id).length ? 'OBTAINABLE' : 'NOT AVAILABLE'}</span>
+                {!supported && <span className="rr-detail-status">LOAD SAVE</span>}
               </header>
               <PokemonInfoCard species={selectedSpecies} />
 
@@ -391,6 +412,7 @@ export default function BreedingPage() {
                               label="Required parent"
                               role="parent"
                               supported={supported}
+                              unverified={!supported}
                               locations={
                                 selectedParent
                                   ? getLocationsForSpecies(
@@ -400,8 +422,10 @@ export default function BreedingPage() {
                                   : []
                               }
                               emptyMessage={
-                                supported
-                                  ? 'No compatible parent was found in the verified pool.'
+                                !supported
+                                  ? 'Load a supported Radical Red 4.1 save with a recognized Scaled Species checkpoint.'
+                                  : supported
+                                    ? 'No compatible parent was found in the verified pool.'
                                   : 'Load a supported randomized save.'
                               }
                             />
@@ -453,6 +477,7 @@ export default function BreedingPage() {
                               label={`${selectedSpecies.name} hatch result`}
                               role="hatch"
                               supported={supported}
+                              unverified={!supported}
                               locations={
                                 forwardPrediction
                                   ? getLocationsForSpecies(
@@ -462,8 +487,10 @@ export default function BreedingPage() {
                                   : []
                               }
                               emptyMessage={
-                                supported
-                                  ? canBreedWithDitto(selectedSpecies)
+                                !supported
+                                  ? 'Load a supported Radical Red 4.1 save with a recognized Scaled Species checkpoint.'
+                                  : supported
+                                    ? canBreedWithDitto(selectedSpecies)
                                     ? 'No hatch result was found for this species.'
                                     : 'This Pokémon cannot produce an egg through the supported Day Care route.'
                                   : 'Load a supported randomized save.'
