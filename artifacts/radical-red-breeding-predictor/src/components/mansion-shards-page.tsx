@@ -1,17 +1,24 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import { getGameCornerMappings, shardPools, species, speciesById } from '@/lib/run-data';
 import SpeciesSprite from '@/components/species-sprite';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
+import { detectScaledSpeciesState, getScaledMilestonePool, SCALED_MILESTONES, type ScaledMilestoneValue } from '@/lib/scaled-species';
 
 export default function MansionShardsPage() {
   const { save } = useLoadedSave();
   const [section, setSection] = useState<'shards' | 'game-corner'>('shards');
-  const supported = isSupportedSave(save);
-  const selected = selectRandomizerSpeciesPool(randomizerMetadataData as RandomizerMetadata);
-  const pool = selected?.pool ?? null;
+  const [availabilityView, setAvailabilityView] = useState<ScaledMilestoneValue>(() => {
+    const saved = localStorage.getItem('rr-scaled-species-milestone');
+    return saved === 'current' || SCALED_MILESTONES.some((item) => item.value === saved) ? saved as ScaledMilestoneValue : 'current';
+  });
+  const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
+  const defaultPool = selectRandomizerSpeciesPool(randomizerMetadataData as RandomizerMetadata)?.pool ?? null;
+  const pool = scaledState.enabled ? getScaledMilestonePool(availabilityView, scaledState.pool) : defaultPool;
+  const supported = Boolean(save?.versionConfirmed && pool && (scaledState.enabled || isSupportedSave(save)));
+  useEffect(() => { localStorage.setItem('rr-scaled-species-milestone', availabilityView); }, [availabilityView]);
 
   const shardRows = useMemo(() => {
     if (!supported || !save || !pool) return [];
@@ -47,10 +54,12 @@ export default function MansionShardsPage() {
         <button type="button" className={section === 'game-corner' ? 'is-active' : ''} aria-pressed={section === 'game-corner'} onClick={() => setSection('game-corner')}>Game Corner</button>
       </nav>
 
+      {scaledState.enabled && <div className="rr-item-filter-row" aria-label="Scaled Species milestone preview"><label htmlFor="rr-mansion-milestone">Species milestone</label><select id="rr-mansion-milestone" value={availabilityView} onChange={(event) => setAvailabilityView(event.currentTarget.value as ScaledMilestoneValue)}><option value="current">Current save · {scaledState.checkpoint}</option>{SCALED_MILESTONES.map((milestone) => <option key={milestone.value} value={milestone.value}>{milestone.label} · {milestone.count.toLocaleString()} slots</option>)}</select></div>}
+
       {section === 'shards' ? (
         <section className="rr-shard-rows" aria-label="Calculated Mansion Shard results">
           {!supported || !pool ? (
-            <p className="rr-shard-empty">Load and confirm a supported Radical Red 4.1 randomized save to display its calculated shard results.</p>
+            <p className="rr-shard-empty">Load and confirm a supported Radical Red 4.1 randomized save to display its calculated shard results. Scaled Species results use the selected milestone pool.</p>
           ) : (
             <>
               {shardRows.map((group, index) => (
@@ -77,7 +86,7 @@ export default function MansionShardsPage() {
       ) : (
         <section className="rr-game-corner" aria-labelledby="game-corner-title">
           <div className="rr-section-heading"><h2 id="game-corner-title">Game Corner</h2></div>
-          {!supported ? <p className="rr-shard-empty">Load a supported randomized save to calculate Game Corner results.</p> : (
+          {!supported ? <p className="rr-shard-empty">Load and confirm a supported randomized save to calculate Game Corner results.</p> : (
             <div className="rr-game-corner-grid">
               {gameCornerMappings.map((mapping, index) => (
                 <div className="rr-game-corner-row" key={`${mapping.originalSpeciesId}-${index}`}>
