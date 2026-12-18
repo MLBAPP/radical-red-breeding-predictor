@@ -267,7 +267,7 @@ export default function HeldItemsPage() {
         <label className="rr-search-field">
           <Search size={18} aria-hidden="true" />
           <span className="visually-hidden">Search item names, locations, and requirements</span>
-          <input value={search} onChange={(event) => { setSearch(event.currentTarget.value); setVisibleLimit(60); }} placeholder="Search an item, Mega Stone, HM requirement, location..." autoComplete="off" />
+          <input value={search} onChange={(event) => { setSearch(event.currentTarget.value); setVisibleLimit(60); }} placeholder="Search an item, Mega Stone, HM requirement, location..." autoComplete="off" />{search && <button type="button" className="rr-search-clear-inline" aria-label="Clear item search" onClick={() => { setSearch(""); setVisibleLimit(60); }}><X size={16}/></button>}
         </label>
 
         <div className="rr-item-filter-row">
