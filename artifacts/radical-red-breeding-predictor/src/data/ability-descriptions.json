@@ -1892,6 +1892,114 @@
       "shortEffect": "When the Pokémon enters a battle, its Sp. Atk stat is boosted by 1 stage.",
       "effect": "When the Pokémon enters a battle, its Sp. Atk stat is boosted by 1 stage.",
       "source": "PokéAPI"
+    },
+    "badcompany": {
+      "name": "badcompany",
+      "shortEffect": "Prevents this Pokémon from lowering its own stats and prevents recoil damage from its moves.",
+      "effect": "Prevents this Pokémon from lowering its own stats and prevents recoil damage from its moves.",
+      "source": "Radical Red custom ability research"
+    },
+    "asone": {
+      "name": "asone",
+      "shortEffect": "Combines Unnerve with a second ability effect: either Grim Neigh or Chilling Neigh, depending on the Pokémon.",
+      "effect": "Combines Unnerve with a second ability effect: either Grim Neigh or Chilling Neigh, depending on the Pokémon.",
+      "source": "Radical Red custom ability research"
+    },
+    "neutralizegas": {
+      "name": "neutralizegas",
+      "shortEffect": "While this Pokémon is on the field, the effects of other Pokémon's Abilities are suppressed.",
+      "effect": "While this Pokémon is on the field, the effects of other Pokémon's Abilities are suppressed.",
+      "source": "Radical Red custom ability research"
+    },
+    "fatalprecision": {
+      "name": "fatalprecision",
+      "shortEffect": "This Pokémon's super-effective moves cannot miss and deal 20% more damage.",
+      "effect": "This Pokémon's super-effective moves cannot miss and deal 20% more damage.",
+      "source": "Radical Red custom ability research"
+    },
+    "bullrush": {
+      "name": "bullrush",
+      "shortEffect": "On its first turn after entering battle, this Pokémon's Speed is multiplied by 1.5 and its Attack is multiplied by 1.2. It follows the activation conditions used by Fake Out and First Impression.",
+      "effect": "On its first turn after entering battle, this Pokémon's Speed is multiplied by 1.5 and its Attack is multiplied by 1.2. It follows the activation conditions used by Fake Out and First Impression.",
+      "source": "Radical Red custom ability research"
+    },
+    "felineprowess": {
+      "name": "felineprowess",
+      "shortEffect": "Doubles this Pokémon's Special Attack stat.",
+      "effect": "Doubles this Pokémon's Special Attack stat.",
+      "source": "Radical Red custom ability research"
+    },
+    "wanderingsoul": {
+      "name": "wandering soul",
+      "shortEffect": "When this Pokémon is hit by a contact move, it swaps Abilities with the attacker.",
+      "effect": "When this Pokémon is hit by a contact move, it swaps Abilities with the attacker.",
+      "source": "Radical Red custom ability research"
+    },
+    "parasiticwaste": {
+      "name": "parasiticwaste",
+      "shortEffect": "Moves that can poison their target also restore HP to this Pokémon equal to 50% of the damage dealt.",
+      "effect": "Moves that can poison their target also restore HP to this Pokémon equal to 50% of the damage dealt.",
+      "source": "Radical Red custom ability research"
+    },
+    "electromrphosis": {
+      "name": "electromrphosis",
+      "shortEffect": "When this Pokémon is hit by an attack, it becomes Charged, powering up its next Electric-type move.",
+      "effect": "When this Pokémon is hit by an attack, it becomes Charged, powering up its next Electric-type move.",
+      "source": "Radical Red custom ability research"
+    },
+    "primalarmor": {
+      "name": "primalarmor",
+      "shortEffect": "Reduces damage this Pokémon takes from super-effective attacks by 50%.",
+      "effect": "Reduces damage this Pokémon takes from super-effective attacks by 50%.",
+      "source": "Radical Red custom ability research"
+    },
+    "phoenixdown": {
+      "name": "phoenixdown",
+      "shortEffect": "Once per battle, when this Pokémon faints, it revives with 50% of its maximum HP. Its status conditions and stat changes are reset, and its moves' PP is restored to 5.",
+      "effect": "Once per battle, when this Pokémon faints, it revives with 50% of its maximum HP. Its status conditions and stat changes are reset, and its moves' PP is restored to 5.",
+      "source": "Radical Red custom ability research"
+    },
+    "mountaineer": {
+      "name": "mountaineer",
+      "shortEffect": "Makes this Pokémon immune to Rock-type attacks and damage from Stealth Rock.",
+      "effect": "Makes this Pokémon immune to Rock-type attacks and damage from Stealth Rock.",
+      "source": "Radical Red custom ability research"
+    },
+    "bonezone": {
+      "name": "bonezone",
+      "shortEffect": "The user's bone-based moves bypass the target's immunities and deal double damage when they would normally be not very effective.",
+      "effect": "The user's bone-based moves bypass the target's immunities and deal double damage when they would normally be not very effective.",
+      "source": "Radical Red custom ability research"
+    },
+    "selfsufficient": {
+      "name": "selfsufficient",
+      "shortEffect": "Restores 1/16 of this Pokémon's maximum HP at the end of each turn.",
+      "effect": "Restores 1/16 of this Pokémon's maximum HP at the end of each turn.",
+      "source": "Radical Red custom ability research"
+    },
+    "valiantshield": {
+      "name": "valiantshield",
+      "shortEffect": "Raises this Pokémon's Defense when it enters battle.",
+      "effect": "Raises this Pokémon's Defense when it enters battle.",
+      "source": "Radical Red custom ability research"
+    },
+    "striker": {
+      "name": "striker",
+      "shortEffect": "Increases the power of kicking moves by 30%.",
+      "effect": "Increases the power of kicking moves by 30%.",
+      "source": "Radical Red custom ability research"
+    },
+    "blazingsoul": {
+      "name": "blazingsoul",
+      "shortEffect": "When this Pokémon is at full HP, its Fire-type moves gain +1 priority.",
+      "effect": "When this Pokémon is at full HP, its Fire-type moves gain +1 priority.",
+      "source": "Radical Red custom ability research"
+    },
+    "sagepower": {
+      "name": "sagepower",
+      "shortEffect": "Locks this Pokémon into the first move it selects, but increases its Special Attack by 50%.",
+      "effect": "Locks this Pokémon into the first move it selects, but increases its Special Attack by 50%.",
+      "source": "Radical Red custom ability research"
     }
   }
 }
