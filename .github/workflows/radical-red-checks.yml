@@ -1,4 +1,4 @@
-name: Radical Red app checks
+name: Radical Red app checks # Cloudflare Nuzlocke validation
 
 on:
   push:
