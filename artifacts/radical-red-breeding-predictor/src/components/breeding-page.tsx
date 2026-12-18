@@ -277,7 +277,7 @@ export default function BreedingPage() {
   const runNote = !save
     ? 'Load your Radical Red 4.1 save to calculate outcomes for its Trainer ID.'
     : save.analysis.flags.scaledSpeciesRandomizer
-      ? (() => { const state = detectScaledSpeciesState(true, save.analysis.scaledSpeciesEventFlags); return state.pool ? `Scaled Species · ${state.checkpoint} checkpoint · ${state.pool.count.toLocaleString()} ordered pool slots · mapping NOT VERIFIED. Use Scaled Research to test real observations.` : `Scaled Species · ${state.checkpoint} · ${state.note} Use Scaled Research to test real observations.`; })()
+      ? scaledState.pool ? `Scaled Species · ${scaledState.checkpoint} checkpoint · ${scaledState.pool.count.toLocaleString()} ordered pool slots shown below as candidates only; mapping NOT VERIFIED. Use Scaled Research to test real observations.` : `Scaled Species · ${scaledState.checkpoint} · ${scaledState.note} Use Scaled Research to test real observations.`
       : !save.analysis.flags.speciesRandomizer
         ? 'This save does not have the standard species randomizer enabled.'
         : !save.versionConfirmed
