@@ -66,6 +66,16 @@ const BOX_WALLPAPERS = [
   "https://archives.bulbagarden.net/media/upload/0/0a/Box_Tiles_FRLG.png"
 ];
 
+type PcGridBounds = { top: number; right: number; bottom: number; left: number };
+
+// Measured from the supplied landscape screenshots. Values are percentages of
+// the PC-box shell, not the full device viewport.
+const DEFAULT_PC_GRID_BOUNDS: PcGridBounds = { top: 18, right: 4, bottom: 6, left: 4 };
+const PC_GRID_BOUNDS_BY_WALLPAPER: Record<number, PcGridBounds> = {
+  0: { top: 27, right: 3, bottom: 10, left: 3 }, // Simple / Box 1: yellow inner panel
+  1: { top: 21, right: 3, bottom: 6, left: 3 },  // Forest / Box 2: green inner panel
+  // Box 12 uses the safe fallback until its wallpaper is measured directly.
+};
 type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move' | 'type'; value: string; speciesId?: number };
 type LearnsetData = { moves: Record<string, string>; species: Record<string, LearnsetRecord> };
 const learnsets = learnsetData as unknown as LearnsetData;
@@ -491,8 +501,18 @@ export default function BreedingPage() {
             </div>
           </div>
           {filteredSpecies.length > 0 ? (
-            <div className={`rr-species-grid rr-pc-grid rr-pc-rows-${Math.max(1, Math.min(5, Math.ceil(visibleSpecies.length / 6)))}`} role="list" aria-label="Pokémon matching the active search filters">
-              {visibleSpecies.map((entry) => (
+            <div
+              className="rr-species-grid rr-pc-grid"
+              role="list"
+              aria-label="Pokémon matching the active search filters"
+              style={{
+                "--rr-pc-grid-top": `${(PC_GRID_BOUNDS_BY_WALLPAPER[boxPage] ?? DEFAULT_PC_GRID_BOUNDS).top}%`,
+                "--rr-pc-grid-right": `${(PC_GRID_BOUNDS_BY_WALLPAPER[boxPage] ?? DEFAULT_PC_GRID_BOUNDS).right}%`,
+                "--rr-pc-grid-bottom": `${(PC_GRID_BOUNDS_BY_WALLPAPER[boxPage] ?? DEFAULT_PC_GRID_BOUNDS).bottom}%`,
+                "--rr-pc-grid-left": `${(PC_GRID_BOUNDS_BY_WALLPAPER[boxPage] ?? DEFAULT_PC_GRID_BOUNDS).left}%`,
+              } as React.CSSProperties}
+            >
+              {Array.from({ length: pageSize }, (_, index) => visibleSpecies[index] ?? null).map((entry, index) => entry ? (
                 <button
                   key={entry.id}
                   type="button"
@@ -506,6 +526,8 @@ export default function BreedingPage() {
                 >
                   <SpeciesSprite speciesId={entry.id} name={entry.name} size="small" variant="box" />
                 </button>
+              ) : (
+                <div key={`empty-${index}`} className="rr-pc-slot rr-pc-empty-cell" aria-hidden="true" />
               ))}
             </div>
           ) : (
