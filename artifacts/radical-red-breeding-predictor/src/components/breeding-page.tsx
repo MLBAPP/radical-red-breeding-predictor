@@ -156,7 +156,7 @@ export default function BreedingPage() {
   const supported = isSupportedSave(save);
   const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
   const displayCatalogSpecies = useMemo(() => {
-    const ids = scaledState.pool?.speciesIds ?? [...poolSpeciesIds];
+    const ids = scaledState.enabled ? (scaledState.pool?.speciesIds ?? []) : [...poolSpeciesIds];
     return [...new Set(ids)].map((id) => speciesById.get(id))
       .filter((entry): entry is SpeciesRecord => Boolean(entry))
       .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
