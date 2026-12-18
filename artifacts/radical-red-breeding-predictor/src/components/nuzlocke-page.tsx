@@ -181,7 +181,8 @@ function getPool() {
 }
 
 function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRegion: string) {
-  const groups = new Map<number, { id: number; name: string; speciesIds: Set<number> }>();
+  type RouteGroup = { id: number; name: string; dayIds: Set<number>; nightIds: Set<number>; otherIds: Set<number> };
+  const groups = new Map<number, RouteGroup>();
   for (const records of locations.values()) {
     for (const record of records) {
       if (record.kind === 'breeding') continue;
@@ -191,29 +192,18 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
       }
       let group = groups.get(record.areaId);
       if (!group) {
-        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, speciesIds: new Set() };
+        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, dayIds: new Set(), nightIds: new Set(), otherIds: new Set() };
         groups.set(record.areaId, group);
       }
-      group.speciesIds.add(record.actualSpeciesId);
+      (record.timeOfDay === 'Day' ? group.dayIds : record.timeOfDay === 'Night' ? group.nightIds : group.otherIds).add(record.actualSpeciesId);
     }
   }
-  if (!groups.has(3)) {
-    groups.set(3, { id: 3, name: "Pallet Town Oak's Lab", speciesIds: new Set() });
-  }
+  if (!groups.has(3)) groups.set(3, { id: 3, name: "Pallet Town Oak's Lab", dayIds: new Set(), nightIds: new Set(), otherIds: new Set() });
   const order = new Map(PROGRESSION_ORDER.map((name, index) => [name, index]));
+  const toSpecies = (ids: Set<number>) => [...ids].map((id) => speciesById.get(id)).filter((entry): entry is NonNullable<typeof entry> => Boolean(entry)).sort((a, b) => a.name.localeCompare(b.name));
   return [...groups.values()]
-    .map((group) => ({
-      ...group,
-      species: [...group.speciesIds]
-        .map((id) => speciesById.get(id))
-        .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    }))
-    .sort((a, b) =>
-      (order.get(a.name) ?? Number.MAX_SAFE_INTEGER) -
-        (order.get(b.name) ?? Number.MAX_SAFE_INTEGER) ||
-      a.id - b.id,
-    )
+    .map((group) => ({ ...group, daySpecies: toSpecies(group.dayIds), nightSpecies: toSpecies(group.nightIds), otherSpecies: toSpecies(group.otherIds) }))
+    .sort((a, b) => (order.get(a.name) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.name) ?? Number.MAX_SAFE_INTEGER) || a.id - b.id)
     .map((route, index) => ({ ...route, order: index + 1 }));
 }
 
@@ -225,6 +215,7 @@ export default function NuzlockePage() {
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
   const [selectedStarterRegion, setSelectedStarterRegion] = useState<string>(() => readStarterRegion());
+  const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, 'Day' | 'Night' | 'Other'>>({});
   const supported = Boolean(
     save?.versionConfirmed &&
     save.analysis.flags.speciesRandomizer &&
@@ -373,19 +364,32 @@ export default function NuzlockePage() {
         </button>
         {isExpanded && (route.name === "Pallet Town Oak's Lab" && !selectedStarterRegion
           ? <p className="rr-starter-region-prompt">Select the region you chose in-game to show its three randomized starter Pokémon here.</p>
-          : <div className="rr-route-grid">{route.species.map((pokemon) => {
-          const entry = log[String(pokemon.id)];
-          return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id}>
-            <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
-              <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
-              <strong>{pokemon.name}</strong>
-              <span className="rr-encounter-indicator">
-                {entry?.dead ? <><Skull size={15}/>{pokemon.name}</> : entry?.status === 'caught' ? <><Check size={15}/>{pokemon.name}</> : entry?.status === 'failed' ? <><X size={15}/>Failed</> : <><Circle size={14}/>Unmarked</>}
-              </span>
-            </button>
-
-          </div>;
-        })}</div>)}
+          : (() => {
+            const availableTabs = [
+              ...(route.daySpecies.length ? [{ id: 'Day' as const, label: 'Day', species: route.daySpecies }] : []),
+              ...(route.nightSpecies.length ? [{ id: 'Night' as const, label: 'Night', species: route.nightSpecies }] : []),
+              ...(route.otherSpecies.length ? [{ id: 'Other' as const, label: 'Other encounters', species: route.otherSpecies }] : []),
+            ];
+            const activeTab = availableTabs.some((tab) => tab.id === routeTimeTabs[route.id]) ? routeTimeTabs[route.id]! : availableTabs[0]?.id;
+            const visibleSpecies = availableTabs.find((tab) => tab.id === activeTab)?.species ?? [];
+            return <div className="rr-route-encounters">
+              {availableTabs.length > 1 && <div className="rr-route-time-tabs" role="tablist" aria-label={route.name + ' encounter times'}>
+                {availableTabs.map((tab) => <button type="button" role="tab" aria-selected={activeTab === tab.id} className={activeTab === tab.id ? 'is-active' : ''} key={tab.id} onClick={() => setRouteTimeTabs((current) => ({ ...current, [route.id]: tab.id }))}>{tab.label}<span>{tab.species.length}</span></button>)}
+              </div>}
+              <div className="rr-route-grid">{visibleSpecies.map((pokemon) => {
+                const entry = log[String(pokemon.id)];
+                return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id}>
+                  <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
+                    <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
+                    <strong>{pokemon.name}</strong>
+                    <span className="rr-encounter-indicator">
+                      {entry?.dead ? <><Skull size={15}/>{pokemon.name}</> : entry?.status === 'caught' ? <><Check size={15}/>{pokemon.name}</> : entry?.status === 'failed' ? <><X size={15}/>Failed</> : <><Circle size={14}/>Unmarked</>}
+                    </span>
+                  </button>
+                </div>;
+              })}</div>
+            </div>;
+          })())}
       </section>;
     })}
     {selectedSpeciesId !== null && (() => {
