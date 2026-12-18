@@ -94,10 +94,15 @@ function getSuggestionRank(value: string, query: string) {
   const distance = previous[target.length];
   return distance <= Math.max(1, Math.floor(input.length * 0.22)) ? 4 + distance : Number.POSITIVE_INFINITY;
 }
-const speciesMoveNames = new Map(Object.entries(learnsets.species).map(([name, record]) => {
+const speciesMoveNames = new Map<string, Set<string>>();
+for (const [name, record] of Object.entries(learnsets.species)) {
   const ids = [...(record.l ?? []).map(([id]) => id), ...(record.t ?? []), ...(record.u ?? []), ...(record.e ?? [])];
-  return [normalizeSearchValue(name), new Set(ids.map((id) => moveNamesById[String(id)]).filter(Boolean).map(normalizeSearchValue))];
-}));
+  const names = ids.flatMap((id) => {
+    const moveName = moveNamesById[String(id)];
+    return moveName ? [normalizeSearchValue(moveName)] : [];
+  });
+  speciesMoveNames.set(normalizeSearchValue(name), new Set(names));
+}
 const selectedPool = getSelectedPool();
 const pool = selectedPool.pool;
 const poolKey = selectedPool.key;
@@ -284,10 +289,11 @@ export default function BreedingPage() {
         if (prediction.randomizationEnabled && !prediction.isVerifiedForSave) return false;
         return prediction.slots.some((slot) => normalizeSearchValue(prediction.randomizationEnabled ? (slot.randomizedName ?? '') : slot.originalName) === normalizeSearchValue(filter.value));
       }
+      if (moveSearchUnavailable) return false;
       const availableMoves = speciesMoveNames.get(normalizeSearchValue(entry.name));
       return Boolean(availableMoves?.has(normalizeSearchValue(filter.value)));
     }));
-  }, [activeFilters, catalogMode, scaledState.enabled, displayCatalogSpecies, save]);
+  }, [activeFilters, catalogMode, scaledState.enabled, displayCatalogSpecies, save, moveSearchUnavailable]);
 
   const addSearchFilter = (filter: SearchFilter) => { setActiveFilters((current) => current.some((item) => item.id === filter.id) ? current : [...current, filter]); setSearch(''); setBoxPage(0); };
   const removeSearchFilter = (id: string) => setActiveFilters((current) => current.filter((item) => item.id !== id));
