@@ -214,7 +214,9 @@ export default function NuzlockePage() {
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
-  const [selectedStarterRegion, setSelectedStarterRegion] = useState<string>(() => readStarterRegion());
+  // The currently loaded personal run is confirmed by the player to use Galar starters.
+  // Keep the selector editable so a different save/run can be changed without code edits.
+  const [selectedStarterRegion, setSelectedStarterRegion] = useState<string>(() => readStarterRegion() || 'galar');
   const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, 'Day' | 'Night' | 'Other'>>({});
   const supported = Boolean(
     save?.versionConfirmed &&
