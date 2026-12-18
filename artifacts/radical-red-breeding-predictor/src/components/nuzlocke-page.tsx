@@ -196,6 +196,7 @@ export default function NuzlockePage() {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
+  const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
   const supported = Boolean(
     save?.versionConfirmed &&
     save.analysis.flags.speciesRandomizer &&
@@ -237,6 +238,7 @@ export default function NuzlockePage() {
       setExpanded({});
       setCollapsing([]);
       setSelectedSpeciesId(null);
+      setSelectedRouteId(null);
     };
     window.addEventListener(RESET_EVENT, reset);
     return () => window.removeEventListener(RESET_EVENT, reset);
@@ -254,6 +256,7 @@ export default function NuzlockePage() {
       return { ...current, [key]: { status, routeId, updatedAt: Date.now() } };
     });
     setSelectedSpeciesId(null);
+    setSelectedRouteId(null);
   };
   const clearEntry = (speciesId: number) => setLog((current) => {
     const next = { ...current };
@@ -327,7 +330,7 @@ export default function NuzlockePage() {
         {isExpanded && <div className="rr-route-grid">{route.species.map((pokemon) => {
           const entry = log[String(pokemon.id)];
           return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id}>
-            <button type="button" className="rr-encounter-main" onClick={() => setSelectedSpeciesId(pokemon.id)} aria-label={'View ' + pokemon.name + ' details and abilities'}>
+            <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
               <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
               <strong>{pokemon.name}</strong>
               <span className="rr-encounter-indicator">
@@ -344,17 +347,17 @@ export default function NuzlockePage() {
       if (!selectedSpecies) return null;
       const prediction = getAbilityPrediction(selectedSpecies, save);
       const entry = log[String(selectedSpeciesId)];
-      const selectedRouteId = routes.find((route) => route.species.some((item) => item.id === selectedSpeciesId))?.id ?? 0;
-      return <div className="rr-encounter-modal-backdrop" onClick={() => setSelectedSpeciesId(null)}>
+      const activeRouteId = selectedRouteId ?? 0;
+      return <div className="rr-encounter-modal-backdrop" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }}>
         <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
-          <button className="rr-encounter-modal-close" type="button" onClick={() => setSelectedSpeciesId(null)} aria-label="Close details"><X size={18}/></button>
+          <button className="rr-encounter-modal-close" type="button" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }} aria-label="Close details"><X size={18}/></button>
           <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{selectedSpecies.types.join(' / ')}</p></div></div>
           <div className="rr-encounter-abilities"><h3>Abilities</h3>
             {prediction.slots.filter((slot) => slot.originalName).map((slot) => <div className="rr-encounter-ability-row" key={slot.slot}><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : slot.slot}</span><strong>{prediction.isVerifiedForSave ? (slot.randomizedName ?? 'N/A') : (slot.originalName ?? 'N/A')}</strong></div>)}
             {prediction.randomizationEnabled && !prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Ability randomization is enabled, but the randomized result is not verified for this save and pool. The names above are original abilities for reference only.</p> : prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Randomized abilities · verified for this save.</p> : <p className="rr-encounter-ability-note">Standard abilities.</p>}
           </div>
           <div className="rr-encounter-modal-actions">
-            {entry ? <><span className={'rr-encounter-current-status' + (entry.dead ? ' is-dead' : '')}>{entry.dead ? 'Dead' : entry.status === 'caught' ? 'Caught' : 'Failed'}</span>{entry.status === 'caught' && <button type="button" onClick={() => toggleDead(selectedSpeciesId)}>{entry.dead ? 'Undo death' : 'Mark dead'}</button>}<button type="button" className="is-secondary" onClick={() => { clearEntry(selectedSpeciesId); setSelectedSpeciesId(null); }}>Undo encounter status</button></> : <><button type="button" onClick={() => updateStatus(selectedSpeciesId, selectedRouteId, 'caught')}>✓ Caught</button><button type="button" className="is-secondary" onClick={() => updateStatus(selectedSpeciesId, selectedRouteId, 'failed')}>✕ Failed</button></>}
+            {entry ? <><span className={'rr-encounter-current-status' + (entry.dead ? ' is-dead' : '')}>{entry.dead ? 'Dead' : entry.status === 'caught' ? 'Caught' : 'Failed'}</span>{entry.status === 'caught' && <button type="button" onClick={() => toggleDead(selectedSpeciesId)}>{entry.dead ? 'Undo death' : 'Mark dead'}</button>}<button type="button" className="is-secondary" onClick={() => { clearEntry(selectedSpeciesId); setSelectedSpeciesId(null); setSelectedRouteId(null); }}>Undo encounter status</button></> : <><button type="button" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'caught')}>✓ Caught</button><button type="button" className="is-secondary" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'failed')}>✕ Failed</button></>}
           </div>
         </section>
       </div>;
