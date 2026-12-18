@@ -6,6 +6,7 @@ import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/bree
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
+import { detectScaledSpeciesState } from '@/lib/scaled-species';
 
 type EncounterStatus = 'caught' | 'failed';
 type LogEntry = { status: EncounterStatus; dead?: boolean; routeId: number; updatedAt: number };
@@ -234,16 +235,28 @@ export default function NuzlockePage() {
     : '';
   const selectedStarterRegion = manualStarterRegion || detectedStarterRegion;
   const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, 'Day' | 'Night' | 'Other'>>({});
+  const scaledState = useMemo(
+    () => detectScaledSpeciesState(
+      Boolean(save?.analysis.flags.scaledSpeciesRandomizer),
+      save?.analysis.scaledSpeciesEventFlags,
+    ),
+    [save],
+  );
+  const activePool = useMemo(() => {
+    if (!save) return null;
+    return save.analysis.flags.scaledSpeciesRandomizer
+      ? scaledState.status === 'deterministic-pool' ? scaledState.pool : null
+      : getPool();
+  }, [save, scaledState]);
   const supported = Boolean(
     save?.versionConfirmed &&
     save.analysis.flags.speciesRandomizer &&
-    !save.analysis.flags.scaledSpeciesRandomizer,
+    activePool,
   );
   const locations = useMemo(() => {
-    if (!supported || !save) return null;
-    const pool = getPool();
-    return pool ? buildRunAvailability(save.analysis.trainerId, pool) : null;
-  }, [save, supported]);
+    if (!supported || !save || !activePool) return null;
+    return buildRunAvailability(save.analysis.trainerId, activePool);
+  }, [save, supported, activePool]);
   const routes = useMemo(() => locations ? groupLocations(locations, selectedStarterRegion) : [], [locations, selectedStarterRegion]);
 
   useEffect(() => {
@@ -339,6 +352,9 @@ export default function NuzlockePage() {
     </header>
     <div className="rr-nuzlocke-toolbar">
       <span>{routes.length} route / encounter areas</span>
+      {save?.analysis.flags.scaledSpeciesRandomizer && scaledState.status === 'deterministic-pool' && (
+        <span className="rr-scaled-status" title={scaledState.note}>Scaled Species · {scaledState.checkpoint} · {scaledState.pool?.count.toLocaleString()} slots</span>
+      )}
       <label className="rr-starter-region-control">
         <span>Starter region</span>
         <select value={manualStarterRegion} onChange={(event) => setManualStarterRegion(event.currentTarget.value)}>
@@ -366,8 +382,8 @@ export default function NuzlockePage() {
       <section className="rr-nuzlocke-notice">
         <strong>Load a supported randomized save</strong>
         <p>{save?.analysis.flags.scaledSpeciesRandomizer
-          ? 'Scaled Species mapping is not supported by this encounter tracker yet.'
-          : 'Upload and confirm your Radical Red 4.1 save with the normal Species Randomizer enabled to calculate the Pokémon available at each route.'}</p>
+          ? scaledState.note
+          : 'Upload and confirm your Radical Red 4.1 save with Species Randomizer enabled to calculate the Pokémon available at each route.'}</p>
       </section>
     ) : !routes.length ? (
       <section className="rr-nuzlocke-notice">
