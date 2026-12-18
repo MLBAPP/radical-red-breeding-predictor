@@ -5,6 +5,7 @@ import { buildRunAvailability, speciesById, type RunLocation } from '@/lib/run-d
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
+import { getAbilityPrediction } from '@/lib/ability-randomizer';
 
 type EncounterStatus = 'caught' | 'failed';
 type LogEntry = { status: EncounterStatus; dead?: boolean; routeId: number; updatedAt: number };
@@ -15,8 +16,8 @@ const RESET_EVENT = 'rr-nuzlocke-reset';
 // Explicit Radical Red 4.1 story/travel order. Internal area IDs are data keys,
 // not progression numbers, so they must never determine the displayed order.
 const PROGRESSION_ORDER = [
-  'Pallet Town',
   "Pallet Town Oak's Lab",
+  'Pallet Town (Fishing / Surfing)',
   'Route 1',
   'Viridian City',
   'Route 22',
@@ -162,9 +163,10 @@ function groupLocations(locations: Map<number, RunLocation[]>) {
   const groups = new Map<number, { id: number; name: string; speciesIds: Set<number> }>();
   for (const records of locations.values()) {
     for (const record of records) {
+      if (record.areaName === "Pallet Town Oak's Lab" && !record.originalSpeciesIds.some((id) => [1, 4, 7].includes(id))) continue;
       let group = groups.get(record.areaId);
       if (!group) {
-        group = { id: record.areaId, name: record.areaName, speciesIds: new Set() };
+        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, speciesIds: new Set() };
         groups.set(record.areaId, group);
       }
       group.speciesIds.add(record.actualSpeciesId);
@@ -192,7 +194,7 @@ export default function NuzlockePage() {
   const [log, setLog] = useState<Log>(() => readLog());
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [collapsing, setCollapsing] = useState<number[]>([]);
-  const [menuFor, setMenuFor] = useState<number | null>(null);
+  const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
   const supported = Boolean(
     save?.versionConfirmed &&
     save.analysis.flags.speciesRandomizer &&
@@ -233,7 +235,7 @@ export default function NuzlockePage() {
       setLog({});
       setExpanded({});
       setCollapsing([]);
-      setMenuFor(null);
+      setSelectedSpeciesId(null);
     };
     window.addEventListener(RESET_EVENT, reset);
     return () => window.removeEventListener(RESET_EVENT, reset);
@@ -250,7 +252,7 @@ export default function NuzlockePage() {
       if (current[key]) return current;
       return { ...current, [key]: { status, routeId, updatedAt: Date.now() } };
     });
-    setMenuFor(null);
+    setSelectedSpeciesId(null);
   };
   const clearEntry = (speciesId: number) => setLog((current) => {
     const next = { ...current };
@@ -324,23 +326,38 @@ export default function NuzlockePage() {
         {isExpanded && <div className="rr-route-grid">{route.species.map((pokemon) => {
           const entry = log[String(pokemon.id)];
           return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id}>
-            <button type="button" className="rr-encounter-main" onClick={() => entry ? clearEntry(pokemon.id) : setMenuFor(menuFor === pokemon.id ? null : pokemon.id)} aria-label={entry ? 'Undo ' + pokemon.name + ' status' : 'Mark encounter for ' + pokemon.name}>
+            <button type="button" className="rr-encounter-main" onClick={() => setSelectedSpeciesId(pokemon.id)} aria-label={'View ' + pokemon.name + ' details and abilities'}>
               <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
               <strong>{pokemon.name}</strong>
               <span className="rr-encounter-indicator">
                 {entry?.dead ? <><Skull size={15}/>{pokemon.name}</> : entry?.status === 'caught' ? <><Check size={15}/>{pokemon.name}</> : entry?.status === 'failed' ? <><X size={15}/>Failed</> : <><Circle size={14}/>Unmarked</>}
               </span>
             </button>
-            {entry?.status === 'caught' && <button type="button" className="rr-mark-dead" onClick={() => toggleDead(pokemon.id)}>{entry.dead ? 'Undo death' : 'Mark dead'}</button>}
-            {menuFor === pokemon.id && !entry && <div className="rr-encounter-menu">
-              <button type="button" onClick={() => updateStatus(pokemon.id, route.id, 'caught')}>✓ Caught</button>
-              <button type="button" onClick={() => updateStatus(pokemon.id, route.id, 'failed')}>✕ Failed</button>
-              <button type="button" onClick={() => setMenuFor(null)}>Cancel</button>
-            </div>}
+
           </div>;
         })}</div>}
       </section>;
     })}
+    {selectedSpeciesId !== null && (() => {
+      const selectedSpecies = speciesById.get(selectedSpeciesId);
+      if (!selectedSpecies) return null;
+      const prediction = getAbilityPrediction(selectedSpecies, save);
+      const entry = log[String(selectedSpeciesId)];
+      const selectedRouteId = routes.find((route) => route.species.some((item) => item.id === selectedSpeciesId))?.id ?? 0;
+      return <div className="rr-encounter-modal-backdrop" onClick={() => setSelectedSpeciesId(null)}>
+        <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
+          <button className="rr-encounter-modal-close" type="button" onClick={() => setSelectedSpeciesId(null)} aria-label="Close details"><X size={18}/></button>
+          <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{selectedSpecies.types.join(' / ')}</p></div></div>
+          <div className="rr-encounter-abilities"><h3>Abilities</h3>
+            {prediction.slots.filter((slot) => slot.originalName).map((slot) => <div className="rr-encounter-ability-row" key={slot.slot}><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : slot.slot}</span><strong>{prediction.isVerifiedForSave ? (slot.randomizedName ?? 'N/A') : (slot.originalName ?? 'N/A')}</strong></div>)}
+            {prediction.randomizationEnabled && !prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Ability randomization is enabled, but the randomized result is not verified for this save and pool. The names above are original abilities for reference only.</p> : prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Randomized abilities · verified for this save.</p> : <p className="rr-encounter-ability-note">Standard abilities.</p>}
+          </div>
+          <div className="rr-encounter-modal-actions">
+            {entry ? <><span className={'rr-encounter-current-status' + (entry.dead ? ' is-dead' : '')}>{entry.dead ? 'Dead' : entry.status === 'caught' ? 'Caught' : 'Failed'}</span>{entry.status === 'caught' && <button type="button" onClick={() => toggleDead(selectedSpeciesId)}>{entry.dead ? 'Undo death' : 'Mark dead'}</button>}<button type="button" className="is-secondary" onClick={() => { clearEntry(selectedSpeciesId); setSelectedSpeciesId(null); }}>Undo encounter status</button></> : <><button type="button" onClick={() => updateStatus(selectedSpeciesId, selectedRouteId, 'caught')}>✓ Caught</button><button type="button" className="is-secondary" onClick={() => updateStatus(selectedSpeciesId, selectedRouteId, 'failed')}>✕ Failed</button></>}
+          </div>
+        </section>
+      </div>;
+    })()}
     <p className="rr-nuzlocke-footnote">Encounter options are generated from the uploaded randomized run. Marking an encounter never changes or writes to your save file.</p>
   </div>;
 }
