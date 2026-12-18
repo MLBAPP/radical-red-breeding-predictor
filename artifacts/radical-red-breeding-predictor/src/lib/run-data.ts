@@ -4,7 +4,9 @@ import shardData from '@/data/mansion-shards.json';
 import speciesData from '@/data/species.json';
 import evolutionData from '@/data/evolutions.json';
 import {
+  canBreedWithDitto,
   mapSpeciesFromRandomizerPool,
+  predictDayCareEgg,
   type SpeciesPool,
   type SpeciesRecord,
 } from '@/lib/breeding-engine';
@@ -153,6 +155,46 @@ export function buildRunAvailability(
         actualSpeciesId,
         originalSpeciesIds: [record.originalSpeciesId],
       });
+    }
+  }
+
+  // Direct wild, gift, trade, raid, and other indexed sources are the
+  // starting point. Then expand the obtainable set through Day Care eggs:
+  // a parent must itself be obtainable before its mapped egg can be added.
+  const obtainableIds = new Set(byActualSpecies.keys());
+  const poolParentIds = [...new Set(pool.speciesIds)];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const parentId of poolParentIds) {
+      if (!obtainableIds.has(parentId)) continue;
+      const parent = speciesById.get(parentId);
+      if (!parent || !canBreedWithDitto(parent)) continue;
+      const prediction = predictDayCareEgg(parentId, trainerId, pool, speciesById);
+      if (!prediction) continue;
+      const hatchId = prediction.hatchSpecies.id;
+      let locationMap = byActualSpecies.get(hatchId);
+      if (!locationMap) {
+        locationMap = new Map();
+        byActualSpecies.set(hatchId, locationMap);
+      }
+      const key = 'day-care:breeding';
+      if (!locationMap.has(key)) {
+        locationMap.set(key, {
+          originalSpeciesId: prediction.baseSpecies.id,
+          areaId: -1,
+          areaName: 'Pokémon Day Care',
+          bucket: 'breeding',
+          kind: 'breeding',
+          method: 'Day Care egg',
+          actualSpeciesId: hatchId,
+          originalSpeciesIds: [prediction.baseSpecies.id],
+        });
+      }
+      if (!obtainableIds.has(hatchId)) {
+        obtainableIds.add(hatchId);
+        changed = true;
+      }
     }
   }
 
