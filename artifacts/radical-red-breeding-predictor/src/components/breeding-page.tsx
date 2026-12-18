@@ -223,7 +223,8 @@ export default function BreedingPage() {
     hoveredId === null ? null : speciesById.get(hoveredId) ?? null;
   const panelSpecies = hoveredSpecies ?? (popupOpen ? selectedSpecies : null);
 
-  const abilitySearchUnavailable = Boolean(save?.analysis.flags.abilityRandomizer && (!displayCatalogSpecies[0] || !getAbilityPrediction(displayCatalogSpecies[0], save).isVerifiedForSave));
+  const abilityProbeSpecies = displayCatalogSpecies[0] ?? allCatalogSpecies[0];
+  const abilitySearchUnavailable = Boolean(save?.analysis.flags.abilityRandomizer && (!abilityProbeSpecies || !getAbilityPrediction(abilityProbeSpecies, save).isVerifiedForSave));
   const moveSearchUnavailable = Boolean(save?.analysis.flags.learnsetRandomizer);
   const searchSuggestions = useMemo(() => {
     const query = search.trim();
