@@ -63,7 +63,7 @@ export default function SiteHeader() {
               <span>{tab.label}</span>
             </Link>
           ))}
-          {save && <Link href="/settings" className={`rr-nav-link${location === '/settings' ? ' is-active' : ''}`} aria-current={location === '/settings' ? 'page' : undefined}><Settings size={19} /><span>Settings</span></Link>}
+
         </nav>
 
         <div className="rr-save-control">
@@ -110,6 +110,13 @@ export default function SiteHeader() {
             <FileUp size={16} />
             <span>{save ? 'Replace save' : 'Load save'}</span>
           </button>
+          {save && <Link
+            href="/settings"
+            className="rr-settings-gear"
+            aria-label="Settings"
+            title="Settings"
+            aria-current={location === '/settings' ? 'page' : undefined}
+          ><Settings size={19} /></Link>}
         </div>
       </div>
       {uploadError && location === '/' && (
