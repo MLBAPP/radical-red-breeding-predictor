@@ -445,9 +445,9 @@ export default function NuzlockePage() {
               {availableTabs.length > 1 && <div className="rr-route-time-tabs" role="tablist" aria-label={route.name + ' encounter times'}>
                 {availableTabs.map((tab) => <button type="button" role="tab" aria-selected={activeTab === tab.id} className={activeTab === tab.id ? 'is-active' : ''} key={tab.id} onClick={() => setRouteTimeTabs((current) => ({ ...current, [route.id]: tab.id }))}>{tab.label}<span>{tab.species.length}</span></button>)}
               </div>}
-              <div className="rr-route-grid">{visibleSpecies.map((pokemon) => {
+              <div className="rr-route-grid">{visibleSpecies.map((pokemon, optionIndex) => {
                 const entry = log[String(pokemon.id)];
-                return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id}>
+                return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id + '-' + optionIndex}>
                   <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
                     <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
                     <strong>{pokemon.name}</strong>
