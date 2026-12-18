@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CircleAlert,
@@ -212,6 +212,7 @@ export default function BreedingPage() {
   const [popupOpen, setPopupOpen] = useState(false);
   const [popupTab, setPopupTab] = useState<'info' | 'stats'>('info');
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [availabilityView, setAvailabilityView] = useState<ScaledMilestoneValue>(() => {
     const saved = localStorage.getItem('rr-scaled-species-milestone');
     return saved === 'current' || SCALED_MILESTONES.some((item) => item.value === saved) ? saved as ScaledMilestoneValue : 'current';
@@ -221,19 +222,21 @@ export default function BreedingPage() {
   const previewingMilestone = scaledState.enabled && availabilityView !== 'current';
   const activePool = scaledState.enabled ? getScaledMilestonePool(availabilityView, scaledState.pool) : pool;
   const supported = Boolean(save?.versionConfirmed && (scaledState.enabled ? activePool !== null : isSupportedSave(save)));
-  const displayCatalogSpecies = useMemo(() => {
-    const allowedIds = catalogMode === 'in-game' && !scaledState.enabled ? poolSpeciesIds : null;
-    const ids = scaledState.enabled ? (activePool?.speciesIds ?? []) : [...poolSpeciesIds];
-    return [...new Set(ids)]
-      .filter((id) => !allowedIds || allowedIds.has(id))
-      .map((id) => speciesById.get(id))
-      .filter((entry): entry is SpeciesRecord => Boolean(entry))
-      .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
-  }, [scaledState.enabled, activePool, catalogMode]);
   const locationsBySpecies = useMemo(() => {
     if (!supported || !save || !activePool) return null;
     return buildRunAvailability(save.analysis.trainerId, activePool);
   }, [save, supported, activePool]);
+  const displayCatalogSpecies = useMemo(() => {
+    const ids = scaledState.enabled ? (activePool?.speciesIds ?? []) : [...poolSpeciesIds];
+    const obtainableIds = catalogMode === 'in-game' && supported
+      ? new Set(locationsBySpecies?.keys() ?? [])
+      : null;
+    return [...new Set(ids)]
+      .filter((id) => !obtainableIds || obtainableIds.has(id))
+      .map((id) => speciesById.get(id))
+      .filter((entry): entry is SpeciesRecord => Boolean(entry))
+      .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
+  }, [scaledState.enabled, activePool, catalogMode, supported, locationsBySpecies]);
 
   const selectedSpecies =
     selectedId === null ? null : speciesById.get(selectedId) ?? null;
@@ -246,8 +249,8 @@ export default function BreedingPage() {
   const moveSearchUnavailable = Boolean(save?.analysis.flags.learnsetRandomizer && !save.versionConfirmed);
   const randomizedLearnsets = Boolean(save?.analysis.flags.learnsetRandomizer && save.versionConfirmed);
   const sourceSpecies = useMemo(
-    () => scaledState.enabled ? displayCatalogSpecies : catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies,
-    [scaledState.enabled, displayCatalogSpecies, catalogMode],
+    () => catalogMode === 'in-game' ? displayCatalogSpecies : allCatalogSpecies,
+    [displayCatalogSpecies, catalogMode],
   );
   const speciesMoveNamesById = useMemo(() => {
     const result = new Map<number, Set<string>>();
@@ -473,7 +476,9 @@ export default function BreedingPage() {
       {scaledState.enabled && <div className="rr-availability-mode"><select id="rr-availability-view" aria-label="Species availability milestone" value={availabilityView} onChange={(event) => { const value = event.currentTarget.value as ScaledMilestoneValue; setAvailabilityView(value); localStorage.setItem('rr-scaled-species-milestone', value); setBoxPage(0); setSelectedId(null); setPopupOpen(false); }}><option value="current">Current progress</option>{SCALED_MILESTONES.map((milestone) => <option key={milestone.value} value={milestone.value}>{milestone.label}</option>)}</select></div>}
       {runNote !== '' && !scaledState.enabled && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
       <section className="rr-species-picker rr-pc-storage" aria-label="Pokémon storage box">
-        <div className="rr-pc-box-shell" style={{ "--rr-box-wallpaper": `url("${BOX_WALLPAPERS[boxPage % BOX_WALLPAPERS.length]}")` } as React.CSSProperties}>
+        <div className="rr-pc-box-shell" style={{ "--rr-box-wallpaper": `url("${BOX_WALLPAPERS[boxPage % BOX_WALLPAPERS.length]}")`, touchAction: 'pan-y' } as React.CSSProperties}
+          onTouchStart={(event) => { const touch = event.touches[0]; if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY }; }}
+          onTouchEnd={(event) => { const start = touchStart.current; const touch = event.changedTouches[0]; touchStart.current = null; if (!start || !touch) return; const dx = touch.clientX - start.x; const dy = touch.clientY - start.y; if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.25 || pageCount < 2) return; setHoveredId(null); setBoxPage((page) => dx < 0 ? (page + 1) % pageCount : (page - 1 + pageCount) % pageCount); }}>
           <div className="rr-pc-toolbar rr-pc-wallpaper-controls">
             <div className="rr-pc-toolbar-title">
               <div className="rr-box-navigation">
