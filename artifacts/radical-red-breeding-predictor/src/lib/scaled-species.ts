@@ -11,8 +11,6 @@ export function detectScaledSpeciesState(enabled:boolean,eventFlags:Record<strin
  const has=(id:number)=>Boolean(eventFlags?.[flagKey(id)]);
  const empty:ScaledSpeciesState={enabled,status:enabled?'unrecognized':'disabled',branchKey:null,checkpoint:'Unknown',poolKey:null,pool:null,note:enabled?'Scaled Species is on, but no recognized branch flags were found.':'Scaled Species is off.'};
  if(!enabled)return empty;
- const requiredExtendedFlags=[0x930,0x93a,0x94f,0x103e,0x104a];
- if(requiredExtendedFlags.some(id=>eventFlags?.[flagKey(id)]===undefined))return {...empty,note:'CFRU extended flags (0x900+) are not yet decoded from this save file. Checkpoint and pool are UNKNOWN; no species predictions will be made.'};
  let branchKey:ScaledBranchKey|null=null,checkpoint='Unknown';
  if(!has(0x930)&&has(0x827)&&has(0x93a)){branchKey='direct_1032';checkpoint='Clair';}
  else if(!has(0x930)&&has(0x825)&&has(0x93a)){branchKey='direct_979';checkpoint='Sabrina';}
