@@ -5,6 +5,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import BreedingPage from '@/components/breeding-page';
 import HeldItemsPage from '@/components/held-items-page';
 import MansionShardsPage from '@/components/mansion-shards-page';
+import NuzlockePage from '@/components/nuzlocke-page';
 import SettingsPage from '@/components/settings-page';
 import SiteHeader from '@/components/site-header';
 import { SaveProvider } from '@/contexts/save-context';
@@ -38,6 +39,7 @@ function Router() {
                 <Route path="/" component={BreedingPage} />
                 <Route path="/held-items" component={HeldItemsPage} />
                 <Route path="/mansion-shards" component={MansionShardsPage} />
+                <Route path="/nuzlocke" component={NuzlockePage} />
                 <Route path="/settings" component={SettingsPage} />
                 <Route component={NotFound} />
               </Switch>

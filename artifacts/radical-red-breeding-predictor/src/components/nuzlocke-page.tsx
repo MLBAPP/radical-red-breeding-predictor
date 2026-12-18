@@ -1,0 +1,367 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
+import { useLoadedSave } from '@/contexts/save-context';
+import { buildRunAvailability, speciesById, type RunLocation } from '@/lib/run-data';
+import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
+import randomizerMetadataData from '@/data/randomizer-metadata.json';
+import SpeciesSprite from '@/components/species-sprite';
+import { getAbilityPrediction } from '@/lib/ability-randomizer';
+
+type EncounterStatus = 'caught' | 'failed';
+type LogEntry = { status: EncounterStatus; dead?: boolean; routeId: number; updatedAt: number };
+type Log = Record<string, LogEntry>;
+const STORAGE_KEY = 'rr-nuzlocke-log-v1';
+const RESET_EVENT = 'rr-nuzlocke-reset';
+
+// Explicit Radical Red 4.1 story/travel order. Internal area IDs are data keys,
+// not progression numbers, so they must never determine the displayed order.
+const PROGRESSION_ORDER = [
+  "Pallet Town Oak's Lab",
+  'Pallet Town (Fishing / Surfing)',
+  'Route 1',
+  'Viridian City',
+  'Route 22',
+  'Route 2',
+  'Route 2 House',
+  'Viridian Forest',
+  'Viridian Forest Heart',
+  'Pewter City',
+  'Route 3',
+  'Mt. Moon 1F',
+  'Mt. Moon B1F',
+  'Mt. Moon B2F',
+  'Route 4',
+  'Route 4 Poke Center',
+  'Cerulean City',
+  'Cerulean City Central House',
+  'Cerulean City Gym',
+  'Route 24',
+  'Route 25',
+  'Route 5',
+  'Route 5 Daycare',
+  'Underground Path Route 5 Entrance',
+  'Route 6',
+  'Vermilion City',
+  'Vermilion City Pokemon Fan Club',
+  'Vermilion City Central House',
+  'S.S. Anne Port',
+  'Route 11',
+  'Route 11 Gatehouse 2F',
+  "Diglett's Cave 1F",
+  "Diglett's Cave B1F",
+  'Route 9',
+  'Route 10',
+  'Rock Tunnel 1F',
+  'Rock Tunnel B1F',
+  "Rock Tunnel Magearna's Chamber",
+  'Pokemon Tower 3F',
+  'Pokemon Tower 4F',
+  'Pokemon Tower 5F',
+  'Pokemon Tower 6F',
+  'Pokemon Tower 7F',
+  'Pokemon Tower 8F',
+  'Pokemon Tower 9F',
+  'Route 8',
+  'Route 7',
+  'Celadon City',
+  'Celadon City Mansion 1F',
+  'Celadon City Mansion Roof House',
+  'Celadon City Restaurant',
+  'Celadon City Gym',
+  'Celadon City Game Corner Exchange',
+  'Route 16',
+  'Route 17',
+  'Route 18',
+  'Route 18 Gatehouse 2F',
+  'Route 12',
+  'Route 13',
+  'Route 14',
+  'Route 15',
+  'Safari Zone Area 1',
+  'Safari Zone Area 2',
+  'Safari Zone Area 3',
+  'Safari Zone Area 4',
+  "Safari Zone Moltres' Den",
+  'Silph Co. 7F',
+  'Saffron City Fighting Dojo',
+  "Saffron City Gian's House 1F",
+  "Silph Co. Raging Bolt's Office",
+  'Route 19',
+  'Route 20',
+  'Seafoam Islands B1F',
+  'Seafoam Islands B2F',
+  'Seafoam Islands B3F',
+  'Seafoam Islands B4F',
+  'Seafoam Islands B5F',
+  "Seafoam Islands Kyogre's Chamber",
+  'Route 21 South',
+  'Cinnabar Island',
+  'Cinnabar Island Lab Meeting Room',
+  'Cinnabar Island Lab Testing Room',
+  'Pokemon Mansion 1F',
+  'Pokemon Mansion 2F',
+  'Pokemon Mansion 3F',
+  'Pokemon Mansion 4F',
+  'Pokemon Mansion B1F',
+  "Pokemon Mansion Gouging Fire's Room",
+  'Power Plant',
+  'Viridian City Gym',
+  'Route 23',
+  'Victory Road 1F',
+  'Victory Road 2F',
+  'Victory Road 3F',
+  'Cerulean Cave 1F',
+  'Cerulean Cave 2F',
+  'Cerulean Cave B1F',
+  'Route 21 North',
+  'One Island Poke Center',
+  'Treasure Beach',
+  'Kindle Road',
+  'Mt Ember Exterior',
+  'Mt Ember Interior',
+  'Mt Ember Summit',
+  'Two Island House',
+  'Cape Brink',
+  'Three Isle Port',
+  'Bond Bridge',
+  'Berry Forest',
+];
+
+function readLog(): Log {
+  try {
+    if (typeof window === 'undefined') return {};
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const valid: Log = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (!value || typeof value !== 'object') continue;
+      const entry = value as Partial<LogEntry>;
+      if ((entry.status === 'caught' || entry.status === 'failed') &&
+          Number.isFinite(entry.routeId) && Number.isFinite(entry.updatedAt)) {
+        valid[key] = {
+          status: entry.status,
+          routeId: Number(entry.routeId),
+          updatedAt: Number(entry.updatedAt),
+          dead: entry.status === 'caught' && Boolean(entry.dead),
+        };
+      }
+    }
+    return valid;
+  } catch {
+    return {};
+  }
+}
+
+function getPool() {
+  const selected = selectRandomizerSpeciesPool(randomizerMetadataData as RandomizerMetadata);
+  return selected?.pool ?? null;
+}
+
+function groupLocations(locations: Map<number, RunLocation[]>) {
+  const groups = new Map<number, { id: number; name: string; speciesIds: Set<number> }>();
+  for (const records of locations.values()) {
+    for (const record of records) {
+      if (record.kind === 'breeding') continue;
+      if (record.areaName === "Pallet Town Oak's Lab" && !record.originalSpeciesIds.some((id) => [1, 4, 7].includes(id))) continue;
+      let group = groups.get(record.areaId);
+      if (!group) {
+        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, speciesIds: new Set() };
+        groups.set(record.areaId, group);
+      }
+      group.speciesIds.add(record.actualSpeciesId);
+    }
+  }
+  const order = new Map(PROGRESSION_ORDER.map((name, index) => [name, index]));
+  return [...groups.values()]
+    .map((group) => ({
+      ...group,
+      species: [...group.speciesIds]
+        .map((id) => speciesById.get(id))
+        .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    }))
+    .sort((a, b) =>
+      (order.get(a.name) ?? Number.MAX_SAFE_INTEGER) -
+        (order.get(b.name) ?? Number.MAX_SAFE_INTEGER) ||
+      a.id - b.id,
+    )
+    .map((route, index) => ({ ...route, order: index + 1 }));
+}
+
+export default function NuzlockePage() {
+  const { save } = useLoadedSave();
+  const [log, setLog] = useState<Log>(() => readLog());
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+  const [collapsing, setCollapsing] = useState<number[]>([]);
+  const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
+  const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
+  const supported = Boolean(
+    save?.versionConfirmed &&
+    save.analysis.flags.speciesRandomizer &&
+    !save.analysis.flags.scaledSpeciesRandomizer,
+  );
+  const locations = useMemo(() => {
+    if (!supported || !save) return null;
+    const pool = getPool();
+    return pool ? buildRunAvailability(save.analysis.trainerId, pool) : null;
+  }, [save, supported]);
+  const routes = useMemo(() => locations ? groupLocations(locations) : [], [locations]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(log));
+    } catch {
+      // Keep the tracker usable in the current session if browser storage is unavailable.
+    }
+  }, [log]);
+
+  useEffect(() => {
+    const markedRouteIds = [...new Set(Object.values(log).map((entry) => entry.routeId))];
+    if (!markedRouteIds.length) return;
+    setCollapsing(markedRouteIds);
+    const timer = window.setTimeout(() => {
+      setExpanded((current) => {
+        const next = { ...current };
+        markedRouteIds.forEach((id) => { next[id] = false; });
+        return next;
+      });
+      setCollapsing([]);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [log]);
+
+  useEffect(() => {
+    const reset = () => {
+      setLog({});
+      setExpanded({});
+      setCollapsing([]);
+      setSelectedSpeciesId(null);
+      setSelectedRouteId(null);
+    };
+    window.addEventListener(RESET_EVENT, reset);
+    return () => window.removeEventListener(RESET_EVENT, reset);
+  }, []);
+
+  const caught = Object.values(log).filter((entry) => entry.status === 'caught').length;
+  const failed = Object.values(log).filter((entry) => entry.status === 'failed').length;
+  const dead = Object.values(log).filter((entry) => entry.status === 'caught' && entry.dead).length;
+
+  const updateStatus = (speciesId: number, routeId: number, status: EncounterStatus) => {
+    const key = String(speciesId);
+    setLog((current) => {
+      // A species can only be recorded once across the entire run (Dupes Clause).
+      if (current[key]) return current;
+      return { ...current, [key]: { status, routeId, updatedAt: Date.now() } };
+    });
+    setSelectedSpeciesId(null);
+    setSelectedRouteId(null);
+  };
+  const clearEntry = (speciesId: number) => setLog((current) => {
+    const next = { ...current };
+    delete next[String(speciesId)];
+    return next;
+  });
+  const toggleDead = (speciesId: number) => setLog((current) => {
+    const key = String(speciesId), entry = current[key];
+    if (!entry || entry.status !== 'caught') return current;
+    return { ...current, [key]: { ...entry, dead: !entry.dead, updatedAt: Date.now() } };
+  });
+
+  const allExpanded = routes.length > 0 && routes.every((route) => expanded[route.id] !== false);
+  const toggleAll = () => {
+    setExpanded(Object.fromEntries(routes.map((route) => [route.id, !allExpanded])));
+    setCollapsing([]);
+  };
+  const routeStatus = (id: number) =>
+    Object.entries(log).filter(([, entry]) => entry.routeId === id);
+
+  return <div className="rr-page rr-nuzlocke-page">
+    <header className="rr-nuzlocke-heading">
+      <div>
+        <span className="rr-eyebrow">RUN TRACKER</span>
+        <h1>Nuzlocke Tracker</h1>
+        <p>Track one encounter per Pokémon across the run. Your log is stored in this browser and is separate from the uploaded save.</p>
+      </div>
+      <div className="rr-nuzlocke-counts">
+        <strong>{caught} caught</strong><span>·</span><strong>{failed} failed</strong><span>·</span><strong>{dead} dead</strong>
+      </div>
+    </header>
+    <div className="rr-nuzlocke-toolbar">
+      <span>{routes.length} route / encounter areas</span>
+      <button type="button" onClick={toggleAll}>
+        {allExpanded ? <ListCollapse size={16}/> : <Layers size={16}/>}
+        {allExpanded ? 'Collapse all' : 'Expand all'}
+      </button>
+    </div>
+    {!supported ? (
+      <section className="rr-nuzlocke-notice">
+        <strong>Load a supported randomized save</strong>
+        <p>{save?.analysis.flags.scaledSpeciesRandomizer
+          ? 'Scaled Species mapping is not supported by this encounter tracker yet.'
+          : 'Upload and confirm your Radical Red 4.1 save with the normal Species Randomizer enabled to calculate the Pokémon available at each route.'}</p>
+      </section>
+    ) : !routes.length ? (
+      <section className="rr-nuzlocke-notice">
+        <strong>Encounter data unavailable</strong>
+        <p>The save profile is supported, but the encounter pool could not be loaded. Your saved Nuzlocke log has been preserved.</p>
+      </section>
+    ) : routes.map((route) => {
+      const isExpanded = expanded[route.id] !== false;
+      const statuses = routeStatus(route.id);
+      return <section className={'rr-route-card' + (collapsing.includes(route.id) ? ' is-collapsing' : '')} key={route.id}>
+        <button className="rr-route-header" type="button" onClick={() => setExpanded((current) => ({ ...current, [route.id]: !isExpanded }))}>
+          <span className="rr-route-title">
+            <span className="rr-route-id">{route.order}</span>
+            <strong>{route.name}</strong>
+          </span>
+          <span className="rr-route-summary">
+            {statuses.length ? statuses.map(([key, entry]) => {
+              const name = speciesById.get(Number(key))?.name ?? 'Pokémon';
+              return <span className={'rr-route-status rr-route-status-' + (entry.dead ? 'dead' : entry.status)} key={key}>
+                {entry.dead ? <Skull size={12}/> : entry.status === 'caught' ? <Check size={12}/> : <X size={12}/>}
+                {name}
+              </span>;
+            }) : <span className="rr-route-untouched"><Circle size={12}/> Untouched</span>}
+            {isExpanded ? <ChevronDown size={18}/> : <ChevronRight size={18}/>}
+          </span>
+        </button>
+        {isExpanded && <div className="rr-route-grid">{route.species.map((pokemon) => {
+          const entry = log[String(pokemon.id)];
+          return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id}>
+            <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
+              <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
+              <strong>{pokemon.name}</strong>
+              <span className="rr-encounter-indicator">
+                {entry?.dead ? <><Skull size={15}/>{pokemon.name}</> : entry?.status === 'caught' ? <><Check size={15}/>{pokemon.name}</> : entry?.status === 'failed' ? <><X size={15}/>Failed</> : <><Circle size={14}/>Unmarked</>}
+              </span>
+            </button>
+
+          </div>;
+        })}</div>}
+      </section>;
+    })}
+    {selectedSpeciesId !== null && (() => {
+      const selectedSpecies = speciesById.get(selectedSpeciesId);
+      if (!selectedSpecies) return null;
+      const prediction = getAbilityPrediction(selectedSpecies, save);
+      const entry = log[String(selectedSpeciesId)];
+      const activeRouteId = selectedRouteId ?? 0;
+      return <div className="rr-encounter-modal-backdrop" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }}>
+        <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
+          <button className="rr-encounter-modal-close" type="button" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }} aria-label="Close details"><X size={18}/></button>
+          <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></div></div>
+          <div className="rr-encounter-abilities"><h3>Abilities</h3>
+            {prediction.slots.filter((slot) => slot.originalName).map((slot) => <div className="rr-encounter-ability-row" key={slot.slot}><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : slot.slot}</span><strong>{prediction.isVerifiedForSave ? (slot.randomizedName ?? 'N/A') : (slot.originalName ?? 'N/A')}</strong></div>)}
+            {prediction.randomizationEnabled && !prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Ability randomization is enabled, but the randomized result is not verified for this save and pool. The names above are original abilities for reference only.</p> : prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Randomized abilities · verified for this save.</p> : <p className="rr-encounter-ability-note">Standard abilities.</p>}
+          </div>
+          <div className="rr-encounter-modal-actions">
+            {entry ? <><span className={'rr-encounter-current-status' + (entry.dead ? ' is-dead' : '')}>{entry.dead ? 'Dead' : entry.status === 'caught' ? 'Caught' : 'Failed'}</span>{entry.status === 'caught' && <button type="button" onClick={() => toggleDead(selectedSpeciesId)}>{entry.dead ? 'Undo death' : 'Mark dead'}</button>}<button type="button" className="is-secondary" onClick={() => { clearEntry(selectedSpeciesId); setSelectedSpeciesId(null); setSelectedRouteId(null); }}>Undo encounter status</button></> : <><button type="button" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'caught')}>✓ Caught</button><button type="button" className="is-secondary" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'failed')}>✕ Failed</button></>}
+          </div>
+        </section>
+      </div>;
+    })()}
+    <p className="rr-nuzlocke-footnote">Encounter options are generated from the uploaded randomized run. Marking an encounter never changes or writes to your save file.</p>
+  </div>;
+}

@@ -7,7 +7,6 @@ import {
   MapPin,
   ChevronLeft,
   ChevronRight,
-  Settings,
 } from 'lucide-react';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import { getSearchMatchRank } from '@/lib/search-ranking';
@@ -77,7 +76,7 @@ const PC_GRID_BOUNDS_BY_WALLPAPER: Record<number, PcGridBounds> = {
   1: { top: 21, right: 3, bottom: 6, left: 3 },  // Forest / Box 2: green inner panel
   // Box 12 uses the safe fallback until its wallpaper is measured directly.
 };
-type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move' | 'type' | 'location'; value: string; speciesId?: number };
+type SearchFilter = { id: string; kind: 'pokemon' | 'ability' | 'move' | 'type'; value: string; speciesId?: number };
 type LearnsetData = { moves: Record<string, string>; species: Record<string, LearnsetRecord> };
 const learnsets = learnsetData as unknown as LearnsetData;
 const moveNamesById = learnsets.moves;
@@ -213,8 +212,6 @@ export default function BreedingPage() {
   const [search, setSearch] = useState('');
   const [activeFilters, setActiveFilters] = useState<SearchFilter[]>([]);
   const [suggestionsOpen, setSuggestionsOpen] = useState(true);
-  const [locationPanelOpen, setLocationPanelOpen] = useState(false);
-  const [selectedLocationAreas, setSelectedLocationAreas] = useState<number[]>([]);
   const [boxPage, setBoxPage] = useState(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
@@ -340,12 +337,8 @@ export default function BreedingPage() {
     const query = normalizeSearchValue(search.trim());
     return sourceSpecies.filter((entry) => {
       const pokemonFilters = activeFilters.filter((filter) => filter.kind === 'pokemon');
-      const otherFilters = activeFilters.filter((filter) => filter.kind !== 'pokemon' && filter.kind !== 'location');
+      const otherFilters = activeFilters.filter((filter) => filter.kind !== 'pokemon');
       if (pokemonFilters.length && !pokemonFilters.some((filter) => entry.id === filter.speciesId)) return false;
-      if (selectedLocationAreas.length) {
-        const speciesLocations = locationsBySpecies?.get(entry.id) ?? [];
-        if (!speciesLocations.some((location) => selectedLocationAreas.includes(location.areaId))) return false;
-      }
       if (query) {
         const nameMatch = normalizeSearchValue(entry.name).includes(query);
         const typeMatch = (entry.types ?? []).some((type) => normalizeSearchValue(type).includes(query));
@@ -367,19 +360,10 @@ export default function BreedingPage() {
       return Boolean(availableMoves?.has(normalizeSearchValue(filter.value)));
       });
     });
-  }, [activeFilters, sourceSpecies, save, moveSearchUnavailable, speciesMoveNamesById, search, locationsBySpecies, selectedLocationAreas]);
+  }, [activeFilters, sourceSpecies, save, moveSearchUnavailable, speciesMoveNamesById, search]);
 
   const addSearchFilter = (filter: SearchFilter) => { setActiveFilters((current) => current.some((item) => item.id === filter.id) ? current : [...current, filter]); setSearch(''); setSuggestionsOpen(true); setBoxPage(0); };
   const removeSearchFilter = (id: string) => setActiveFilters((current) => current.filter((item) => item.id !== id));
-  const locationAreaOptions = useMemo(() => {
-    if (!supported || !locationsBySpecies) return [];
-    const areas = new Map<number, string>();
-    for (const locations of locationsBySpecies.values()) {
-      for (const location of locations) if (!areas.has(location.areaId)) areas.set(location.areaId, location.areaName);
-    }
-    return [...areas.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
-  }, [supported, locationsBySpecies]);
-
   const pageSize = 30;
   const pageCount = Math.max(1, Math.ceil(filteredSpecies.length / pageSize));
   const visibleSpecies = filteredSpecies.slice(boxPage * pageSize, (boxPage + 1) * pageSize);
@@ -507,21 +491,7 @@ export default function BreedingPage() {
                 <input id="species-picker-title" className="rr-box-search-input" aria-label="Search Pokémon, abilities or moves" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setSuggestionsOpen(true); setBoxPage(0); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); setSuggestionsOpen(false); setBoxPage(0); } }} placeholder={"Box " + (boxPage + 1)} autoComplete="off" />
                 {search && <button type="button" className="rr-search-clear-inline" aria-label="Clear search text" onClick={() => { setSearch(''); setSuggestionsOpen(true); }}><X size={16}/></button>}
                 <button type="button" aria-label="Next box" onClick={() => setBoxPage((page) => (page + 1) % pageCount)}><ChevronRight size={17}/></button>
-                <button type="button" className={"rr-location-filter-toggle" + (selectedLocationAreas.length ? " is-active" : "")} aria-label="Filter by route or location" aria-expanded={locationPanelOpen} onClick={() => setLocationPanelOpen((open) => !open)}><Settings size={18}/></button>
               </div>
-              {locationPanelOpen && <section className="rr-location-filter-panel" aria-label="Filter Pokémon by location">
-                <header><strong>Route / location filter</strong><button type="button" onClick={() => setLocationPanelOpen(false)} aria-label="Close location filter"><X size={16}/></button></header>
-                {!supported ? <p>Upload a supported save to see locations for your randomized run.</p> : locationAreaOptions.length ? <>
-                  <p>Choose one or more areas to show only Pokémon available there.</p>
-                  <div className="rr-location-filter-options">
-                    {locationAreaOptions.map((area) => <label key={area.id}>
-                      <input type="checkbox" checked={selectedLocationAreas.includes(area.id)} onChange={(event) => { const checked = event.currentTarget.checked; setSelectedLocationAreas((current) => checked ? [...current, area.id] : current.filter((id) => id !== area.id)); setBoxPage(0); }} />
-                      <span>{area.name}</span>
-                    </label>)}
-                  </div>
-                  <footer><span>{selectedLocationAreas.length ? filteredSpecies.length.toLocaleString() + " matching Pokémon" : "All locations shown"}</span><button type="button" onClick={() => { setSelectedLocationAreas([]); setBoxPage(0); }}>Clear locations</button></footer>
-                </> : <p>No verified location areas are available for this save.</p>}
-              </section>}
               {search.trim() && suggestionsOpen && <div className="rr-universal-search-suggestions" role="listbox" aria-label="Search suggestions">
                 {searchSuggestions.length ? searchSuggestions.map((suggestion) => <button type="button" role="option" aria-selected="false" key={suggestion.id} onClick={() => addSearchFilter(suggestion)}>
                   <span className={"rr-search-kind is-" + suggestion.kind}>{suggestion.kind === 'pokemon' ? 'Pokémon' : suggestion.kind === 'ability' ? 'Ability' : suggestion.kind === 'move' ? 'Move' : 'Type'}</span><span>{suggestion.value}</span><span className="rr-search-add">+</span>

@@ -1,0 +1,34 @@
+name: Radical Red app checks # Cloudflare Nuzlocke validation (final type guard)
+
+on:
+  push:
+    branches:
+      - nuzlocke-route-tracker
+      - cloudflare-nuzlocke-preview
+  pull_request:
+    branches:
+      - main
+      - cloudflare-workers-deploy
+  workflow_dispatch:
+
+jobs:
+  typecheck-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck workspace
+        run: pnpm run typecheck
+      - name: Build Radical Red app only
+        run: pnpm --filter @workspace/radical-red-breeding-predictor run build
