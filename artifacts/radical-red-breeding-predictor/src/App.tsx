@@ -5,7 +5,6 @@ import {ErrorBoundary} from '@/components/error-boundary';
 import BreedingPage from '@/components/breeding-page';
 import HeldItemsPage from '@/components/held-items-page';
 import MansionShardsPage from '@/components/mansion-shards-page';
-import ScaledSpeciesPage from '@/components/scaled-species-page';
 import SiteHeader from '@/components/site-header';
 import {SaveProvider} from '@/contexts/save-context';
 import {runDataCounts} from '@/lib/run-data';
@@ -15,5 +14,5 @@ import NotFound from '@/pages/not-found';
 import {Route,Switch,useLocation,Router as WouterRouter} from 'wouter';
 const queryClient=new QueryClient();
 function RoutedErrorBoundary({children}:{children:ReactNode}){const [location]=useLocation();return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;}
-function Router(){return <SaveProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/,'')}><div className="rr-app"><SiteHeader/><main className="rr-main"><RoutedErrorBoundary><Switch><Route path="/" component={BreedingPage}/><Route path="/held-items" component={HeldItemsPage}/><Route path="/mansion-shards" component={MansionShardsPage}/><Route path="/scaled-test" component={ScaledSpeciesPage}/><Route component={NotFound}/></Switch></RoutedErrorBoundary></main><footer className="rr-global-footer"><span>Source data: {runDataCounts.encounterRecords.toLocaleString()} location records · {runDataCounts.heldItemSlots.toLocaleString()} held-item slots · {runDataCounts.gameCornerOffers} Game Corner offers · {runDataCounts.shardPoolEntries} listed shard options</span><span>Mansion shard outcomes use the verified one-step and two-step species mapping rules for the loaded normal-randomizer save.</span></footer></div></WouterRouter></SaveProvider>;}
+function Router(){return <SaveProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/,'')}><div className="rr-app"><SiteHeader/><main className="rr-main"><RoutedErrorBoundary><Switch><Route path="/" component={BreedingPage}/><Route path="/held-items" component={HeldItemsPage}/><Route path="/mansion-shards" component={MansionShardsPage}/><Route component={NotFound}/></Switch></RoutedErrorBoundary></main><footer className="rr-global-footer"><span>Source data: {runDataCounts.encounterRecords.toLocaleString()} location records · {runDataCounts.heldItemSlots.toLocaleString()} held-item slots · {runDataCounts.gameCornerOffers} Game Corner offers · {runDataCounts.shardPoolEntries} listed shard options</span><span>Mansion shard outcomes use the verified one-step and two-step species mapping rules for the loaded normal-randomizer save.</span></footer></div></WouterRouter></SaveProvider>;}
 export default function App(){return <QueryClientProvider client={queryClient}><TooltipProvider><Router/><Toaster/></TooltipProvider></QueryClientProvider>;}
