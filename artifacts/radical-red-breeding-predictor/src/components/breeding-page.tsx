@@ -189,9 +189,14 @@ export default function BreedingPage() {
   const activePool = scaledState.enabled ? getScaledMilestonePool(availabilityView, scaledState.pool) : pool;
   const supported = Boolean(save?.versionConfirmed && (scaledState.enabled ? activePool !== null : isSupportedSave(save)));
   const displayCatalogSpecies = useMemo(() => {
+    const allowedIds = catalogMode === 'in-game' ? poolSpeciesIds : null;
     const ids = scaledState.enabled ? (activePool?.speciesIds ?? []) : [...poolSpeciesIds];
-    return [...new Set(ids)].map((id) => speciesById.get(id)).filter((entry): entry is SpeciesRecord => Boolean(entry)).sort((a,b)=>a.dexNumber-b.dexNumber||a.id-b.id);
-  }, [scaledState.enabled, activePool]);
+    return [...new Set(ids)]
+      .filter((id) => !allowedIds || allowedIds.has(id))
+      .map((id) => speciesById.get(id))
+      .filter((entry): entry is SpeciesRecord => Boolean(entry))
+      .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
+  }, [scaledState.enabled, activePool, catalogMode]);
   const locationsBySpecies = useMemo(() => {
     if (!supported || !save || !activePool) return null;
     return buildRunAvailability(save.analysis.trainerId, activePool);
