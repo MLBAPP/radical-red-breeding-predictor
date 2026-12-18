@@ -5,7 +5,7 @@ import { useLoadedSave } from '@/contexts/save-context';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { species as allSpecies } from '@/lib/run-data';
 
-export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange, previousEvolution, nextEvolution, onPreviousEvolution, onNextEvolution, onSelectMega }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void; previousEvolution?: string; nextEvolution?: string; onPreviousEvolution?: () => void; onNextEvolution?: () => void; onSelectMega?: (speciesId: number) => void }) {
+export default function PokemonInfoCard({ species, mode = 'popup', activeTab, onTabChange, previousEvolution, nextEvolution, previousEvolutionRequirement, nextEvolutionRequirement, onPreviousEvolution, onNextEvolution, onSelectMega }: { species: SpeciesRecord; mode?: 'hover' | 'popup'; activeTab?: 'info' | 'stats'; onTabChange?: (tab: 'info' | 'stats') => void; previousEvolution?: string; nextEvolution?: string; previousEvolutionRequirement?: string; nextEvolutionRequirement?: string; onPreviousEvolution?: () => void; onNextEvolution?: () => void; onSelectMega?: (speciesId: number) => void }) {
   const [localTab, setLocalTab] = useState<'info' | 'stats'>('info');
   const tab = activeTab ?? localTab;
   const changeTab = (next: 'info' | 'stats') => { setLocalTab(next); onTabChange?.(next); };
@@ -30,9 +30,9 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
       {mode === 'hover' || tab === 'info' ? (
         <div className="rr-pokemon-card-face rr-pokemon-card-front">
           <div className={`rr-pokemon-identity-row ${mode === 'popup' ? 'has-evolution-controls' : ''}`}>
-            {mode === 'popup' && previousEvolution && <button type="button" className="rr-sprite-evolution-arrow is-left" onClick={onPreviousEvolution} aria-label={`Previous evolution: ${previousEvolution}`} title={previousEvolution}>‹</button>}
+            {mode === 'popup' && previousEvolution && <div className="rr-evolution-control is-left"><button type="button" className="rr-sprite-evolution-arrow is-left" onClick={onPreviousEvolution} aria-label={`Previous evolution: ${previousEvolution}`} title={previousEvolution}>‹</button>{previousEvolutionRequirement && <span className="rr-evolution-requirement">{previousEvolutionRequirement}</span>}</div>}
             <SpeciesSprite speciesId={species.id} name={species.name} size="large" />
-            {mode === 'popup' && nextEvolution && <button type="button" className="rr-sprite-evolution-arrow is-right" onClick={onNextEvolution} aria-label={`Next evolution: ${nextEvolution}`} title={nextEvolution}>›</button>}
+            {mode === 'popup' && nextEvolution && <div className="rr-evolution-control is-right"><button type="button" className="rr-sprite-evolution-arrow is-right" onClick={onNextEvolution} aria-label={`Next evolution: ${nextEvolution}`} title={nextEvolution}>›</button>{nextEvolutionRequirement && <span className="rr-evolution-requirement">{nextEvolutionRequirement}</span>}</div>}
           </div>
           <h3>{species.name}</h3>
           {mode === 'popup' && tab === 'info' && <>
