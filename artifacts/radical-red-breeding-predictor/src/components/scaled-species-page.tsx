@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {AlertCircle,Beaker,Trash2} from 'lucide-react';
 import {useLoadedSave} from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
@@ -20,6 +20,8 @@ export default function ScaledSpeciesPage(){
  const [checkpoint,setCheckpoint]=useState<Checkpoint>('Start');
  const [originalId,setOriginalId]=useState(''),[observedId,setObservedId]=useState(''),[message,setMessage]=useState('');
  const state=detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer),save?.analysis.scaledSpeciesEventFlags);
+ useEffect(()=>{if(save)setTrainerId(String(save.analysis.trainerId));},[save?.analysis.trainerId]);
+ useEffect(()=>{if(checkpoints.includes(state.checkpoint as Checkpoint))setCheckpoint(state.checkpoint as Checkpoint);},[state.checkpoint]);
  const pool=metadata.RANDOMIZER_SPECIES_POOLS[poolKeys[checkpoint]];
  const candidates=useMemo(()=>{const t=Number(trainerId),o=Number(originalId);if(!Number.isInteger(t)||t<0||t>0xffffffff||!Number.isInteger(o)||o<=0)return[];return evaluateScaledCandidates(t,checkpoint,o,pool);},[trainerId,checkpoint,originalId,pool]);
  const production=mapScaledSpecies(Number(originalId),pool??null);
