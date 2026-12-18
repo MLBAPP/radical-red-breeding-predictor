@@ -491,7 +491,7 @@ export default function BreedingPage() {
             </div>
           </div>
           {filteredSpecies.length > 0 ? (
-            <div className="rr-species-grid rr-pc-grid" role="list" aria-label="Pokémon matching the active search filters">
+            <div className={`rr-species-grid rr-pc-grid rr-pc-rows-${Math.max(1, Math.min(5, Math.ceil(visibleSpecies.length / 6)))}`} role="list" aria-label="Pokémon matching the active search filters">
               {visibleSpecies.map((entry) => (
                 <button
                   key={entry.id}
