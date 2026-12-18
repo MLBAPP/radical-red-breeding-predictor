@@ -4333,14 +4333,14 @@ body { color:var(--rr-mock-text); }
 
 /* Landscape phone/tablet: use the available screen height instead of letting
    the portrait wallpaper aspect ratio create an oversized, mostly empty box. */
-@media screen and (orientation: landscape) and (max-height: 600px) and (min-width: 641px) {
+@media screen and (orientation: landscape) and (max-height: 600px) {
   .rr-pc-storage {
     width: 100% !important;
     padding: 6px !important;
   }
   .rr-pc-box-shell {
     width: 100% !important;
-    height: clamp(250px, calc(100dvh - 112px), 390px) !important;
+    height: clamp(220px, calc(100dvh - 150px), 340px) !important;
     min-height: 0 !important;
     aspect-ratio: auto !important;
     background-size: 100% 100% !important;
@@ -4357,7 +4357,7 @@ body { color:var(--rr-mock-text); }
     font-size: 13px !important;
   }
   .rr-pc-box-shell .rr-pc-grid {
-    top: 16% !important;
+    top: 15% !important;
     left: 4% !important;
     right: 4% !important;
     bottom: 4% !important;
@@ -4365,8 +4365,12 @@ body { color:var(--rr-mock-text); }
     grid-template-rows: repeat(5, minmax(0, 1fr)) !important;
   }
   .rr-pc-box-shell .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
-    width: min(100%, 68px) !important;
-    height: min(100%, 68px) !important;
+    width: min(100%, 78px) !important;
+    height: min(100%, 78px) !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot {
+    min-height: 0 !important;
+    height: 100% !important;
   }
 }
 
