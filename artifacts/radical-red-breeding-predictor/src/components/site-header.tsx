@@ -2,6 +2,7 @@ import { useLocation, Link } from 'wouter';
 import { AlertCircle, Check, ClipboardList, Egg, FileUp, Gem, LoaderCircle, ShoppingBag, Settings } from 'lucide-react';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import { detectScaledSpeciesState } from '@/lib/scaled-species';
+import OfflineSpriteCacheButton from '@/components/offline-sprite-cache-button';
 
 const tabs = [
   { href: '/', label: 'Breeding', Icon: Egg },
