@@ -12,7 +12,7 @@ export function detectScaledSpeciesState(enabled:boolean,eventFlags:Record<strin
  const empty:ScaledSpeciesState={enabled,status:enabled?'unrecognized':'disabled',branchKey:null,checkpoint:'Unknown',poolKey:null,pool:null,note:enabled?'Scaled Species is on, but no recognized branch flags were found.':'Scaled Species is off.'};
  if(!enabled)return empty;
  let branchKey:ScaledBranchKey|null=null,checkpoint='Unknown';
- else if(!has(0x930)&&has(0x827)&&has(0x93a)){branchKey='direct_1032';checkpoint='Clair';}
+ if(!has(0x930)&&has(0x827)&&has(0x93a)){branchKey='direct_1032';checkpoint='Clair';}
  else if(!has(0x930)&&has(0x825)&&has(0x93a)){branchKey='direct_979';checkpoint='Sabrina';}
  else if(!has(0x930)&&has(0x53)&&has(0x93a)){branchKey='direct_927';checkpoint='Giovanni (Silph Co.)';}
  else if(!has(0x930)&&has(0x823)&&has(0x93a)){branchKey='direct_904';checkpoint='Erika';}
