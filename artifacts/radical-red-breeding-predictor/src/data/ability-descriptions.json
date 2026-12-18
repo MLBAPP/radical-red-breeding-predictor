@@ -1897,109 +1897,134 @@
       "name": "badcompany",
       "shortEffect": "Prevents this Pokémon from lowering its own stats and prevents recoil damage from its moves.",
       "effect": "Prevents this Pokémon from lowering its own stats and prevents recoil damage from its moves.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "asone": {
-      "name": "asone",
-      "shortEffect": "Combines Unnerve with a second ability effect: either Grim Neigh or Chilling Neigh, depending on the Pokémon.",
-      "effect": "Combines Unnerve with a second ability effect: either Grim Neigh or Chilling Neigh, depending on the Pokémon.",
-      "source": "Radical Red custom ability research"
+      "name": "As One",
+      "shortEffect": "Combines Unnerve with an additional species-specific ability effect.",
+      "effect": "Combines Unnerve with an additional ability effect unique to the Pokémon that has it.",
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "neutralizegas": {
       "name": "neutralizegas",
       "shortEffect": "While this Pokémon is on the field, the effects of other Pokémon's Abilities are suppressed.",
       "effect": "While this Pokémon is on the field, the effects of other Pokémon's Abilities are suppressed.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "fatalprecision": {
       "name": "fatalprecision",
       "shortEffect": "This Pokémon's super-effective moves cannot miss and deal 20% more damage.",
       "effect": "This Pokémon's super-effective moves cannot miss and deal 20% more damage.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "bullrush": {
       "name": "bullrush",
       "shortEffect": "On its first turn after entering battle, this Pokémon's Speed is multiplied by 1.5 and its Attack is multiplied by 1.2. It follows the activation conditions used by Fake Out and First Impression.",
       "effect": "On its first turn after entering battle, this Pokémon's Speed is multiplied by 1.5 and its Attack is multiplied by 1.2. It follows the activation conditions used by Fake Out and First Impression.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "felineprowess": {
       "name": "felineprowess",
       "shortEffect": "Doubles this Pokémon's Special Attack stat.",
       "effect": "Doubles this Pokémon's Special Attack stat.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "wanderingsoul": {
       "name": "wandering soul",
       "shortEffect": "When this Pokémon is hit by a contact move, it swaps Abilities with the attacker.",
       "effect": "When this Pokémon is hit by a contact move, it swaps Abilities with the attacker.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "parasiticwaste": {
       "name": "parasiticwaste",
       "shortEffect": "Moves that can poison their target also restore HP to this Pokémon equal to 50% of the damage dealt.",
       "effect": "Moves that can poison their target also restore HP to this Pokémon equal to 50% of the damage dealt.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "electromrphosis": {
       "name": "electromrphosis",
       "shortEffect": "When this Pokémon is hit by an attack, it becomes Charged, powering up its next Electric-type move.",
       "effect": "When this Pokémon is hit by an attack, it becomes Charged, powering up its next Electric-type move.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "primalarmor": {
       "name": "primalarmor",
       "shortEffect": "Reduces damage this Pokémon takes from super-effective attacks by 50%.",
       "effect": "Reduces damage this Pokémon takes from super-effective attacks by 50%.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "phoenixdown": {
       "name": "phoenixdown",
       "shortEffect": "Once per battle, when this Pokémon faints, it revives with 50% of its maximum HP. Its status conditions and stat changes are reset, and its moves' PP is restored to 5.",
       "effect": "Once per battle, when this Pokémon faints, it revives with 50% of its maximum HP. Its status conditions and stat changes are reset, and its moves' PP is restored to 5.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "mountaineer": {
       "name": "mountaineer",
       "shortEffect": "Makes this Pokémon immune to Rock-type attacks and damage from Stealth Rock.",
       "effect": "Makes this Pokémon immune to Rock-type attacks and damage from Stealth Rock.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "bonezone": {
       "name": "bonezone",
       "shortEffect": "The user's bone-based moves bypass the target's immunities and deal double damage when they would normally be not very effective.",
       "effect": "The user's bone-based moves bypass the target's immunities and deal double damage when they would normally be not very effective.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "selfsufficient": {
       "name": "selfsufficient",
       "shortEffect": "Restores 1/16 of this Pokémon's maximum HP at the end of each turn.",
       "effect": "Restores 1/16 of this Pokémon's maximum HP at the end of each turn.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "valiantshield": {
       "name": "valiantshield",
       "shortEffect": "Raises this Pokémon's Defense when it enters battle.",
       "effect": "Raises this Pokémon's Defense when it enters battle.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "striker": {
       "name": "striker",
       "shortEffect": "Increases the power of kicking moves by 30%.",
       "effect": "Increases the power of kicking moves by 30%.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "blazingsoul": {
       "name": "blazingsoul",
       "shortEffect": "When this Pokémon is at full HP, its Fire-type moves gain +1 priority.",
       "effect": "When this Pokémon is at full HP, its Fire-type moves gain +1 priority.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     },
     "sagepower": {
       "name": "sagepower",
       "shortEffect": "Locks this Pokémon into the first move it selects, but increases its Special Attack by 50%.",
       "effect": "Locks this Pokémon into the first move it selects, but increases its Special Attack by 50%.",
-      "source": "Radical Red custom ability research"
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
+    },
+    "oraoraoraora": {
+      "name": "ORAORAORAORA!",
+      "shortEffect": "Punching moves hit a second time for half damage.",
+      "effect": "When this Pokémon uses a punching move, the move hits a second time. The second hit deals 50% of the move's normal damage.",
+      "source": "Radical Red Buddy ability library",
+      "sourceUrl": "https://radical-red-buddy.vercel.app/resources/abilities"
     }
   }
 }
