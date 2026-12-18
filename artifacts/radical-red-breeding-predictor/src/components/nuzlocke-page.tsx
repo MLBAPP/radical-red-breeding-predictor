@@ -211,7 +211,7 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
         const matchingStarterSlots = (record.originalSpeciesIds?.length
           ? record.originalSpeciesIds
           : [record.originalSpeciesId]
-        ).filter((id) => starterRegion.speciesIds.includes(id));
+        ).filter((id) => starterRegion.speciesIds.some((starterId: number) => starterId === id));
         if (!matchingStarterSlots.length) continue;
       }
       let group = groups.get(record.areaId);
@@ -224,7 +224,7 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
         const matchingStarterSlots = (record.originalSpeciesIds?.length
           ? record.originalSpeciesIds
           : [record.originalSpeciesId]
-        ).filter((id) => starterRegion!.speciesIds.includes(id));
+        ).filter((id) => starterRegion!.speciesIds.some((starterId: number) => starterId === id));
         // Intentionally retain duplicate randomized species here: they can
         // represent separate starter choices from the three original slots.
         for (const _slot of matchingStarterSlots) target.push(record.actualSpeciesId);
