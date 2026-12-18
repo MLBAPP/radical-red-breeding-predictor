@@ -31,6 +31,7 @@ import {
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import PokemonInfoCard from '@/components/pokemon-info-card';
+import { detectScaledSpeciesState } from '@/lib/scaled-species';
 
 function getSelectedPool() {
   const result = selectRandomizerSpeciesPool(
@@ -179,12 +180,17 @@ export default function BreedingPage() {
   const [popupTab, setPopupTab] = useState<'info' | 'stats'>('info');
   const [hoveredId, setHoveredId] = useState<number | null>(null);
 
-  const supported = isSupportedSave(save);
-
+  const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
+  const supported = Boolean(save?.versionConfirmed && (scaledState.enabled ? scaledState.status === 'deterministic-pool' : isSupportedSave(save)));
+  const activePool = scaledState.enabled ? scaledState.pool : pool;
+  const displayCatalogSpecies = useMemo(() => {
+    const ids = scaledState.enabled ? (scaledState.pool?.speciesIds ?? []) : [...poolSpeciesIds];
+    return [...new Set(ids)].map((id) => speciesById.get(id)).filter((entry): entry is SpeciesRecord => Boolean(entry)).sort((a,b)=>a.dexNumber-b.dexNumber||a.id-b.id);
+  }, [scaledState.enabled, scaledState.pool]);
   const locationsBySpecies = useMemo(() => {
-    if (!supported || !save) return null;
-    return buildRunAvailability(save.analysis.trainerId, pool);
-  }, [save, supported]);
+    if (!supported || !save || !activePool) return null;
+    return buildRunAvailability(save.analysis.trainerId, activePool);
+  }, [save, supported, activePool]);
 
   const selectedSpecies =
     selectedId === null ? null : speciesById.get(selectedId) ?? null;
@@ -194,7 +200,7 @@ export default function BreedingPage() {
 
   const filteredSpecies = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    const sourceSpecies = catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies;
+    const sourceSpecies = scaledState.enabled ? displayCatalogSpecies : catalogMode === 'in-game' ? inGameSpecies : allCatalogSpecies;
     if (!query) return sourceSpecies;
     return sourceSpecies
       .map((entry, index) => ({
@@ -205,7 +211,7 @@ export default function BreedingPage() {
       .filter((result) => Number.isFinite(result.rank))
       .sort((a, b) => a.rank - b.rank || a.index - b.index)
       .map((result) => result.entry);
-  }, [search, catalogMode]);
+  }, [search, catalogMode, scaledState.enabled, displayCatalogSpecies]);
 
   const pageSize = 30;
   const pageCount = Math.max(1, Math.ceil(filteredSpecies.length / pageSize));
@@ -238,14 +244,14 @@ export default function BreedingPage() {
     : [];
 
   const reverseRoutes = useMemo(() => {
-    if (!supported || !save || !selectedSpecies) return [];
+    if (!supported || !save || !selectedSpecies || !activePool) return [];
     return findReverseBreedingRoutes(
       selectedSpecies.id,
       save.analysis.trainerId,
-      pool,
+      activePool,
       species,
     );
-  }, [save, selectedSpecies, supported]);
+  }, [save, selectedSpecies, supported, activePool]);
 
   const parentChoices = useMemo(() => {
     const byId = new Map<
@@ -299,19 +305,19 @@ export default function BreedingPage() {
     null;
 
   const forwardPrediction = useMemo(() => {
-    if (!supported || !save || !selectedSpecies) return null;
+    if (!supported || !save || !selectedSpecies || !activePool) return null;
     return predictDayCareEgg(
       selectedSpecies.id,
       save.analysis.trainerId,
-      pool,
+      activePool,
       speciesById,
     );
-  }, [save, selectedSpecies, supported]);
+  }, [save, selectedSpecies, supported, activePool]);
 
   const runNote = !save
     ? 'Load your Radical Red 4.1 save to calculate outcomes for its Trainer ID.'
-    : save.analysis.flags.scaledSpeciesRandomizer
-      ? 'This save uses scaled species randomization. The bundled direct species pool does not apply.'
+    : scaledState.enabled
+      ? scaledState.pool ? `SCALED SPECIES · ${scaledState.checkpoint} · ${scaledState.pool.count.toLocaleString()} ordered pool slots. Species and Day Care mapping are empirically verified for the tested checkpoints.` : `SCALED SPECIES · ${scaledState.checkpoint} · ${scaledState.note} Predictions are unavailable for this branch.`
       : !save.analysis.flags.speciesRandomizer
         ? 'This save does not have the standard species randomizer enabled.'
         : !save.versionConfirmed
@@ -321,7 +327,7 @@ export default function BreedingPage() {
   return (
     <div className="rr-page">
       <div className="rr-pc-workspace" onMouseLeave={() => setHoveredId(null)}><div className="rr-pc-main">
-      {runNote !== '' && (!supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
+      {runNote !== '' && (scaledState.enabled || !supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
 
       {catalogMode === "in-game" && <div className="rr-pool-count-row" aria-label="In-game Pokémon pool count"><strong>{inGameSpecies.length.toLocaleString()} / {allCatalogSpecies.length.toLocaleString()}</strong><span>in-game pool</span></div>}
       <section className="rr-species-picker rr-pc-storage" aria-label="Pokémon storage box">

@@ -1,6 +1,7 @@
 import { useLocation, Link } from 'wouter';
 import { AlertCircle, Check, Egg, FileUp, Gem, LoaderCircle, ShoppingBag, Settings } from 'lucide-react';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
+import { detectScaledSpeciesState } from '@/lib/scaled-species';
 
 const tabs = [
   { href: '/', label: 'Breeding', Icon: Egg },
@@ -27,14 +28,15 @@ export default function SiteHeader() {
     openSavePicker,
       confirmGameVersion,
   } = useLoadedSave();
+  const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
   const runLabel = save
-    ? getRunLabel(
+    ? (scaledState.enabled ? `Scaled Species · ${scaledState.checkpoint}` : getRunLabel(
         save.analysis.flags.speciesRandomizer,
         save.analysis.flags.scaledSpeciesRandomizer,
         save.versionConfirmed,
-      )
+      ))
     : 'No save loaded';
-  const supported = isSupportedSave(save);
+  const supported = Boolean(save?.versionConfirmed && (scaledState.enabled ? scaledState.status === 'deterministic-pool' : isSupportedSave(save)));
   const flags = save?.analysis.flags;
 
   return (
@@ -91,6 +93,7 @@ export default function SiteHeader() {
                 Species {flags?.speciesRandomizer ? 'on' : 'off'} · Scaled{' '}
                 {flags?.scaledSpeciesRandomizer ? 'on' : 'off'}
               </span>
+              {scaledState.enabled && <span>{scaledState.checkpoint} · {scaledState.pool ? `pool ${scaledState.pool.count}` : scaledState.status === 'special-nondeterministic' ? "can't predict" : 'pool N/A'}</span>}
               <span>
                 Abilities {flags?.abilityRandomizer ? 'randomized' : 'standard'} ·
                 Learnsets {flags?.learnsetRandomizer ? 'randomized' : 'standard'}
@@ -138,7 +141,7 @@ export default function SiteHeader() {
           </label>
           <span>
             {save.analysis.flags.scaledSpeciesRandomizer
-              ? 'Unsupported: scaled species randomization is enabled.'
+              ? `Scaled Species detected · ${scaledState.checkpoint} · ${scaledState.pool ? scaledState.pool.count + ' pool slots' : scaledState.status === 'special-nondeterministic' ? "can't predict" : 'pool not selected'} · mapping ${scaledState.pool ? 'EMPIRICALLY VERIFIED for tested checkpoints' : 'NOT VERIFIED'}.`
               : !save.analysis.flags.speciesRandomizer
                 ? 'Unsupported: the standard species randomizer is disabled.'
                 : !save.versionConfirmed
