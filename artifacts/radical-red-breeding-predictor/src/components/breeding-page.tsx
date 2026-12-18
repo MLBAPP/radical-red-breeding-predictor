@@ -97,10 +97,6 @@ const selectedPool = getSelectedPool();
 const pool = selectedPool.pool;
 const poolKey = selectedPool.key;
 const poolSpeciesIds = new Set(pool.speciesIds);
-const inGameSpecies = [...poolSpeciesIds]
-  .map((id) => speciesById.get(id))
-  .filter((entry): entry is SpeciesRecord => Boolean(entry))
-  .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
 const allCatalogSpecies = [...speciesById.values()].sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
 const uniquePoolCount = poolSpeciesIds.size;
 
