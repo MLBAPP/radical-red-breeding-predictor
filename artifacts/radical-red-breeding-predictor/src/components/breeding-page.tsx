@@ -31,7 +31,7 @@ import {
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import PokemonInfoCard from '@/components/pokemon-info-card';
-import { detectScaledSpeciesState } from '@/lib/scaled-species';
+import { detectScaledSpeciesState, getAllMilestonesSpeciesPool } from '@/lib/scaled-species';
 
 function getSelectedPool() {
   const result = selectRandomizerSpeciesPool(
@@ -179,14 +179,17 @@ export default function BreedingPage() {
   const [popupOpen, setPopupOpen] = useState(false);
   const [popupTab, setPopupTab] = useState<'info' | 'stats'>('info');
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [availabilityView, setAvailabilityView] = useState<'current' | 'all-milestones'>('current');
 
   const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
-  const supported = Boolean(save?.versionConfirmed && (scaledState.enabled ? scaledState.status === 'deterministic-pool' : isSupportedSave(save)));
-  const activePool = scaledState.enabled ? scaledState.pool : pool;
+  const allMilestonesPool = useMemo(() => getAllMilestonesSpeciesPool(), []);
+  const previewingAllMilestones = scaledState.enabled && availabilityView === 'all-milestones';
+  const activePool = scaledState.enabled ? (previewingAllMilestones ? allMilestonesPool : scaledState.pool) : pool;
+  const supported = Boolean(save?.versionConfirmed && (scaledState.enabled ? activePool !== null : isSupportedSave(save)));
   const displayCatalogSpecies = useMemo(() => {
-    const ids = scaledState.enabled ? (scaledState.pool?.speciesIds ?? []) : [...poolSpeciesIds];
+    const ids = scaledState.enabled ? (activePool?.speciesIds ?? []) : [...poolSpeciesIds];
     return [...new Set(ids)].map((id) => speciesById.get(id)).filter((entry): entry is SpeciesRecord => Boolean(entry)).sort((a,b)=>a.dexNumber-b.dexNumber||a.id-b.id);
-  }, [scaledState.enabled, scaledState.pool]);
+  }, [scaledState.enabled, activePool]);
   const locationsBySpecies = useMemo(() => {
     if (!supported || !save || !activePool) return null;
     return buildRunAvailability(save.analysis.trainerId, activePool);
@@ -327,7 +330,8 @@ export default function BreedingPage() {
   return (
     <div className="rr-page">
       <div className="rr-pc-workspace" onMouseLeave={() => setHoveredId(null)}><div className="rr-pc-main">
-      {runNote !== '' && (scaledState.enabled || !supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{runNote}</p>}
+      {scaledState.enabled && <div className="rr-availability-mode"><label htmlFor="rr-availability-view">Species availability</label><select id="rr-availability-view" value={availabilityView} onChange={(event) => { setAvailabilityView(event.currentTarget.value as 'current' | 'all-milestones'); setBoxPage(0); setSelectedId(null); setPopupOpen(false); }}><option value="current">Current progress · {scaledState.pool?.count ?? 'N/A'} slots</option><option value="all-milestones" disabled={!allMilestonesPool}>All milestones · {allMilestonesPool?.count ?? 'N/A'} slots</option></select>{previewingAllMilestones && <p>Preview only — this does not change your save or current in-game progress.</p>}</div>}
+      {runNote !== '' && (scaledState.enabled || !supported || !save?.versionConfirmed) && <p className="rr-compatibility-note" role="status">{previewingAllMilestones ? `ALL MILESTONES PREVIEW · ${activePool?.count.toLocaleString()} ordered pool slots. Breeding calculations use the final progression pool.` : runNote}</p>}
 
       {catalogMode === "in-game" && <div className="rr-pool-count-row" aria-label="In-game Pokémon pool count"><strong>{inGameSpecies.length.toLocaleString()} / {allCatalogSpecies.length.toLocaleString()}</strong><span>in-game pool</span></div>}
       <section className="rr-species-picker rr-pc-storage" aria-label="Pokémon storage box">
