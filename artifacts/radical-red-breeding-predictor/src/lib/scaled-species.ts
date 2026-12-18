@@ -6,20 +6,18 @@ const branches=(metadata as Metadata).RANDOMIZER_SPECIES_BRANCHES;
 export type ScaledBranchKey='direct_330'|'direct_569'|'direct_904'|'direct_927'|'direct_979'|'direct_1032'|'special_132_a'|'special_132_b'|'special_921';
 export type ScaledSpeciesState={enabled:boolean;status:'disabled'|'deterministic-pool'|'special-nondeterministic'|'guarded'|'unrecognized';branchKey:ScaledBranchKey|null;checkpoint:string;poolKey:string|null;pool:SpeciesPool|null;note:string};
 const flagKey=(id:number)=>'0x'+id.toString(16);
-/** Reproduces the ordered branch helper from JwowSquared/Radical-Red-Pokedex commit 586393ab3f1eb6356aaac61f563f6e1ac17131ce. */
+/** Selects only progression checkpoints; normal-mode and temporary battle flags are not pool checkpoints. */
 export function detectScaledSpeciesState(enabled:boolean,eventFlags:Record<string,boolean>|undefined):ScaledSpeciesState {
  const has=(id:number)=>Boolean(eventFlags?.[flagKey(id)]);
  const empty:ScaledSpeciesState={enabled,status:enabled?'unrecognized':'disabled',branchKey:null,checkpoint:'Unknown',poolKey:null,pool:null,note:enabled?'Scaled Species is on, but no recognized branch flags were found.':'Scaled Species is off.'};
  if(!enabled)return empty;
  let branchKey:ScaledBranchKey|null=null,checkpoint='Unknown';
- if(!has(0x930)&&has(0x104e)){branchKey='direct_1032';checkpoint='Clair';}
  else if(!has(0x930)&&has(0x827)&&has(0x93a)){branchKey='direct_1032';checkpoint='Clair';}
  else if(!has(0x930)&&has(0x825)&&has(0x93a)){branchKey='direct_979';checkpoint='Sabrina';}
  else if(!has(0x930)&&has(0x53)&&has(0x93a)){branchKey='direct_927';checkpoint='Giovanni (Silph Co.)';}
  else if(!has(0x930)&&has(0x823)&&has(0x93a)){branchKey='direct_904';checkpoint='Erika';}
  else if(!has(0x930)&&has(0x821)&&has(0x93a)){branchKey='direct_569';checkpoint='Misty';}
  else if(!has(0x930)&&has(0x93a)){branchKey='direct_330';checkpoint='Start';}
- else if(!has(0x930)&&has(0x940)){branchKey='direct_1032';checkpoint='Late pool flag (0x940)';}
  else if(!has(0x930)&&has(0x94f)){branchKey='special_132_a';checkpoint='Special branch A';}
  else if(!has(0x930)&&has(0x103e)){branchKey='special_132_b';checkpoint='Special branch B';}
  else if(has(0x104a)){branchKey='special_921';checkpoint='Special branch 921';}
