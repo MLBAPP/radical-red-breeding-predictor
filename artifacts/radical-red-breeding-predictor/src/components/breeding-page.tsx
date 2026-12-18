@@ -154,6 +154,13 @@ export default function BreedingPage() {
   const [popupOpen, setPopupOpen] = useState(false);
 
   const supported = isSupportedSave(save);
+  const scaledState = detectScaledSpeciesState(Boolean(save?.analysis.flags.scaledSpeciesRandomizer), save?.analysis.scaledSpeciesEventFlags);
+  const displayCatalogSpecies = useMemo(() => {
+    const ids = scaledState.pool?.speciesIds ?? [...poolSpeciesIds];
+    return [...new Set(ids)].map((id) => speciesById.get(id))
+      .filter((entry): entry is SpeciesRecord => Boolean(entry))
+      .sort((a, b) => a.dexNumber - b.dexNumber || a.id - b.id);
+  }, [scaledState.pool]);
 
   const locationsBySpecies = useMemo(() => {
     if (!supported || !save) return null;
@@ -165,13 +172,13 @@ export default function BreedingPage() {
 
   const filteredSpecies = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    if (!query) return catalogSpecies;
-    return catalogSpecies.filter(
+    if (!query) return displayCatalogSpecies;
+    return displayCatalogSpecies.filter(
       (entry) =>
         entry.name.toLocaleLowerCase().includes(query) ||
         String(entry.id) === query,
     );
-  }, [search]);
+  }, [search, displayCatalogSpecies]);
 
   const visibleSpecies = filteredSpecies;
 
