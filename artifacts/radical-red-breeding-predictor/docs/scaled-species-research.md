@@ -2,7 +2,18 @@
 
 Mode detection and progression event flags are separate from the normal Species Randomizer. Event flags are read from the reconstructed fourteen-sector logical save at event flag base 0xEE0. Branch order follows [JwowSquared/Radical-Red-Pokedex commit 586393ab3f1eb6356aaac61f563f6e1ac17131ce](https://github.com/JwowSquared/Radical-Red-Pokedex/commit/586393ab3f1eb6356aaac61f563f6e1ac17131ce), including the 0x930 guard and special flags 0x94F, 0x103E, and 0x104A.
 
-Pools: Start 330, Misty 569, Erika 904, Giovanni (Silph Co.) 927, Sabrina 979, Clair 1032. Original ordering and duplicate slots are preserved.
+## Progression pools
+
+| Checkpoint | Pool size | Meaning |
+|---|---:|---|
+| Start | 330 | Initial pool |
+| Misty | 569 | Misty checkpoint |
+| Erika | 904 | Erika checkpoint |
+| Silph Co. (Giovanni event) | 927 | Team Rocket/Silph Co. story event; not a Gym badge |
+| Sabrina | 979 | Psychic-type Gym Leader in Saffron City |
+| Clair | 1032 | Clair checkpoint |
+
+Sabrina is the Psychic-type Gym Leader in Saffron City. Giovanni is the Team Rocket boss encountered during the Silph Co. story event; that 927-slot checkpoint is kept separate from Gym Leader milestones. Original pool ordering and duplicate slots are preserved.
 
 ## Empirically verified mapping formula
 
