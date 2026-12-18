@@ -4,7 +4,7 @@ export type RadicalRedSaveFlags = {
 };
 export type RadicalRedSaveAnalysis = {
   trainerId: number; flags: RadicalRedSaveFlags; detectedSaveLayout: 'firered-128k';
-  sectorCount: number; scaledSpeciesEventFlags?: Record<string, boolean>;
+  sectorCount: number; scaledSpeciesEventFlags?: Record<string, boolean | undefined>;
 };
 const SECTOR_SIZE=0x1000, SECTOR_DATA_SIZE=0x0ff4, SAVE_SCAN_SIZE=0x1c000;
 const SECTOR_ID_OFFSET=0xff4, SAVE_INDEX_OFFSET=0xffc, REQUIRED_SECTOR_COUNT=14;
@@ -18,7 +18,10 @@ function latestSectorOffset(view:DataView,sectorId:number):number {
  }
  return latestOffset;
 }
-function readEventFlag(save:DataView,id:number):boolean {
+function readEventFlag(save:DataView,id:number):boolean|undefined {
+ // Radical Red/CFRU stores flags 0x900+ in a separate EWRAM array, not in FireRed's ordinary event-flag block.
+ // This raw .sav parser has not yet located that array's serialized representation, so never report those flags as false.
+ if(id>=0x900)return undefined;
  const byte=EVENT_FLAG_BASE+(id>>3),bit=id&7;
  return ((save.getUint8(byte)>>bit)&1)===1;
 }
