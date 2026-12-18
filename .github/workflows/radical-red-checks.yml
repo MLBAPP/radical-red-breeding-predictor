@@ -26,5 +26,7 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Typecheck and build workspace
-        run: pnpm run build
+      - name: Typecheck workspace
+        run: pnpm run typecheck
+      - name: Build Radical Red app only
+        run: pnpm --filter @workspace/radical-red-breeding-predictor run build
