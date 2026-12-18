@@ -4374,3 +4374,32 @@ body { color:var(--rr-mock-text); }
   }
 }
 
+/* Landscape sizing is based on the usable viewport AND each grid cell.
+   The source mini-sprites contain transparent padding, so a modest visual
+   scale makes the artwork read larger without changing the 6x5 box layout. */
+@media screen and (orientation: landscape) and (max-height: 600px) {
+  .rr-pc-box-shell .rr-pc-grid {
+    align-content: stretch !important;
+    justify-content: stretch !important;
+    grid-auto-rows: minmax(0, 1fr) !important;
+    row-gap: 1.5% !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot {
+    overflow: visible !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot .rr-pokemon-sprite-box {
+    width: min(100%, 92px) !important;
+    height: min(100%, 92px) !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    transform: scale(1.28) !important;
+    transform-origin: center center !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot:hover .rr-pokemon-sprite-box {
+    transform: translateY(-2px) scale(1.36) !important;
+  }
+  .rr-pc-box-shell .rr-pc-grid .rr-pc-slot.is-selected .rr-pokemon-sprite-box {
+    transform: scale(1.28) !important;
+  }
+}
+
