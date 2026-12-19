@@ -38,7 +38,6 @@ export const HARDCORE_ABILITY_REPLACEMENTS: Readonly<Record<string, string>> = {
   'Magic Bounce': 'Magic Guard',
   'Storm Drain': 'Water Absorb',
   'Motor Drive': 'Volt Absorb',
-  'Lightning Rod': 'Volt Absorb',
   'Blazing Soul': 'Flash Fire',
   Triage: 'Natural Cure',
   Trace: 'Synchronize',
