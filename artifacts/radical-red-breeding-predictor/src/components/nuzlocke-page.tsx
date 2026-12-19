@@ -7,8 +7,18 @@ import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { detectScaledSpeciesState } from '@/lib/scaled-species';
+import evolutionData from '@/data/evolutions.json';
+import abilityDescriptionsData from '@/data/ability-descriptions.json';
 
 type EncounterStatus = 'caught' | 'failed';
+type EvolutionEntry = { speciesId: number; evolutions: Array<{ speciesId: number; requirement: string }> };
+type EvolutionData = { entries: EvolutionEntry[] };
+type AbilityDescription = { shortEffect: string; effect: string; source?: string };
+type AbilityDescriptions = { descriptions: Record<string, AbilityDescription> };
+
+function abilityDescriptionKey(name: string) {
+  return name.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
 type LogEntry = { status: EncounterStatus; dead?: boolean; routeId: number; updatedAt: number };
 type Log = Record<string, LogEntry>;
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
@@ -249,6 +259,7 @@ export default function NuzlockePage() {
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
+  const [openAbilityName, setOpenAbilityName] = useState<string | null>(null);
   const [manualStarterRegion, setManualStarterRegion] = useState<string>(() => readStarterRegionOverride());
   const detectedStarterRegion = save && typeof save.analysis.starterRegionValue === 'number'
     ? STARTER_REGION_BY_VALUE[save.analysis.starterRegionValue] ?? ''
@@ -467,13 +478,30 @@ export default function NuzlockePage() {
       const prediction = getAbilityPrediction(selectedSpecies, save);
       const entry = log[String(selectedSpeciesId)];
       const activeRouteId = selectedRouteId ?? 0;
+      const evolutionEntry = (evolutionData as EvolutionData).entries.find((item) => item.speciesId === selectedSpecies.id);
+      const nextEvolutions = evolutionEntry?.evolutions ?? [];
       return <div className="rr-encounter-modal-backdrop" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }}>
         <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
           <button className="rr-encounter-modal-close" type="button" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }} aria-label="Close details"><X size={18}/></button>
-          <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></div></div>
-          <div className="rr-encounter-abilities"><h3>Abilities</h3>
-            {prediction.slots.filter((slot) => slot.originalName).map((slot) => <div className="rr-encounter-ability-row" key={slot.slot}><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : slot.slot}</span><strong>{prediction.isVerifiedForSave ? (slot.randomizedName ?? 'N/A') : (slot.originalName ?? 'N/A')}</strong></div>)}
-            {prediction.randomizationEnabled && !prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Ability randomization is enabled, but the randomized result is not verified for this save and pool. The names above are original abilities for reference only.</p> : prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Randomized abilities · verified for this save.</p> : <p className="rr-encounter-ability-note">Standard abilities.</p>}
+          <div className="rr-encounter-modal-content">
+            <div className="rr-encounter-modal-main">
+              <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></div></div>
+              <div className="rr-encounter-abilities"><h3>Abilities <span className="rr-encounter-tap-hint">Tap an ability to read its effect</span></h3>
+                {prediction.slots.filter((slot) => slot.originalName).map((slot) => {
+                  const abilityName = prediction.isVerifiedForSave ? (slot.randomizedName ?? 'N/A') : slot.originalName;
+                  const description = (abilityDescriptionsData as AbilityDescriptions).descriptions[abilityDescriptionKey(abilityName)];
+                  return <div className="rr-encounter-ability-row" key={slot.slot}><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : slot.slot}</span><button type="button" className="rr-encounter-ability-name" onClick={() => setOpenAbilityName((current) => current === abilityName ? null : abilityName)} aria-expanded={openAbilityName === abilityName}>{abilityName}</button>{openAbilityName === abilityName && <div className="rr-encounter-ability-description"><strong>{abilityName}</strong><p>{description?.effect ?? description?.shortEffect ?? 'Description unavailable for this ability.'}</p>{description?.source && <small>Source: {description.source}</small>}</div>}</div>;
+                })}
+                {prediction.randomizationEnabled && !prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Ability randomization is enabled, but the randomized result is not verified for this save and pool. The names above are original abilities for reference only.</p> : prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Randomized abilities · verified for this save.</p> : <p className="rr-encounter-ability-note">Standard abilities.</p>}
+              </div>
+            </div>
+            <aside className="rr-encounter-evolution-panel" aria-label="Evolution information">
+              <h3>Evolution</h3>
+              {nextEvolutions.length ? <div className="rr-encounter-evolution-list">{nextEvolutions.map((evolution) => {
+                const evolvedSpecies = speciesById.get(evolution.speciesId);
+                return evolvedSpecies ? <div className="rr-encounter-evolution-option" key={evolution.speciesId}><SpeciesSprite speciesId={evolvedSpecies.id} name={evolvedSpecies.name} size="large"/><strong>{evolvedSpecies.name}</strong><span>{evolution.requirement}</span></div> : <div className="rr-encounter-evolution-option" key={evolution.speciesId}><strong>Evolution data unavailable</strong><span>{evolution.requirement}</span></div>;
+              })}</div> : <p className="rr-encounter-evolution-none">No further evolution is listed.</p>}
+            </aside>
           </div>
           <div className="rr-encounter-modal-actions">
             {entry ? <><span className={'rr-encounter-current-status' + (entry.dead ? ' is-dead' : '')}>{entry.dead ? 'Dead' : entry.status === 'caught' ? 'Caught' : 'Failed'}</span>{entry.status === 'caught' && <button type="button" onClick={() => toggleDead(selectedSpeciesId)}>{entry.dead ? 'Undo death' : 'Mark dead'}</button>}<button type="button" className="is-secondary" onClick={() => { clearEntry(selectedSpeciesId); setSelectedSpeciesId(null); setSelectedRouteId(null); }}>Undo encounter status</button></> : <><button type="button" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'caught')}>✓ Caught</button><button type="button" className="is-secondary" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'failed')}>✕ Failed</button></>}
