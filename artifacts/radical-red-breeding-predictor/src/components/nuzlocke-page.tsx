@@ -208,15 +208,17 @@ const PROGRESSION_ORDER = [
   'Berry Forest',
 ];
 
-function readLog(): Log {
+function readLog(saveId: string): Log {
   try {
     if (typeof window === 'undefined') return {};
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const envelope = parsed as { saveId?: unknown; entries?: unknown };
+    if (envelope.saveId !== saveId || !envelope.entries || typeof envelope.entries !== 'object' || Array.isArray(envelope.entries)) return {};
     const valid: Log = {};
-    for (const [key, value] of Object.entries(parsed)) {
+    for (const [key, value] of Object.entries(envelope.entries)) {
       if (!value || typeof value !== 'object') continue;
       const entry = value as Partial<LogEntry>;
       if ((entry.status === 'caught' || entry.status === 'failed') &&
@@ -289,7 +291,8 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
 
 export default function NuzlockePage() {
   const { save } = useLoadedSave();
-  const [log, setLog] = useState<Log>(() => readLog());
+  const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : 'no-active-save');
+  const [log, setLog] = useState<Log>(() => readLog(saveId));
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
@@ -341,11 +344,11 @@ export default function NuzlockePage() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(log));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ saveId, entries: log }));
     } catch {
       // Keep the tracker usable in the current session if browser storage is unavailable.
     }
-  }, [log]);
+  }, [log, saveId]);
 
   useEffect(() => {
     const markedRouteIds = [...new Set(Object.values(log).map((entry) => entry.routeId))];
@@ -442,6 +445,15 @@ export default function NuzlockePage() {
                   : `Detected: ${STARTER_REGIONS.find((region) => region.id === detectedStarterRegion)?.label ?? detectedStarterRegion}`
                 : `Unknown save value (${save.analysis.starterRegionValue}) — choose a region manually`}</small>
       </label>
+      <button type="button" className="rr-nuzlocke-clear" onClick={() => {
+        if (window.confirm('Clear every caught, failed, and dead entry for this uploaded save?')) {
+          setLog({});
+          setExpanded({});
+          setCollapsing([]);
+        }
+      }} disabled={caught === 0 && failed === 0}>
+        Clear run
+      </button>
       <button type="button" onClick={toggleAll}>
         {allExpanded ? <ListCollapse size={16}/> : <Layers size={16}/>}
         {allExpanded ? 'Collapse all' : 'Expand all'}

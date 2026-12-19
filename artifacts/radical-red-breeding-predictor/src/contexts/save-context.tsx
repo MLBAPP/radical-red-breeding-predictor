@@ -17,6 +17,7 @@ export type LoadedSave = {
   size: number;
   analysis: RadicalRedSaveAnalysis;
   versionConfirmed: boolean;
+  uploadId?: string;
 };
 
 type SaveContextValue = {
@@ -70,7 +71,7 @@ function readSavedConfiguration(): LoadedSave | null {
   const stored = localStorage.getItem(SAVED_CONFIGURATION_KEY);
   if (!stored) return null;
   const value: unknown = JSON.parse(stored);
-  return isLoadedSave(value) ? value : null;
+  return isLoadedSave(value) ? { ...value, uploadId: value.uploadId ?? `legacy-${value.fileName}-${value.size}-${value.analysis.trainerId}` } : null;
 }
 
 export function SaveProvider({ children }: { children: ReactNode }) {
@@ -106,6 +107,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
         size: file.size,
         analysis,
         versionConfirmed: false,
+        uploadId: `${Date.now()}-${file.name}-${file.size}`,
       };
       setSave(loadedSave);
       try {
