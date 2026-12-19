@@ -18,45 +18,36 @@ type AbilityDescriptions = { descriptions: Record<string, AbilityDescription> };
 
 function buildEvolutionPath(selectedId: number) {
   const entries = (evolutionData as EvolutionData).entries;
-  const parentOf = (childId: number) => {
-    for (const entry of entries) {
-      const edge = entry.evolutions.find((evolution) => evolution.speciesId === childId);
-      if (edge) return { speciesId: entry.speciesId, requirement: edge.requirement };
-    }
-    return null;
-  };
-  const ancestors: Array<{ speciesId: number; requirement: string }> = [];
-  let cursor = selectedId;
+  const result: Array<{ speciesId: number; requirement: string }> = [];
   const seen = new Set<number>([selectedId]);
+  let currentId = selectedId;
+
+  // Show only evolutions after the Pokémon currently open in the popup.
+  // The selected Pokémon already occupies the main sprite/name position.
   while (true) {
-    const parent = parentOf(cursor);
-    if (!parent || seen.has(parent.speciesId)) break;
-    ancestors.unshift({
-      speciesId: parent.speciesId,
-      requirement: parentOf(parent.speciesId)?.requirement ?? 'Base form',
-    });
-    seen.add(parent.speciesId);
-    cursor = parent.speciesId;
-  }
-  const selectedParent = parentOf(selectedId);
-  const chain = [
-    ...ancestors,
-    { speciesId: selectedId, requirement: selectedParent?.requirement ?? 'Base form' },
-  ];
-  let nextId = selectedId;
-  const forwardSeen = new Set<number>([selectedId]);
-  while (true) {
-    const next = entries.find((entry) => entry.speciesId === nextId)?.evolutions ?? [];
+    const next = entries.find((entry) => entry.speciesId === currentId)?.evolutions ?? [];
     if (!next.length) break;
-    // Keep all immediate branch choices visible rather than silently choosing
-    // one evolution for split lines such as Eevee.
-    chain.push(...next.map((edge) => ({ speciesId: edge.speciesId, requirement: edge.requirement })));
-    if (next.length > 1) break;
-    nextId = next[0].speciesId;
-    if (forwardSeen.has(nextId)) break;
-    forwardSeen.add(nextId);
+
+    // Split evolutions are all valid choices from this stage. Keep them
+    // together as a compact branch rather than arbitrarily choosing one.
+    if (next.length > 1) {
+      for (const edge of next) {
+        if (seen.has(edge.speciesId)) continue;
+        seen.add(edge.speciesId);
+        result.push({ speciesId: edge.speciesId, requirement: edge.requirement });
+      }
+      break;
+    }
+
+    const edge = next[0];
+    if (seen.has(edge.speciesId)) break;
+    seen.add(edge.speciesId);
+    result.push({ speciesId: edge.speciesId, requirement: edge.requirement });
+    currentId = edge.speciesId;
   }
-  return chain.map((node) => ({ ...node, species: speciesById.get(node.speciesId) }))
+
+  return result
+    .map((node) => ({ ...node, species: speciesById.get(node.speciesId) }))
     .filter((node): node is typeof node & { species: NonNullable<typeof node.species> } => Boolean(node.species));
 }
 
@@ -530,17 +521,16 @@ export default function NuzlockePage() {
             <div className="rr-encounter-modal-main">
               <div className="rr-encounter-modal-top">
                 <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></div></div>
-                <aside className="rr-encounter-evolution-panel" aria-label="Evolution path">
-                  <h3>Evolution</h3>
-                  {evolutionPath.length > 1 ? <div className="rr-encounter-evolution-list">{evolutionPath.map((node, index) => <div className="rr-encounter-evolution-step" key={node.speciesId}>
-                    {index > 0 && <ChevronRight className="rr-encounter-evolution-arrow" size={17} aria-hidden="true"/>}
-                    <button type="button" className={'rr-encounter-evolution-option' + (node.speciesId === selectedSpecies.id ? ' is-current' : '')} onClick={() => { setSelectedSpeciesId(node.speciesId); setOpenAbilityName(null); }} aria-label={'View ' + node.species.name + ' abilities and details'}>
+                {evolutionPath.length > 0 && <div className={'rr-encounter-evolution-path' + (evolutionPath.length > 2 ? ' has-many' : '')} aria-label="Further evolutions">
+                  {evolutionPath.map((node, index) => <div className={'rr-encounter-evolution-node node-' + index} key={node.speciesId}>
+                    <span className="rr-encounter-evolution-connector" aria-hidden="true">{index === 0 ? <ChevronRight size={16}/> : <ChevronDown size={15}/>}</span>
+                    <button type="button" className="rr-encounter-evolution-option" onClick={() => { setSelectedSpeciesId(node.speciesId); setOpenAbilityName(null); }} aria-label={'View ' + node.species.name + ' abilities and details'}>
                       <SpeciesSprite speciesId={node.species.id} name={node.species.name} size="small"/>
                       <strong>{node.species.name}</strong>
                       <span>{node.requirement}</span>
                     </button>
-                  </div>)}</div> : <p className="rr-encounter-evolution-none">No evolution path listed.</p>}
-                </aside>
+                  </div>)}
+                </div>}
               </div>
               <div className="rr-encounter-abilities"><h3>Abilities <span className="rr-encounter-tap-hint">Tap an ability to read its effect</span></h3>
                 {prediction.slots.filter((slot) => slot.originalName).map((slot) => {
