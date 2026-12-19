@@ -296,6 +296,7 @@ export default function NuzlockePage() {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
+  const [statsFlipped, setStatsFlipped] = useState(false);
   const [abilitySpeciesId, setAbilitySpeciesId] = useState<number | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
   const [openAbilityName, setOpenAbilityName] = useState<string | null>(null);
@@ -516,7 +517,7 @@ export default function NuzlockePage() {
               <div className="rr-route-grid">{visibleSpecies.map((pokemon, optionIndex) => {
                 const entry = log[String(pokemon.id)];
                 return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id + '-' + optionIndex}>
-                  <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setAbilitySpeciesId(null); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
+                  <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setStatsFlipped(false); setAbilitySpeciesId(null); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
                     <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
                     <strong>{pokemon.name}</strong>
                     <span className="rr-encounter-indicator">
@@ -544,7 +545,7 @@ export default function NuzlockePage() {
           <div className="rr-encounter-modal-content">
             <div className="rr-encounter-modal-main">
               <div className="rr-encounter-modal-top">
-                <button type="button" className={'rr-encounter-modal-heading' + ((abilitySpeciesId ?? selectedSpecies.id) === selectedSpecies.id ? ' is-current' : '')} onClick={() => { setAbilitySpeciesId(null); setOpenAbilityName(null); }} aria-label={'Show ' + selectedSpecies.name + ' abilities'}><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><span><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></span></button>
+                <button type="button" className={'rr-encounter-modal-heading rr-nuzlocke-flip-card' + (statsFlipped ? ' is-stats-side' : '') + ((abilitySpeciesId ?? selectedSpecies.id) === selectedSpecies.id ? ' is-current' : '')} onClick={() => { setStatsFlipped((current) => !current); setAbilitySpeciesId(null); setOpenAbilityName(null); }} aria-label={statsFlipped ? 'Show ' + selectedSpecies.name + ' front' : 'Show ' + selectedSpecies.name + ' base stats'}>{statsFlipped ? <span className="rr-nuzlocke-stat-back"><strong className="rr-nuzlocke-stat-title">{selectedSpecies.name} · BASE STATS</strong><span className="rr-nuzlocke-stat-grid">{[{ label: 'HP', value: selectedSpecies.baseStats.hp, color: '#55bd75' }, { label: 'ATK', value: selectedSpecies.baseStats.attack, color: '#e36b63' }, { label: 'DEF', value: selectedSpecies.baseStats.defense, color: '#e5b84f' }, { label: 'SP. ATK', value: selectedSpecies.baseStats.specialAttack, color: '#6398df' }, { label: 'SP. DEF', value: selectedSpecies.baseStats.specialDefense, color: '#69b9a4' }, { label: 'SPEED', value: selectedSpecies.baseStats.speed, color: '#b17bd6' }].map((stat) => <span className="rr-nuzlocke-stat" key={stat.label}><small>{stat.label}</small><b style={{ color: stat.color }}>{stat.value}</b></span>)}</span><span className="rr-nuzlocke-bst"><small>BST</small><b>{selectedSpecies.baseStatTotal}</b></span><small className="rr-nuzlocke-flip-hint">Tap to return</small></span> : <><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><span><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p><small className="rr-nuzlocke-flip-hint">Tap again for base stats</small></span></>}</button>
                 {evolutionPath.length > 0 && <div className={'rr-encounter-evolution-path' + (hasEvolutionBranches ? ' has-many' : '')} aria-label="Further evolutions">
                   {evolutionPath.map((node, index) => <div className={'rr-encounter-evolution-node node-' + index} key={node.speciesId}>
                     <span className="rr-encounter-evolution-connector" aria-hidden="true">{index === 0 ? <ChevronRight size={16}/> : <ChevronDown size={15}/>}</span>
