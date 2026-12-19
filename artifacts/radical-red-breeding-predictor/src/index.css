@@ -1063,8 +1063,9 @@ button { cursor: pointer; }
 }
 .rr-nuzlocke-stat-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+
   width: 100%;
 }
 .rr-nuzlocke-stat {
@@ -1079,27 +1080,33 @@ button { cursor: pointer; }
 .rr-nuzlocke-bst small {
   color: hsl(var(--muted-foreground));
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .035em;
+  font-weight: 650;
+  letter-spacing: .01em;
 }
 .rr-nuzlocke-stat b {
-  font-size: 19px;
-  line-height: 1.2;
+  font-size: 14px;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 .rr-nuzlocke-bst {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 10px;
   border-top: 1px solid hsl(var(--border));
-  padding-top: 8px;
+  padding-top: 7px;
 }
 .rr-nuzlocke-bst b {
   color: hsl(var(--foreground));
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+
+.rr-nuzlocke-stat b.is-poor { color: #e34d55; }
+.rr-nuzlocke-stat b.is-average { color: #e6c34e; }
+.rr-nuzlocke-stat b.is-good { color: #45c47c; }
+.rr-nuzlocke-bst small { font-size: 11px; }
 .rr-encounter-evolution-option:focus-visible,
 .rr-nuzlocke-flip-card:focus-visible {
   outline: 2px solid hsl(var(--ring));
