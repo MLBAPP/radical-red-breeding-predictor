@@ -236,20 +236,24 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
   type RouteGroup = { id: number; name: string; dayIds: number[]; nightIds: number[]; otherIds: number[] };
   const groups = new Map<number, RouteGroup>();
   const starterRegion = STARTER_REGIONS.find((candidate) => candidate.id === selectedStarterRegion);
+  // Keep the original starter-slot-to-randomized-species relationship. The
+  // availability index groups by randomized species, which can reorder slots
+  // when two or more starter choices map to the same Pokémon.
+  const oakStarterSlots = new Map<number, number>();
   for (const records of locations.values()) {
     for (const record of records) {
       if (record.kind === 'breeding') continue;
       const isOakLab = record.areaName === "Pallet Town Oak's Lab";
       if (isOakLab) {
         if (!starterRegion) continue;
-        // buildRunAvailability merges records when multiple original slots map
-        // to the same randomized species. Preserve every matching Oak's Lab
-        // source slot so all three starter choices remain visible.
         const matchingStarterSlots = (record.originalSpeciesIds?.length
           ? record.originalSpeciesIds
           : [record.originalSpeciesId]
         ).filter((id) => starterRegion.speciesIds.some((starterId: number) => starterId === id));
-        if (!matchingStarterSlots.length) continue;
+        for (const originalSlotId of matchingStarterSlots) {
+          oakStarterSlots.set(originalSlotId, record.actualSpeciesId);
+        }
+        continue;
       }
       let group = groups.get(record.areaId);
       if (!group) {
@@ -257,20 +261,26 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
         groups.set(record.areaId, group);
       }
       const target = record.timeOfDay === 'Day' ? group.dayIds : record.timeOfDay === 'Night' ? group.nightIds : group.otherIds;
-      if (isOakLab) {
-        const matchingStarterSlots = (record.originalSpeciesIds?.length
-          ? record.originalSpeciesIds
-          : [record.originalSpeciesId]
-        ).filter((id) => starterRegion!.speciesIds.some((starterId: number) => starterId === id));
-        // Intentionally retain duplicate randomized species here: they can
-        // represent separate starter choices from the three original slots.
-        for (const _slot of matchingStarterSlots) target.push(record.actualSpeciesId);
-      } else if (!target.includes(record.actualSpeciesId)) {
+      if (!target.includes(record.actualSpeciesId)) {
         target.push(record.actualSpeciesId);
       }
     }
   }
-  if (!groups.has(3)) groups.set(3, { id: 3, name: "Pallet Town Oak's Lab", dayIds: [], nightIds: [], otherIds: [] });
+  const oakGroup = groups.get(3) ?? {
+    id: 3,
+    name: "Pallet Town Oak's Lab",
+    dayIds: [],
+    nightIds: [],
+    otherIds: [],
+  };
+  // Galar, for example, stays Grookey slot → Scorbunny slot → Sobble slot,
+  // regardless of the randomized names or duplicate mapped results.
+  oakGroup.otherIds = starterRegion
+    ? starterRegion.speciesIds
+        .map((originalSlotId: number) => oakStarterSlots.get(originalSlotId))
+        .filter((actualSpeciesId): actualSpeciesId is number => actualSpeciesId !== undefined)
+    : [];
+  groups.set(3, oakGroup);
   const order = new Map(PROGRESSION_ORDER.map((name, index) => [name, index]));
   // Oak's Lab is a physical three-slot starter table. Keep its source-slot
   // order (left, middle, right) and duplicates instead of alphabetizing the
