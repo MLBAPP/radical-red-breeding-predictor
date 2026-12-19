@@ -272,9 +272,23 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
   }
   if (!groups.has(3)) groups.set(3, { id: 3, name: "Pallet Town Oak's Lab", dayIds: [], nightIds: [], otherIds: [] });
   const order = new Map(PROGRESSION_ORDER.map((name, index) => [name, index]));
-  const toSpecies = (ids: number[]) => ids.map((id) => speciesById.get(id)).filter((entry): entry is NonNullable<typeof entry> => Boolean(entry)).sort((a, b) => a.name.localeCompare(b.name));
+  // Oak's Lab is a physical three-slot starter table. Keep its source-slot
+  // order (left, middle, right) and duplicates instead of alphabetizing the
+  // randomized Pokémon; other encounter locations remain alphabetized.
+  const toSpecies = (ids: number[], preserveSlotOrder = false) => {
+    const entries = ids.map((id) => speciesById.get(id)).filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+    return preserveSlotOrder ? entries : entries.sort((a, b) => a.name.localeCompare(b.name));
+  };
   return [...groups.values()]
-    .map((group) => ({ ...group, daySpecies: toSpecies(group.dayIds), nightSpecies: toSpecies(group.nightIds), otherSpecies: toSpecies(group.otherIds) }))
+    .map((group) => {
+      const isOakLab = group.name === "Pallet Town Oak's Lab";
+      return {
+        ...group,
+        daySpecies: toSpecies(group.dayIds, isOakLab),
+        nightSpecies: toSpecies(group.nightIds, isOakLab),
+        otherSpecies: toSpecies(group.otherIds, isOakLab),
+      };
+    })
     .sort((a, b) => (order.get(a.name) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.name) ?? Number.MAX_SAFE_INTEGER) || a.id - b.id)
     .map((route, index) => ({ ...route, order: index + 1 }));
 }
