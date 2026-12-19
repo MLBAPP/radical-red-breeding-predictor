@@ -1052,20 +1052,24 @@ button { cursor: pointer; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 16px;
+  box-sizing: border-box;
+  height: 140px;
+  min-height: 140px;
+  padding: 7px 12px;
 }
 .rr-nuzlocke-stat-back {
   display: flex;
   width: 100%;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  height: 100%;
+  justify-content: center;
+  gap: 4px;
 }
 .rr-nuzlocke-stat-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
-
+  gap: 2px;
   width: 100%;
 }
 .rr-nuzlocke-stat {
@@ -1078,14 +1082,14 @@ button { cursor: pointer; }
 }
 .rr-nuzlocke-stat small,
 .rr-nuzlocke-bst small {
-  color: hsl(var(--muted-foreground));
-  font-size: 11px;
+  color: #9aaac1;
+  font-size: 10px;
   font-weight: 650;
   letter-spacing: .01em;
 }
 .rr-nuzlocke-stat b {
-  font-size: 14px;
-  line-height: 1.15;
+  font-size: 13px;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 .rr-nuzlocke-bst {
@@ -1097,8 +1101,8 @@ button { cursor: pointer; }
   padding-top: 7px;
 }
 .rr-nuzlocke-bst b {
-  color: hsl(var(--foreground));
-  font-size: 16px;
+  color: #f2edff;
+  font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -1113,9 +1117,9 @@ button { cursor: pointer; }
   outline-offset: 3px;
 }
 @media (max-width: 420px) {
-  .rr-nuzlocke-flip-card.is-stats-side { padding: 12px 10px; }
+  .rr-nuzlocke-flip-card.is-stats-side { height: 140px; min-height: 140px; padding: 7px 9px; }
   .rr-nuzlocke-stat-grid { gap: 7px 10px; }
   .rr-nuzlocke-stat small,
   .rr-nuzlocke-bst small { font-size: 10px; }
-  .rr-nuzlocke-stat b { font-size: 17px; }
+  .rr-nuzlocke-stat b { font-size: 13px; }
 }
