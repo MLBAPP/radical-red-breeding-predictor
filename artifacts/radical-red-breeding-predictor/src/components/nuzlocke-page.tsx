@@ -31,7 +31,10 @@ function buildEvolutionPath(selectedId: number) {
   while (true) {
     const parent = parentOf(cursor);
     if (!parent || seen.has(parent.speciesId)) break;
-    ancestors.unshift({ speciesId: parent.speciesId, requirement: ancestors.length ? (parentOf(parent.speciesId)?.requirement ?? 'Evolution') : 'Base form' });
+    ancestors.unshift({
+      speciesId: parent.speciesId,
+      requirement: parentOf(parent.speciesId)?.requirement ?? 'Base form',
+    });
     seen.add(parent.speciesId);
     cursor = parent.speciesId;
   }
@@ -40,21 +43,18 @@ function buildEvolutionPath(selectedId: number) {
     ...ancestors,
     { speciesId: selectedId, requirement: selectedParent?.requirement ?? 'Base form' },
   ];
-  const selectedEntry = entries.find((entry) => entry.speciesId === selectedId);
-  const next = selectedEntry?.evolutions ?? [];
-  if (next.length) {
+  let nextId = selectedId;
+  const forwardSeen = new Set<number>([selectedId]);
+  while (true) {
+    const next = entries.find((entry) => entry.speciesId === nextId)?.evolutions ?? [];
+    if (!next.length) break;
+    // Keep all immediate branch choices visible rather than silently choosing
+    // one evolution for split lines such as Eevee.
     chain.push(...next.map((edge) => ({ speciesId: edge.speciesId, requirement: edge.requirement })));
-  } else {
-    let nextId = selectedId;
-    const forwardSeen = new Set<number>([selectedId]);
-    while (true) {
-      const edge = entries.find((entry) => entry.speciesId === nextId)?.evolutions[0];
-      if (!edge || forwardSeen.has(edge.speciesId)) break;
-      chain.push({ speciesId: edge.speciesId, requirement: edge.requirement });
-      forwardSeen.add(edge.speciesId);
-      nextId = edge.speciesId;
-      if ((entries.find((entry) => entry.speciesId === nextId)?.evolutions.length ?? 0) > 1) break;
-    }
+    if (next.length > 1) break;
+    nextId = next[0].speciesId;
+    if (forwardSeen.has(nextId)) break;
+    forwardSeen.add(nextId);
   }
   return chain.map((node) => ({ ...node, species: speciesById.get(node.speciesId) }))
     .filter((node): node is typeof node & { species: NonNullable<typeof node.species> } => Boolean(node.species));
