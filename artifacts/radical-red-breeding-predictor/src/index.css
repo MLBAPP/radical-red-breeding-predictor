@@ -1045,3 +1045,70 @@ button { cursor: pointer; }
   letter-spacing: .04em;
   text-transform: uppercase;
 }
+
+
+/* Nuzlocke compact flip-card stats */
+.rr-nuzlocke-flip-card.is-stats-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px;
+}
+.rr-nuzlocke-stat-back {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.rr-nuzlocke-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  width: 100%;
+}
+.rr-nuzlocke-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.rr-nuzlocke-stat small,
+.rr-nuzlocke-bst small {
+  color: hsl(var(--muted-foreground));
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .035em;
+}
+.rr-nuzlocke-stat b {
+  font-size: 19px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.rr-nuzlocke-bst {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-top: 1px solid hsl(var(--border));
+  padding-top: 8px;
+}
+.rr-nuzlocke-bst b {
+  color: hsl(var(--foreground));
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.rr-encounter-evolution-option:focus-visible,
+.rr-nuzlocke-flip-card:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .rr-nuzlocke-flip-card.is-stats-side { padding: 12px 10px; }
+  .rr-nuzlocke-stat-grid { gap: 7px 10px; }
+  .rr-nuzlocke-stat small,
+  .rr-nuzlocke-bst small { font-size: 10px; }
+  .rr-nuzlocke-stat b { font-size: 17px; }
+}
