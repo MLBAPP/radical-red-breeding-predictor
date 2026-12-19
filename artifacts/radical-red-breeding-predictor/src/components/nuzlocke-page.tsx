@@ -512,7 +512,7 @@ export default function NuzlockePage() {
             ];
             const activeTab = availableTabs.some((tab) => tab.id === routeTimeTabs[route.id]) ? routeTimeTabs[route.id]! : availableTabs[0]?.id;
             const visibleSpecies = availableTabs.find((tab) => tab.id === activeTab)?.species ?? [];
-            const bestWildExp = activeTab && save && activePool && route.name !== "Pallet Town (Fishing / Surfing)" && route.name !== "Pallet Town Oak's Lab"
+            const bestWildExp = activeTab && save && activePool && route.name !== "Pallet Town Oak's Lab"
               ? getBestWildExpForRoute(route.name, activeTab, save.analysis.trainerId, activePool)
               : new Map();
             return <div className="rr-route-encounters">
