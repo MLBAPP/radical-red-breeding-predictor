@@ -63,7 +63,7 @@ const RESET_EVENT = 'rr-nuzlocke-reset';
 const STARTER_REGIONS = [
   { id: 'kanto', label: 'Kanto', speciesIds: [1, 4, 7] },
   { id: 'johto', label: 'Johto', speciesIds: [152, 155, 158] },
-  { id: 'hoenn', label: 'Hoenn', speciesIds: [277, 280, 283] },
+  { id: 'hoenn', label: 'Hoenn', speciesIds: [277, 283, 280] },
   { id: 'sinnoh', label: 'Sinnoh', speciesIds: [440, 443, 446] },
   { id: 'unova', label: 'Unova', speciesIds: [548, 551, 554] },
   { id: 'kalos', label: 'Kalos', speciesIds: [758, 761, 764] },
