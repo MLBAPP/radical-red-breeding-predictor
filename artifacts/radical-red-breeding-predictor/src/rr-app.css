@@ -4838,6 +4838,18 @@ body { color:var(--rr-mock-text); }
 .rr-encounter-ability-description p{margin:0;color:#c3d0e2;font-size:11px;line-height:1.5;white-space:pre-line}
 .rr-encounter-ability-description small{display:block;margin-top:7px;color:#8fa2bd;font-size:9px}
 @media(max-width:560px){
-  .rr-encounter-modal-top{grid-template-columns:1fr;gap:8px}
-  .rr-encounter-evolution-list{justify-content:flex-start}
+  .rr-encounter-modal-top{grid-template-columns:minmax(105px,.68fr) minmax(0,1.32fr);gap:5px;align-items:center}
+  .rr-encounter-modal-heading{gap:5px;min-height:64px;padding-right:20px}
+  .rr-encounter-modal-heading .rr-pokemon-sprite{width:52px;height:52px}
+  .rr-encounter-modal-heading h2{font-size:16px;overflow-wrap:anywhere}
+  .rr-encounter-modal-heading p{font-size:10px}
+  .rr-encounter-evolution-panel{padding:6px}
+  .rr-encounter-evolution-panel h3{font-size:9px;margin-bottom:3px}
+  .rr-encounter-evolution-list{justify-content:flex-start;gap:0}
+  .rr-encounter-evolution-step{gap:0}
+  .rr-encounter-evolution-arrow{width:12px;height:12px}
+  .rr-encounter-evolution-option{width:58px;padding:3px 1px}
+  .rr-encounter-evolution-option .rr-pokemon-sprite{width:39px;height:39px}
+  .rr-encounter-evolution-option strong{font-size:8px}
+  .rr-encounter-evolution-option span{font-size:8px;line-height:1.15}
 }
