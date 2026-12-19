@@ -3,6 +3,7 @@ import heldItemData from '@/data/held-items.json';
 import shardData from '@/data/mansion-shards.json';
 import speciesData from '@/data/species.json';
 import evolutionData from '@/data/evolutions.json';
+import baseExpData from '@/data/radical-red-41-base-exp.json';
 import {
   canBreedWithDitto,
   mapSpeciesFromRandomizerPool,
@@ -54,6 +55,26 @@ export type ObservedPikachuFormOutcome = {
 };
 
 export const species = speciesData as SpeciesRecord[];
+
+const baseExpById = baseExpData as Record<string, number>;
+
+/** Returns every randomized species tied for the highest ROM-derived Base EXP in this encounter list. */
+export function getHighestBaseExpSpeciesIds(speciesIds: number[]): Set<number> {
+  let highest = -1;
+  const winners = new Set<number>();
+  for (const speciesId of speciesIds) {
+    const value = baseExpById[String(speciesId)];
+    if (!Number.isFinite(value)) continue;
+    if (value > highest) {
+      highest = value;
+      winners.clear();
+      winners.add(speciesId);
+    } else if (value === highest) {
+      winners.add(speciesId);
+    }
+  }
+  return winners;
+}
 export const speciesById = new Map(species.map((entry) => [entry.id, entry]));
 
 export type EvolutionOption = { speciesId: number; requirement: string };
