@@ -16,6 +16,50 @@ type EvolutionData = { entries: EvolutionEntry[] };
 type AbilityDescription = { shortEffect: string; effect: string; source?: string };
 type AbilityDescriptions = { descriptions: Record<string, AbilityDescription> };
 
+function buildEvolutionPath(selectedId: number) {
+  const entries = (evolutionData as EvolutionData).entries;
+  const parentOf = (childId: number) => {
+    for (const entry of entries) {
+      const edge = entry.evolutions.find((evolution) => evolution.speciesId === childId);
+      if (edge) return { speciesId: entry.speciesId, requirement: edge.requirement };
+    }
+    return null;
+  };
+  const ancestors: Array<{ speciesId: number; requirement: string }> = [];
+  let cursor = selectedId;
+  const seen = new Set<number>([selectedId]);
+  while (true) {
+    const parent = parentOf(cursor);
+    if (!parent || seen.has(parent.speciesId)) break;
+    ancestors.unshift({ speciesId: parent.speciesId, requirement: ancestors.length ? (parentOf(parent.speciesId)?.requirement ?? 'Evolution') : 'Base form' });
+    seen.add(parent.speciesId);
+    cursor = parent.speciesId;
+  }
+  const selectedParent = parentOf(selectedId);
+  const chain = [
+    ...ancestors,
+    { speciesId: selectedId, requirement: selectedParent?.requirement ?? 'Base form' },
+  ];
+  const selectedEntry = entries.find((entry) => entry.speciesId === selectedId);
+  const next = selectedEntry?.evolutions ?? [];
+  if (next.length) {
+    chain.push(...next.map((edge) => ({ speciesId: edge.speciesId, requirement: edge.requirement })));
+  } else {
+    let nextId = selectedId;
+    const forwardSeen = new Set<number>([selectedId]);
+    while (true) {
+      const edge = entries.find((entry) => entry.speciesId === nextId)?.evolutions[0];
+      if (!edge || forwardSeen.has(edge.speciesId)) break;
+      chain.push({ speciesId: edge.speciesId, requirement: edge.requirement });
+      forwardSeen.add(edge.speciesId);
+      nextId = edge.speciesId;
+      if ((entries.find((entry) => entry.speciesId === nextId)?.evolutions.length ?? 0) > 1) break;
+    }
+  }
+  return chain.map((node) => ({ ...node, species: speciesById.get(node.speciesId) }))
+    .filter((node): node is typeof node & { species: NonNullable<typeof node.species> } => Boolean(node.species));
+}
+
 function abilityDescriptionKey(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -478,14 +522,26 @@ export default function NuzlockePage() {
       const prediction = getAbilityPrediction(selectedSpecies, save);
       const entry = log[String(selectedSpeciesId)];
       const activeRouteId = selectedRouteId ?? 0;
-      const evolutionEntry = (evolutionData as EvolutionData).entries.find((item) => item.speciesId === selectedSpecies.id);
-      const nextEvolutions = evolutionEntry?.evolutions ?? [];
+      const evolutionPath = buildEvolutionPath(selectedSpecies.id);
       return <div className="rr-encounter-modal-backdrop" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }}>
         <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
           <button className="rr-encounter-modal-close" type="button" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }} aria-label="Close details"><X size={18}/></button>
           <div className="rr-encounter-modal-content">
             <div className="rr-encounter-modal-main">
-              <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></div></div>
+              <div className="rr-encounter-modal-top">
+                <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></div></div>
+                <aside className="rr-encounter-evolution-panel" aria-label="Evolution path">
+                  <h3>Evolution</h3>
+                  {evolutionPath.length > 1 ? <div className="rr-encounter-evolution-list">{evolutionPath.map((node, index) => <div className="rr-encounter-evolution-step" key={node.speciesId}>
+                    {index > 0 && <ChevronRight className="rr-encounter-evolution-arrow" size={17} aria-hidden="true"/>}
+                    <button type="button" className={'rr-encounter-evolution-option' + (node.speciesId === selectedSpecies.id ? ' is-current' : '')} onClick={() => { setSelectedSpeciesId(node.speciesId); setOpenAbilityName(null); }} aria-label={'View ' + node.species.name + ' abilities and details'}>
+                      <SpeciesSprite speciesId={node.species.id} name={node.species.name} size="small"/>
+                      <strong>{node.species.name}</strong>
+                      <span>{node.requirement}</span>
+                    </button>
+                  </div>)}</div> : <p className="rr-encounter-evolution-none">No evolution path listed.</p>}
+                </aside>
+              </div>
               <div className="rr-encounter-abilities"><h3>Abilities <span className="rr-encounter-tap-hint">Tap an ability to read its effect</span></h3>
                 {prediction.slots.filter((slot) => slot.originalName).map((slot) => {
                   const abilityName = prediction.isVerifiedForSave ? (slot.randomizedName ?? 'N/A') : slot.originalName;
@@ -495,13 +551,7 @@ export default function NuzlockePage() {
                 {prediction.randomizationEnabled && !prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Ability randomization is enabled, but the randomized result is not verified for this save and pool. The names above are original abilities for reference only.</p> : prediction.isVerifiedForSave ? <p className="rr-encounter-ability-note">Randomized abilities · verified for this save.</p> : <p className="rr-encounter-ability-note">Standard abilities.</p>}
               </div>
             </div>
-            <aside className="rr-encounter-evolution-panel" aria-label="Evolution information">
-              <h3>Evolution</h3>
-              {nextEvolutions.length ? <div className="rr-encounter-evolution-list">{nextEvolutions.map((evolution) => {
-                const evolvedSpecies = speciesById.get(evolution.speciesId);
-                return evolvedSpecies ? <div className="rr-encounter-evolution-option" key={evolution.speciesId}><SpeciesSprite speciesId={evolvedSpecies.id} name={evolvedSpecies.name} size="large"/><strong>{evolvedSpecies.name}</strong><span>{evolution.requirement}</span></div> : <div className="rr-encounter-evolution-option" key={evolution.speciesId}><strong>Evolution data unavailable</strong><span>{evolution.requirement}</span></div>;
-              })}</div> : <p className="rr-encounter-evolution-none">No further evolution is listed.</p>}
-            </aside>
+
           </div>
           <div className="rr-encounter-modal-actions">
             {entry ? <><span className={'rr-encounter-current-status' + (entry.dead ? ' is-dead' : '')}>{entry.dead ? 'Dead' : entry.status === 'caught' ? 'Caught' : 'Failed'}</span>{entry.status === 'caught' && <button type="button" onClick={() => toggleDead(selectedSpeciesId)}>{entry.dead ? 'Undo death' : 'Mark dead'}</button>}<button type="button" className="is-secondary" onClick={() => { clearEntry(selectedSpeciesId); setSelectedSpeciesId(null); setSelectedRouteId(null); }}>Undo encounter status</button></> : <><button type="button" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'caught')}>✓ Caught</button><button type="button" className="is-secondary" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'failed')}>✕ Failed</button></>}
