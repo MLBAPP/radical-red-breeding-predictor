@@ -63,7 +63,7 @@ type WildLevelSlot = [number, number, number];
 type WildLevelMethod = { rate: number; slots: WildLevelSlot[] };
 type WildLevelMap = { group: number; map: number; name: string; methods: Record<string, WildLevelMethod> };
 type WildLevelData = { day: WildLevelMap[]; night: WildLevelMap[]; other: WildLevelMap[] };
-const wildLevelTables = wildEncounterLevelData as WildLevelData;
+const wildLevelTables = wildEncounterLevelData as unknown as WildLevelData;
 
 export type BestWildExp = { speciesId: number; level: number; baseExp: number; score: number; estimatedExp: number };
 
