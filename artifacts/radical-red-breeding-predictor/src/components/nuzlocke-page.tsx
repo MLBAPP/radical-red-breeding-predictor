@@ -514,6 +514,7 @@ export default function NuzlockePage() {
       const entry = log[String(selectedSpeciesId)];
       const activeRouteId = selectedRouteId ?? 0;
       const evolutionPath = buildEvolutionPath(selectedSpecies.id);
+      const hasEvolutionBranches = ((evolutionData as EvolutionData).entries.find((item) => item.speciesId === selectedSpecies.id)?.evolutions.length ?? 0) > 1;
       return <div className="rr-encounter-modal-backdrop" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }}>
         <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
           <button className="rr-encounter-modal-close" type="button" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }} aria-label="Close details"><X size={18}/></button>
@@ -521,7 +522,7 @@ export default function NuzlockePage() {
             <div className="rr-encounter-modal-main">
               <div className="rr-encounter-modal-top">
                 <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></div></div>
-                {evolutionPath.length > 0 && <div className={'rr-encounter-evolution-path' + (evolutionPath.length > 2 ? ' has-many' : '')} aria-label="Further evolutions">
+                {evolutionPath.length > 0 && <div className={'rr-encounter-evolution-path' + (hasEvolutionBranches ? ' has-many' : '')} aria-label="Further evolutions">
                   {evolutionPath.map((node, index) => <div className={'rr-encounter-evolution-node node-' + index} key={node.speciesId}>
                     <span className="rr-encounter-evolution-connector" aria-hidden="true">{index === 0 ? <ChevronRight size={16}/> : <ChevronDown size={15}/>}</span>
                     <button type="button" className="rr-encounter-evolution-option" onClick={() => { setSelectedSpeciesId(node.speciesId); setOpenAbilityName(null); }} aria-label={'View ' + node.species.name + ' abilities and details'}>
