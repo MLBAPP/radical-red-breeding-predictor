@@ -4,6 +4,7 @@ import shardData from '@/data/mansion-shards.json';
 import speciesData from '@/data/species.json';
 import evolutionData from '@/data/evolutions.json';
 import baseExpData from '@/data/radical-red-41-base-exp.json';
+import wildEncounterLevelData from '@/data/rr-wild-encounter-levels.json';
 import {
   canBreedWithDitto,
   mapSpeciesFromRandomizerPool,
@@ -58,22 +59,55 @@ export const species = speciesData as SpeciesRecord[];
 
 const baseExpById = baseExpData as Record<string, number>;
 
-/** Returns every randomized species tied for the highest ROM-derived Base EXP in this encounter list. */
-export function getHighestBaseExpSpeciesIds(speciesIds: number[]): Set<number> {
-  let highest = -1;
-  const winners = new Set<number>();
-  for (const speciesId of speciesIds) {
-    const value = baseExpById[String(speciesId)];
-    if (!Number.isFinite(value)) continue;
-    if (value > highest) {
-      highest = value;
-      winners.clear();
-      winners.add(speciesId);
-    } else if (value === highest) {
-      winners.add(speciesId);
+type WildLevelSlot = [number, number, number];
+type WildLevelMethod = { rate: number; slots: WildLevelSlot[] };
+type WildLevelMap = { group: number; map: number; name: string; methods: Record<string, WildLevelMethod> };
+type WildLevelData = { day: WildLevelMap[]; night: WildLevelMap[]; other: WildLevelMap[] };
+const wildLevelTables = wildEncounterLevelData as WildLevelData;
+
+export type BestWildExp = { speciesId: number; level: number; baseExp: number; score: number; estimatedExp: number };
+
+/**
+ * Ranks randomized wild encounters using the ROM's maximum slot level.
+ * Day/Night use their respective land tables. Other uses the ROM's other
+ * table (land, water, rock and rod slots), which also supplies the app's
+ * fishing/surfing/Rock Smash encounter groups.
+ */
+export function getBestWildExpForRoute(
+  routeName: string,
+  time: 'Day' | 'Night' | 'Other',
+  trainerId: number,
+  pool: SpeciesPool,
+): Map<number, BestWildExp> {
+  const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
+  const routeEntries = table.filter((entry) => entry.name === routeName);
+  const maxLevelByRandomizedSpecies = new Map<number, number>();
+
+  for (const entry of routeEntries) {
+    const methods = time === 'Other'
+      ? Object.entries(entry.methods)
+      : Object.entries(entry.methods).filter(([method]) => method === 'land');
+    for (const [, method] of methods) {
+      for (const slot of method.slots) {
+        const [, maxLevel, originalSpeciesId] = slot;
+        const randomizedSpeciesId = mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool);
+        const current = maxLevelByRandomizedSpecies.get(randomizedSpeciesId) ?? 0;
+        if (maxLevel > current) maxLevelByRandomizedSpecies.set(randomizedSpeciesId, maxLevel);
+      }
     }
   }
-  return winners;
+
+  const scored = [...maxLevelByRandomizedSpecies.entries()]
+    .map(([speciesId, level]) => {
+      const baseExp = baseExpById[String(speciesId)];
+      if (!Number.isFinite(baseExp)) return null;
+      const score = baseExp * level;
+      return { speciesId, level, baseExp, score, estimatedExp: Math.floor(score / 7) };
+    })
+    .filter((entry): entry is BestWildExp => entry !== null);
+
+  const highest = Math.max(-1, ...scored.map((entry) => entry.score));
+  return new Map(scored.filter((entry) => entry.score === highest).map((entry) => [entry.speciesId, entry]));
 }
 export const speciesById = new Map(species.map((entry) => [entry.id, entry]));
 
