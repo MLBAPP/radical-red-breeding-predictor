@@ -61,14 +61,14 @@ const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 const RESET_EVENT = 'rr-nuzlocke-reset';
 
 const STARTER_REGIONS = [
-  { id: 'kanto', label: 'Kanto', speciesIds: [1, 4, 7] },
-  { id: 'johto', label: 'Johto', speciesIds: [152, 155, 158] },
+  { id: 'kanto', label: 'Kanto', speciesIds: [1, 7, 4] },
+  { id: 'johto', label: 'Johto', speciesIds: [152, 158, 155] },
   { id: 'hoenn', label: 'Hoenn', speciesIds: [277, 283, 280] },
-  { id: 'sinnoh', label: 'Sinnoh', speciesIds: [440, 443, 446] },
-  { id: 'unova', label: 'Unova', speciesIds: [548, 551, 554] },
-  { id: 'kalos', label: 'Kalos', speciesIds: [758, 761, 764] },
-  { id: 'alola', label: 'Alola', speciesIds: [939, 942, 945] },
-  { id: 'galar', label: 'Galar', speciesIds: [1102, 1105, 1108] },
+  { id: 'sinnoh', label: 'Sinnoh', speciesIds: [440, 446, 443] },
+  { id: 'unova', label: 'Unova', speciesIds: [548, 554, 551] },
+  { id: 'kalos', label: 'Kalos', speciesIds: [758, 764, 761] },
+  { id: 'alola', label: 'Alola', speciesIds: [939, 945, 942] },
+  { id: 'galar', label: 'Galar', speciesIds: [1102, 1108, 1105] },
   { id: 'paldea', label: 'Paldea', speciesIds: [921, 927, 924] },
 ] as const;
 const STARTER_REGION_BY_VALUE: Record<number, string> = {
