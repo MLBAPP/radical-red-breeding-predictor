@@ -539,7 +539,6 @@ export default function NuzlockePage() {
       const entry = log[String(selectedSpeciesId)];
       const activeRouteId = selectedRouteId ?? 0;
       const evolutionPath = buildEvolutionPath(selectedSpecies.id);
-      const hasEvolutionBranches = ((evolutionData as EvolutionData).entries.find((item) => item.speciesId === selectedSpecies.id)?.evolutions.length ?? 0) > 1;
       return <div className="rr-encounter-modal-backdrop" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }}>
         <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
           <button className="rr-encounter-modal-close" type="button" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }} aria-label="Close details"><X size={18}/></button>
