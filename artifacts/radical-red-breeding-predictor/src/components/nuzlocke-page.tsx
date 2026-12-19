@@ -293,6 +293,7 @@ export default function NuzlockePage() {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
+  const [abilitySpeciesId, setAbilitySpeciesId] = useState<number | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
   const [openAbilityName, setOpenAbilityName] = useState<string | null>(null);
   const [manualStarterRegion, setManualStarterRegion] = useState<string>(() => readStarterRegionOverride());
@@ -367,6 +368,7 @@ export default function NuzlockePage() {
       setExpanded({});
       setCollapsing([]);
       setSelectedSpeciesId(null);
+      setAbilitySpeciesId(null);
       setSelectedRouteId(null);
     };
     window.addEventListener(RESET_EVENT, reset);
@@ -494,7 +496,7 @@ export default function NuzlockePage() {
               <div className="rr-route-grid">{visibleSpecies.map((pokemon, optionIndex) => {
                 const entry = log[String(pokemon.id)];
                 return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id + '-' + optionIndex}>
-                  <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
+                  <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setAbilitySpeciesId(null); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
                     <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
                     <strong>{pokemon.name}</strong>
                     <span className="rr-encounter-indicator">
@@ -510,7 +512,8 @@ export default function NuzlockePage() {
     {selectedSpeciesId !== null && (() => {
       const selectedSpecies = speciesById.get(selectedSpeciesId);
       if (!selectedSpecies) return null;
-      const prediction = getAbilityPrediction(selectedSpecies, save);
+      const abilitySpecies = speciesById.get(abilitySpeciesId ?? selectedSpecies.id) ?? selectedSpecies;
+      const prediction = getAbilityPrediction(abilitySpecies, save);
       const entry = log[String(selectedSpeciesId)];
       const activeRouteId = selectedRouteId ?? 0;
       const evolutionPath = buildEvolutionPath(selectedSpecies.id);
@@ -521,11 +524,11 @@ export default function NuzlockePage() {
           <div className="rr-encounter-modal-content">
             <div className="rr-encounter-modal-main">
               <div className="rr-encounter-modal-top">
-                <div className="rr-encounter-modal-heading"><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><div><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></div></div>
+                <button type="button" className={'rr-encounter-modal-heading' + ((abilitySpeciesId ?? selectedSpecies.id) === selectedSpecies.id ? ' is-current' : '')} onClick={() => { setAbilitySpeciesId(null); setOpenAbilityName(null); }} aria-label={'Show ' + selectedSpecies.name + ' abilities'}><SpeciesSprite speciesId={selectedSpecies.id} name={selectedSpecies.name} size="large"/><span><h2 id="rr-encounter-modal-title">{selectedSpecies.name}</h2><p>{(selectedSpecies.types ?? []).join(' / ')}</p></span></button>
                 {evolutionPath.length > 0 && <div className={'rr-encounter-evolution-path' + (hasEvolutionBranches ? ' has-many' : '')} aria-label="Further evolutions">
                   {evolutionPath.map((node, index) => <div className={'rr-encounter-evolution-node node-' + index} key={node.speciesId}>
                     <span className="rr-encounter-evolution-connector" aria-hidden="true">{index === 0 ? <ChevronRight size={16}/> : <ChevronDown size={15}/>}</span>
-                    <button type="button" className="rr-encounter-evolution-option" onClick={() => { setSelectedSpeciesId(node.speciesId); setOpenAbilityName(null); }} aria-label={'View ' + node.species.name + ' abilities and details'}>
+                    <button type="button" className={'rr-encounter-evolution-option' + ((abilitySpeciesId ?? selectedSpecies.id) === node.speciesId ? ' is-current' : '')} onClick={() => { setAbilitySpeciesId(node.speciesId); setOpenAbilityName(null); }} aria-label={'View ' + node.species.name + ' abilities and details'}>
                       <SpeciesSprite speciesId={node.species.id} name={node.species.name} size="small"/>
                       <strong>{node.species.name}</strong>
                       <span>{node.requirement}</span>
