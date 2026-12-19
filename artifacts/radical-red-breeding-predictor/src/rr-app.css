@@ -4820,6 +4820,8 @@ body { color:var(--rr-mock-text); }
 .rr-encounter-modal-heading h2{overflow-wrap:normal;word-break:normal;white-space:nowrap;font-size:clamp(17px,3vw,23px)}
 .rr-encounter-evolution-path{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:center;justify-items:center;gap:0;padding:0 3px}
 .rr-encounter-evolution-node{width:100%;min-width:0;display:grid;grid-template-columns:17px minmax(0,1fr);align-items:center;justify-items:center;gap:2px}
+.rr-encounter-evolution-node.node-1{grid-template-columns:1fr;grid-template-rows:auto auto}
+.rr-encounter-evolution-node.node-1 .rr-encounter-evolution-connector{height:13px}
 .rr-encounter-evolution-connector{display:grid;place-items:center;color:#91a6c5}
 .rr-encounter-evolution-option{width:100%;min-width:0;display:grid;justify-items:center;gap:1px;padding:2px;border:1px solid transparent;border-radius:7px;color:inherit;background:transparent;text-align:center;cursor:pointer}
 .rr-encounter-evolution-option .rr-pokemon-sprite{width:48px;height:48px;object-fit:contain}
