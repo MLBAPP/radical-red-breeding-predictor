@@ -4808,3 +4808,31 @@ body { color:var(--rr-mock-text); }
 .rr-route-time-tabs button.is-active span{color:#1c2a40;background:#f0a05f}
 .rr-route-encounters .rr-route-grid{padding-top:10px}
 @media(max-width:700px){.rr-settings-gear{width:35px;height:35px}.rr-route-time-tabs{padding-left:8px}.rr-route-time-tabs button{min-height:32px;padding:0 9px}}
+
+
+/* Nuzlocke modal: evolution details use the open right-hand space. */
+.rr-encounter-modal{width:min(620px,100%)}
+.rr-encounter-modal-content{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(150px,.85fr);gap:18px;align-items:start}
+.rr-encounter-modal-main{min-width:0}
+.rr-encounter-evolution-panel{min-width:0;margin-top:8px;padding:13px;border:1px solid #344661;border-radius:12px;background:#17263d}
+.rr-encounter-evolution-panel h3{margin:0 0 10px;color:#b8c5d9;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.rr-encounter-evolution-list{display:grid;gap:12px}
+.rr-encounter-evolution-option{display:grid;justify-items:center;gap:5px;text-align:center}
+.rr-encounter-evolution-option .rr-pokemon-sprite{width:88px;height:88px;object-fit:contain}
+.rr-encounter-evolution-option strong{color:#f2edff;font-size:13px}
+.rr-encounter-evolution-option span,.rr-encounter-evolution-none{color:#b8c5d9;font-size:11px;line-height:1.45;text-align:center}
+.rr-encounter-evolution-none{margin:0}
+.rr-encounter-abilities h3{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rr-encounter-tap-hint{color:#8fa2bd;font-size:9px;font-weight:500;letter-spacing:0;text-transform:none}
+.rr-encounter-ability-row{position:relative;flex-wrap:wrap}
+.rr-encounter-ability-name{padding:0;border:0;color:#f2edff;background:transparent;font:inherit;font-size:13px;font-weight:800;text-align:right;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
+.rr-encounter-ability-name:focus-visible{outline:2px solid #a78bfa;outline-offset:3px;border-radius:3px}
+.rr-encounter-ability-description{flex:1 0 100%;padding:9px 10px;border-top:1px solid #40516c;color:#d8e1ef}
+.rr-encounter-ability-description strong{display:block;margin-bottom:4px;color:#fff;font-size:12px}
+.rr-encounter-ability-description p{margin:0;color:#c3d0e2;font-size:11px;line-height:1.5;white-space:pre-line}
+.rr-encounter-ability-description small{display:block;margin-top:7px;color:#8fa2bd;font-size:9px}
+@media(max-width:560px){
+  .rr-encounter-modal-content{grid-template-columns:1fr;gap:10px}
+  .rr-encounter-evolution-panel{margin-top:0}
+  .rr-encounter-evolution-list{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+}
