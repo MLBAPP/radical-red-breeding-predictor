@@ -1123,3 +1123,39 @@ button { cursor: pointer; }
   .rr-nuzlocke-bst small { font-size: 10px; }
   .rr-nuzlocke-stat b { font-size: 13px; }
 }
+
+.rr-encounter-evolution-option.is-stats-side {
+  min-width: 108px;
+  min-height: 112px;
+  padding: 7px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+.rr-evolution-stat-back {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+}
+.rr-evolution-stat-back > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  line-height: 1.05;
+}
+.rr-evolution-stat-back small { color: #aab8cc; font-size: 9px; }
+.rr-evolution-stat-back b { font-size: 11px; font-variant-numeric: tabular-nums; }
+.rr-evolution-stat-back strong {
+  display: block;
+  margin-top: 3px;
+  padding-top: 4px;
+  border-top: 1px solid hsl(var(--border));
+  color: #f2edff;
+  font-size: 11px;
+  text-align: center;
+}
+.rr-evolution-stat-back b.is-poor { color: #e34d55; }
+.rr-evolution-stat-back b.is-average { color: #e6c34e; }
+.rr-evolution-stat-back b.is-good { color: #45c47c; }
