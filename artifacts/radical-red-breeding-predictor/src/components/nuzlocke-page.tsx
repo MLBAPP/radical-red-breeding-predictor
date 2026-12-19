@@ -69,7 +69,7 @@ const STARTER_REGIONS = [
   { id: 'kalos', label: 'Kalos', speciesIds: [758, 761, 764] },
   { id: 'alola', label: 'Alola', speciesIds: [939, 942, 945] },
   { id: 'galar', label: 'Galar', speciesIds: [1102, 1105, 1108] },
-  { id: 'paldea', label: 'Paldea', speciesIds: [921, 924, 927] },
+  { id: 'paldea', label: 'Paldea', speciesIds: [921, 927, 924] },
 ] as const;
 const STARTER_REGION_BY_VALUE: Record<number, string> = {
   0: 'kanto',
