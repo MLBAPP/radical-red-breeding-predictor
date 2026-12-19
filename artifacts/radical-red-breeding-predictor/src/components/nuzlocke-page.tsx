@@ -343,6 +343,14 @@ export default function NuzlockePage() {
   }, [manualStarterRegion]);
 
   useEffect(() => {
+    setLog(readLog(saveId));
+    setExpanded({});
+    setCollapsing([]);
+    setSelectedSpeciesId(null);
+    setSelectedRouteId(null);
+  }, [saveId]);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ saveId, entries: log }));
     } catch {
