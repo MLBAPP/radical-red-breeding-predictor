@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, speciesById, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, getHighestBaseExpSpeciesIds, speciesById, type RunLocation } from '@/lib/run-data';
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
@@ -512,6 +512,9 @@ export default function NuzlockePage() {
             ];
             const activeTab = availableTabs.some((tab) => tab.id === routeTimeTabs[route.id]) ? routeTimeTabs[route.id]! : availableTabs[0]?.id;
             const visibleSpecies = availableTabs.find((tab) => tab.id === activeTab)?.species ?? [];
+            const bestBaseExpSpeciesIds = activeTab === 'Day' || activeTab === 'Night'
+              ? getHighestBaseExpSpeciesIds(visibleSpecies.map((pokemon) => pokemon.id))
+              : new Set<number>();
             return <div className="rr-route-encounters">
               {availableTabs.length > 1 && <div className="rr-route-time-tabs" role="tablist" aria-label={route.name + ' encounter times'}>
                 {availableTabs.map((tab) => <button type="button" role="tab" aria-selected={activeTab === tab.id} className={activeTab === tab.id ? 'is-active' : ''} key={tab.id} onClick={() => setRouteTimeTabs((current) => ({ ...current, [route.id]: tab.id }))}>{tab.label}<span>{tab.species.length}</span></button>)}
@@ -522,6 +525,7 @@ export default function NuzlockePage() {
                   <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setStatsFlipped(false); setEvolutionStatsSpeciesId(null); setAbilitySpeciesId(null); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
                     <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
                     <strong>{pokemon.name}</strong>
+                    {bestBaseExpSpeciesIds.has(pokemon.id) && <span className="rr-best-base-exp" title="Highest Base EXP yield in this route's current encounter-time list" style={{ display: 'inline-flex', alignItems: 'center', marginTop: '3px', padding: '2px 6px', borderRadius: '999px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.02em', color: 'var(--rr-accent, #8b6cf6)', background: 'rgba(139, 108, 246, 0.12)' }}>BEST EXP</span>}
                     <span className="rr-encounter-indicator">
                       {entry?.dead ? <><Skull size={15}/>{pokemon.name}</> : entry?.status === 'caught' ? <><Check size={15}/>{pokemon.name}</> : entry?.status === 'failed' ? <><X size={15}/>Failed</> : <><Circle size={14}/>Unmarked</>}
                     </span>
