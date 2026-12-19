@@ -4,6 +4,7 @@ import {
   POOL_RESTRICTED,
   randomizeAbility,
 } from '@/lib/radicalRedAbilities.js';
+import { applyHardcoreAbilityReplacement } from '@/lib/hardcore-rules';
 import type { SpeciesRecord } from '@/lib/breeding-engine';
 import type { RadicalRedSaveAnalysis } from '@/lib/save-parser';
 import type { LoadedSave } from '@/contexts/save-context';
@@ -13,6 +14,9 @@ type AbilityData = {
 };
 
 const abilityNames = (abilityData as AbilityData).abilityNames;
+const abilityIdsByName = Object.fromEntries(
+  Object.entries(abilityNames).map(([id, name]) => [name, Number(id)]),
+) as Record<string, number>;
 
 export type AbilitySlotResult = {
   slot: 'Primary' | 'Secondary' | 'Hidden';
@@ -37,14 +41,13 @@ export function getAbilityPrediction(
   const save: RadicalRedSaveAnalysis | null = loadedSave?.analysis ?? null;
   const enabled = save?.flags.abilityRandomizer === true;
   const restricted = save?.flags.restricted === true;
+  const hardcore = save?.flags.hardcore === true;
   const selectedPool = save ? (restricted ? 'restricted' : 'normal') : null;
   const pool = restricted ? POOL_RESTRICTED : POOL_NORMAL;
-  // The formula uses the Trainer ID stored in the uploaded save. The verified
-  // Restricted pool has been matched against observations from this current run;
-  // never bind predictions to a single historical Trainer ID.
   const verifiedForSave = Boolean(
     enabled && restricted && save && loadedSave?.versionConfirmed === true,
   );
+  const applyHardcore = hardcore && (!enabled || verifiedForSave);
 
   const availableSlots: Array<{
     slot: AbilitySlotResult['slot'];
@@ -56,25 +59,25 @@ export function getAbilityPrediction(
   ];
 
   const slots: AbilitySlotResult[] = availableSlots.flatMap(({ slot, originalId }) => {
-    // A missing slot is not an ability and should not be shown as N/A.
     if (originalId == null) return [];
     const originalName = abilityNames[String(originalId)];
-    // Avoid presenting a broken ID/name lookup as a real ability.
     if (!originalName) return [];
 
-    const randomizedId = verifiedForSave && save
+    const randomizedBaseId = verifiedForSave && save
       ? randomizeAbility(originalId, species.id, save.trainerId, pool)
-      : null;
-    const randomizedName = randomizedId == null
-      ? null
-      : abilityNames[String(randomizedId)] ?? null;
+      : originalId;
+    const randomizedBaseName = abilityNames[String(randomizedBaseId)] ?? originalName;
+    const finalName = applyHardcore
+      ? applyHardcoreAbilityReplacement(randomizedBaseName, species.name)
+      : (verifiedForSave ? randomizedBaseName : null);
+    const finalId = finalName == null ? null : (abilityIdsByName[finalName] ?? randomizedBaseId);
 
     return [{
       slot,
       originalId,
       originalName,
-      randomizedId,
-      randomizedName,
+      randomizedId: finalId,
+      randomizedName: finalName,
     }];
   });
 

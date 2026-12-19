@@ -14,6 +14,7 @@ import learnsetData from '@/data/radical-red-learnsets.json';
 import abilityData from '@/data/ability-randomization.json';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { getMappedLearnset, type LearnsetRecord } from '@/lib/move-randomizer';
+import { filterHardcoreLearnset } from '@/lib/hardcore-rules';
 import {
   canBreedWithDitto,
   findReverseBreedingRoutes,
@@ -261,12 +262,16 @@ export default function BreedingPage() {
   const speciesMoveNamesById = useMemo(() => {
     const result = new Map<number, Set<string>>();
     for (const entry of sourceSpecies) {
-      const record = getMappedLearnset(
-        learnsets.species[entry.name],
-        entry.id,
-        save?.analysis.trainerId ?? 0,
-        randomizedLearnsets,
-        save?.analysis.flags.restricted === true,
+      const record = filterHardcoreLearnset(
+        getMappedLearnset(
+          learnsets.species[entry.name],
+          entry.id,
+          save?.analysis.trainerId ?? 0,
+          randomizedLearnsets,
+          save?.analysis.flags.restricted === true,
+        ),
+        moveNamesById,
+        save?.analysis.flags.hardcore === true,
       );
       const ids = [
         ...(record?.l ?? []).map(([id]) => id),
@@ -285,12 +290,16 @@ export default function BreedingPage() {
   const searchableMoveNames = useMemo(() => {
     const names = new Set<string>();
     for (const entry of sourceSpecies) {
-      const record = getMappedLearnset(
-        learnsets.species[entry.name],
-        entry.id,
-        save?.analysis.trainerId ?? 0,
-        randomizedLearnsets,
-        save?.analysis.flags.restricted === true,
+      const record = filterHardcoreLearnset(
+        getMappedLearnset(
+          learnsets.species[entry.name],
+          entry.id,
+          save?.analysis.trainerId ?? 0,
+          randomizedLearnsets,
+          save?.analysis.flags.restricted === true,
+        ),
+        moveNamesById,
+        save?.analysis.flags.hardcore === true,
       );
       const ids = [
         ...(record?.l ?? []).map(([id]) => id),
@@ -317,7 +326,7 @@ export default function BreedingPage() {
       for (const entry of sourceSpecies) {
         const prediction = getAbilityPrediction(entry, save);
         for (const slot of prediction.slots) {
-          const name = prediction.randomizationEnabled ? slot.randomizedName : slot.originalName;
+          const name = slot.randomizedName ?? slot.originalName;
           if (name) availableAbilities.add(name);
         }
       }
@@ -343,7 +352,7 @@ export default function BreedingPage() {
         const nameMatch = normalizeSearchValue(entry.name).includes(query);
         const typeMatch = (entry.types ?? []).some((type) => normalizeSearchValue(type).includes(query));
         const prediction = getAbilityPrediction(entry, save);
-        const abilityMatch = prediction.slots.some((slot) => normalizeSearchValue(prediction.randomizationEnabled ? (slot.randomizedName ?? '') : slot.originalName).includes(query));
+        const abilityMatch = prediction.slots.some((slot) => normalizeSearchValue(slot.randomizedName ?? slot.originalName).includes(query));
         const moveMatch = !moveSearchUnavailable && Array.from(speciesMoveNamesById.get(entry.id) ?? []).some((move) => move.includes(query));
         if (!nameMatch && !typeMatch && !abilityMatch && !moveMatch) return false;
       }
@@ -353,7 +362,7 @@ export default function BreedingPage() {
       if (filter.kind === 'ability') {
         const prediction = getAbilityPrediction(entry, save);
         if (prediction.randomizationEnabled && !prediction.isVerifiedForSave) return false;
-        return prediction.slots.some((slot) => normalizeSearchValue(prediction.randomizationEnabled ? (slot.randomizedName ?? '') : slot.originalName) === normalizeSearchValue(filter.value));
+        return prediction.slots.some((slot) => normalizeSearchValue(slot.randomizedName ?? slot.originalName) === normalizeSearchValue(filter.value));
       }
       if (moveSearchUnavailable) return false;
       const availableMoves = speciesMoveNamesById.get(entry.id);

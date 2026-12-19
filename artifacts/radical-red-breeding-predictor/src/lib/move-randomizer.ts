@@ -25,7 +25,6 @@ export function randomizeLearnsetMove(
   trainerId: number,
   restricted: boolean,
 ): number {
-  // The original Dex preserves empty moves and Struggle (0xA5).
   if (moveId === 0 || moveId === 0xa5) return moveId;
 
   const trainedId = Math.max(1, trainerId >>> 0);

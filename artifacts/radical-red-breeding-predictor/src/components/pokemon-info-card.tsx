@@ -74,7 +74,7 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
             <dl className="rr-card-abilities">
               {abilityPrediction.slots.map((slot) => <div className="rr-card-ability-row" key={slot.slot}>
                 <dt><span className={`rr-ability-kind ${slot.slot === 'Hidden' ? 'is-hidden' : 'is-regular'}`}>{slot.slot === 'Hidden' ? 'HIDDEN' : 'REGULAR'}</span><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : `Regular Ability ${slot.slot}`}</span></dt>
-                <dd>{abilityPrediction.isVerifiedForSave && slot.randomizedName ? <>{abilityNameButton(slot.originalName)} <span className="rr-ability-arrow">→</span> {abilityNameButton(slot.randomizedName)}</> : abilityNameButton(slot.originalName)}</dd>
+                <dd>{abilityNameButton(slot.randomizedName ?? slot.originalName)}</dd>
               </div>)}
             </dl>
           </>}
@@ -85,7 +85,7 @@ export default function PokemonInfoCard({ species, mode = 'popup', activeTab, on
             {abilityPrediction.slots.map((slot) => (
               <div className="rr-card-ability-row" key={slot.slot}>
                 <dt><><span className={`rr-ability-kind ${slot.slot === 'Hidden' ? 'is-hidden' : 'is-regular'}`}>{slot.slot === 'Hidden' ? 'HIDDEN' : 'REGULAR'}</span><span>{slot.slot === 'Hidden' ? 'Hidden Ability' : `Regular Ability ${slot.slot}`}</span></></dt>
-                <dd>{abilityPrediction.isVerifiedForSave && slot.randomizedName ? <>{abilityNameButton(slot.originalName)} <span className="rr-ability-arrow">→</span> {abilityNameButton(slot.randomizedName)}</> : abilityNameButton(slot.originalName)}</dd>
+                <dd>{abilityNameButton(slot.randomizedName ?? slot.originalName)}</dd>
               </div>
             ))}
           </dl></>}
