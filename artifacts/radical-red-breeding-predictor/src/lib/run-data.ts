@@ -80,7 +80,8 @@ export function getBestWildExpForRoute(
   pool: SpeciesPool,
 ): Map<number, BestWildExp> {
   const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
-  const routeEntries = table.filter((entry) => entry.name === routeName);
+  const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
+  const routeEntries = table.filter((entry) => entry.name === sourceRouteName);
   const maxLevelByRandomizedSpecies = new Map<number, number>();
 
   for (const entry of routeEntries) {
