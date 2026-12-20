@@ -12,8 +12,10 @@ type RadicalRedLearnsetData = {
 };
 const learnsets = learnsetData as unknown as RadicalRedLearnsetData;
 
-/** Returns the randomized level-up attacks available by the requested level. */
-export function getRandomizedLevelUpAttacks(
+/** Returns every named randomized level-up move available by the requested level.
+ * Status moves must be retained: they can still create meaningful encounter threats.
+ */
+export function getRandomizedLevelUpMoves(
   pokemon: SpeciesRecord,
   level: number,
   save: LoadedSave,
@@ -51,11 +53,19 @@ export function getRandomizedLevelUpAttacks(
 
   return [...new Set(moveIds)]
     .map((moveId) => learnsets.moves[String(moveId)])
-    .filter((name): name is string => Boolean(name))
-    .filter((name) => {
-      const move = getRadicalRedMoveData(name);
-      return Boolean(move && move.power > 0 && move.category !== 'Status');
-    });
+    .filter((name): name is string => Boolean(name));
+}
+
+/** Damaging subset retained for damage calculations. */
+export function getRandomizedLevelUpAttacks(
+  pokemon: SpeciesRecord,
+  level: number,
+  save: LoadedSave,
+): string[] {
+  return getRandomizedLevelUpMoves(pokemon, level, save).filter((name) => {
+    const move = getRadicalRedMoveData(name);
+    return Boolean(move && move.power > 0 && move.category !== 'Status');
+  });
 }
 
 /** All possible save-mapped abilities for this species; unknown mappings stay unknown. */
