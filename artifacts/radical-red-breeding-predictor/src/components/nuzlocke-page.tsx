@@ -595,9 +595,10 @@ export default function NuzlockePage() {
                 ? getBestDexNavExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, visibleSpecies.map((pokemon) => pokemon.id), methodFilter, 0, redSpeciesIds)
                 : getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter, redSpeciesIds)
               : new Map();
+            const dexNavTeam = route.name === 'Route 1' && bestChoice ? [bestChoice] : teamBeforeRoute;
             let dexNavMaxSafeChain: number | null = null;
             let dexNavChainDataComplete = false;
-            if (dexNavActive && save && activePool && teamBeforeRoute.length && visibleSpecies.length) {
+            if (dexNavActive && save && activePool && dexNavTeam.length && visibleSpecies.length) {
               dexNavChainDataComplete = true;
               for (let chain = 0; chain <= 100; chain += 5) {
                 let chainIsSafe = true;
@@ -616,7 +617,7 @@ export default function NuzlockePage() {
                     break;
                   }
                   const possibleLevel = Math.min(100, baseLevel + Math.floor(chain / 5) + 10);
-                  const result = evaluateWildThreat(wild, possibleLevel, teamBeforeRoute, save, true);
+                  const result = evaluateWildThreat(wild, possibleLevel, dexNavTeam, save, true);
                   if (result.rating === 'unknown') {
                     dexNavChainDataComplete = false;
                     chainIsSafe = false;
@@ -628,7 +629,7 @@ export default function NuzlockePage() {
                 if (chainIsSafe) dexNavMaxSafeChain = chain;
               }
             }
-            const dexNavSafeChainLabel = !teamBeforeRoute.length || !dexNavChainDataComplete
+            const dexNavSafeChainLabel = !dexNavTeam.length || !dexNavChainDataComplete
               ? 'N/A'
               : dexNavMaxSafeChain === null ? 'No safe chain' : String(dexNavMaxSafeChain);
             return <div className="rr-route-encounters">
