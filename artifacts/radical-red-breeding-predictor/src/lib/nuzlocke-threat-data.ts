@@ -69,6 +69,42 @@ export function getRandomizedLevelUpAttacks(
 }
 
 /** All possible save-mapped abilities for this species; unknown mappings stay unknown. */
+/**
+ * Returns every move that can occupy a DexNav-generated four-move set.
+ * The game starts with the normal four most recent level-up moves; when the
+ * Search Level roll succeeds, one mapped Egg Move replaces slot zero.
+ * Search Level is not currently exposed by the save parser, so all mapped
+ * Egg Moves are included as possible alternatives (a conservative superset).
+ */
+export function getRandomizedDexNavPossibleMoves(
+  pokemon: SpeciesRecord,
+  level: number,
+  save: LoadedSave,
+): string[] {
+  const levelMoves = getRandomizedLevelUpMoves(pokemon, level, save).slice(-4);
+  const normalizeSpeciesKey = (name: string) =>
+    name.normalize('NFKC').replace(/[’‘`]/g, "'").replace(/[‐‑‒–—]/g, '-').toLowerCase();
+  const exact = learnsets.species[pokemon.name];
+  const normalizedName = normalizeSpeciesKey(pokemon.name);
+  const matchedKey = exact
+    ? pokemon.name
+    : Object.keys(learnsets.species).find((key) => normalizeSpeciesKey(key) === normalizedName);
+  const original = exact ?? (matchedKey ? learnsets.species[matchedKey] : undefined);
+  if (!original) return levelMoves;
+  const mapped = getMappedLearnset(
+    original,
+    pokemon.id,
+    save.analysis.trainerId,
+    save.analysis.flags.learnsetRandomizer,
+    save.analysis.flags.restricted,
+  );
+  const legal = filterHardcoreLearnset(mapped, learnsets.moves, save.analysis.flags.hardcore);
+  const eggMoves = [...new Set((legal?.e ?? [])
+    .map((moveId) => learnsets.moves[String(moveId)])
+    .filter((name): name is string => Boolean(name)))];
+  return [...new Set([...levelMoves, ...eggMoves])];
+}
+
 export function getPotentialRandomizedAbilities(
   pokemon: SpeciesRecord,
   save: LoadedSave,
