@@ -854,8 +854,7 @@ export default function NuzlockePage() {
                 {dexNavActive && <span style={{width:"100%",fontSize:"11px",fontWeight:700,color:"var(--rr-accent, #8b6cf6)"}}>★ Best EXP · Max Safe Chain: {dexNavSafeChainLabel}</span>}
               </div>}
               <div className="rr-route-grid">{visibleSpecies.map((pokemon, optionIndex) => {
-                const entry = log[String(pokemon.id)];
-                const threat = entry?.status === "caught" ? undefined : threatBySpecies.get(pokemon.id);
+                const threat = threatBySpecies.get(pokemon.id);
                 const threatColor = threat?.rating === "green" ? "#22a06b" : threat?.rating === "yellow" ? "#d49a22" : threat?.rating === "red" ? "#d94b4b" : undefined;
                 const threatMark = threat?.rating === "green" ? "✓" : threat?.rating === "yellow" ? "!" : threat?.rating === "red" ? "✕" : "";
                 return <div className="rr-encounter-tile" key={pokemon.id + '-' + optionIndex} style={threatColor ? {border:"2px solid " + threatColor,borderRadius:"12px"} : undefined}>
