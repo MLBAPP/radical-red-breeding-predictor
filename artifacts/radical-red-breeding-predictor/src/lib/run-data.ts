@@ -65,31 +65,38 @@ type WildLevelMap = { group: number; map: number; name: string; methods: Record<
 type WildLevelData = { day: WildLevelMap[]; night: WildLevelMap[]; other: WildLevelMap[] };
 const wildLevelTables = wildEncounterLevelData as unknown as WildLevelData;
 
-export type BestWildExp = { speciesId: number; level: number; baseExp: number; score: number; estimatedExp: number };
+export type BestWildExp = { speciesId: number; level: number; baseExp: number; score: number };
 
 /**
- * Ranks randomized wild encounters using the ROM's maximum slot level.
- * Day/Night use their respective land tables. Other uses the ROM's other
- * table (land, water, rock and rod slots), which also supplies the app's
- * fishing/surfing/Rock Smash encounter groups.
+ * Ranks randomized wild encounters independently for each encounter method.
+ * Day and Night each use their land table. Other checks each ROM method
+ * separately (surf, rock smash, and each fishing rod), then returns every
+ * species tied for the top score in at least one method.
  */
 export function getBestWildExpForRoute(
   routeName: string,
   time: 'Day' | 'Night' | 'Other',
   trainerId: number,
   pool: SpeciesPool,
-  yourLevel: number,
 ): Map<number, BestWildExp> {
   const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
   const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
   const routeEntries = table.filter((entry) => entry.name === sourceRouteName);
-  const maxLevelByRandomizedSpecies = new Map<number, number>();
+  const bestBySpecies = new Map<number, BestWildExp>();
 
+  const methodNames = new Set<string>();
   for (const entry of routeEntries) {
-    const methods = time === 'Other'
-      ? Object.entries(entry.methods)
-      : Object.entries(entry.methods).filter(([method]) => method === 'land');
-    for (const [, method] of methods) {
+    for (const methodName of Object.keys(entry.methods)) {
+      if (time !== 'Other' && methodName !== 'land') continue;
+      methodNames.add(methodName);
+    }
+  }
+
+  for (const methodName of methodNames) {
+    const maxLevelByRandomizedSpecies = new Map<number, number>();
+    for (const entry of routeEntries) {
+      const method = entry.methods[methodName];
+      if (!method) continue;
       for (const slot of method.slots) {
         const [, maxLevel, originalSpeciesId] = slot;
         const randomizedSpeciesId = mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool);
@@ -97,20 +104,23 @@ export function getBestWildExpForRoute(
         if (maxLevel > current) maxLevelByRandomizedSpecies.set(randomizedSpeciesId, maxLevel);
       }
     }
+
+    const scored = [...maxLevelByRandomizedSpecies.entries()]
+      .map(([speciesId, level]) => {
+        const baseExp = baseExpById[String(speciesId)];
+        if (!Number.isFinite(baseExp)) return null;
+        const score = baseExp * level * Math.pow(2 * level + 10, 2.5);
+        return { speciesId, level, baseExp, score };
+      })
+      .filter((entry): entry is BestWildExp => entry !== null);
+
+    const highest = Math.max(-1, ...scored.map((entry) => entry.score));
+    for (const entry of scored) {
+      if (entry.score === highest) bestBySpecies.set(entry.speciesId, entry);
+    }
   }
 
-  const scored = [...maxLevelByRandomizedSpecies.entries()]
-    .map(([speciesId, level]) => {
-      const baseExp = baseExpById[String(speciesId)];
-      if (!Number.isFinite(baseExp)) return null;
-      const levelRatio = (2 * level + 10) / (level + yourLevel + 10);
-      const estimatedExp = Math.floor((baseExp * level / 5) * Math.pow(levelRatio, 2.5)) + 1;
-      return { speciesId, level, baseExp, score: estimatedExp, estimatedExp };
-    })
-    .filter((entry): entry is BestWildExp => entry !== null);
-
-  const highest = Math.max(-1, ...scored.map((entry) => entry.score));
-  return new Map(scored.filter((entry) => entry.score === highest).map((entry) => [entry.speciesId, entry]));
+  return bestBySpecies;
 }
 export const speciesById = new Map(species.map((entry) => [entry.id, entry]));
 
