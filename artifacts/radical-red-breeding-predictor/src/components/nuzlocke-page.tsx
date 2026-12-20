@@ -321,8 +321,6 @@ export default function NuzlockePage() {
     : '';
   const selectedStarterRegion = detectedStarterRegion || manualStarterRegion;
   const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, 'Day' | 'Night' | 'Other'>>({});
-  // The current save parser does not read party Pokémon levels, so start at Lv 1 until the user enters their level.
-  const [yourLevel, setYourLevel] = useState(1);
   const scaledState = useMemo(
     () => detectScaledSpeciesState(
       Boolean(save?.analysis.flags.scaledSpeciesRandomizer),
@@ -444,10 +442,6 @@ export default function NuzlockePage() {
     </header>
     <div className="rr-nuzlocke-toolbar">
       <span>{routes.length} route / encounter areas</span>
-      <label className="rr-starter-region-control">
-        <span>Your Pokémon's level</span>
-        <input aria-label="Your Pokémon's level for EXP estimates" type="number" min="1" max="100" value={yourLevel} onChange={(event) => setYourLevel(Math.max(1, Math.min(100, Number(event.currentTarget.value) || 1)))} style={{ width: '76px' }}/>
-      </label>
       {save?.analysis.flags.scaledSpeciesRandomizer && scaledState.status === 'deterministic-pool' && (
         <span className="rr-scaled-status" title={scaledState.note}>Scaled Species · {scaledState.checkpoint} · {scaledState.pool?.count.toLocaleString()} slots</span>
       )}
@@ -524,7 +518,7 @@ export default function NuzlockePage() {
             const activeTab = availableTabs.some((tab) => tab.id === routeTimeTabs[route.id]) ? routeTimeTabs[route.id]! : availableTabs[0]?.id;
             const visibleSpecies = availableTabs.find((tab) => tab.id === activeTab)?.species ?? [];
             const bestWildExp = activeTab && save && activePool && route.name !== "Pallet Town Oak's Lab"
-              ? getBestWildExpForRoute(route.name, activeTab, save.analysis.trainerId, activePool, yourLevel)
+              ? getBestWildExpForRoute(route.name, activeTab, save.analysis.trainerId, activePool)
               : new Map();
             return <div className="rr-route-encounters">
               {availableTabs.length > 1 && <div className="rr-route-time-tabs" role="tablist" aria-label={route.name + ' encounter times'}>
@@ -538,9 +532,8 @@ export default function NuzlockePage() {
                     <strong>{pokemon.name}</strong>
                     {bestWildExp.has(pokemon.id) && (() => {
                       const best = bestWildExp.get(pokemon.id)!;
-                      return <span className="rr-best-base-exp" title={`Highest estimated wild EXP on this route: Base EXP ${best.baseExp} at level ${best.level}; approximately ${best.estimatedExp} EXP for one wild battle before other modifiers.`} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '1px', marginTop: '3px', padding: '3px 6px', borderRadius: '8px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.02em', color: 'var(--rr-accent, #8b6cf6)', background: 'rgba(139, 108, 246, 0.12)' }}>
-                        <span>★ Best EXP — {activeTab}</span>
-                        <small style={{ fontSize: '9px', fontWeight: 600 }}>~{best.estimatedExp} EXP at Lv {best.level}</small>
+                      return <span className="rr-best-base-exp" title="Highest level-independent EXP score for this encounter group." style={{ display: 'inline-flex', alignItems: 'center', marginTop: '3px', padding: '3px 6px', borderRadius: '8px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.02em', color: 'var(--rr-accent, #8b6cf6)', background: 'rgba(139, 108, 246, 0.12)' }}>
+                        ★ Best EXP — {activeTab}
                       </span>;
                     })()}
                     <span className="rr-encounter-indicator">
