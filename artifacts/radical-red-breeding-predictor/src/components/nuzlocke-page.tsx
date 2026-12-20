@@ -61,6 +61,14 @@ type Log = Record<string, LogEntry>;
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 const RESET_EVENT = 'rr-nuzlocke-reset';
 
+function getDeviceEncounterTime(date = new Date()): 'Day' | 'Night' {
+  const hour = date.getHours();
+  // Radical Red's dusk period is grouped with the daytime encounter table here.
+  // Night encounters begin at 7:00 PM and end at 6:59 AM local device time.
+  return hour >= 7 && hour < 19 ? 'Day' : 'Night';
+}
+
+
 const STARTER_REGIONS = [
   { id: 'kanto', label: 'Kanto', speciesIds: [1, 7, 4] },
   { id: 'johto', label: 'Johto', speciesIds: [152, 158, 155] },
@@ -365,6 +373,7 @@ export default function NuzlockePage() {
     : '';
   const selectedStarterRegion = detectedStarterRegion || manualStarterRegion;
   const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, string>>({});
+  const [deviceEncounterTime, setDeviceEncounterTime] = useState<'Day' | 'Night'>(() => getDeviceEncounterTime());
   const [dexNavEnabled, setDexNavEnabled] = useState<Record<number, boolean>>({});
   const scaledState = useMemo(
     () => detectScaledSpeciesState(
@@ -396,6 +405,28 @@ export default function NuzlockePage() {
   useEffect(() => {
     setManualStarterRegion('');
   }, [saveId]);
+
+  // Follow the device's local clock. Manual tab selections remain usable until the
+  // next Day/Night boundary, when the tracker returns to the automatic tab.
+  useEffect(() => {
+    const syncDeviceTime = () => {
+      const nextTime = getDeviceEncounterTime();
+      setDeviceEncounterTime((current) => {
+        if (current !== nextTime) {
+          setRouteTimeTabs({});
+          return nextTime;
+        }
+        return current;
+      });
+    };
+    syncDeviceTime();
+    const interval = window.setInterval(syncDeviceTime, 30_000);
+    window.addEventListener('focus', syncDeviceTime);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', syncDeviceTime);
+    };
+  }, []);
 
   useEffect(() => {
     setLog(readLog(saveId));
@@ -562,7 +593,8 @@ export default function NuzlockePage() {
               ...(route.methodGroups ?? []).map((group) => ({ id: group.id, label: group.label, species: group.species, method: group.method })),
               ...(route.otherSpecies.length ? [{ id: 'Other', label: 'Other encounters', species: route.otherSpecies }] : []),
             ];
-            const activeTab = availableTabs.some((tab) => tab.id === routeTimeTabs[route.id]) ? routeTimeTabs[route.id]! : availableTabs[0]?.id;
+            const automaticTab = availableTabs.some((tab) => tab.id === deviceEncounterTime) ? deviceEncounterTime : availableTabs[0]?.id;
+            const activeTab = availableTabs.some((tab) => tab.id === routeTimeTabs[route.id]) ? routeTimeTabs[route.id]! : automaticTab;
             const activeTabData = availableTabs.find((tab) => tab.id === activeTab);
             const visibleSpecies = activeTabData?.species ?? [];
             const methodFilter = activeTabData && 'method' in activeTabData ? activeTabData.method : undefined;
