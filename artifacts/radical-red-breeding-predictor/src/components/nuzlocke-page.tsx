@@ -243,9 +243,8 @@ function hardcoreCapAtRoute(routeName: string): number {
   const milestones: Array<[string, number]> = [
     ['Route 3', 23],
     ['Cerulean City', 28],
-    ['Vermilion City', 36],
-    ['Celadon City Gym', 44],
-    ['Celadon City Game Corner Exchange', 56],
+    ['Route 9', 36],
+    ['Celadon City Game Corner Exchange', 44],
     ['Silph Co. 7F', 57],
     ["Silph Co. Raging Bolt's Office", 59],
     ['Route 19', 68],
