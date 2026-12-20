@@ -229,7 +229,7 @@ export function evaluateWildThreat(
   if (cached) return cached;
   const result = calculateWildThreatUncached(wild, wildLevel, team, save, dexNav);
   // Bound memory for very long runs with many route/team combinations.
-  if (cache.size >= 2500) cache.clear();
+  if (cache.size >= 20000) cache.clear();
   cache.set(key, result);
   return result;
 }
