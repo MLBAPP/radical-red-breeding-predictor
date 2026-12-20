@@ -18,7 +18,19 @@ export function getRandomizedLevelUpAttacks(
   level: number,
   save: LoadedSave,
 ): string[] {
-  const original = learnsets.species[pokemon.name];
+  // Species data and learnset exports use different apostrophe glyphs for some forms
+  // (for example Farfetch’d vs Farfetch'd). Match exact keys first, then use a
+  // punctuation-normalized lookup so valid randomized learnsets are not discarded.
+  const normalizeSpeciesKey = (name: string) =>
+    name.normalize('NFKC').replace(/[’‘`]/g, "'").replace(/[‐‑‒–—]/g, '-').toLowerCase();
+  const exact = learnsets.species[pokemon.name];
+  const normalizedName = normalizeSpeciesKey(pokemon.name);
+  const matchedKey = exact
+    ? pokemon.name
+    : Object.keys(learnsets.species).find(
+        (key) => normalizeSpeciesKey(key) === normalizedName,
+      );
+  const original = exact ?? (matchedKey ? learnsets.species[matchedKey] : undefined);
   if (!original) return [];
 
   const mapped = getMappedLearnset(
