@@ -1,6 +1,6 @@
 import type { SpeciesRecord } from '@/lib/breeding-engine';
 import type { LoadedSave } from '@/contexts/save-context';
-import { calculateRadicalRedDamage } from '@/lib/radical-red-damage';
+import { calculateRadicalRedDamage, getRadicalRedMoveData } from '@/lib/radical-red-damage';
 import {
   getPotentialRandomizedAbilities,
   getRandomizedLevelUpMoves,
@@ -100,11 +100,6 @@ function calculateWildThreatUncached(
       const data = getRadicalRedMoveData(move);
       return Boolean(data && data.power > 0 && data.category !== 'Status');
     });
-    const teamStatusMoves = teamMoves.filter((move) => {
-      const data = getRadicalRedMoveData(move);
-      return !data || data.power <= 0 || data.category === 'Status';
-    });
-
     let bestAbilityScore: MemberScore | null = null;
     for (const teamAbility of teamAbilities) {
       let incoming = 0;
@@ -168,8 +163,7 @@ function calculateWildThreatUncached(
       const turns = outgoing > 0 ? Math.ceil(wildHp / outgoing) : Number.POSITIVE_INFINITY;
       // A status-only opponent is not harmless, but lack of a damaging move
       // must not be mistaken for an automatic red threat either.
-      const teamStatusValue = Math.max(0, ...teamStatusMoves.map(statusMoveThreatScore));
-      const effectiveStatusThreat = Math.max(0, statusThreat - Math.min(10, teamStatusValue * 0.25));
+      const effectiveStatusThreat = statusThreat;
       const score = incoming + effectiveStatusThreat
         + (outgoing > 0 ? Math.max(0, turns - 1) * 18 : 0)
         + (incomingSpeedLoss && incoming >= 35 ? 12 : 0);
