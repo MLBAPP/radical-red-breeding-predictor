@@ -37,7 +37,7 @@ function abilitiesFor(species: SpeciesRecord, save: LoadedSave): string[] {
 }
 
 /** Evaluates a randomized wild species against only the team supplied by the caller. */
-export function evaluateWildThreat(
+function calculateWildThreatUncached(
   wild: SpeciesRecord,
   wildLevel: number,
   team: ThreatTeamMember[],
@@ -141,6 +141,33 @@ export function evaluateWildThreat(
     turnsToKnockOut: Number.isFinite(best.turns) ? best.turns : null,
     score: best.score,
   };
+}
+
+// Threat evaluation is expensive, so retain results for the lifetime of the loaded save.
+// React state changes (marking encounters, expanding routes, opening details) must not
+// repeat the same damage calculations for an unchanged wild/team matchup.
+const threatCache = new WeakMap<LoadedSave, Map<string, WildThreatResult>>();
+
+export function evaluateWildThreat(
+  wild: SpeciesRecord,
+  wildLevel: number,
+  team: ThreatTeamMember[],
+  save: LoadedSave,
+): WildThreatResult {
+  let cache = threatCache.get(save);
+  if (!cache) {
+    cache = new Map<string, WildThreatResult>();
+    threatCache.set(save, cache);
+  }
+  const teamKey = team.map((member) => member.species.id + ':' + member.level).join(',');
+  const key = wild.id + ':' + wildLevel + '|' + teamKey;
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const result = calculateWildThreatUncached(wild, wildLevel, team, save);
+  // Bound memory for very long runs with many route/team combinations.
+  if (cache.size >= 2500) cache.clear();
+  cache.set(key, result);
+  return result;
 }
 
 export function recommendBestChoice(results: WildThreatResult[], team: ThreatTeamMember[]) {
