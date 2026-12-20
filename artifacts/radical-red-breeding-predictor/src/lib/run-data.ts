@@ -63,6 +63,17 @@ type WildLevelSlot = [number, number, number];
 type WildLevelMethod = { rate: number; slots: WildLevelSlot[] };
 type WildLevelMap = { group: number; map: number; name: string; methods: Record<string, WildLevelMethod> };
 type WildLevelData = { day: WildLevelMap[]; night: WildLevelMap[]; other: WildLevelMap[] };
+type WildMethodSelection = { methodName?: string; slotStart?: number; slotEnd?: number };
+function resolveWildMethodFilter(methodFilter?: string): WildMethodSelection {
+  if (!methodFilter) return {};
+  if (methodFilter === 'Surfing') return { methodName: 'water' };
+  if (methodFilter === 'Rock Smash') return { methodName: 'rock' };
+  if (methodFilter === 'Fishing · Old Rod') return { methodName: 'fish', slotStart: 0, slotEnd: 1 };
+  if (methodFilter === 'Fishing · Good Rod') return { methodName: 'fish', slotStart: 2, slotEnd: 4 };
+  if (methodFilter === 'Fishing · Super Rod') return { methodName: 'fish', slotStart: 5, slotEnd: 9 };
+  return { methodName: methodFilter };
+}
+
 const wildLevelTables = wildEncounterLevelData as unknown as WildLevelData;
 
 export type BestWildExp = { speciesId: number; level: number; baseExp: number; score: number };
@@ -86,11 +97,12 @@ export function getBestWildExpForRoute(
   const routeEntries = table.filter((entry) => entry.name === sourceRouteName);
   const bestBySpecies = new Map<number, BestWildExp>();
 
+  const selection = resolveWildMethodFilter(methodFilter);
   const methodNames = new Set<string>();
   for (const entry of routeEntries) {
     for (const methodName of Object.keys(entry.methods)) {
       if (time !== 'Other' && methodName !== 'land') continue;
-      if (methodFilter && methodName !== methodFilter) continue;
+      if (selection.methodName && methodName !== selection.methodName) continue;
       methodNames.add(methodName);
     }
   }
@@ -100,7 +112,8 @@ export function getBestWildExpForRoute(
     for (const entry of routeEntries) {
       const method = entry.methods[methodName];
       if (!method) continue;
-      for (const slot of method.slots) {
+      for (const [slotIndex, slot] of method.slots.entries()) {
+        if (selection.slotStart !== undefined && (slotIndex < selection.slotStart || slotIndex > selection.slotEnd!)) continue;
         const [, maxLevel, originalSpeciesId] = slot;
         const randomizedSpeciesId = mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool);
         const current = maxLevelByRandomizedSpecies.get(randomizedSpeciesId) ?? 0;
@@ -139,11 +152,13 @@ export function getWildEncounterLevelForSpecies(
   const routeEntries = table.filter((entry) => entry.name === sourceRouteName);
   let highestLevel = 0;
 
+  const selection = resolveWildMethodFilter(methodFilter);
   for (const entry of routeEntries) {
     for (const [methodName, method] of Object.entries(entry.methods)) {
       if (time !== 'Other' && methodName !== 'land') continue;
-      if (methodFilter && methodName !== methodFilter) continue;
-      for (const slot of method.slots) {
+      if (selection.methodName && methodName !== selection.methodName) continue;
+      for (const [slotIndex, slot] of method.slots.entries()) {
+        if (selection.slotStart !== undefined && (slotIndex < selection.slotStart || slotIndex > selection.slotEnd!)) continue;
         const [, maxLevel, originalSpeciesId] = slot;
         if (mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool) === randomizedSpeciesId) {
           highestLevel = Math.max(highestLevel, maxLevel);
