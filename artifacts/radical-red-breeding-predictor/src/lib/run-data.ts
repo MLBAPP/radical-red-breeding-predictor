@@ -3,7 +3,7 @@ import heldItemData from '@/data/held-items.json';
 import shardData from '@/data/mansion-shards.json';
 import speciesData from '@/data/species.json';
 import evolutionData from '@/data/evolutions.json';
-import baseExpData from '@/data/radical-red-41-base-exp.json';
+import baseExpData from '@/data/radical-red-41-base-exp-v2.json';
 import wildEncounterLevelData from '@/data/rr-wild-encounter-levels.json';
 import {
   canBreedWithDitto,
@@ -57,7 +57,7 @@ export type ObservedPikachuFormOutcome = {
 
 export const species = speciesData as SpeciesRecord[];
 
-const baseExpById = baseExpData as Record<string, number>;
+const baseExpById = (baseExpData as { baseExpByInternalId: Record<string, number> }).baseExpByInternalId;
 
 type WildLevelSlot = [number, number, number];
 type WildLevelMethod = { rate: number; slots: WildLevelSlot[] };
@@ -78,6 +78,7 @@ export function getBestWildExpForRoute(
   time: 'Day' | 'Night' | 'Other',
   trainerId: number,
   pool: SpeciesPool,
+  yourLevel: number,
 ): Map<number, BestWildExp> {
   const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
   const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
@@ -102,8 +103,9 @@ export function getBestWildExpForRoute(
     .map(([speciesId, level]) => {
       const baseExp = baseExpById[String(speciesId)];
       if (!Number.isFinite(baseExp)) return null;
-      const score = baseExp * level;
-      return { speciesId, level, baseExp, score, estimatedExp: Math.floor(score / 7) };
+      const levelRatio = (2 * level + 10) / (level + yourLevel + 10);
+      const estimatedExp = Math.floor((baseExp * level / 5) * Math.pow(levelRatio, 2.5)) + 1;
+      return { speciesId, level, baseExp, score: estimatedExp, estimatedExp };
     })
     .filter((entry): entry is BestWildExp => entry !== null);
 
