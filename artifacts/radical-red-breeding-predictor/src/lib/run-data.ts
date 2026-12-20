@@ -170,6 +170,63 @@ export function getWildEncounterLevelForSpecies(
   return highestLevel > 0 ? highestLevel : null;
 }
 
+/** Highest level a DexNav encounter can actually generate for this randomized species. */
+export function getDexNavEncounterLevelForSpecies(
+  routeName: string,
+  time: 'Day' | 'Night' | 'Other',
+  trainerId: number,
+  pool: SpeciesPool,
+  randomizedSpeciesId: number,
+  methodFilter?: string,
+): number | null {
+  const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
+  const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
+  const routeEntries = table.filter((entry) => entry.name === sourceRouteName);
+  const selection = resolveWildMethodFilter(methodFilter);
+  let highestLevel = 0;
+  for (const entry of routeEntries) {
+    for (const [methodName, method] of Object.entries(entry.methods)) {
+      if (time !== 'Other' && methodName !== 'land') continue;
+      if (selection.methodName && methodName !== selection.methodName) continue;
+      for (const [slotIndex, slot] of method.slots.entries()) {
+        if (selection.slotStart !== undefined && (slotIndex < selection.slotStart || slotIndex > selection.slotEnd!)) continue;
+        const [minLevel, maxLevel, originalSpeciesId] = slot;
+        if (mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool) !== randomizedSpeciesId) continue;
+        // Radical Red uses min + Random() % (max - min), so max is exclusive
+        // unless the encounter has a fixed level.
+        const possibleMaximum = minLevel === maxLevel ? minLevel : maxLevel - 1;
+        highestLevel = Math.max(highestLevel, possibleMaximum);
+      }
+    }
+  }
+  return highestLevel > 0 ? highestLevel : null;
+}
+
+/** Ranks the visible encounter group using DexNav's possible +10 level roll. */
+export function getBestDexNavExpForRoute(
+  routeName: string,
+  time: 'Day' | 'Night' | 'Other',
+  trainerId: number,
+  pool: SpeciesPool,
+  speciesIds: number[],
+  methodFilter?: string,
+  chain = 0,
+  excludedSpeciesIds: ReadonlySet<number> = new Set(),
+): Map<number, BestWildExp> {
+  const scored = new Map<number, BestWildExp>();
+  for (const speciesId of speciesIds) {
+    if (excludedSpeciesIds.has(speciesId)) continue;
+    const baseLevel = getDexNavEncounterLevelForSpecies(routeName, time, trainerId, pool, speciesId, methodFilter);
+    const baseExp = baseExpById[String(speciesId)];
+    if (!baseLevel || !Number.isFinite(baseExp)) continue;
+    const level = Math.min(100, baseLevel + Math.floor(chain / 5) + 10);
+    const score = baseExp * level * Math.pow(2 * level + 10, 2.5);
+    scored.set(speciesId, { speciesId, level, baseExp, score });
+  }
+  const highest = Math.max(-1, ...[...scored.values()].map((entry) => entry.score));
+  return new Map([...scored.entries()].filter(([, entry]) => entry.score === highest));
+}
+
 export const speciesById = new Map(species.map((entry) => [entry.id, entry]));
 
 export type EvolutionOption = { speciesId: number; requirement: string };
