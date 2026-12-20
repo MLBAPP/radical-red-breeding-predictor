@@ -238,15 +238,15 @@ function hardcoreCapAtRoute(routeName: string): number {
   if (routeIndex < 0) return 16;
   const milestones: Array<[string, number]> = [
     ['Pewter City', 23], ['Mt. Moon B2F', 28], ['Cerulean City Gym', 36],
-    ['Vermilion City', 44], ['Celadon City Gym', 47], ['Celadon City Game Corner Exchange', 56],
-    ['Silph Co. 7F', 57], ["Silph Co. Raging Bolt's Office", 59], ['Saffron City Gym', 68],
-    ['Fuchsia City', 73], ['Cinnabar Island', 76], ['Cinnabar Island Gym', 79],
+    ['Route 11', 44], ['Celadon City Gym', 47], ['Celadon City Game Corner Exchange', 56],
+    ['Silph Co. 7F', 57], ["Silph Co. Raging Bolt's Office", 59], ['Route 19', 68],
+    ['Route 20', 73], ['Route 21 South', 76], ['Power Plant', 79],
     ['Cerulean Cave 1F', 80], ['Cerulean Cave B1F', 81], ['Viridian City Gym', 82], ['Route 23', 85],
   ];
   let cap = 16;
   for (const [milestone, nextCap] of milestones) {
     const milestoneIndex = PROGRESSION_ORDER.indexOf(milestone);
-    if (milestoneIndex >= 0 && routeIndex > milestoneIndex) cap = nextCap;
+    if (milestoneIndex >= 0 && routeIndex > milestoneIndex) cap = Math.max(cap, nextCap);
   }
   return cap;
 }
