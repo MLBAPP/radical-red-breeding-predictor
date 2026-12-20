@@ -27,7 +27,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     ]);
 
     void caches
-      .open('rr-tool-v4-app')
+      .open('rr-tool-v2-app')
       .then((cache) =>
         Promise.all(
           [...resources].map(async (resource) => {
