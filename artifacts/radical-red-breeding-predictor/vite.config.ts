@@ -48,6 +48,11 @@ export default defineConfig({
   },
   root: path.resolve(import.meta.dirname),
   build: {
+    // The vendored RR calculator is CommonJS inside src, not node_modules.
+    // Explicitly transform it for browsers instead of leaving `exports` globals.
+    commonjsOptions: {
+      include: [/src\\/vendor\\/rrcalc/, /node_modules/],
+    },
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
   },
