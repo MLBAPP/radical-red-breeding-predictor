@@ -564,7 +564,20 @@ export default function NuzlockePage() {
             }).filter((result): result is NonNullable<typeof result> => result !== null) : [];
             const threatBySpecies = new Map(threatResults.map((result) => [result.speciesId, result]));
             const redSpeciesIds = new Set(threatResults.filter((result) => result.rating === 'red').map((result) => result.speciesId));
-            const bestChoice = teamBeforeRoute.length && threatResults.some((result) => result.bestMemberId !== null) ? recommendBestChoice(threatResults, teamBeforeRoute) : null;
+            const starterOptions = route.name === 'Route 1'
+              ? (routes.find((candidate) => candidate.name === "Pallet Town Oak's Lab")?.otherSpecies ?? []).map((species) => ({ species, level: 16 }))
+              : [];
+            const starterChoiceResults = starterOptions.length && save && activePool && isWildTab
+              ? visibleSpecies.map((wild) => {
+                  const wildLevel = getWildEncounterLevelForSpecies(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, wild.id, methodFilter);
+                  return wildLevel ? evaluateWildThreat(wild, wildLevel, starterOptions, save) : null;
+                }).filter((result): result is NonNullable<typeof result> => result !== null)
+              : [];
+            const bestChoice = route.name === 'Route 1' && starterOptions.length && starterChoiceResults.some((result) => result.bestMemberId !== null)
+              ? recommendBestChoice(starterChoiceResults, starterOptions)
+              : teamBeforeRoute.length && threatResults.some((result) => result.bestMemberId !== null)
+                ? recommendBestChoice(threatResults, teamBeforeRoute)
+                : null;
             const bestWildExp = isWildTab && save && activePool && route.name !== "Pallet Town Oak's Lab"
               ? getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter, redSpeciesIds)
               : new Map();
