@@ -564,7 +564,7 @@ export default function NuzlockePage() {
             }).filter((result): result is NonNullable<typeof result> => result !== null) : [];
             const threatBySpecies = new Map(threatResults.map((result) => [result.speciesId, result]));
             const redSpeciesIds = new Set(threatResults.filter((result) => result.rating === 'red').map((result) => result.speciesId));
-            const bestChoice = teamBeforeRoute.length ? recommendBestChoice(threatResults, teamBeforeRoute) : null;
+            const bestChoice = teamBeforeRoute.length && threatResults.some((result) => result.bestMemberId !== null) ? recommendBestChoice(threatResults, teamBeforeRoute) : null;
             const bestWildExp = isWildTab && save && activePool && route.name !== "Pallet Town Oak's Lab"
               ? getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter, redSpeciesIds)
               : new Map();
