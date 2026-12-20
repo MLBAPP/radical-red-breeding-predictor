@@ -122,6 +122,34 @@ export function getBestWildExpForRoute(
 
   return bestBySpecies;
 }
+/** Highest randomized wild level for one species in a route/time encounter group. */
+export function getWildEncounterLevelForSpecies(
+  routeName: string,
+  time: 'Day' | 'Night' | 'Other',
+  trainerId: number,
+  pool: SpeciesPool,
+  randomizedSpeciesId: number,
+): number | null {
+  const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
+  const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
+  const routeEntries = table.filter((entry) => entry.name === sourceRouteName);
+  let highestLevel = 0;
+
+  for (const entry of routeEntries) {
+    for (const [methodName, method] of Object.entries(entry.methods)) {
+      if (time !== 'Other' && methodName !== 'land') continue;
+      for (const slot of method.slots) {
+        const [, maxLevel, originalSpeciesId] = slot;
+        if (mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool) === randomizedSpeciesId) {
+          highestLevel = Math.max(highestLevel, maxLevel);
+        }
+      }
+    }
+  }
+
+  return highestLevel > 0 ? highestLevel : null;
+}
+
 export const speciesById = new Map(species.map((entry) => [entry.id, entry]));
 
 export type EvolutionOption = { speciesId: number; requirement: string };
