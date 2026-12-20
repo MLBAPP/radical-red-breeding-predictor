@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, getBestWildExpForRoute, speciesById, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, getBestWildExpForRoute, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
+import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
@@ -230,6 +231,24 @@ function readLog(saveId: string): Log {
 function getPool() {
   const selected = selectRandomizerSpeciesPool(randomizerMetadataData as RandomizerMetadata);
   return selected?.pool ?? null;
+}
+
+function hardcoreCapAtRoute(routeName: string): number {
+  const routeIndex = PROGRESSION_ORDER.indexOf(routeName);
+  if (routeIndex < 0) return 16;
+  const milestones: Array<[string, number]> = [
+    ['Pewter City', 23], ['Mt. Moon B2F', 28], ['Cerulean City Gym', 36],
+    ['Vermilion City', 44], ['Celadon City Gym', 47], ['Celadon City Game Corner Exchange', 56],
+    ['Silph Co. 7F', 57], ["Silph Co. Raging Bolt's Office", 59], ['Saffron City Gym', 68],
+    ['Fuchsia City', 73], ['Cinnabar Island', 76], ['Cinnabar Island Gym', 79],
+    ['Cerulean Cave 1F', 80], ['Cerulean Cave B1F', 81], ['Viridian City Gym', 82], ['Route 23', 85],
+  ];
+  let cap = 16;
+  for (const [milestone, nextCap] of milestones) {
+    const milestoneIndex = PROGRESSION_ORDER.indexOf(milestone);
+    if (milestoneIndex >= 0 && routeIndex > milestoneIndex) cap = nextCap;
+  }
+  return cap;
 }
 
 function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRegion: string) {
@@ -531,17 +550,37 @@ export default function NuzlockePage() {
             const activeTabData = availableTabs.find((tab) => tab.id === activeTab);
             const visibleSpecies = activeTabData?.species ?? [];
             const methodFilter = activeTabData && 'method' in activeTabData ? activeTabData.method : undefined;
-            const bestWildExp = activeTab && activeTab !== 'Other' && save && activePool && route.name !== "Pallet Town Oak's Lab"
-              ? getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter)
+            const isWildTab = activeTab === 'Day' || activeTab === 'Night' || Boolean(methodFilter);
+            const teamBeforeRoute = save ? Object.entries(log).flatMap(([speciesKey, entry]) => {
+              if (entry.status !== 'caught' || entry.dead) return [];
+              const captureRoute = routes.find((candidate) => candidate.id === entry.routeId);
+              const species = speciesById.get(Number(speciesKey));
+              if (!captureRoute || captureRoute.order >= route.order || !species) return [];
+              return [{ species, level: hardcoreCapAtRoute(captureRoute.name) }];
+            }) : [];
+            const threatResults = isWildTab && save && activePool ? visibleSpecies.map((wild) => {
+              const wildLevel = getWildEncounterLevelForSpecies(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, wild.id, methodFilter);
+              return wildLevel ? evaluateWildThreat(wild, wildLevel, teamBeforeRoute, save) : null;
+            }).filter((result): result is NonNullable<typeof result> => result !== null) : [];
+            const threatBySpecies = new Map(threatResults.map((result) => [result.speciesId, result]));
+            const redSpeciesIds = new Set(threatResults.filter((result) => result.rating === 'red').map((result) => result.speciesId));
+            const bestChoice = teamBeforeRoute.length ? recommendBestChoice(threatResults, teamBeforeRoute) : null;
+            const bestWildExp = isWildTab && save && activePool && route.name !== "Pallet Town Oak's Lab"
+              ? getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter, redSpeciesIds)
               : new Map();
             return <div className="rr-route-encounters">
               {availableTabs.length > 1 && <div className="rr-route-time-tabs" role="tablist" aria-label={route.name + ' encounter times'}>
                 {availableTabs.map((tab) => <button type="button" role="tab" aria-selected={activeTab === tab.id} className={activeTab === tab.id ? 'is-active' : ''} key={tab.id} onClick={() => setRouteTimeTabs((current) => ({ ...current, [route.id]: tab.id }))}>{tab.label}<span>{tab.species.length}</span></button>)}
               </div>}
+              {bestChoice && <div className="rr-best-choice-row" style={{display:"flex",alignItems:"center",gap:"9px",padding:"8px 11px",marginBottom:"10px",borderRadius:"10px",background:"rgba(139,108,246,0.10)",border:"1px solid rgba(139,108,246,0.28)"}}><strong style={{fontSize:"11px",letterSpacing:"0.06em"}}>BEST CHOICE</strong><SpeciesSprite speciesId={bestChoice.species.id} name={bestChoice.species.name} size="small"/><span style={{fontWeight:700,fontSize:"13px"}}>{bestChoice.species.name}</span></div>}
               <div className="rr-route-grid">{visibleSpecies.map((pokemon, optionIndex) => {
-                return <div className="rr-encounter-tile" key={pokemon.id + '-' + optionIndex}>
+                const entry = log[String(pokemon.id)];
+                const threat = entry?.status === "caught" ? undefined : threatBySpecies.get(pokemon.id);
+                const threatColor = threat?.rating === "green" ? "#22a06b" : threat?.rating === "yellow" ? "#d49a22" : threat?.rating === "red" ? "#d94b4b" : undefined;
+                const threatMark = threat?.rating === "green" ? "✓" : threat?.rating === "yellow" ? "!" : threat?.rating === "red" ? "✕" : "";
+                return <div className="rr-encounter-tile" key={pokemon.id + '-' + optionIndex} style={threatColor ? {border:"2px solid " + threatColor,borderRadius:"12px"} : undefined}>
                   <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setStatsFlipped(false); setEvolutionStatsSpeciesId(null); setAbilitySpeciesId(null); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
-                    <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
+                    <span style={{position:"relative",display:"inline-flex",borderRadius:"10px",...(threatColor ? {boxShadow:"0 0 0 2px " + threatColor} : {})}}><SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>{threatMark && <span aria-hidden="true" style={{position:"absolute",right:"-5px",top:"-5px",width:"19px",height:"19px",display:"grid",placeItems:"center",borderRadius:"50%",background:threatColor,color:"#fff",fontSize:"12px",fontWeight:900,border:"2px solid var(--rr-panel, #fff)"}}>{threatMark}</span>}</span>
                     <strong>{pokemon.name}</strong>
                     {bestWildExp.has(pokemon.id) && (() => {
                       const best = bestWildExp.get(pokemon.id)!;
