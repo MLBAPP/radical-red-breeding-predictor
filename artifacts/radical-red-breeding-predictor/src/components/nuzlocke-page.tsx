@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, getBestWildExpForRoute, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, getBestWildExpForRoute, getBestDexNavExpForRoute, getDexNavEncounterLevelForSpecies, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
 import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
@@ -276,8 +276,7 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
       }
       let group = groups.get(record.areaId);
       if (!group) {
-        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, dayIds: [], nightIds: [], otherIds: [], methodIds: {} };
-        groups.set(record.areaId, group);
+        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, dayIds: [], nightIds: [], otherIds: [], methodIds: {} };        groups.set(record.areaId, group);
       }
       if (record.kind === 'wild' && !record.timeOfDay) {
         const methodIds = group.methodIds[record.method] ?? [];
@@ -351,6 +350,7 @@ export default function NuzlockePage() {
     : '';
   const selectedStarterRegion = detectedStarterRegion || manualStarterRegion;
   const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, string>>({});
+  const [dexNavEnabled, setDexNavEnabled] = useState<Record<number, boolean>>({});
   const scaledState = useMemo(
     () => detectScaledSpeciesState(
       Boolean(save?.analysis.flags.scaledSpeciesRandomizer),
@@ -388,6 +388,7 @@ export default function NuzlockePage() {
     setCollapsing([]);
     setSelectedSpeciesId(null);
     setSelectedRouteId(null);
+    setDexNavEnabled({});
   }, [saveId]);
 
   useEffect(() => {
@@ -517,8 +518,7 @@ export default function NuzlockePage() {
         <strong>Encounter data unavailable</strong>
         <p>The save profile is supported, but the encounter pool could not be loaded. Your saved Nuzlocke log has been preserved.</p>
       </section>
-    ) : routes.map((route) => {
-      const isExpanded = expanded[route.id] !== false;
+    ) : routes.map((route) => {      const isExpanded = expanded[route.id] !== false;
       const statuses = routeStatus(route.id);
       return <section className={'rr-route-card' + (collapsing.includes(route.id) ? ' is-collapsing' : '')} key={route.id}>
         <button className="rr-route-header" type="button" onClick={() => setExpanded((current) => ({ ...current, [route.id]: !isExpanded }))}>
@@ -558,9 +558,17 @@ export default function NuzlockePage() {
               if (!captureRoute || captureRoute.order >= route.order || !species) return [];
               return [{ species, level: hardcoreCapAtRoute(captureRoute.name) }];
             }) : [];
+            const canDexNav = Boolean(isWildTab && save && activePool && (activeTab === 'Day' || activeTab === 'Night' || methodFilter === 'Surfing'));
+            const dexNavActive = canDexNav && Boolean(dexNavEnabled[route.id]);
             const threatResults = isWildTab && save && activePool ? visibleSpecies.map((wild) => {
-              const wildLevel = getWildEncounterLevelForSpecies(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, wild.id, methodFilter);
-              return wildLevel ? evaluateWildThreat(wild, wildLevel, teamBeforeRoute, save) : null;
+              const encounterTime = activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other';
+              const baseLevel = dexNavActive
+                ? getDexNavEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter)
+                : getWildEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter);
+              const wildLevel = baseLevel
+                ? dexNavActive ? Math.min(100, baseLevel + 10) : baseLevel
+                : null;
+              return wildLevel ? evaluateWildThreat(wild, wildLevel, teamBeforeRoute, save, dexNavActive) : null;
             }).filter((result): result is NonNullable<typeof result> => result !== null) : [];
             const threatBySpecies = new Map(threatResults.map((result) => [result.speciesId, result]));
             const redSpeciesIds = new Set(threatResults.filter((result) => result.rating === 'red').map((result) => result.speciesId));
@@ -569,8 +577,12 @@ export default function NuzlockePage() {
               : [];
             const starterChoiceResults = starterOptions.length && save && activePool && isWildTab
               ? visibleSpecies.map((wild) => {
-                  const wildLevel = getWildEncounterLevelForSpecies(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, wild.id, methodFilter);
-                  return wildLevel ? evaluateWildThreat(wild, wildLevel, starterOptions, save) : null;
+                  const encounterTime = activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other';
+                  const baseLevel = dexNavActive
+                    ? getDexNavEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter)
+                    : getWildEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter);
+                  const wildLevel = baseLevel ? dexNavActive ? Math.min(100, baseLevel + 10) : baseLevel : null;
+                  return wildLevel ? evaluateWildThreat(wild, wildLevel, starterOptions, save, dexNavActive) : null;
                 }).filter((result): result is NonNullable<typeof result> => result !== null)
               : [];
             const bestChoice = route.name === 'Route 1' && starterOptions.length && starterChoiceResults.some((result) => result.bestMemberId !== null)
@@ -579,13 +591,55 @@ export default function NuzlockePage() {
                 ? recommendBestChoice(threatResults, teamBeforeRoute)
                 : null;
             const bestWildExp = isWildTab && save && activePool && route.name !== "Pallet Town Oak's Lab"
-              ? getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter, redSpeciesIds)
+              ? dexNavActive
+                ? getBestDexNavExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, visibleSpecies.map((pokemon) => pokemon.id), methodFilter, 0, redSpeciesIds)
+                : getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter, redSpeciesIds)
               : new Map();
+            let dexNavMaxSafeChain: number | null = null;
+            let dexNavChainDataComplete = false;
+            if (dexNavActive && save && activePool && teamBeforeRoute.length && visibleSpecies.length) {
+              dexNavChainDataComplete = true;
+              for (let chain = 0; chain <= 100; chain += 5) {
+                let chainIsSafe = true;
+                for (const wild of visibleSpecies) {
+                  const baseLevel = getDexNavEncounterLevelForSpecies(
+                    route.name,
+                    activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other',
+                    save.analysis.trainerId,
+                    activePool,
+                    wild.id,
+                    methodFilter,
+                  );
+                  if (!baseLevel) {
+                    dexNavChainDataComplete = false;
+                    chainIsSafe = false;
+                    break;
+                  }
+                  const possibleLevel = Math.min(100, baseLevel + Math.floor(chain / 5) + 10);
+                  const result = evaluateWildThreat(wild, possibleLevel, teamBeforeRoute, save, true);
+                  if (result.rating === 'unknown') {
+                    dexNavChainDataComplete = false;
+                    chainIsSafe = false;
+                    break;
+                  }
+                  if (result.rating === 'red') chainIsSafe = false;
+                }
+                if (!dexNavChainDataComplete) break;
+                if (chainIsSafe) dexNavMaxSafeChain = chain;
+              }
+            }
+            const dexNavSafeChainLabel = !teamBeforeRoute.length || !dexNavChainDataComplete
+              ? 'N/A'
+              : dexNavMaxSafeChain === null ? 'No safe chain' : String(dexNavMaxSafeChain);
             return <div className="rr-route-encounters">
               {availableTabs.length > 1 && <div className="rr-route-time-tabs" role="tablist" aria-label={route.name + ' encounter times'}>
                 {availableTabs.map((tab) => <button type="button" role="tab" aria-selected={activeTab === tab.id} className={activeTab === tab.id ? 'is-active' : ''} key={tab.id} onClick={() => setRouteTimeTabs((current) => ({ ...current, [route.id]: tab.id }))}>{tab.label}<span>{tab.species.length}</span></button>)}
               </div>}
-              {bestChoice && <div className="rr-best-choice-row" style={{display:"flex",alignItems:"center",gap:"9px",padding:"8px 11px",marginBottom:"10px",borderRadius:"10px",background:"rgba(139,108,246,0.10)",border:"1px solid rgba(139,108,246,0.28)"}}><strong style={{fontSize:"11px",letterSpacing:"0.06em"}}>BEST CHOICE</strong><SpeciesSprite speciesId={bestChoice.species.id} name={bestChoice.species.name} size="small"/><span style={{fontWeight:700,fontSize:"13px"}}>{bestChoice.species.name}</span></div>}
+              {(bestChoice || canDexNav) && <div className="rr-best-choice-row" style={{display:"flex",alignItems:"center",gap:"9px",padding:"8px 11px",marginBottom:"10px",borderRadius:"10px",background:"rgba(139,108,246,0.10)",border:"1px solid rgba(139,108,246,0.28)",flexWrap:"wrap"}}>
+                {bestChoice && <><strong style={{fontSize:"11px",letterSpacing:"0.06em"}}>BEST CHOICE</strong><SpeciesSprite speciesId={bestChoice.species.id} name={bestChoice.species.name} size="small"/><span style={{fontWeight:700,fontSize:"13px"}}>{bestChoice.species.name}</span></>}
+                {canDexNav && <button type="button" aria-pressed={dexNavActive} onClick={() => setDexNavEnabled((current) => ({ ...current, [route.id]: !current[route.id] }))} style={{marginLeft:"auto",padding:"5px 10px",borderRadius:"8px",border:dexNavActive?"1px solid rgba(139,108,246,0.7)":"1px solid var(--rr-border, #777)",background:dexNavActive?"rgba(139,108,246,0.22)":"transparent",color:"inherit",fontSize:"11px",fontWeight:700,cursor:"pointer"}}>DexNav {dexNavActive ? "ON" : "OFF"}</button>}
+                {dexNavActive && <span style={{width:"100%",fontSize:"11px",fontWeight:700,color:"var(--rr-accent, #8b6cf6)"}}>★ Best EXP · Max Safe Chain: {dexNavSafeChainLabel}</span>}
+              </div>}
               <div className="rr-route-grid">{visibleSpecies.map((pokemon, optionIndex) => {
                 const entry = log[String(pokemon.id)];
                 const threat = entry?.status === "caught" ? undefined : threatBySpecies.get(pokemon.id);
@@ -598,7 +652,7 @@ export default function NuzlockePage() {
                     {bestWildExp.has(pokemon.id) && (() => {
                       const best = bestWildExp.get(pokemon.id)!;
                       return <span className="rr-best-base-exp" title="Highest level-independent EXP score for this encounter group." style={{ display: 'inline-flex', alignItems: 'center', marginTop: '3px', padding: '3px 6px', borderRadius: '8px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.02em', color: 'var(--rr-accent, #8b6cf6)', background: 'rgba(139, 108, 246, 0.12)' }}>
-                        ★ Best EXP — {activeTab}
+                        ★ Best EXP
                       </span>;
                     })()}
                   </button>
