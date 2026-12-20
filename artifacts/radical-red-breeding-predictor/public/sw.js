@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'rr-tool-v3';
+const CACHE_VERSION = 'rr-tool-v4';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const SPRITE_CACHE = `${CACHE_VERSION}-sprites`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
