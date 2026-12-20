@@ -236,17 +236,32 @@ function getPool() {
 function hardcoreCapAtRoute(routeName: string): number {
   const routeIndex = PROGRESSION_ORDER.indexOf(routeName);
   if (routeIndex < 0) return 16;
+
+  // Radical Red 4.1 Hardcore cap progression from the supplied Nuzlocke
+  // trainer reference. Each milestone is inclusive: the new cap applies
+  // while evaluating encounters in that area and all later areas.
   const milestones: Array<[string, number]> = [
-    ['Pewter City', 23], ['Mt. Moon B2F', 28], ['Cerulean City Gym', 36],
-    ['Route 11', 44], ['Celadon City Gym', 47], ['Celadon City Game Corner Exchange', 56],
-    ['Silph Co. 7F', 57], ["Silph Co. Raging Bolt's Office", 59], ['Route 19', 68],
-    ['Route 20', 73], ['Route 21 South', 76], ['Power Plant', 79],
-    ['Cerulean Cave 1F', 80], ['Cerulean Cave B1F', 81], ['Viridian City Gym', 82], ['Route 23', 85],
+    ['Route 3', 23],
+    ['Cerulean City', 28],
+    ['Vermilion City', 36],
+    ['Celadon City Gym', 44],
+    ['Celadon City Game Corner Exchange', 56],
+    ['Silph Co. 7F', 57],
+    ["Silph Co. Raging Bolt's Office", 59],
+    ['Route 19', 68],
+    ['Route 20', 73],
+    ['Route 21 South', 76],
+    ['Power Plant', 79],
+    ['Cerulean Cave 1F', 80],
+    ['Cerulean Cave B1F', 81],
+    ['Viridian City Gym', 82],
+    ['Route 23', 85],
   ];
+
   let cap = 16;
   for (const [milestone, nextCap] of milestones) {
     const milestoneIndex = PROGRESSION_ORDER.indexOf(milestone);
-    if (milestoneIndex >= 0 && routeIndex > milestoneIndex) cap = Math.max(cap, nextCap);
+    if (milestoneIndex >= 0 && routeIndex >= milestoneIndex) cap = Math.max(cap, nextCap);
   }
   return cap;
 }
@@ -556,7 +571,9 @@ export default function NuzlockePage() {
               const captureRoute = routes.find((candidate) => candidate.id === entry.routeId);
               const species = speciesById.get(Number(speciesKey));
               if (!captureRoute || captureRoute.order >= route.order || !species) return [];
-              return [{ species, level: hardcoreCapAtRoute(captureRoute.name) }];
+              // Evaluate every living, previously caught Pokémon at the cap
+              // available before this encounter, not the cap at capture time.
+              return [{ species, level: hardcoreCapAtRoute(route.name) }];
             }) : [];
             const canDexNav = Boolean(isWildTab && save && activePool && (activeTab === 'Day' || activeTab === 'Night' || methodFilter === 'Surfing'));
             const dexNavActive = canDexNav && Boolean(dexNavEnabled[route.id]);
