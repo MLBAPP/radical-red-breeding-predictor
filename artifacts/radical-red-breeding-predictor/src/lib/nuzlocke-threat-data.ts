@@ -10,7 +10,7 @@ type RadicalRedLearnsetData = {
   moves: Record<string, string>;
   species: Record<string, LearnsetRecord>;
 };
-const learnsets = learnsetData as RadicalRedLearnsetData;
+const learnsets = learnsetData as unknown as RadicalRedLearnsetData;
 
 /** Returns the randomized level-up attacks available by the requested level. */
 export function getRandomizedLevelUpAttacks(
