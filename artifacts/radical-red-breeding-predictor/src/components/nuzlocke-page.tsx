@@ -63,9 +63,9 @@ const RESET_EVENT = 'rr-nuzlocke-reset';
 
 function getDeviceEncounterTime(date = new Date()): 'Day' | 'Night' {
   const hour = date.getHours();
-  // Radical Red's dusk period is grouped with the daytime encounter table here.
-  // Night encounters begin at 7:00 PM and end at 6:59 AM local device time.
-  return hour >= 7 && hour < 19 ? 'Day' : 'Night';
+  // Radical Red's dusk encounter period uses the same encounter table as Night.
+  // Day encounters run 7:00 AM–4:59 PM; Dusk/Night use Night from 5:00 PM–6:59 AM.
+  return hour >= 7 && hour < 17 ? 'Day' : 'Night';
 }
 
 
