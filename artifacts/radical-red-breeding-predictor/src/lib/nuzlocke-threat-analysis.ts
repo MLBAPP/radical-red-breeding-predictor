@@ -3,6 +3,7 @@ import type { LoadedSave } from '@/contexts/save-context';
 import { calculateRadicalRedDamage, getRadicalRedMoveData } from '@/lib/radical-red-damage';
 import {
   getPotentialRandomizedAbilities,
+  getRandomizedDexNavPossibleMoves,
   getRandomizedLevelUpMoves,
 } from '@/lib/nuzlocke-threat-data';
 
@@ -80,9 +81,12 @@ function calculateWildThreatUncached(
   wildLevel: number,
   team: ThreatTeamMember[],
   save: LoadedSave,
+  dexNav = false,
 ): WildThreatResult {
   if (!team.length) return unknownResult(wild.id);
-  const wildMoves = getRandomizedLevelUpMoves(wild, wildLevel, save);
+  const wildMoves = dexNav
+    ? getRandomizedDexNavPossibleMoves(wild, wildLevel, save)
+    : getRandomizedLevelUpMoves(wild, wildLevel, save);
   const wildAbilities = abilitiesFor(wild, save);
   if (!wildMoves.length || !wildAbilities.length) return unknownResult(wild.id);
   const wildAttacks = wildMoves.filter((move) => {
@@ -212,6 +216,7 @@ export function evaluateWildThreat(
   wildLevel: number,
   team: ThreatTeamMember[],
   save: LoadedSave,
+  dexNav = false,
 ): WildThreatResult {
   let cache = threatCache.get(save);
   if (!cache) {
@@ -219,10 +224,10 @@ export function evaluateWildThreat(
     threatCache.set(save, cache);
   }
   const teamKey = team.map((member) => member.species.id + ':' + member.level).join(',');
-  const key = wild.id + ':' + wildLevel + '|' + teamKey;
+  const key = wild.id + ':' + wildLevel + '|' + teamKey + (dexNav ? '|dexnav' : '|normal');
   const cached = cache.get(key);
   if (cached) return cached;
-  const result = calculateWildThreatUncached(wild, wildLevel, team, save);
+  const result = calculateWildThreatUncached(wild, wildLevel, team, save, dexNav);
   // Bound memory for very long runs with many route/team combinations.
   if (cache.size >= 2500) cache.clear();
   cache.set(key, result);
