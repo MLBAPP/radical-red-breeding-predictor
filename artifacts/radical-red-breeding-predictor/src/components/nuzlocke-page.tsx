@@ -331,7 +331,7 @@ export default function NuzlockePage() {
     ? STARTER_REGION_BY_VALUE[save.analysis.starterRegionValue] ?? ''
     : '';
   const selectedStarterRegion = detectedStarterRegion || manualStarterRegion;
-  const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, 'Day' | 'Night' | 'Other'>>({});
+  const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, string>>({});
   const scaledState = useMemo(
     () => detectScaledSpeciesState(
       Boolean(save?.analysis.flags.scaledSpeciesRandomizer),
@@ -522,22 +522,24 @@ export default function NuzlockePage() {
           ? <p className="rr-starter-region-prompt">Select the region you chose in-game to show its three randomized starter Pokémon here.</p>
           : (() => {
             const availableTabs = [
-              ...(route.daySpecies.length ? [{ id: 'Day' as const, label: 'Day', species: route.daySpecies }] : []),
-              ...(route.nightSpecies.length ? [{ id: 'Night' as const, label: 'Night', species: route.nightSpecies }] : []),
-              ...(route.otherSpecies.length ? [{ id: 'Other' as const, label: 'Other encounters', species: route.otherSpecies }] : []),
+              ...(route.daySpecies.length ? [{ id: 'Day', label: 'Day', species: route.daySpecies }] : []),
+              ...(route.nightSpecies.length ? [{ id: 'Night', label: 'Night', species: route.nightSpecies }] : []),
+              ...(route.methodGroups ?? []).map((group) => ({ id: group.id, label: group.label, species: group.species, method: group.method })),
+              ...(route.otherSpecies.length ? [{ id: 'Other', label: 'Other encounters', species: route.otherSpecies }] : []),
             ];
             const activeTab = availableTabs.some((tab) => tab.id === routeTimeTabs[route.id]) ? routeTimeTabs[route.id]! : availableTabs[0]?.id;
-            const visibleSpecies = availableTabs.find((tab) => tab.id === activeTab)?.species ?? [];
-            const bestWildExp = activeTab && save && activePool && route.name !== "Pallet Town Oak's Lab"
-              ? getBestWildExpForRoute(route.name, activeTab, save.analysis.trainerId, activePool)
+            const activeTabData = availableTabs.find((tab) => tab.id === activeTab);
+            const visibleSpecies = activeTabData?.species ?? [];
+            const methodFilter = activeTabData && 'method' in activeTabData ? activeTabData.method : undefined;
+            const bestWildExp = activeTab && activeTab !== 'Other' && save && activePool && route.name !== "Pallet Town Oak's Lab"
+              ? getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter)
               : new Map();
             return <div className="rr-route-encounters">
               {availableTabs.length > 1 && <div className="rr-route-time-tabs" role="tablist" aria-label={route.name + ' encounter times'}>
                 {availableTabs.map((tab) => <button type="button" role="tab" aria-selected={activeTab === tab.id} className={activeTab === tab.id ? 'is-active' : ''} key={tab.id} onClick={() => setRouteTimeTabs((current) => ({ ...current, [route.id]: tab.id }))}>{tab.label}<span>{tab.species.length}</span></button>)}
               </div>}
               <div className="rr-route-grid">{visibleSpecies.map((pokemon, optionIndex) => {
-                const entry = log[String(pokemon.id)];
-                return <div className={'rr-encounter-tile' + (entry ? ' is-' + entry.status : '') + (entry?.dead ? ' is-dead' : '')} key={pokemon.id + '-' + optionIndex}>
+                return <div className="rr-encounter-tile" key={pokemon.id + '-' + optionIndex}>
                   <button type="button" className="rr-encounter-main" onClick={() => { setSelectedSpeciesId(pokemon.id); setStatsFlipped(false); setEvolutionStatsSpeciesId(null); setAbilitySpeciesId(null); setSelectedRouteId(route.id); }} aria-label={'View ' + pokemon.name + ' details and abilities'}>
                     <SpeciesSprite speciesId={pokemon.id} name={pokemon.name} size="medium"/>
                     <strong>{pokemon.name}</strong>
@@ -547,9 +549,6 @@ export default function NuzlockePage() {
                         ★ Best EXP — {activeTab}
                       </span>;
                     })()}
-                    <span className="rr-encounter-indicator">
-                      {entry?.dead ? <><Skull size={15}/>{pokemon.name}</> : entry?.status === 'caught' ? <><Check size={15}/>{pokemon.name}</> : entry?.status === 'failed' ? <><X size={15}/>Failed</> : <><Circle size={14}/>Unmarked</>}
-                    </span>
                   </button>
                 </div>;
               })}</div>
