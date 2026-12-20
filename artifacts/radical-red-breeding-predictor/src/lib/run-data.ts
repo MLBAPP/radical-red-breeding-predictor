@@ -5,6 +5,7 @@ import speciesData from '@/data/species.json';
 import evolutionData from '@/data/evolutions.json';
 import baseExpData from '@/data/radical-red-41-base-exp-v2.json';
 import wildEncounterLevelData from '@/data/rr-wild-encounter-levels.json';
+import expEncounterSlotData from '@/data/rr-exp-encounter-slots-v4.1.json';
 import {
   canBreedWithDitto,
   mapSpeciesFromRandomizerPool,
@@ -63,6 +64,7 @@ type WildLevelSlot = [number, number, number];
 type WildLevelMethod = { rate: number; slots: WildLevelSlot[] };
 type WildLevelMap = { group: number; map: number; name: string; methods: Record<string, WildLevelMethod> };
 type WildLevelData = { day: WildLevelMap[]; night: WildLevelMap[]; other: WildLevelMap[] };
+type ExpEncounterSlot = { areaId: number; areaName: string; time: 'Day' | 'Night' | 'Other'; method: string; speciesId: number; rate: number; minLevel: number; maxLevel: number };
 type WildMethodSelection = { methodName?: string; slotStart?: number; slotEnd?: number };
 function resolveWildMethodFilter(methodFilter?: string): WildMethodSelection {
   if (!methodFilter) return {};
@@ -75,148 +77,109 @@ function resolveWildMethodFilter(methodFilter?: string): WildMethodSelection {
 }
 
 const wildLevelTables = wildEncounterLevelData as unknown as WildLevelData;
+const expEncounterSlots = (expEncounterSlotData as { slots: ExpEncounterSlot[] }).slots;
+const expValidationEncounterRecords = (encounterData as { records: EncounterSourceRecord[] }).records;
+
+function getExpEncounterSlots(areaId: number, time: 'Day' | 'Night' | 'Other', methodFilter?: string) {
+  if (time === 'Other' && !methodFilter) return [];
+  const method = methodFilter ?? 'Grass';
+  const slots = expEncounterSlots.filter((slot) => slot.areaId === areaId && slot.time === time && slot.method === method);
+  const sourceRecords = expValidationEncounterRecords.filter((record) => record.areaId === areaId && record.kind === 'wild' && (time === 'Other' ? record.method === method : record.timeOfDay === time));
+  const sourceIds = new Set(sourceRecords.map((record) => record.originalSpeciesId));
+  const slotIds = new Set(slots.map((slot) => slot.speciesId));
+  const totalRate = slots.reduce((sum, slot) => sum + slot.rate, 0);
+  if (!sourceIds.size || !slots.length || Math.abs(totalRate - 100) > 0.01 || sourceIds.size !== slotIds.size || [...sourceIds].some((id) => !slotIds.has(id))) return [];
+  return slots;
+}
+
+export function hasWildEncounterMethodForArea(areaId: number, time: 'Day' | 'Night' | 'Other', methodFilter?: string): boolean {
+  if (time === 'Other' && !methodFilter) return false;
+  const method = methodFilter ?? 'Grass';
+  return expValidationEncounterRecords.some((record) => record.areaId === areaId && record.kind === 'wild' && (time === 'Other' ? record.method === method : record.timeOfDay === time));
+}
+
+/** Expected wild EXP per encounter for one participating Pokémon, before modifiers. */
+export function getExpectedWildExpForArea(areaId: number, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, methodFilter?: string, dexNav = false, chain = 0): number | null {
+  const slots = getExpEncounterSlots(areaId, time, methodFilter);
+  if (!slots.length) return null;
+  const levelBonus = dexNav ? 10 + Math.floor(chain / 5) : 0;
+  let expected = 0;
+  for (const slot of slots) {
+    const randomizedSpeciesId = mapSpeciesFromRandomizerPool(slot.speciesId, trainerId, pool);
+    const baseExp = baseExpById[String(randomizedSpeciesId)];
+    if (!Number.isFinite(baseExp)) return null;
+    const minLevel = Math.min(100, slot.minLevel + levelBonus);
+    const maxLevel = Math.min(100, slot.maxLevel + levelBonus);
+    let slotExp = 0;
+    for (let level = minLevel; level <= maxLevel; level += 1) slotExp += Math.max(1, Math.floor((baseExp * level) / 7));
+    expected += (slot.rate / 100) * (slotExp / (maxLevel - minLevel + 1));
+  }
+  return Math.round(expected * 100) / 100;
+}
 
 export type BestWildExp = { speciesId: number; level: number; baseExp: number; score: number };
 
-/**
- * Ranks randomized wild encounters independently for each encounter method.
- * Day and Night each use their land table. Other checks each ROM method
- * separately (surf, rock smash, and each fishing rod), then returns every
- * species tied for the top score in at least one method.
- */
-export function getBestWildExpForRoute(
-  routeName: string,
-  time: 'Day' | 'Night' | 'Other',
-  trainerId: number,
-  pool: SpeciesPool,
-  methodFilter?: string,
-  excludedSpeciesIds: ReadonlySet<number> = new Set(),
-): Map<number, BestWildExp> {
-  const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
-  const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
-  const routeEntries = table.filter((entry) => entry.name === sourceRouteName);
-  const bestBySpecies = new Map<number, BestWildExp>();
-
-  const selection = resolveWildMethodFilter(methodFilter);
-  const methodNames = new Set<string>();
-  for (const entry of routeEntries) {
-    for (const methodName of Object.keys(entry.methods)) {
-      if (time !== 'Other' && methodName !== 'land') continue;
-      if (selection.methodName && methodName !== selection.methodName) continue;
-      methodNames.add(methodName);
+export function getBestWildExpForRoute(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, methodFilter?: string, excludedSpeciesIds: ReadonlySet<number> = new Set(), areaId?: number): Map<number, BestWildExp> {
+  const maxLevelByRandomizedSpecies = new Map<number, number>();
+  if (areaId !== undefined) {
+    for (const slot of getExpEncounterSlots(areaId, time, methodFilter)) {
+      const speciesId = mapSpeciesFromRandomizerPool(slot.speciesId, trainerId, pool);
+      if (!excludedSpeciesIds.has(speciesId)) maxLevelByRandomizedSpecies.set(speciesId, Math.max(maxLevelByRandomizedSpecies.get(speciesId) ?? 0, slot.maxLevel));
     }
-  }
-
-  for (const methodName of methodNames) {
-    const maxLevelByRandomizedSpecies = new Map<number, number>();
-    for (const entry of routeEntries) {
-      const method = entry.methods[methodName];
-      if (!method) continue;
-      for (const [slotIndex, slot] of method.slots.entries()) {
-        if (selection.slotStart !== undefined && (slotIndex < selection.slotStart || slotIndex > selection.slotEnd!)) continue;
-        const [, maxLevel, originalSpeciesId] = slot;
-        const randomizedSpeciesId = mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool);
-        const current = maxLevelByRandomizedSpecies.get(randomizedSpeciesId) ?? 0;
-        if (maxLevel > current) maxLevelByRandomizedSpecies.set(randomizedSpeciesId, maxLevel);
-      }
-    }
-
-    const scored = [...maxLevelByRandomizedSpecies.entries()]
-      .map(([speciesId, level]) => {
-        const baseExp = baseExpById[String(speciesId)];
-        if (excludedSpeciesIds.has(speciesId) || !Number.isFinite(baseExp)) return null;
-        const score = baseExp * level * Math.pow(2 * level + 10, 2.5);
-        return { speciesId, level, baseExp, score };
-      })
-      .filter((entry): entry is BestWildExp => entry !== null);
-
-    const highest = Math.max(-1, ...scored.map((entry) => entry.score));
-    for (const entry of scored) {
-      if (entry.score === highest) bestBySpecies.set(entry.speciesId, entry);
-    }
-  }
-
-  return bestBySpecies;
-}
-/** Highest randomized wild level for one species in a route/time encounter group. */
-export function getWildEncounterLevelForSpecies(
-  routeName: string,
-  time: 'Day' | 'Night' | 'Other',
-  trainerId: number,
-  pool: SpeciesPool,
-  randomizedSpeciesId: number,
-  methodFilter?: string,
-): number | null {
-  const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
-  const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
-  const routeEntries = table.filter((entry) => entry.name === sourceRouteName);
-  let highestLevel = 0;
-
-  const selection = resolveWildMethodFilter(methodFilter);
-  for (const entry of routeEntries) {
-    for (const [methodName, method] of Object.entries(entry.methods)) {
+  } else {
+    const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
+    const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
+    const selection = resolveWildMethodFilter(methodFilter);
+    for (const entry of table.filter((item) => item.name === sourceRouteName)) for (const [methodName, method] of Object.entries(entry.methods)) {
       if (time !== 'Other' && methodName !== 'land') continue;
       if (selection.methodName && methodName !== selection.methodName) continue;
       for (const [slotIndex, slot] of method.slots.entries()) {
         if (selection.slotStart !== undefined && (slotIndex < selection.slotStart || slotIndex > selection.slotEnd!)) continue;
         const [, maxLevel, originalSpeciesId] = slot;
-        if (mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool) === randomizedSpeciesId) {
-          highestLevel = Math.max(highestLevel, maxLevel);
-        }
+        const speciesId = mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool);
+        if (!excludedSpeciesIds.has(speciesId)) maxLevelByRandomizedSpecies.set(speciesId, Math.max(maxLevelByRandomizedSpecies.get(speciesId) ?? 0, maxLevel));
       }
     }
   }
-
-  return highestLevel > 0 ? highestLevel : null;
+  const scored = [...maxLevelByRandomizedSpecies.entries()].flatMap(([speciesId, level]) => {
+    const baseExp = baseExpById[String(speciesId)];
+    return Number.isFinite(baseExp) ? [{ speciesId, level, baseExp, score: baseExp * level * Math.pow(2 * level + 10, 2.5) }] : [];
+  });
+  const highest = Math.max(-1, ...scored.map((entry) => entry.score));
+  return new Map(scored.filter((entry) => entry.score === highest).map((entry) => [entry.speciesId, entry] as const));
 }
 
-/** Highest level a DexNav encounter can actually generate for this randomized species. */
-export function getDexNavEncounterLevelForSpecies(
-  routeName: string,
-  time: 'Day' | 'Night' | 'Other',
-  trainerId: number,
-  pool: SpeciesPool,
-  randomizedSpeciesId: number,
-  methodFilter?: string,
-): number | null {
+export function getWildEncounterLevelForSpecies(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, randomizedSpeciesId: number, methodFilter?: string, areaId?: number): number | null {
+  if (areaId !== undefined) {
+    const levels = getExpEncounterSlots(areaId, time, methodFilter).filter((slot) => mapSpeciesFromRandomizerPool(slot.speciesId, trainerId, pool) === randomizedSpeciesId).map((slot) => slot.maxLevel);
+    return levels.length ? Math.max(...levels) : null;
+  }
   const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
   const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
-  const routeEntries = table.filter((entry) => entry.name === sourceRouteName);
   const selection = resolveWildMethodFilter(methodFilter);
   let highestLevel = 0;
-  for (const entry of routeEntries) {
-    for (const [methodName, method] of Object.entries(entry.methods)) {
-      if (time !== 'Other' && methodName !== 'land') continue;
-      if (selection.methodName && methodName !== selection.methodName) continue;
-      for (const [slotIndex, slot] of method.slots.entries()) {
-        if (selection.slotStart !== undefined && (slotIndex < selection.slotStart || slotIndex > selection.slotEnd!)) continue;
-        const [minLevel, maxLevel, originalSpeciesId] = slot;
-        if (mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool) !== randomizedSpeciesId) continue;
-        // Radical Red uses min + Random() % (max - min), so max is exclusive
-        // unless the encounter has a fixed level.
-        const possibleMaximum = minLevel === maxLevel ? minLevel : maxLevel - 1;
-        highestLevel = Math.max(highestLevel, possibleMaximum);
-      }
+  for (const entry of table.filter((item) => item.name === sourceRouteName)) for (const [methodName, method] of Object.entries(entry.methods)) {
+    if (time !== 'Other' && methodName !== 'land') continue;
+    if (selection.methodName && methodName !== selection.methodName) continue;
+    for (const [slotIndex, slot] of method.slots.entries()) {
+      if (selection.slotStart !== undefined && (slotIndex < selection.slotStart || slotIndex > selection.slotEnd!)) continue;
+      const [, maxLevel, originalSpeciesId] = slot;
+      if (mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool) === randomizedSpeciesId) highestLevel = Math.max(highestLevel, maxLevel);
     }
   }
   return highestLevel > 0 ? highestLevel : null;
 }
 
-/** Ranks the visible encounter group using DexNav's possible +10 level roll. */
-export function getBestDexNavExpForRoute(
-  routeName: string,
-  time: 'Day' | 'Night' | 'Other',
-  trainerId: number,
-  pool: SpeciesPool,
-  speciesIds: number[],
-  methodFilter?: string,
-  chain = 0,
-  excludedSpeciesIds: ReadonlySet<number> = new Set(),
-): Map<number, BestWildExp> {
+/** Wild level maximum is inclusive; DexNav's possible encounter roll adds ten levels. */
+export function getDexNavEncounterLevelForSpecies(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, randomizedSpeciesId: number, methodFilter?: string, areaId?: number): number | null {
+  return getWildEncounterLevelForSpecies(routeName, time, trainerId, pool, randomizedSpeciesId, methodFilter, areaId);
+}
+
+export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, speciesIds: number[], methodFilter?: string, chain = 0, excludedSpeciesIds: ReadonlySet<number> = new Set(), areaId?: number): Map<number, BestWildExp> {
   const scored = new Map<number, BestWildExp>();
   for (const speciesId of speciesIds) {
     if (excludedSpeciesIds.has(speciesId)) continue;
-    const baseLevel = getDexNavEncounterLevelForSpecies(routeName, time, trainerId, pool, speciesId, methodFilter);
+    const baseLevel = getDexNavEncounterLevelForSpecies(routeName, time, trainerId, pool, speciesId, methodFilter, areaId);
     const baseExp = baseExpById[String(speciesId)];
     if (!baseLevel || !Number.isFinite(baseExp)) continue;
     const level = Math.min(100, baseLevel + Math.floor(chain / 5) + 10);

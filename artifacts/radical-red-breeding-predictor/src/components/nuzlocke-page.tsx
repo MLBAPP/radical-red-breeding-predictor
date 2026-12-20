@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, getBestWildExpForRoute, getBestDexNavExpForRoute, getDexNavEncounterLevelForSpecies, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, getBestWildExpForRoute, getBestDexNavExpForRoute, getDexNavEncounterLevelForSpecies, getWildEncounterLevelForSpecies, getExpectedWildExpForArea, hasWildEncounterMethodForArea, speciesById, type RunLocation } from '@/lib/run-data';
+import { DEFAULT_TRAVEL_ACCESS, TRAVEL_NODES, getNextAccessibleEncounterDirections, getTravelNodeIdForAreaName, type TravelAccess } from '@/lib/nuzlocke-travel';
 import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
@@ -56,9 +57,36 @@ function buildEvolutionPath(selectedId: number) {
 function abilityDescriptionKey(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
-type LogEntry = { status: EncounterStatus; dead?: boolean; routeId: number; updatedAt: number };
+type LogEntry = { status: EncounterStatus; dead?: boolean; routeId: number; updatedAt: number; recordedAt?: number };
 type Log = Record<string, LogEntry>;
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
+const EXP_SETTINGS_KEY = 'rr-nuzlocke-exp-settings-v1';
+type ExpSettings = { manualCurrentLocation: string | null; access: TravelAccess; time: 'Day' | 'Night' };
+
+function defaultExpSettings(): ExpSettings {
+  return { manualCurrentLocation: null, access: { ...DEFAULT_TRAVEL_ACCESS }, time: 'Day' };
+}
+
+function readExpSettings(saveId: string): ExpSettings {
+  try {
+    if (typeof window === 'undefined') return defaultExpSettings();
+    const raw = window.localStorage.getItem(EXP_SETTINGS_KEY);
+    if (!raw) return defaultExpSettings();
+    const parsed = JSON.parse(raw) as { saveId?: string; manualCurrentLocation?: unknown; access?: Partial<TravelAccess>; time?: string };
+    if (parsed.saveId !== saveId) return defaultExpSettings();
+    const manualCurrentLocation = typeof parsed.manualCurrentLocation === 'string' && TRAVEL_NODES.some((node) => node.id === parsed.manualCurrentLocation)
+      ? parsed.manualCurrentLocation
+      : null;
+    return {
+      manualCurrentLocation,
+      access: { ...DEFAULT_TRAVEL_ACCESS, ...(parsed.access ?? {}) },
+      time: parsed.time === 'Night' ? 'Night' : 'Day',
+    };
+  } catch {
+    return defaultExpSettings();
+  }
+}
+
 const RESET_EVENT = 'rr-nuzlocke-reset';
 
 const STARTER_REGIONS = [
@@ -218,6 +246,7 @@ function readLog(saveId: string): Log {
           status: entry.status,
           routeId: Number(entry.routeId),
           updatedAt: Number(entry.updatedAt),
+          recordedAt: Number.isFinite(entry.recordedAt) ? Number(entry.recordedAt) : Number(entry.updatedAt),
           dead: entry.status === 'caught' && Boolean(entry.dead),
         };
       }
@@ -350,6 +379,8 @@ export default function NuzlockePage() {
   const { save } = useLoadedSave();
   const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : 'no-active-save');
   const [log, setLog] = useState<Log>(() => readLog(saveId));
+  const [expSettings, setExpSettings] = useState<ExpSettings>(() => readExpSettings(saveId));
+  const [expSettingsSaveId, setExpSettingsSaveId] = useState(saveId);
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
@@ -389,6 +420,20 @@ export default function NuzlockePage() {
     return buildRunAvailability(save.analysis.trainerId, activePool);
   }, [save, supported, activePool]);
   const routes = useMemo(() => locations ? groupLocations(locations, selectedStarterRegion) : [], [locations, selectedStarterRegion]);
+
+  useEffect(() => {
+    setExpSettings(readExpSettings(saveId));
+    setExpSettingsSaveId(saveId);
+  }, [saveId]);
+
+  useEffect(() => {
+    if (expSettingsSaveId !== saveId) return;
+    try {
+      window.localStorage.setItem(EXP_SETTINGS_KEY, JSON.stringify({ saveId, ...expSettings }));
+    } catch {
+      // Keep location and access controls available for this session if storage is unavailable.
+    }
+  }, [saveId, expSettingsSaveId, expSettings]);
 
   // A newly uploaded save always starts from its own detected region.
   // Manual selection is only a fallback when detection is unavailable.
@@ -436,6 +481,7 @@ export default function NuzlockePage() {
       setSelectedSpeciesId(null);
       setAbilitySpeciesId(null);
       setSelectedRouteId(null);
+      setExpSettings(defaultExpSettings());
     };
     window.addEventListener(RESET_EVENT, reset);
     return () => window.removeEventListener(RESET_EVENT, reset);
@@ -450,7 +496,8 @@ export default function NuzlockePage() {
     setLog((current) => {
       // A species can only be recorded once across the entire run (Dupes Clause).
       if (current[key]) return current;
-      return { ...current, [key]: { status, routeId, updatedAt: Date.now() } };
+      const recordedAt = Date.now();
+      return { ...current, [key]: { status, routeId, updatedAt: recordedAt, recordedAt } };
     });
     setSelectedSpeciesId(null);
     setSelectedRouteId(null);
@@ -473,6 +520,101 @@ export default function NuzlockePage() {
   };
   const routeStatus = (id: number) =>
     Object.entries(log).filter(([, entry]) => entry.routeId === id);
+
+  const latestLogEntry = Object.values(log).sort((a, b) => (b.recordedAt ?? b.updatedAt) - (a.recordedAt ?? a.updatedAt))[0];
+  const latestRouteName = latestLogEntry ? routes.find((route) => route.id === latestLogEntry.routeId)?.name : undefined;
+  const currentTravelNodeId = expSettings.manualCurrentLocation ?? (latestRouteName ? getTravelNodeIdForAreaName(latestRouteName) : null);
+  const currentTravelNode = TRAVEL_NODES.find((node) => node.id === currentTravelNodeId);
+
+  const areaOpportunities = useMemo(() => {
+    if (!save || !activePool) return [];
+    return routes.flatMap((route) => {
+      const choices: Array<{ time: 'Day' | 'Night' | 'Other'; method: string; allowed: boolean; label: string }> = [
+        { time: expSettings.time, method: 'Grass', allowed: true, label: expSettings.time + ' Grass' },
+        { time: 'Other', method: 'Fishing · Old Rod', allowed: expSettings.access.oldRod, label: 'Old Rod' },
+        { time: 'Other', method: 'Fishing · Good Rod', allowed: expSettings.access.goodRod, label: 'Good Rod' },
+        { time: 'Other', method: 'Fishing · Super Rod', allowed: expSettings.access.superRod, label: 'Super Rod' },
+        { time: 'Other', method: 'Surfing', allowed: expSettings.access.surf, label: 'Surfing' },
+        { time: 'Other', method: 'Rock Smash', allowed: expSettings.access.rockSmash, label: 'Rock Smash' },
+      ];
+      let best: { score: number | null; method: string } | null = null;
+      for (const choice of choices) {
+        if (!choice.allowed || !hasWildEncounterMethodForArea(route.id, choice.time, choice.method)) continue;
+        const useDexNav = Boolean(dexNavEnabled[route.id]) && (choice.method === 'Grass' || choice.method === 'Surfing');
+        const score = getExpectedWildExpForArea(
+          route.id,
+          choice.time,
+          save.analysis.trainerId,
+          activePool,
+          choice.method,
+          useDexNav,
+          0,
+        );
+        if (!best || (score ?? -1) > (best.score ?? -1)) best = { score, method: choice.label };
+      }
+      return best ? [{ areaId: route.id, areaName: route.name, score: best.score, method: best.method }] : [];
+    });
+  }, [routes, save, activePool, expSettings.time, expSettings.access, dexNavEnabled]);
+
+  const areaOpportunityById = useMemo(
+    () => new Map(areaOpportunities.map((opportunity) => [opportunity.areaId, opportunity] as const)),
+    [areaOpportunities],
+  );
+
+  const directionOpportunities = useMemo(() => {
+    if (!currentTravelNodeId) return [];
+    const reachable = getNextAccessibleEncounterDirections(
+      currentTravelNodeId,
+      expSettings.access,
+      areaOpportunities.map((opportunity) => ({ id: opportunity.areaId, name: opportunity.areaName })),
+    );
+    const bestByDirection = new Map<string, typeof areaOpportunities[number] & { direction: string; nodeId: string }>();
+    for (const candidate of reachable) {
+      const opportunity = areaOpportunityById.get(candidate.areaId);
+      if (!opportunity) continue;
+      const current = bestByDirection.get(candidate.direction);
+      if (!current || (opportunity.score ?? -1) > (current.score ?? -1)) {
+        bestByDirection.set(candidate.direction, { ...opportunity, direction: candidate.direction, nodeId: candidate.nodeId });
+      }
+    }
+    const values = [...bestByDirection.values()];
+    const validScores = values.map((value) => value.score).filter((value): value is number => value !== null);
+    const bestScore = Math.max(0, ...validScores);
+    return values.map((value) => ({
+      ...value,
+      rating: value.score === null
+        ? 'na' as const
+        : bestScore <= 0 || value.score >= bestScore * 0.9
+          ? 'green' as const
+          : value.score >= bestScore * 0.7
+            ? 'yellow' as const
+            : 'red' as const,
+    }));
+  }, [currentTravelNodeId, expSettings.access, areaOpportunities, areaOpportunityById]);
+
+  const opportunityByRouteId = useMemo(
+    () => new Map(directionOpportunities.map((opportunity) => [opportunity.areaId, opportunity] as const)),
+    [directionOpportunities],
+  );
+
+  const travelAccessOptions: Array<{ key: keyof TravelAccess; label: string }> = [
+    { key: 'cut', label: 'Cut usable (HM + badge)' },
+    { key: 'surf', label: 'Surf usable (HM + badge)' },
+    { key: 'strength', label: 'Strength usable (HM + badge)' },
+    { key: 'rockSmash', label: 'Rock Smash usable' },
+    { key: 'silphScope', label: 'Silph Scope obtained' },
+    { key: 'pokeFlute', label: 'Poké Flute obtained' },
+    { key: 'saffronGate', label: 'Saffron gates open' },
+    { key: 'allBadges', label: 'All 8 badges' },
+    { key: 'championDefeated', label: 'Champion defeated' },
+    { key: 'postgame', label: 'Postgame islands unlocked' },
+    { key: 'oldRod', label: 'Old Rod obtained' },
+    { key: 'goodRod', label: 'Good Rod obtained' },
+    { key: 'superRod', label: 'Super Rod obtained' },
+  ];
+
+  const opportunityColor = (rating: 'green' | 'yellow' | 'red' | 'na') =>
+    rating === 'green' ? '#168a5a' : rating === 'yellow' ? '#b88712' : rating === 'red' ? '#c44747' : '#737b86';
 
   return <div className="rr-page rr-nuzlocke-page">
     <header className="rr-nuzlocke-heading">
@@ -520,6 +662,56 @@ export default function NuzlockePage() {
         {allExpanded ? 'Collapse all' : 'Expand all'}
       </button>
     </div>
+    {supported && <section className="rr-exp-opportunity-panel" style={{ margin: '12px 0 16px', padding: '12px', border: '1px solid var(--rr-border, #555)', borderRadius: '12px', background: 'var(--rr-panel, rgba(120,120,120,0.06))' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+        <div>
+          <strong style={{ fontSize: '13px' }}>EXP opportunities from your current position</strong>
+          <p style={{ margin: '4px 0 0', fontSize: '11px', opacity: 0.75 }}>Colors compare the next encounter area along each accessible path. EXP is weighted by slot chance and shown per participating Pokémon.</p>
+        </div>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <label style={{ display: 'grid', gap: '3px', fontSize: '11px' }}>
+            <span>Current location</span>
+            <select value={expSettings.manualCurrentLocation ?? ''} onChange={(event) => setExpSettings((current) => ({ ...current, manualCurrentLocation: event.currentTarget.value || null }))} style={{ maxWidth: '220px', minWidth: '170px' }}>
+              <option value="">Use most recent encounter</option>
+              {TRAVEL_NODES.map((node) => <option key={node.id} value={node.id}>{node.label}</option>)}
+            </select>
+          </label>
+          <label style={{ display: 'grid', gap: '3px', fontSize: '11px' }}>
+            <span>Time of day</span>
+            <select value={expSettings.time} onChange={(event) => setExpSettings((current) => ({ ...current, time: event.currentTarget.value === 'Night' ? 'Night' : 'Day' }))} style={{ minWidth: '90px' }}>
+              <option value="Day">Day</option>
+              <option value="Night">Night</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <details style={{ marginTop: '9px' }}>
+        <summary style={{ cursor: 'pointer', fontSize: '11px', fontWeight: 700 }}>HM, badge, story and fishing-rod access</summary>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: '7px 12px', marginTop: '9px' }}>
+          {travelAccessOptions.map((option) => <label key={option.key} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px' }}>
+            <input type="checkbox" checked={expSettings.access[option.key]} onChange={(event) => setExpSettings((current) => ({ ...current, access: { ...current.access, [option.key]: event.currentTarget.checked } }))}/>
+            {option.label}
+          </label>)}
+        </div>
+      </details>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '10px', fontSize: '10px', opacity: 0.85 }}>
+        {(['green', 'yellow', 'red'] as const).map((rating) => <span key={rating} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: opportunityColor(rating) }}/>{rating === 'green' ? 'Highest' : rating === 'yellow' ? 'Moderate' : 'Lower'} EXP</span>)}
+      </div>
+      {!currentTravelNodeId ? <p style={{ margin: '10px 0 0', fontSize: '12px' }}>Choose your current location, or record an encounter to use its area as the starting point.</p>
+        : <div style={{ marginTop: '10px' }}>
+          <div style={{ fontSize: '11px', marginBottom: '7px', opacity: 0.8 }}>Starting from: <strong>{currentTravelNode?.label ?? 'Unmapped location'}</strong>{expSettings.manualCurrentLocation ? ' · Manually selected' : ' · Latest recorded encounter'}</div>
+          {directionOpportunities.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '8px' }}>
+            {directionOpportunities.map((item) => <div key={item.direction} style={{ border: '1px solid ' + opportunityColor(item.rating), borderLeft: '4px solid ' + opportunityColor(item.rating), borderRadius: '9px', padding: '8px 10px', background: 'rgba(120,120,120,0.045)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '6px', fontSize: '10px', fontWeight: 800, letterSpacing: '0.04em' }}>
+                <span>{item.direction}</span><span style={{ color: opportunityColor(item.rating) }}>{item.rating.toUpperCase()}</span>
+              </div>
+              <strong style={{ display: 'block', marginTop: '4px', fontSize: '12px' }}>{item.areaName}</strong>
+              <span style={{ display: 'block', marginTop: '3px', fontSize: '11px' }}>{item.score === null ? 'EXP N/A' : Math.round(item.score).toLocaleString() + ' EXP / encounter'}</span>
+              <small style={{ display: 'block', marginTop: '2px', opacity: 0.7 }}>{item.method}</small>
+            </div>)}
+          </div> : <p style={{ margin: 0, fontSize: '12px' }}>No next encounter area is mapped from this position with the access currently selected.</p>}
+        </div>}
+    </section>}
     {!supported ? (
       <section className="rr-nuzlocke-notice">
         <strong>Load a supported randomized save</strong>
@@ -534,11 +726,14 @@ export default function NuzlockePage() {
       </section>
     ) : routes.map((route) => {      const isExpanded = expanded[route.id] !== false;
       const statuses = routeStatus(route.id);
+      const expBadge = opportunityByRouteId.get(route.id);
+      const expBadgeBackground = expBadge ? opportunityColor(expBadge.rating) : undefined;
       return <section className={'rr-route-card' + (collapsing.includes(route.id) ? ' is-collapsing' : '')} key={route.id}>
         <button className="rr-route-header" type="button" onClick={() => setExpanded((current) => ({ ...current, [route.id]: !isExpanded }))}>
           <span className="rr-route-title">
             <span className="rr-route-id">{route.order}</span>
             <strong>{route.name}</strong>
+            {expBadge && <span title="Expected EXP per encounter from this direction; based on randomized species, level ranges and slot rates." style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '7px', padding: '3px 6px', borderRadius: '7px', color: '#fff', background: expBadgeBackground, fontSize: '9px', lineHeight: 1.2, fontWeight: 800, letterSpacing: '0.02em' }}>{expBadge.rating.toUpperCase()} · {expBadge.direction} · {expBadge.score === null ? 'N/A' : Math.round(expBadge.score).toLocaleString() + ' EXP'}</span>}
           </span>
           <span className="rr-route-summary">
             {statuses.length ? statuses.map(([key, entry]) => {
@@ -579,8 +774,8 @@ export default function NuzlockePage() {
             const threatResults = isWildTab && save && activePool ? visibleSpecies.map((wild) => {
               const encounterTime = activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other';
               const baseLevel = dexNavActive
-                ? getDexNavEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter)
-                : getWildEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter);
+                ? getDexNavEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter, route.id)
+                : getWildEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter, route.id);
               const wildLevel = baseLevel
                 ? dexNavActive ? Math.min(100, baseLevel + 10) : baseLevel
                 : null;
@@ -595,8 +790,8 @@ export default function NuzlockePage() {
               ? visibleSpecies.map((wild) => {
                   const encounterTime = activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other';
                   const baseLevel = dexNavActive
-                    ? getDexNavEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter)
-                    : getWildEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter);
+                    ? getDexNavEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter, route.id)
+                    : getWildEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter, route.id);
                   const wildLevel = baseLevel ? dexNavActive ? Math.min(100, baseLevel + 10) : baseLevel : null;
                   return wildLevel ? evaluateWildThreat(wild, wildLevel, starterOptions, save, dexNavActive) : null;
                 }).filter((result): result is NonNullable<typeof result> => result !== null)
@@ -608,8 +803,8 @@ export default function NuzlockePage() {
                 : null;
             const bestWildExp = isWildTab && save && activePool && route.name !== "Pallet Town Oak's Lab"
               ? dexNavActive
-                ? getBestDexNavExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, visibleSpecies.map((pokemon) => pokemon.id), methodFilter, 0, redSpeciesIds)
-                : getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter, redSpeciesIds)
+                ? getBestDexNavExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, visibleSpecies.map((pokemon) => pokemon.id), methodFilter, 0, redSpeciesIds, route.id)
+                : getBestWildExpForRoute(route.name, activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other', save.analysis.trainerId, activePool, methodFilter, redSpeciesIds, route.id)
               : new Map();
             const dexNavTeam = route.name === 'Route 1' && bestChoice ? [bestChoice] : teamBeforeRoute;
             let dexNavMaxSafeChain: number | null = null;
@@ -626,6 +821,7 @@ export default function NuzlockePage() {
                     activePool,
                     wild.id,
                     methodFilter,
+                    route.id,
                   );
                   if (!baseLevel) {
                     dexNavChainDataComplete = false;
@@ -668,7 +864,7 @@ export default function NuzlockePage() {
                     <strong>{pokemon.name}</strong>
                     {bestWildExp.has(pokemon.id) && (() => {
                       const best = bestWildExp.get(pokemon.id)!;
-                      return <span className="rr-best-base-exp" title="Highest level-independent EXP score for this encounter group." style={{ display: 'inline-flex', alignItems: 'center', marginTop: '3px', padding: '3px 6px', borderRadius: '8px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.02em', color: 'var(--rr-accent, #8b6cf6)', background: 'rgba(139, 108, 246, 0.12)' }}>
+                      return <span className="rr-best-base-exp" title="Highest single-species EXP score in this group. Route colors use weighted expected EXP across all slots." style={{ display: 'inline-flex', alignItems: 'center', marginTop: '3px', padding: '3px 6px', borderRadius: '8px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.02em', color: 'var(--rr-accent, #8b6cf6)', background: 'rgba(139, 108, 246, 0.12)' }}>
                         ★ Best EXP
                       </span>;
                     })()}
