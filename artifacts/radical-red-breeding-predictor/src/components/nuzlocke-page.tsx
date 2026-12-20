@@ -233,7 +233,7 @@ function getPool() {
 }
 
 function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRegion: string) {
-  type RouteGroup = { id: number; name: string; dayIds: number[]; nightIds: number[]; otherIds: number[] };
+  type RouteGroup = { id: number; name: string; dayIds: number[]; nightIds: number[]; otherIds: number[]; methodIds: Record<string, number[]> };
   const groups = new Map<number, RouteGroup>();
   const starterRegion = STARTER_REGIONS.find((candidate) => candidate.id === selectedStarterRegion);
   // Keep the original starter-slot-to-randomized-species relationship. The
@@ -257,12 +257,16 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
       }
       let group = groups.get(record.areaId);
       if (!group) {
-        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, dayIds: [], nightIds: [], otherIds: [] };
+        group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, dayIds: [], nightIds: [], otherIds: [], methodIds: {} };
         groups.set(record.areaId, group);
       }
-      const target = record.timeOfDay === 'Day' ? group.dayIds : record.timeOfDay === 'Night' ? group.nightIds : group.otherIds;
-      if (!target.includes(record.actualSpeciesId)) {
-        target.push(record.actualSpeciesId);
+      if (record.kind === 'wild' && !record.timeOfDay) {
+        const methodIds = group.methodIds[record.method] ?? [];
+        if (!methodIds.includes(record.actualSpeciesId)) methodIds.push(record.actualSpeciesId);
+        group.methodIds[record.method] = methodIds;
+      } else {
+        const target = record.timeOfDay === 'Day' ? group.dayIds : record.timeOfDay === 'Night' ? group.nightIds : group.otherIds;
+        if (!target.includes(record.actualSpeciesId)) target.push(record.actualSpeciesId);
       }
     }
   }
@@ -272,6 +276,7 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
     dayIds: [],
     nightIds: [],
     otherIds: [],
+    methodIds: {},
   };
   // Galar, for example, stays Grookey slot → Scorbunny slot → Sobble slot,
   // regardless of the randomized names or duplicate mapped results.
@@ -297,6 +302,12 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
         daySpecies: toSpecies(group.dayIds, isOakLab),
         nightSpecies: toSpecies(group.nightIds, isOakLab),
         otherSpecies: toSpecies(group.otherIds, isOakLab),
+        methodGroups: Object.entries(group.methodIds).map(([method, ids]) => ({
+          id: 'method:' + method,
+          method,
+          label: method.replace('Fishing · ', ''),
+          species: toSpecies(ids),
+        })).sort((a, b) => a.label.localeCompare(b.label)),
       };
     })
     .sort((a, b) => (order.get(a.name) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.name) ?? Number.MAX_SAFE_INTEGER) || a.id - b.id)
