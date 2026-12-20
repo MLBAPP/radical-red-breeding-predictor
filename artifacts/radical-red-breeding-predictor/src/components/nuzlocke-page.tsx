@@ -321,6 +321,8 @@ export default function NuzlockePage() {
     : '';
   const selectedStarterRegion = detectedStarterRegion || manualStarterRegion;
   const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, 'Day' | 'Night' | 'Other'>>({});
+  // The current save parser does not read party Pokémon levels, so start at Lv 1 until the user enters their level.
+  const [yourLevel, setYourLevel] = useState(1);
   const scaledState = useMemo(
     () => detectScaledSpeciesState(
       Boolean(save?.analysis.flags.scaledSpeciesRandomizer),
@@ -442,6 +444,10 @@ export default function NuzlockePage() {
     </header>
     <div className="rr-nuzlocke-toolbar">
       <span>{routes.length} route / encounter areas</span>
+      <label className="rr-starter-region-control">
+        <span>Your Pokémon's level</span>
+        <input aria-label="Your Pokémon's level for EXP estimates" type="number" min="1" max="100" value={yourLevel} onChange={(event) => setYourLevel(Math.max(1, Math.min(100, Number(event.currentTarget.value) || 1)))} style={{ width: '76px' }}/>
+      </label>
       {save?.analysis.flags.scaledSpeciesRandomizer && scaledState.status === 'deterministic-pool' && (
         <span className="rr-scaled-status" title={scaledState.note}>Scaled Species · {scaledState.checkpoint} · {scaledState.pool?.count.toLocaleString()} slots</span>
       )}
@@ -518,7 +524,7 @@ export default function NuzlockePage() {
             const activeTab = availableTabs.some((tab) => tab.id === routeTimeTabs[route.id]) ? routeTimeTabs[route.id]! : availableTabs[0]?.id;
             const visibleSpecies = availableTabs.find((tab) => tab.id === activeTab)?.species ?? [];
             const bestWildExp = activeTab && save && activePool && route.name !== "Pallet Town Oak's Lab"
-              ? getBestWildExpForRoute(route.name, activeTab, save.analysis.trainerId, activePool)
+              ? getBestWildExpForRoute(route.name, activeTab, save.analysis.trainerId, activePool, yourLevel)
               : new Map();
             return <div className="rr-route-encounters">
               {availableTabs.length > 1 && <div className="rr-route-time-tabs" role="tablist" aria-label={route.name + ' encounter times'}>
