@@ -78,6 +78,8 @@ export function getBestWildExpForRoute(
   time: 'Day' | 'Night' | 'Other',
   trainerId: number,
   pool: SpeciesPool,
+  methodFilter?: string,
+  excludedSpeciesIds: ReadonlySet<number> = new Set(),
 ): Map<number, BestWildExp> {
   const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
   const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
@@ -88,6 +90,7 @@ export function getBestWildExpForRoute(
   for (const entry of routeEntries) {
     for (const methodName of Object.keys(entry.methods)) {
       if (time !== 'Other' && methodName !== 'land') continue;
+      if (methodFilter && methodName !== methodFilter) continue;
       methodNames.add(methodName);
     }
   }
@@ -108,7 +111,7 @@ export function getBestWildExpForRoute(
     const scored = [...maxLevelByRandomizedSpecies.entries()]
       .map(([speciesId, level]) => {
         const baseExp = baseExpById[String(speciesId)];
-        if (!Number.isFinite(baseExp)) return null;
+        if (excludedSpeciesIds.has(speciesId) || !Number.isFinite(baseExp)) return null;
         const score = baseExp * level * Math.pow(2 * level + 10, 2.5);
         return { speciesId, level, baseExp, score };
       })
@@ -129,6 +132,7 @@ export function getWildEncounterLevelForSpecies(
   trainerId: number,
   pool: SpeciesPool,
   randomizedSpeciesId: number,
+  methodFilter?: string,
 ): number | null {
   const table = time === 'Day' ? wildLevelTables.day : time === 'Night' ? wildLevelTables.night : wildLevelTables.other;
   const sourceRouteName = routeName === 'Pallet Town (Fishing / Surfing)' ? 'Pallet Town' : routeName;
@@ -138,6 +142,7 @@ export function getWildEncounterLevelForSpecies(
   for (const entry of routeEntries) {
     for (const [methodName, method] of Object.entries(entry.methods)) {
       if (time !== 'Other' && methodName !== 'land') continue;
+      if (methodFilter && methodName !== methodFilter) continue;
       for (const slot of method.slots) {
         const [, maxLevel, originalSpeciesId] = slot;
         if (mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool) === randomizedSpeciesId) {
