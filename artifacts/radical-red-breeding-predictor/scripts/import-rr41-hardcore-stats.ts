@@ -188,7 +188,20 @@ async function main() {
       const candidateLists = tokens.map((token: string) =>
         gistTrainers.filter((candidate) => normalizeName(candidate.name).includes(token)),
       );
-      if (candidateLists.every((list) => list.length > 0)) {
+      const singleBlockMatches = gistTrainers.filter((candidate) =>
+        tokens.every((token: string) => normalizeName(candidate.name).includes(token)),
+      );
+      if (singleBlockMatches.length) {
+        const scoredSingleBlocks = singleBlockMatches.map((candidate) => scoreGroup([candidate]))
+          .filter((entry) => entry.overlap > 0)
+          .sort((a, b) => b.score - a.score);
+        if (scoredSingleBlocks.length) {
+          const bestScore = scoredSingleBlocks[0].score;
+          candidateGroups = [scoredSingleBlocks.filter((entry) => entry.score === bestScore)
+            .flatMap((entry) => entry.group)];
+        }
+      }
+      if (!candidateGroups.length && candidateLists.every((list) => list.length > 0)) {
         let combinations: GistTrainer[][] = [[]];
         for (const list of candidateLists) {
           combinations = combinations.flatMap((existing) =>
