@@ -162,12 +162,11 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
 
 function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary; route: CampaignRouteChoice }) {
   const trainers = getMainStoryTrainerIndex(route);
-  const firstTrial = summary.trialLogs.find((entry) => entry.trialNumber === 1);
   return <div className="rr-team-battle-list">
     <div className="rr-team-battle-list-heading"><strong>Main-story battles</strong><span>Tap a battle to expand its turn-by-turn events</span></div>
     {summary.outcomesByTrainer.map((outcome, index) => {
       const trainer = trainers.find((entry) => entry.id === outcome.trainerId);
-      const replay = firstTrial?.battles.find((entry) => entry.trainerId === outcome.trainerId);
+      const replay = summary.trialLogs.flatMap((entry) => entry.battles).find((entry) => entry.trainerId === outcome.trainerId);
       return <details key={outcome.trainerId} className="rr-team-battle-item">
         <summary><span>{index + 1}. {trainer?.name ?? outcome.trainerId}</span><b>{outcome.wins}/{outcome.attempts}</b></summary>
         <div className="rr-team-battle-detail">
