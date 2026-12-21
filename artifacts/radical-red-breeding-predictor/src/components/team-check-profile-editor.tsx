@@ -26,6 +26,7 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
     window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId,
   )[rosterEntryId], [saveId, rosterEntryId]);
   const [level, setLevel] = useState(String(existing?.level ?? ''));
+  const [form, setForm] = useState(existing?.form ?? '');
   const [nature, setNature] = useState(existing?.nature ?? '');
   const [ability, setAbility] = useState(existing?.ability ?? '');
   const [heldItem, setHeldItem] = useState(existing?.heldItem ?? '');
@@ -50,6 +51,7 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
     const profile: TeamCheckPlayerProfile = {
       rosterEntryId, speciesId, level: parsedLevel, nature: nature.trim(), ability: ability.trim(),
       heldItem: heldItem.trim() || null,
+      form: form.trim() || undefined,
       ivs: Object.fromEntries(STAT_KEYS.map((key) => [key, Number(ivs[key])])) as TeamCheckStatValues,
       evs: Object.fromEntries(STAT_KEYS.map((key) => [key, Number(evs[key])])) as TeamCheckStatValues,
       moves: cleanMoves, verifiedFrom: 'manual-entry', updatedAt: Date.now(),
@@ -74,6 +76,9 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
         <div style={{ fontSize: 12, opacity: .72 }}>{speciesName} · enter exact in-game values. Nothing is pre-filled with assumed stats. Simulation uses the current trainer level cap, not this recorded level.</div>
         <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Current level (reference only)
           <input type="number" min="1" max="100" value={level} onChange={(event) => setLevel(event.target.value)} />
+        </label>
+        <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Form / regional variant (optional)
+          <input value={form} onChange={(event) => setForm(event.target.value)} placeholder="Exact form name, if different" />
         </label>
         <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Nature
           <input value={nature} onChange={(event) => setNature(event.target.value)} placeholder="Exact nature" />
