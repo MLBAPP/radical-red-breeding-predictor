@@ -249,7 +249,7 @@ function bestMoveCandidates(
       const maxDamage = targetScores.reduce((best: number, item: any) => Math.max(best, item.maxDamage), 0);
       let choice = 'move ' + (slotIndex + 1);
       if (needsTarget && targetIndex !== null && battle?.gameType === 'doubles') {
-        const targetPosition = side === 'p1' ? targetIndex + 1 : -(targetIndex + 1);
+        const targetPosition = targetIndex + 1;
         choice += ' ' + targetPosition;
       }
       if (activeRequest?.canMegaEvo) choice += ' mega';
