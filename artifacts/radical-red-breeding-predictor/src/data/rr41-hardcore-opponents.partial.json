@@ -2474,6 +2474,336 @@
       ]
     },
     {
+      "id": "route10-herman",
+      "name": "Poké Maniac Herman",
+      "location": "Route 10",
+      "levelCap": 36,
+      "sourcePage": 54,
+      "trainerIndexId": "rr41-031",
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Ninetales",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Drought",
+          "item": "Air Balloon",
+          "moves": [
+            "Heat Wave",
+            "Solar Beam",
+            "Scorching Sands",
+            "Psyshock"
+          ],
+          "baseStats": {
+            "hp": 73,
+            "atk": 76,
+            "def": 75,
+            "spa": 81,
+            "spd": 100,
+            "spe": 100
+          },
+          "speedStat": 91
+        },
+        {
+          "species": "Victreebel",
+          "levelRule": "Highest Lv -1",
+          "nature": "Rash",
+          "ability": "Chlorophyll",
+          "item": "Life Orb",
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Solar Blade",
+            "Weather Ball"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 105,
+            "def": 70,
+            "spa": 100,
+            "spd": 75,
+            "spe": 70
+          },
+          "speedStat": 64,
+          "speedWithChlorophyll": 128
+        },
+        {
+          "species": "Cherrim",
+          "levelRule": "Highest Lv",
+          "nature": "Lonely",
+          "ability": "Flower Gift",
+          "item": "Miracle Seed",
+          "moves": [
+            "Solar Blade",
+            "X-Scissor",
+            "Weather Ball",
+            "Return"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 100,
+            "def": 70,
+            "spa": 60,
+            "spd": 78,
+            "spe": 85
+          },
+          "speedStat": 77,
+          "speedWithFlowerGift": 115
+        },
+        {
+          "species": "Sylveon",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Pixilate",
+          "item": "Pixie Plate",
+          "moves": [
+            "Hyper Voice",
+            "Weather Ball",
+            "Misty Explosion",
+            "Psyshock"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 65,
+            "def": 65,
+            "spa": 110,
+            "spd": 130,
+            "spe": 60
+          },
+          "speedStat": 59
+        }
+      ]
+    },
+    {
+      "id": "route8-aidan",
+      "name": "Super Nerd Aidan",
+      "location": "Route 8",
+      "levelCap": 36,
+      "sourcePage": 55,
+      "trainerIndexId": "rr41-033",
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Armarouge",
+          "levelRule": "Highest Lv -1",
+          "nature": "Modest",
+          "ability": "Weak Armor",
+          "item": "Weakness Policy",
+          "moves": [
+            "Flamethrower",
+            "Stored Power",
+            "Shadow Ball",
+            "Aura Sphere"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 60,
+            "def": 100,
+            "spa": 125,
+            "spd": 80,
+            "spe": 75
+          },
+          "speedStat": 68,
+          "speedAfterOneWeakArmor": 136
+        },
+        {
+          "species": "Tsareena",
+          "levelRule": "Highest Lv -1",
+          "nature": "Adamant",
+          "ability": "Queenly Majesty",
+          "item": "Choice Scarf",
+          "moves": [
+            "Brutal Swing",
+            "Power Whip",
+            "Knock Off",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 72,
+            "atk": 120,
+            "def": 98,
+            "spa": 50,
+            "spd": 98,
+            "spe": 72
+          },
+          "speedStat": 66,
+          "speedWithChoiceScarf": 99
+        },
+        {
+          "species": "Arcanine-Hisui",
+          "levelRule": "Highest Lv -1",
+          "nature": "Jolly",
+          "ability": "Rock Head",
+          "item": "Focus Sash",
+          "moves": [
+            "Flare Blitz",
+            "Head Smash",
+            "Accelerock",
+            "Wild Charge"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 125,
+            "def": 80,
+            "spa": 85,
+            "spd": 80,
+            "spe": 90
+          },
+          "speedStat": 85
+        },
+        {
+          "species": "Basculegion-F",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Adaptability",
+          "item": "Weakness Policy",
+          "moves": [
+            "Shadow Ball",
+            "Hydro Pump",
+            "Ice Beam",
+            "Shadow Sneak"
+          ],
+          "baseStats": {
+            "hp": 120,
+            "atk": 92,
+            "def": 65,
+            "spa": 100,
+            "spd": 75,
+            "spe": 78
+          },
+          "speedStat": 79
+        },
+        {
+          "species": "Braviary-Hisui",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Sheer Force",
+          "item": "Life Orb",
+          "moves": [
+            "Psychic",
+            "Heat Wave",
+            "Air Slash",
+            "Esper Wing"
+          ],
+          "baseStats": {
+            "hp": 115,
+            "atk": 58,
+            "def": 80,
+            "spa": 112,
+            "spd": 80,
+            "spe": 65
+          },
+          "speedStat": 62
+        }
+      ]
+    },
+    {
+      "id": "celadon-mary",
+      "name": "Ace Trainer Mary",
+      "location": "Celadon City Gym",
+      "levelCap": 44,
+      "sourcePage": 55,
+      "trainerIndexId": "rr41-034",
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Weavile",
+          "levelRule": "Highest Lv -1",
+          "nature": "Jolly",
+          "ability": "Infiltrator",
+          "item": "Focus Sash",
+          "moves": [
+            "Surf",
+            "Knock Off",
+            "Icicle Crash",
+            "Reflect"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 120,
+            "def": 65,
+            "spa": 45,
+            "spd": 85,
+            "spe": 125
+          },
+          "speedStat": 137
+        },
+        {
+          "species": "Coalossal",
+          "levelRule": "Highest Lv",
+          "nature": "Hasty",
+          "ability": "Steam Engine",
+          "item": "Weakness Policy",
+          "moves": [
+            "Heat Wave",
+            "Rock Slide",
+            "Earth Power",
+            "Scald"
+          ],
+          "baseStats": {
+            "hp": 110,
+            "atk": 80,
+            "def": 120,
+            "spa": 80,
+            "spd": 90,
+            "spe": 30
+          },
+          "speedStat": 49,
+          "speedWithSteamEngine": 196
+        },
+        {
+          "species": "Maractus",
+          "levelRule": "Highest Lv -1",
+          "nature": "Adamant",
+          "ability": "Grassy Surge",
+          "item": "Life Orb",
+          "moves": [
+            "Grassy Glide",
+            "Drain Punch",
+            "Spiky Shield",
+            "Sucker Punch"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 106,
+            "def": 67,
+            "spa": 85,
+            "spd": 67,
+            "spe": 60
+          },
+          "speedStat": 69
+        },
+        {
+          "species": "Copperajah",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Heavy Metal",
+          "item": "Grassy Seed",
+          "moves": [
+            "Heavy Slam",
+            "Body Press",
+            "Heat Crash",
+            "Power Whip"
+          ],
+          "baseStats": {
+            "hp": 122,
+            "atk": 130,
+            "def": 79,
+            "spa": 80,
+            "spd": 69,
+            "spe": 30
+          },
+          "speedStat": 45
+        }
+      ]
+    },
+    {
       "id": "erika-celadon",
       "name": "Erika",
       "location": "Celadon City",
@@ -2616,6 +2946,134 @@
             "spe": 109
           },
           "speedStat": 125
+        }
+      ]
+    },
+    {
+      "id": "tower-ruth",
+      "name": "Channeler Ruth",
+      "location": "Pokémon Tower",
+      "levelCap": 36,
+      "sourcePage": 56,
+      "trainerIndexId": "rr41-040",
+      "battleEffects": [
+        "Doubles",
+        "Omni-boosted",
+        "252 HP EVs",
+        "Stats cannot be reduced",
+        "Safeguard"
+      ],
+      "team": [
+        {
+          "species": "Pincurchin",
+          "levelRule": "Highest Lv -1",
+          "nature": "Modest",
+          "ability": "Electric Surge",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Rising Voltage",
+            "Bouncy Bubble",
+            "Volt Switch",
+            "Spikes"
+          ],
+          "baseStats": {
+            "hp": 68,
+            "atk": 81,
+            "def": 95,
+            "spa": 91,
+            "spd": 85,
+            "spe": 15
+          },
+          "speedStat": 26
+        },
+        {
+          "species": "Grimmsnarl",
+          "levelRule": "Highest Lv",
+          "nature": "Careful",
+          "ability": "Prankster",
+          "item": "Light Clay",
+          "moves": [
+            "Spirit Break",
+            "Light Screen",
+            "Reflect",
+            "Darkest Lariat"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 120,
+            "def": 65,
+            "spa": 95,
+            "spd": 75,
+            "spe": 60
+          },
+          "speedStat": 59
+        },
+        {
+          "species": "Drifblim",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Unburden",
+          "item": "Electric Seed",
+          "moves": [
+            "Calm Mind",
+            "Shadow Ball",
+            "Air Slash",
+            "Strength Sap"
+          ],
+          "baseStats": {
+            "hp": 150,
+            "atk": 80,
+            "def": 44,
+            "spa": 90,
+            "spd": 54,
+            "spe": 80
+          },
+          "speedStat": 73,
+          "speedWithUnburden": 146
+        },
+        {
+          "species": "Cresselia",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Electric Seed",
+          "moves": [
+            "Calm Mind",
+            "Psyshock",
+            "Moonblast",
+            "Moonlight"
+          ],
+          "baseStats": {
+            "hp": 120,
+            "atk": 70,
+            "def": 120,
+            "spa": 75,
+            "spd": 130,
+            "spe": 85
+          },
+          "speedStat": 84
+        },
+        {
+          "species": "Polteageist",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Heatproof",
+          "item": "White Herb",
+          "moves": [
+            "Shell Smash",
+            "Shadow Ball",
+            "Stored Power",
+            "HP Fighting"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 65,
+            "def": 65,
+            "spa": 134,
+            "spd": 114,
+            "spe": 70
+          },
+          "speedStat": 72
         }
       ]
     },
