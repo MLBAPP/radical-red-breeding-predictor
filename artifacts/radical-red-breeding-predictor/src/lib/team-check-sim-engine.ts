@@ -467,6 +467,8 @@ export async function simulateRadicalRedBattle(
   const maxRequests = options.maxRequests ?? 2000;
   const timeoutMs = options.timeoutMs ?? 30000;
   let requestCount = 0;
+  let lastStreamEvent = 'waiting for battle stream';
+  let lastRequestSide = 'none';
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   let playerPpApplied = false;
@@ -475,6 +477,7 @@ export async function simulateRadicalRedBattle(
       const firstLineEnd = chunk.indexOf('\n');
       if (firstLineEnd < 0) continue;
       const type = chunk.slice(0, firstLineEnd);
+      lastStreamEvent = type;
       const data = chunk.slice(firstLineEnd + 1);
 
       if (type === 'error') throw new Error('Battle engine rejected the battle setup: ' + data.trim());
@@ -491,6 +494,7 @@ export async function simulateRadicalRedBattle(
       const sideLineEnd = data.indexOf('\n');
       if (sideLineEnd < 0) continue;
       const side = data.slice(0, sideLineEnd) as RadicalRedBattleSide;
+      lastRequestSide = side;
       if (side !== 'p1' && side !== 'p2') continue;
       const requestLine = data.slice(sideLineEnd + 1).split('\n').find((line) => line.startsWith('|request|'));
       if (!requestLine) continue;
@@ -515,7 +519,7 @@ export async function simulateRadicalRedBattle(
   const timeoutTask = new Promise<never>((_, reject) => {
     timeout = setTimeout(() => {
       stream.destroy();
-      reject(new Error('Radical Red battle exceeded the ' + timeoutMs + 'ms simulation timeout'));
+      reject(new Error('Radical Red battle exceeded the ' + timeoutMs + 'ms simulation timeout (requests=' + requestCount + ', lastEvent=' + lastStreamEvent + ', lastSide=' + lastRequestSide + ')'));
     }, timeoutMs);
   });
   const executionTask = (async () => {
