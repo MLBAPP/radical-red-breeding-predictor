@@ -323,6 +323,22 @@ export default function TeamCheckPage() {
     }
     return profiles;
   }, [save, saveId, living, revision]);
+  const availableHeldItemCounts = useMemo(() => {
+    const namesById = new Map<number, string>();
+    for (const item of (heldItemsData as { records: Array<{ itemId: number; itemName: string }> }).records) {
+      if (!namesById.has(item.itemId)) namesById.set(item.itemId, item.itemName);
+    }
+    const counts: Record<string, number> = {};
+    for (const item of save?.analysis.inventoryItems ?? []) {
+      const name = namesById.get(item.itemId);
+      if (name) counts[name] = (counts[name] ?? 0) + item.quantity;
+    }
+    for (const pokemon of [...(save?.analysis.partyPokemon ?? []), ...(save?.analysis.pcPokemon ?? [])]) {
+      const name = namesById.get(pokemon.heldItemId);
+      if (name) counts[name] = (counts[name] ?? 0) + 1;
+    }
+    return counts;
+  }, [save]);
   const profileReadiness = living.map((entry) => ({ entry, readiness: getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]) }));
   const readyProfiles = profileReadiness.filter((item) => item.readiness.ready).length;
   const canStartSimulation = ready && living.length > 0 && readyProfiles === living.length && Boolean(starterBranch) && !isRunning;
@@ -347,6 +363,7 @@ export default function TeamCheckPage() {
         restricted: save.analysis.flags.restricted,
         starterBranch,
         save,
+        itemInventory: availableHeldItemCounts,
       });
       const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
         if (update.battle === 1 || update.battle % 5 === 0 || update.battle === update.totalBattles) {
