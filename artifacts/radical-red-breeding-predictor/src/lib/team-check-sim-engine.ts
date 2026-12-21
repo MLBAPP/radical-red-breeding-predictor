@@ -30,6 +30,7 @@ const SPECIES_ALIASES: Record<string, string> = {
   'Darmanitan-Z': 'Darmanitan-Zen',
   'Charizard-MegaX': 'Charizard-Mega-X',
   'Mewtwo-MegaY': 'Mewtwo-Mega-Y',
+  'Ursaluna-BM': 'Ursaluna-Bloodmoon',
   'Rotom-F': 'Rotom-Frost',
   'Rotom-W': 'Rotom-Wash',
   'Rotom-H': 'Rotom-Heat',
