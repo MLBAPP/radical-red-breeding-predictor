@@ -51,13 +51,20 @@ async function main() {
   const { stream, format } = createRadicalRedBattleStream('singles');
   const output = stream[Symbol.asyncIterator]();
 
-  const playerTeam = [{
+  const playerTeam = [toRadicalRedPlayerSet({
+    id: 'test-pika',
     species: 'Pikachu',
     level: 50,
+    nature: 'Serious',
     ability: 'Static',
-    nature: 'Hardy',
-    moves: ['Thunderbolt'],
-  }];
+    heldItem: null,
+    ivs: testStats,
+    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+    moves: [
+      { id: 'Thunderbolt', maxPp: 15 },
+      { id: 'Quick Attack', maxPp: 30 },
+    ],
+  })];
   const opponentTeam = [{
     species: 'Swampert',
     level: 50,
