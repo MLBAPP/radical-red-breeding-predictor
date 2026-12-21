@@ -541,11 +541,15 @@ export default function NuzlockePage() {
     delete next[String(routeId)];
     return next;
   });
-  const toggleDead = (routeId: number) => setLog((current) => {
-    const key = String(routeId), entry = current[key];
-    if (!entry || entry.status !== 'caught') return current;
-    return { ...current, [key]: { ...entry, dead: !entry.dead, updatedAt: Date.now() } };
-  });
+  const toggleDead = (routeId: number) => {
+    setLog((current) => {
+      const key = String(routeId), entry = current[key];
+      if (!entry || entry.status !== 'caught') return current;
+      return { ...current, [key]: { ...entry, dead: !entry.dead, updatedAt: Date.now() } };
+    });
+    setSelectedSpeciesId(null);
+    setSelectedRouteId(null);
+  };
 
   const allExpanded = routes.length > 0 && routes.every((route) => expanded[route.id] !== false);
   const toggleAll = () => {
