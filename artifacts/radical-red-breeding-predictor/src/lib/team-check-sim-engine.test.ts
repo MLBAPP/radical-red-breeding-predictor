@@ -216,14 +216,15 @@ async function main() {
       ivs: testStats,
       evs: zeroEvs,
       moves: [
-        { id: 'Thunderbolt', maxPp: 15 },
-        { id: 'Quick Attack', maxPp: 30 },
+        { id: 'Thunderbolt', maxPp: 15, currentPp: 4 },
+        { id: 'Quick Attack', maxPp: 30, currentPp: 27 },
       ],
       verifiedFrom: 'manual-entry' as const,
       updatedAt: 0,
     },
   };
   const initialCampaignState = buildInitialTeamCheckBattleState(campaignRoster, campaignProfiles);
+  assert.equal(initialCampaignState.pokemon[0].pp.thunderbolt, 4, 'Initial Team Check state should preserve decoded remaining PP');
   const firstTrainer = getMainStoryTrainerIndex('west')[0];
   const firstOpponent = getVerifiedOpponentRecords(firstTrainer.id)[0];
   assert.ok(firstOpponent, 'The first required campaign trainer should have a verified team record');
