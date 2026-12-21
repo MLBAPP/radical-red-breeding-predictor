@@ -54,6 +54,27 @@ const SPECIES_ALIASES: Record<string, string> = {
 };
 
 
+/** Exact Generation 3+ max HP formula using the supplied species form, IV and EV values. */
+export function calculateRadicalRedMaxHp(
+  speciesName: string,
+  level: number,
+  ivs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number },
+  evs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number },
+): number {
+  if (!Number.isInteger(level) || level < 1 || level > 100) throw new RangeError('Level must be 1–100');
+  const candidate = SPECIES_ALIASES[speciesName] ?? speciesName;
+  const species = rrDex.species.get(candidate);
+  if (!species?.exists) throw new Error('Radical Red species data is unavailable: ' + speciesName);
+  if (species.id === 'shedinja') return 1;
+  const hpIv = ivs.hp;
+  const hpEv = evs.hp;
+  if (!Number.isInteger(hpIv) || hpIv < 0 || hpIv > 31 ||
+      !Number.isInteger(hpEv) || hpEv < 0 || hpEv > 252) {
+    throw new RangeError('HP IV/EV values are invalid for ' + speciesName);
+  }
+  return Math.floor(((2 * species.baseStats.hp + hpIv + Math.floor(hpEv / 4)) * level) / 100) + level + 10;
+}
+
 /** Canonical Showdown species ID for matching source datasets and battle sets. */
 export function getRadicalRedCanonicalSpeciesId(name: string): string | null {
   let candidate = SPECIES_ALIASES[name] ?? name;
