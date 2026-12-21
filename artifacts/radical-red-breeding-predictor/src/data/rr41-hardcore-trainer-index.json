@@ -20,7 +20,8 @@
     "Level cap labels are copied as printed; ranges and plus signs are not normalized.",
     "Back-to-back relationships are not inferred from adjacency; sequenceGroup remains null until independently verified.",
     "The index does not encode full opponent teams or rival randomized branch data.",
-    "Verified opponent records are stored in rr41-hardcore-opponents.partial.json and linked by trainerIndexId. Full-route coverage remains incomplete."
+    "Verified opponent records are stored in rr41-hardcore-opponents.partial.json and linked by trainerIndexId. Full-route coverage remains incomplete.",
+    "Pokemon Tower / Mr. Fuji rescue encounters are excluded from the standard Elite Four campaign scope; this route ends with the Champion."
   ],
   "trainers": [
     {
@@ -458,10 +459,10 @@
       "name": "Channeler Ruth",
       "location": "Pokemon Tower",
       "levelCapLabel": "36+",
-      "optional": false,
+      "optional": true,
       "pdfIndexPage": 6,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "excluded-postgame"
     },
     {
       "id": "rr41-041",
@@ -469,10 +470,10 @@
       "name": "Ghost",
       "location": "Pokemon Tower",
       "levelCapLabel": "56",
-      "optional": false,
+      "optional": true,
       "pdfIndexPage": 6,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "excluded-postgame"
     },
     {
       "id": "rr41-042",
@@ -480,10 +481,10 @@
       "name": "Grunt 1",
       "location": "Pokemon Tower",
       "levelCapLabel": "56",
-      "optional": false,
+      "optional": true,
       "pdfIndexPage": 6,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "excluded-postgame"
     },
     {
       "id": "rr41-043",
@@ -491,10 +492,10 @@
       "name": "Grunt 2",
       "location": "Pokemon Tower",
       "levelCapLabel": "56",
-      "optional": false,
+      "optional": true,
       "pdfIndexPage": 6,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "excluded-postgame"
     },
     {
       "id": "rr41-044",
@@ -502,10 +503,10 @@
       "name": "Grunt 3",
       "location": "Pokemon Tower",
       "levelCapLabel": "56",
-      "optional": false,
+      "optional": true,
       "pdfIndexPage": 6,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "excluded-postgame"
     },
     {
       "id": "rr41-045",
