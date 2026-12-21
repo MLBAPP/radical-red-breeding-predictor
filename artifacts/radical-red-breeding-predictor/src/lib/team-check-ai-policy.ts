@@ -296,14 +296,15 @@ function chooseSwitch(
   activeIndex: number,
   isTrainer: boolean,
   currentMoveScore: number,
+  usedSwitches: Set<number>,
 ): string | null {
   const sideObject = battle?.sides?.[sideIndex(side)];
   const foeSide = battle?.sides?.[1 - sideIndex(side)];
   const active = sideObject?.active?.[activeIndex];
   const foe = foeSide?.active?.[0];
   if (!active || !foe || request.active?.[activeIndex]?.trapped) return null;
-  const bench = (sideObject?.pokemon ?? []).filter((pokemon: any) =>
-    !pokemon.active && !pokemon.fainted && pokemon.hp > 0,
+  const bench = (sideObject?.pokemon ?? []).filter((pokemon: any, index: number) =>
+    !pokemon.active && !pokemon.fainted && pokemon.hp > 0 && !usedSwitches.has(index),
   );
   if (!bench.length) return null;
   const scored = bench.map((pokemon: any) => ({
@@ -319,7 +320,9 @@ function chooseSwitch(
   const hpRatio = active.hp / Math.max(1, active.maxhp);
   if (best.score > currentMoveScore + 5 || (hpRatio <= 0.25 && best.score > currentMoveScore - 5)) {
     const index = (sideObject.pokemon as any[]).indexOf(best.pokemon);
-    return index >= 0 ? 'switch ' + (index + 1) : null;
+    if (index < 0) return null;
+    usedSwitches.add(index);
+    return 'switch ' + (index + 1);
   }
   return null;
 }
@@ -354,6 +357,7 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
   if (!Array.isArray(request.active)) return null;
 
   const sideObject = battle?.sides?.[sideIndex(side)];
+  const usedSwitches = new Set<number>();
   const choices = request.active.map((activeRequest: any, activeIndex: number) => {
     if (!activeRequest) return 'pass';
     const activePokemon = sideObject?.active?.[activeIndex];
@@ -363,7 +367,7 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
     const candidates = bestMoveCandidates(request, side, battle, activeIndex, activeUsesTrainerPolicy);
     const bestMove = candidates.sort((a, b) => b.score - a.score)[0];
     const currentScore = bestMove?.score ?? -1000;
-    const switchChoice = chooseSwitch(request, side, battle, activeIndex, activeUsesTrainerPolicy, currentScore);
+    const switchChoice = chooseSwitch(request, side, battle, activeIndex, activeUsesTrainerPolicy, currentScore, usedSwitches);
     return switchChoice ?? bestMove?.choice ?? 'move 1';
   });
   return choices.join(', ');
