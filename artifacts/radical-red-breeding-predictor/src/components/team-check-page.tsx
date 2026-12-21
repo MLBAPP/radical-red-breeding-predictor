@@ -430,11 +430,11 @@ export default function TeamCheckPage() {
           <section className="rr-team-roster-panel">
             <div className="rr-team-roster-heading"><div><strong>Your captured team</strong><span>{living.length} living · {dead.length} dead</span></div><span>{readyProfiles}/{living.length} auto-built for simulation</span></div>
             <p className="rr-team-run-hint">The uploaded save identifies this run's randomizer mapping. Captures and deaths update from your Nuzlocke log; Pokémon do not need to be in the saved party or PC.</p>
-            {roster.length === 0 ? (
+            {activeRoster.length === 0 ? (
               <p className="rr-team-empty">No caught Pokémon recorded yet. Add captures on the Nuzlocke page.</p>
             ) : (
               <div className="rr-team-roster-strip">
-                {roster.map((entry) => entry.species && (
+                {activeRoster.map((entry) => entry.species && (
                   <div key={entry.routeId} className={'rr-team-roster-card' + (entry.dead ? ' is-dead' : '')}>
                     <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
                     <strong>{entry.species.name}</strong>
