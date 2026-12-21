@@ -213,11 +213,13 @@ export default function TeamCheckPage() {
     window.addEventListener('rr-nuzlocke-reset', refresh);
     window.addEventListener('rr-team-check-profiles-updated', refresh);
     window.addEventListener('rr-nuzlocke-starter-updated', refresh);
+    window.addEventListener('rr-nuzlocke-log-updated', refresh);
     return () => {
       window.removeEventListener('storage', refresh);
       window.removeEventListener('rr-nuzlocke-reset', refresh);
       window.removeEventListener('rr-team-check-profiles-updated', refresh);
       window.removeEventListener('rr-nuzlocke-starter-updated', refresh);
+      window.removeEventListener('rr-nuzlocke-log-updated', refresh);
     };
   }, []);
 
