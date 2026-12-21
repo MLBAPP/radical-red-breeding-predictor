@@ -174,23 +174,79 @@ function selectPlayerParty(
   moveCandidatesByPokemon: Map<string, TeamCheckMoveCandidate[]>,
   natureOpponentTeam: RadicalRedShowdownPokemonSet[],
 ): string[] {
-  return state.pokemon
+  const candidates = state.pokemon
     .filter((member) => !member.fainted && member.hp > 0)
-    .map((member) => {
+    .flatMap((member) => {
       const profile = profiles[member.id];
-      if (!profile) return { id: member.id, score: -Infinity };
-      return {
+      if (!profile) return [];
+      const moveCandidates = moveCandidatesByPokemon.get(member.id) ?? [];
+      const bestMoves = optimizeMoveSet(
+        moveCandidates, profile, speciesNames[member.id], natureOpponentTeam, levelCap,
+      );
+      const species = rrDex.species.get(profile.form?.trim() || speciesNames[member.id]);
+      if (!species?.exists) return [];
+      const moveTypes = new Set(bestMoves.map((entry) => rrDex.moves.get(entry.moveId)?.type).filter(Boolean) as string[]);
+      const coveredOpponents = new Set<number>();
+      opponentTeam.forEach((foe, index) => {
+        const target = rrDex.species.get(foe.species);
+        if (target?.exists && bestMoves.some((entry) => {
+          const move = rrDex.moves.get(entry.moveId);
+          return move?.exists && (getTeamCheckTypeEffectiveness(move.type, target.types) ?? 1) > 1;
+        })) coveredOpponents.add(index);
+      });
+      const resistedTypes = new Set<string>();
+      for (const foe of opponentTeam) {
+        for (const moveName of foe.moves) {
+          const move = rrDex.moves.get(moveName);
+          if (move?.exists && (getTeamCheckTypeEffectiveness(move.type, species.types) ?? 1) < 1) {
+            resistedTypes.add(move.type);
+          }
+        }
+      }
+      const nature = chooseBestNature(
+        profile, speciesNames[member.id], moveCandidates, natureOpponentTeam, levelCap,
+      );
+      return [{
         id: member.id,
         score: scorePlayerPokemon(
-          member, profile, speciesNames[member.id], opponentTeam, levelCap,
-          moveCandidatesByPokemon.get(member.id) ?? [],
-          chooseBestNature(profile, speciesNames[member.id], moveCandidatesByPokemon.get(member.id) ?? [], natureOpponentTeam, levelCap),
+          member, profile, speciesNames[member.id], opponentTeam, levelCap, moveCandidates, nature,
         ),
-      };
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, partySize)
-    .map((entry) => entry.id);
+        primaryType: species.types[0] ?? '',
+        moveTypes,
+        coveredOpponents,
+        resistedTypes,
+        hasPhysical: bestMoves.some((entry) => rrDex.moves.get(entry.moveId)?.category === 'Physical'),
+        hasSpecial: bestMoves.some((entry) => rrDex.moves.get(entry.moveId)?.category === 'Special'),
+      }];
+    });
+
+  const selected: typeof candidates = [];
+  const coveredOpponents = new Set<number>();
+  const coveredResistances = new Set<string>();
+  let hasPhysical = false;
+  let hasSpecial = false;
+  while (selected.length < partySize && candidates.length) {
+    let bestIndex = 0;
+    let bestScore = -Infinity;
+    for (let index = 0; index < candidates.length; index += 1) {
+      const candidate = candidates[index];
+      const newMatchups = [...candidate.coveredOpponents].filter((foe) => !coveredOpponents.has(foe)).length;
+      const newResistances = [...candidate.resistedTypes].filter((type) => !coveredResistances.has(type)).length;
+      const duplicateTypePenalty = selected.some((member) => member.primaryType && member.primaryType === candidate.primaryType) ? 10 : 0;
+      const roleBonus = (candidate.hasPhysical && !hasPhysical ? 8 : 0) +
+        (candidate.hasSpecial && !hasSpecial ? 8 : 0);
+      const score = candidate.score + newMatchups * 22 + newResistances * 4 + roleBonus - duplicateTypePenalty;
+      if (score > bestScore) { bestScore = score; bestIndex = index; }
+    }
+    const [chosen] = candidates.splice(bestIndex, 1);
+    if (!chosen) break;
+    selected.push(chosen);
+    chosen.coveredOpponents.forEach((index) => coveredOpponents.add(index));
+    chosen.resistedTypes.forEach((type) => coveredResistances.add(type));
+    hasPhysical ||= chosen.hasPhysical;
+    hasSpecial ||= chosen.hasSpecial;
+  }
+  return selected.map((entry) => entry.id);
 }
 
 const NATURE_NAMES = [
