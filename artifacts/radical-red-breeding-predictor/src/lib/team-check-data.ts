@@ -170,6 +170,59 @@ export function canRunCampaignTeamCheck(): boolean {
     !missingCampaignPartner;
 }
 
+/**
+ * Resolve the required campaign in source order. Rival battles with documented
+ * starter branches are selected explicitly; all other variant ambiguity and
+ * missing source data remain visible instead of silently choosing a team.
+ */
+export function resolveCampaignOpponentRecords(starterBranch?: string): {
+  records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord }>;
+  missingTrainerIds: string[];
+  ambiguousTrainerIds: string[];
+  partnerSourceLimitations: string[];
+} {
+  const branchTrainerIds = new Set(['rr41-011', 'rr41-045', 'rr41-101', 'rr41-115']);
+  const records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord }> = [];
+  const missingTrainerIds: string[] = [];
+  const ambiguousTrainerIds: string[] = [];
+  const partnerSourceLimitations: string[] = [];
+
+  for (const trainer of getMainStoryTrainerIndex()) {
+    const available = getVerifiedOpponentRecords(trainer.id);
+    if (!available.length) {
+      missingTrainerIds.push(trainer.id);
+      continue;
+    }
+
+    let selected: HardcoreOpponentRecord | undefined;
+    if (branchTrainerIds.has(trainer.id)) {
+      if (!starterBranch) {
+        ambiguousTrainerIds.push(trainer.id);
+        continue;
+      }
+      selected = available.find((record) =>
+        record.starterBranch === starterBranch || record.teamVariant === starterBranch ||
+        record.teamVariant === starterBranch.replace('rival-has-', 'Rival has ').replace(/^Rival has (.)/, (_match, first: string) => 'Rival has ' + first.toUpperCase()),
+      );
+    } else {
+      selected = available.length === 1 ? available[0] : undefined;
+    }
+
+    if (!selected) {
+      ambiguousTrainerIds.push(trainer.id);
+      continue;
+    }
+    records.push({ trainer, opponent: selected });
+    if (selected.requiresPartnerTeam && selected.partnerTeamStatus === 'not-provided-in-source') {
+      partnerSourceLimitations.push(trainer.id);
+    } else if (selected.requiresPartnerTeam && !selected.partnerTeam?.length) {
+      partnerSourceLimitations.push(trainer.id);
+    }
+  }
+
+  return { records, missingTrainerIds, ambiguousTrainerIds, partnerSourceLimitations };
+}
+
 /** Full-route simulation stays disabled until required trainer and partner data are complete. */
 export function canRunFullRouteTeamCheck(): boolean {
   return rr41HardcoreOpponentData.status === 'complete-verified' &&
