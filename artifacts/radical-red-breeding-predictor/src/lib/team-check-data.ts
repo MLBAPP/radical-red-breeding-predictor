@@ -245,13 +245,10 @@ export function getCampaignOpponentIvCoverage(routeChoice?: CampaignRouteChoice)
 
 /** Campaign simulation is limited to required main-story battles through the Champion. */
 export function canRunCampaignTeamCheck(routeChoice: CampaignRouteChoice): boolean {
-  const campaignIds = new Set(getMainStoryTrainerIndex(routeChoice).map((trainer) => trainer.id));
   const trainerCoverage = getCampaignTrainerTeamDataCoverage(routeChoice);
   const opponentIvCoverage = getCampaignOpponentIvCoverage(routeChoice);
-  const missingCampaignPartner = getMissingPartnerTeamTrainerIds().some((id) => campaignIds.has(id));
   return trainerCoverage.missingTrainerIds.length === 0 &&
-    opponentIvCoverage.missingPokemon.length === 0 &&
-    !missingCampaignPartner;
+    opponentIvCoverage.missingPokemon.length === 0;
 }
 
 /**
