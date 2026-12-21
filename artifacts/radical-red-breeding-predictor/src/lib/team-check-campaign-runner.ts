@@ -22,9 +22,20 @@ export function getCampaignOpponentForTrial(battle: CampaignBattle, trialNumber:
   return variants[trialNumber % variants.length] ?? battle.opponent;
 }
 
+export type CampaignBattleReplay = {
+  turns: number;
+  winner: string | null;
+  battleLog: string[];
+  choiceLog: string[];
+  playerTeam: Array<{ name?: string; species: string; level: number; nature: string; ability: string; item: string; moves: string[] }>;
+  opponentTeam: Array<{ species: string; level: number; nature: string; ability: string; item: string; moves: string[] }>;
+};
+
 export type BattleTrialResult = {
   won: boolean;
   nextState: TeamCheckBattleState;
+  /** Optional exact battle trace returned by the mechanics engine. */
+  replay?: CampaignBattleReplay;
 };
 
 export type CampaignTrialRunner = (
@@ -47,6 +58,11 @@ export type CampaignTrialSummary = {
     wins: number;
     attempts: number;
     qualifies: boolean;
+  }>;
+  /** Per-trial, chronological battle traces; a trial stops at its first loss. */
+  trialLogs: Array<{
+    trialNumber: number;
+    battles: Array<{ trainerId: string; trainerName: string; won: boolean; replay?: CampaignBattleReplay }>;
   }>;
 };
 
@@ -85,6 +101,7 @@ export async function evaluateCampaignProgress(
       routeLabel: routeChoice ? CAMPAIGN_ROUTE_CHOICES[routeChoice].label : undefined,
       clearedTrainerIds: [],
       outcomesByTrainer: [],
+      trialLogs: [],
     };
   }
 
@@ -95,7 +112,9 @@ export async function evaluateCampaignProgress(
     qualifies: false,
   }));
 
+  const trialLogs: CampaignTrialSummary['trialLogs'] = [];
   for (let trial = 0; trial < trials; trial += 1) {
+    const battleEntries: CampaignTrialSummary['trialLogs'][number]['battles'] = [];
     // Avoid mutating caller-owned state or sharing trial state across attempts.
     let state: TeamCheckBattleState = {
       ...initialState,
@@ -110,9 +129,16 @@ export async function evaluateCampaignProgress(
       onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length });
       const result = await simulateBattle({ ...campaign[index], routeChoice: routeChoice ?? campaign[index].routeChoice }, state, trial);
       state = result.nextState;
+      battleEntries.push({
+        trainerId: campaign[index].trainer.id,
+        trainerName: campaign[index].trainer.name,
+        won: result.won,
+        replay: result.replay,
+      });
       if (!result.won) break;
       outcomesByTrainer[index].wins += 1;
     }
+    trialLogs.push({ trialNumber: trial + 1, battles: battleEntries });
   }
 
   let furthestClearedOrder: number | null = null;
@@ -143,6 +169,7 @@ export async function evaluateCampaignProgress(
     routeLabel: routeChoice ? CAMPAIGN_ROUTE_CHOICES[routeChoice].label : undefined,
     clearedTrainerIds,
     outcomesByTrainer,
+    trialLogs,
   };
 }
 
