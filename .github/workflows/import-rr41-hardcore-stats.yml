@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: rr41-trainer-stats-import
+  cancel-in-progress: false
+
 jobs:
   import-trainer-stats:
     runs-on: ubuntu-latest
@@ -44,4 +48,6 @@ jobs:
             exit 0
           fi
           git commit -m "Import verified Radical Red 4.1 trainer stat spreads"
+          git fetch origin cloudflare-workers-deploy
+          git rebase origin/cloudflare-workers-deploy
           git push origin cloudflare-workers-deploy
