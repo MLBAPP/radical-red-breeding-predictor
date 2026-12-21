@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { createRadicalRedBattleStream, toRadicalRedOpponentSet } from './team-check-sim-engine';
+import { createRadicalRedBattleStream, simulateRadicalRedBattle, toRadicalRedOpponentSet } from './team-check-sim-engine';
 import { getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
 
 async function main() {
@@ -26,6 +26,15 @@ async function main() {
     moves: ['Bonemerang', 'Shadow Bone', 'Fire Punch', 'Thunder Punch'],
   }, 56, 'rr41-041');
   assert.equal(ghostMarowak.evs.hp, 252, 'Ghost Marowak should retain its documented HP EV exception');
+
+  const testStats = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
+  const zeroEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+  const fullBattle = await simulateRadicalRedBattle(
+    [{ species: 'Pikachu', level: 50, ability: 'Static', item: '', nature: 'Hardy', moves: ['Thunderbolt'], ivs: testStats, evs: zeroEvs }],
+    [{ species: 'Swampert', level: 50, ability: 'Torrent', item: '', nature: 'Hardy', moves: ['Earthquake'], ivs: testStats, evs: zeroEvs }],
+  );
+  assert.ok(fullBattle.winner, 'The full battle runner should return a completed battle result');
+  assert.ok(fullBattle.turns >= 1, 'The full battle runner should advance at least one turn');
 
   const { stream, format } = createRadicalRedBattleStream('singles');
   const output = stream[Symbol.asyncIterator]();
