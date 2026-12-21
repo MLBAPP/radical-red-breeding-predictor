@@ -163,6 +163,20 @@ export function refillPokeVialsAtPokemonCenter(state: TeamCheckBattleState): Tea
   return { ...createBattleState(state), usedVials: 0 };
 }
 
+/** Re-equip the configured loadout before an ordinary non-B2B battle. */
+export function restoreHeldItemsForOrdinaryBattle(
+  state: TeamCheckBattleState,
+  heldItemsByPokemon: Record<string, string | null>,
+): TeamCheckBattleState {
+  const validated = createBattleState(state);
+  const pokemon = validated.pokemon.map((member) =>
+    Object.prototype.hasOwnProperty.call(heldItemsByPokemon, member.id)
+      ? { ...member, heldItem: heldItemsByPokemon[member.id] }
+      : member,
+  );
+  return createBattleState({ ...validated, pokemon, activePokemonId: null });
+}
+
 /** Consumed berries and other one-use items remain absent in the next fight. */
 export function consumeHeldItem(
   state: TeamCheckBattleState,
