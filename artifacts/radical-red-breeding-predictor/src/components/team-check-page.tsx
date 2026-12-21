@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
-import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
+import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { speciesById } from '@/lib/run-data';
-import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY } from '@/lib/team-check-player-data';
+import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle, type CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from '@/lib/team-check-simulation';
 import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-policy';
@@ -185,7 +185,6 @@ export default function TeamCheckPage() {
   const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : '');
   const [revision, setRevision] = useState(0);
   const [routeChoice, setRouteChoice] = useState<'auto' | CampaignRouteChoice>('auto');
-  const starterStorageKey = `rr-team-check-starter-branch-v1:${saveId}`;
   const [starterBranch, setStarterBranch] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [simulationProgress, setSimulationProgress] = useState<{ route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number } | null>(null);
@@ -193,13 +192,12 @@ export default function TeamCheckPage() {
   const [simulationError, setSimulationError] = useState<string | null>(null);
 
   useEffect(() => {
-    setStarterBranch(saveId ? window.localStorage.getItem(starterStorageKey) ?? '' : '');
-  }, [saveId, starterStorageKey]);
-
-  useEffect(() => {
-    if (starterBranch) window.localStorage.setItem(starterStorageKey, starterBranch);
-    else window.localStorage.removeItem(starterStorageKey);
-  }, [starterBranch, starterStorageKey]);
+    const slot = saveId ? window.localStorage.getItem(`rr-team-check-starter-${saveId}`) : null;
+    const branch = slot === '0' ? 'rival-has-squirtle'
+      : slot === '1' ? 'rival-has-bulbasaur'
+      : slot === '2' ? 'rival-has-charmander' : '';
+    setStarterBranch(branch);
+  }, [saveId, revision]);
 
   useEffect(() => {
     setSimulationResult(null);
@@ -249,7 +247,31 @@ export default function TeamCheckPage() {
     : canRunCampaignTeamCheck(routeChoice);
   const living = roster.filter((entry) => !entry.dead);
   const dead = roster.filter((entry) => entry.dead);
-  const playerProfiles = useMemo(() => readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId), [saveId, revision]);
+  const playerProfiles = useMemo(() => {
+    const profiles = readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId);
+    if (!save) return profiles;
+    for (const entry of living) {
+      const id = String(entry.routeId);
+      if (profiles[id] || !entry.species) continue;
+      const prediction = getAbilityPrediction(entry.species, save);
+      const ability = prediction.slots.find((slot) => slot.randomizedName)?.randomizedName
+        ?? prediction.slots[0]?.originalName ?? 'N/A';
+      profiles[id] = {
+        rosterEntryId: id,
+        speciesId: entry.species.id,
+        level: 5,
+        nature: 'Hardy',
+        ability,
+        heldItem: null,
+        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+        evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+        moves: [],
+        verifiedFrom: 'simulation-default',
+        updatedAt: 0,
+      } satisfies TeamCheckPlayerProfile;
+    }
+    return profiles;
+  }, [save, saveId, living, revision]);
   const profileReadiness = living.map((entry) => ({ entry, readiness: getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]) }));
   const readyProfiles = profileReadiness.filter((item) => item.readiness.ready).length;
   const canStartSimulation = ready && living.length > 0 && readyProfiles === living.length && Boolean(starterBranch) && !isRunning;
@@ -337,7 +359,7 @@ export default function TeamCheckPage() {
                     <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
                     <strong>{entry.species.name}</strong>
                     <span>{entry.dead ? 'Dead · excluded' : getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]).ready ? 'Profile ready' : 'Needs profile'}</span>
-                    {!entry.dead && <TeamCheckProfileEditor saveId={saveId} rosterEntryId={String(entry.routeId)} speciesId={entry.species.id} speciesName={entry.species.name} />}
+                    {!entry.dead && <span className="rr-team-auto-profile">Automatic profile</span>}
                   </div>
                 ))}
               </div>
@@ -355,14 +377,6 @@ export default function TeamCheckPage() {
                       <option value="east">{CAMPAIGN_ROUTE_CHOICES.east.label}</option>
                     </select>
                   </label>
-                  <label>Original starter slot
-                    <select value={starterBranch} onChange={(event) => setStarterBranch(event.target.value)} disabled={isRunning}>
-                      <option value="">Choose starter slot</option>
-                      <option value="rival-has-squirtle">Fire · Rival has Squirtle</option>
-                      <option value="rival-has-bulbasaur">Water · Rival has Bulbasaur</option>
-                      <option value="rival-has-charmander">Grass · Rival has Charmander</option>
-                    </select>
-                  </label>
                 </div>
                 <button type="button" className="rr-team-run-button" onClick={runSimulation} disabled={!canStartSimulation}>
                   {isRunning ? 'Running campaign simulation…' : routeChoice === 'auto' ? 'Start Team Check · Compare routes' : 'Start Team Check'}
@@ -371,7 +385,7 @@ export default function TeamCheckPage() {
                   {isRunning ? 'Keep this page open while the trials run.' :
                     !living.length ? 'Record at least one living Pokémon to begin.' :
                     !readyProfiles ? 'Open each Pokémon’s battle profile and enter its in-game stats, nature, ability and moves.' :
-                    !starterBranch ? 'Choose your original starter slot to resolve Rival battles.' :
+                    !starterBranch ? 'Mark your Oak’s Lab starter as caught in Nuzlocke to identify the Rival branch automatically.' :
                     !ready ? 'Required campaign data is not fully verified; simulation is unavailable.' :
                     'Runs 10 full-campaign trials using your captured living roster.'}
                 </div>
@@ -413,7 +427,7 @@ export default function TeamCheckPage() {
               <details><summary>Simulation assumptions and data notes</summary>
                 <p>{ready ? 'Required trainer records and opponent IV spreads are verified. The trainer decision model is source-based and later-game/doubles decisions remain estimates.' : 'Required campaign records or opponent IV spreads are incomplete. Team Check will not guess missing battles or stats.'}</p>
                 {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Those fights are estimated without the NPC ally.</p>}
-                <p>Player battle profiles are stored locally for this save. Minimal Grinding Mode is off, so exact IVs and EVs must be entered rather than assumed.</p>
+                <p>Automatic simulation defaults: 31 IVs and 0 EVs for Hardcore Minimal Grinding. Nature is optimized by the simulator; abilities are drawn from the save-verified randomized ability pool. The save parser does not currently decode the party's exact nature, held item or current moves; legal moves are selected from the randomized learnset.</p>
                 <p>Decision model: {RR_TRAINER_AI_MODEL.label}. Results are estimates, not a byte-for-byte ROM emulation.</p>
               </details>
             </aside>
