@@ -7815,6 +7815,1188 @@
           "speedStat": 70
         }
       ]
+    },
+    {
+      "id": "e4-lorelei-rain",
+      "name": "Lorelei",
+      "location": "Elite Four",
+      "levelCap": 85,
+      "sourcePage": 81,
+      "trainerIndexId": "rr41-111",
+      "teamVariant": "Team One",
+      "battleEffects": [
+        "Doubles",
+        "Permanent Primordial Sea"
+      ],
+      "team": [
+        {
+          "species": "Ludicolo",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Swift Swim",
+          "item": "Focus Sash",
+          "moves": [
+            "Fake Out",
+            "Hydro Pump",
+            "Energy Ball",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 70,
+            "def": 70,
+            "spa": 100,
+            "spd": 100,
+            "spe": 70
+          },
+          "speedStat": 150,
+          "speedWithSwiftSwim": 300
+        },
+        {
+          "species": "Iron Bundle",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Quark Drive",
+          "item": "Booster Energy",
+          "moves": [
+            "Hydro Pump",
+            "Freeze-Dry",
+            "Icy Wind",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 56,
+            "atk": 80,
+            "def": 114,
+            "spa": 124,
+            "spd": 60,
+            "spe": 136
+          },
+          "speedStat": 288,
+          "speedWithQuarkDrive": 432
+        },
+        {
+          "species": "Genesect",
+          "levelRule": "Highest Lv",
+          "nature": "Hasty",
+          "ability": "Download",
+          "item": "Assault Vest",
+          "moves": [
+            "U-Turn",
+            "Iron Head",
+            "Thunder",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 71,
+            "atk": 120,
+            "def": 95,
+            "spa": 120,
+            "spd": 95,
+            "spe": 99
+          },
+          "speedStat": 218
+        },
+        {
+          "species": "Dragonite",
+          "levelRule": "Highest Lv",
+          "nature": "Mild",
+          "ability": "Multiscale",
+          "item": "Flyinium Z",
+          "moves": [
+            "Hurricane",
+            "Thunder",
+            "Aqua Tail",
+            "Extreme Speed"
+          ],
+          "baseStats": {
+            "hp": 91,
+            "atk": 134,
+            "def": 95,
+            "spa": 100,
+            "spd": 100,
+            "spe": 80
+          },
+          "speedStat": 167
+        },
+        {
+          "species": "Palkia-Origin",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Pressure",
+          "item": "Lustrous Orb",
+          "moves": [
+            "Draco Barrage",
+            "Hydro Pump",
+            "Thunder",
+            "Aura Sphere"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 100,
+            "def": 100,
+            "spa": 150,
+            "spd": 120,
+            "spe": 120
+          },
+          "speedStat": 258
+        },
+        {
+          "species": "Swampert-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Damp; Swift Swim (Mega)",
+          "item": "Swampertite",
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Ice Punch",
+            "Brick Break"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 150,
+            "def": 110,
+            "spa": 95,
+            "spd": 110,
+            "spe": 70
+          },
+          "speedStat": 150,
+          "speedWithSwiftSwim": 300
+        }
+      ]
+    },
+    {
+      "id": "e4-lorelei-snow",
+      "name": "Lorelei",
+      "location": "Elite Four",
+      "levelCap": 85,
+      "sourcePage": 81,
+      "trainerIndexId": "rr41-111",
+      "teamVariant": "Team Two",
+      "battleEffects": [
+        "Doubles",
+        "Permanent Snow"
+      ],
+      "team": [
+        {
+          "species": "Glaceon",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Slush Rush",
+          "item": "Choice Specs",
+          "moves": [
+            "Blizzard",
+            "Earth Power",
+            "Freeze-Dry",
+            "HP Fire"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 45,
+            "def": 100,
+            "spa": 130,
+            "spd": 95,
+            "spe": 75
+          },
+          "speedStat": 150,
+          "speedWithSlushRush": 300
+        },
+        {
+          "species": "Landorus-T",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Assault Vest",
+          "moves": [
+            "High Horsepower",
+            "Stone Edge",
+            "U-Turn",
+            "Knock Off"
+          ],
+          "baseStats": {
+            "hp": 89,
+            "atk": 145,
+            "def": 90,
+            "spa": 105,
+            "spd": 80,
+            "spe": 91
+          },
+          "speedStat": 204
+        },
+        {
+          "species": "Chien-Pao",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Sword of Ruin",
+          "item": "Focus Sash",
+          "moves": [
+            "Icicle Crash",
+            "Knock Off",
+            "Sacred Sword",
+            "Ice Shard"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 120,
+            "def": 80,
+            "spa": 90,
+            "spd": 65,
+            "spe": 135
+          },
+          "speedStat": 286
+        },
+        {
+          "species": "Tapu Fini",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Misty Surge",
+          "item": "Leftovers",
+          "moves": [
+            "Calm Mind",
+            "Muddy Water",
+            "Moonblast",
+            "Blizzard"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 75,
+            "def": 115,
+            "spa": 95,
+            "spd": 130,
+            "spe": 85
+          },
+          "speedStat": 175
+        },
+        {
+          "species": "Kyurem-White",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Turboblaze",
+          "item": "Dragonium Z",
+          "moves": [
+            "Blizzard",
+            "Fusion Flare",
+            "Draco Barrage",
+            "Freeze-Dry"
+          ],
+          "baseStats": {
+            "hp": 125,
+            "atk": 120,
+            "def": 90,
+            "spa": 170,
+            "spd": 100,
+            "spe": 95
+          },
+          "speedStat": 211
+        },
+        {
+          "species": "Abomasnow-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Snow Warning; Slush Rush (Mega)",
+          "item": "Abomasite",
+          "moves": [
+            "Giga Drain",
+            "Blizzard",
+            "Earthquake",
+            "HP Fire"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 132,
+            "def": 105,
+            "spa": 132,
+            "spd": 105,
+            "spe": 60
+          },
+          "speedStat": 145,
+          "speedWithSlushRush": 290
+        }
+      ]
+    },
+    {
+      "id": "e4-bruno-one",
+      "name": "Bruno",
+      "location": "Elite Four",
+      "levelCap": 85,
+      "sourcePage": 82,
+      "trainerIndexId": "rr41-112",
+      "teamVariant": "Team One",
+      "battleEffects": [
+        "Permanent Misty Terrain"
+      ],
+      "team": [
+        {
+          "species": "Infernape",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Blaze",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Pyro Ball",
+            "Close Combat",
+            "Thunder Punch"
+          ],
+          "baseStats": {
+            "hp": 76,
+            "atk": 110,
+            "def": 71,
+            "spa": 110,
+            "spd": 71,
+            "spe": 113
+          },
+          "speedStat": 245
+        },
+        {
+          "species": "Zeraora",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Volt Absorb",
+          "item": "Misty Seed",
+          "moves": [
+            "Bulk Up",
+            "Plasma Fists",
+            "Drain Punch",
+            "Knock Off"
+          ],
+          "baseStats": {
+            "hp": 88,
+            "atk": 112,
+            "def": 75,
+            "spa": 102,
+            "spd": 80,
+            "spe": 143
+          },
+          "speedStat": 301
+        },
+        {
+          "species": "Iron Valiant",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Quark Drive",
+          "item": "Booster Energy",
+          "moves": [
+            "Calm Mind",
+            "Moonblast",
+            "Psyshock",
+            "Shadow Ball"
+          ],
+          "baseStats": {
+            "hp": 74,
+            "atk": 130,
+            "def": 90,
+            "spa": 120,
+            "spd": 60,
+            "spe": 116
+          },
+          "speedStat": 250,
+          "speedWithQuarkDrive": 375
+        },
+        {
+          "species": "Necrozma-Dusk-Mane",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Prism Armor",
+          "item": "Weakness Policy",
+          "moves": [
+            "Dragon Dance",
+            "Sunsteel Strike",
+            "Earthquake",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 97,
+            "atk": 157,
+            "def": 127,
+            "spa": 113,
+            "spd": 109,
+            "spe": 77
+          },
+          "speedStat": 162
+        },
+        {
+          "species": "Zacian-Crowned",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intrepid Sword",
+          "item": "Rusted Sword",
+          "moves": [
+            "Swords Dance",
+            "Behemoth Blade",
+            "Close Combat",
+            "Wild Charge"
+          ],
+          "baseStats": {
+            "hp": 92,
+            "atk": 150,
+            "def": 115,
+            "spa": 80,
+            "spd": 115,
+            "spe": 148
+          },
+          "speedStat": 310
+        },
+        {
+          "species": "Lucario-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Inner Focus; Adaptability (Mega)",
+          "item": "Lucarionite",
+          "moves": [
+            "Swords Dance",
+            "Close Combat",
+            "Bullet Punch",
+            "Meteor Mash"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 145,
+            "def": 88,
+            "spa": 140,
+            "spd": 70,
+            "spe": 112
+          },
+          "speedStat": 243
+        }
+      ]
+    },
+    {
+      "id": "e4-bruno-two",
+      "name": "Bruno",
+      "location": "Elite Four",
+      "levelCap": 85,
+      "sourcePage": 83,
+      "trainerIndexId": "rr41-112",
+      "teamVariant": "Team Two",
+      "battleEffects": [
+        "Permanent Misty Terrain"
+      ],
+      "team": [
+        {
+          "species": "Urshifu-Single-Strike",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Unseen Fist",
+          "item": "Focus Sash",
+          "moves": [
+            "Wicked Blow",
+            "Close Combat",
+            "U-Turn",
+            "Poison Jab"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 130,
+            "def": 100,
+            "spa": 63,
+            "spd": 60,
+            "spe": 97
+          },
+          "speedStat": 215
+        },
+        {
+          "species": "Hawlucha",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Unburden",
+          "item": "Misty Seed",
+          "moves": [
+            "Swords Dance",
+            "Acrobatics",
+            "Close Combat",
+            "Roost"
+          ],
+          "baseStats": {
+            "hp": 78,
+            "atk": 92,
+            "def": 75,
+            "spa": 74,
+            "spd": 63,
+            "spe": 118
+          },
+          "speedStat": 231,
+          "speedWithUnburden": 462
+        },
+        {
+          "species": "Iron Valiant",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Quark Drive",
+          "item": "Booster Energy",
+          "moves": [
+            "Calm Mind",
+            "Moonblast",
+            "Shadow Ball",
+            "Psyshock"
+          ],
+          "baseStats": {
+            "hp": 74,
+            "atk": 130,
+            "def": 90,
+            "spa": 120,
+            "spd": 60,
+            "spe": 116
+          },
+          "speedStat": 250,
+          "speedWithQuarkDrive": 375
+        },
+        {
+          "species": "Necrozma-Dusk-Mane",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Prism Armor",
+          "item": "Weakness Policy",
+          "moves": [
+            "Dragon Dance",
+            "Sunsteel Strike",
+            "Earthquake",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 97,
+            "atk": 157,
+            "def": 127,
+            "spa": 113,
+            "spd": 109,
+            "spe": 77
+          },
+          "speedStat": 162
+        },
+        {
+          "species": "Zacian-Crowned",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intrepid Sword",
+          "item": "Rusted Sword",
+          "moves": [
+            "Swords Dance",
+            "Behemoth Blade",
+            "Close Combat",
+            "Wild Charge"
+          ],
+          "baseStats": {
+            "hp": 92,
+            "atk": 150,
+            "def": 115,
+            "spa": 80,
+            "spd": 115,
+            "spe": 148
+          },
+          "speedStat": 310
+        },
+        {
+          "species": "Medicham-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Pure Power (Both)",
+          "item": "Medichamite",
+          "moves": [
+            "Fake Out",
+            "Close Combat",
+            "Zen Headbutt",
+            "Thunder Punch"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 100,
+            "def": 85,
+            "spa": 80,
+            "spd": 85,
+            "spe": 100
+          },
+          "speedStat": 221
+        }
+      ]
+    },
+    {
+      "id": "e4-agatha-one",
+      "name": "Agatha",
+      "location": "Elite Four",
+      "levelCap": 85,
+      "sourcePage": 84,
+      "trainerIndexId": "rr41-113",
+      "teamVariant": "Team One",
+      "battleEffects": [
+        "Permanent Psychic Terrain"
+      ],
+      "team": [
+        {
+          "species": "Krookodile",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Earthquake",
+            "Knock Off",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 117,
+            "def": 80,
+            "spa": 65,
+            "spd": 70,
+            "spe": 92
+          },
+          "speedStat": 205
+        },
+        {
+          "species": "Mewtwo-Mega-X",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Pressure; Steadfast (Mega)",
+          "item": "Mewtwonite X",
+          "moves": [
+            "Drain Punch",
+            "Expanding Force",
+            "Stone Edge",
+            "Bulk Up"
+          ],
+          "baseStats": {
+            "hp": 106,
+            "atk": 190,
+            "def": 100,
+            "spa": 154,
+            "spd": 100,
+            "spe": 130
+          },
+          "speedStat": 277
+        },
+        {
+          "species": "Yveltal",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Dark Aura",
+          "item": "Assault Vest",
+          "moves": [
+            "Oblivion Wing",
+            "Dark Hole",
+            "Heat Wave",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 126,
+            "atk": 131,
+            "def": 95,
+            "spa": 131,
+            "spd": 98,
+            "spe": 99
+          },
+          "speedStat": 218
+        },
+        {
+          "species": "Flutter Mane",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Protosynthesis",
+          "item": "Booster Energy",
+          "moves": [
+            "Shadow Ball",
+            "Moonblast",
+            "Mystical Fire",
+            "Psyshock"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 55,
+            "def": 55,
+            "spa": 135,
+            "spd": 135,
+            "spe": 135
+          },
+          "speedStat": 286,
+          "speedWithProtosynthesis": 429
+        },
+        {
+          "species": "Victini",
+          "levelRule": "Highest Lv",
+          "nature": "Hasty",
+          "ability": "Victory Star",
+          "item": "Normalium Z",
+          "moves": [
+            "Celebrate",
+            "Expanding Force",
+            "Pyro Ball",
+            "Focus Blast"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 100,
+            "def": 100,
+            "spa": 100,
+            "spd": 100,
+            "spe": 100
+          },
+          "speedStat": 221,
+          "speedAfterZCelebrate": 331
+        },
+        {
+          "species": "Calyrex-Shadow",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "As One",
+          "item": "Colbur Berry",
+          "moves": [
+            "Draining Kiss",
+            "Expanding Force",
+            "Astral Barrage",
+            "Nasty Plot"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 85,
+            "def": 80,
+            "spa": 165,
+            "spd": 100,
+            "spe": 150
+          },
+          "speedStat": 314
+        }
+      ]
+    },
+    {
+      "id": "e4-agatha-two",
+      "name": "Agatha",
+      "location": "Elite Four",
+      "levelCap": 85,
+      "sourcePage": 84,
+      "trainerIndexId": "rr41-113",
+      "teamVariant": "Team Two",
+      "battleEffects": [
+        "Permanent Psychic Terrain"
+      ],
+      "team": [
+        {
+          "species": "Krookodile",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Earthquake",
+            "Knock Off",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 117,
+            "def": 80,
+            "spa": 65,
+            "spd": 70,
+            "spe": 92
+          },
+          "speedStat": 205
+        },
+        {
+          "species": "Flutter Mane",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Protosynthesis",
+          "item": "Booster Energy",
+          "moves": [
+            "Shadow Ball",
+            "Moonblast",
+            "Psyshock",
+            "Mystical Fire"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 55,
+            "def": 55,
+            "spa": 135,
+            "spd": 135,
+            "spe": 135
+          },
+          "speedStat": 286,
+          "speedWithProtosynthesis": 429
+        },
+        {
+          "species": "Mewtwo-Mega-X",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Pressure; Steadfast (Mega)",
+          "item": "Mewtwonite X",
+          "moves": [
+            "Drain Punch",
+            "Expanding Force",
+            "Stone Edge",
+            "Bulk Up"
+          ],
+          "baseStats": {
+            "hp": 106,
+            "atk": 190,
+            "def": 100,
+            "spa": 154,
+            "spd": 100,
+            "spe": 130
+          },
+          "speedStat": 277
+        },
+        {
+          "species": "Yveltal",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Dark Aura",
+          "item": "Assault Vest",
+          "moves": [
+            "Oblivion Wing",
+            "Dark Hole",
+            "Heat Wave",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 126,
+            "atk": 131,
+            "def": 95,
+            "spa": 131,
+            "spd": 98,
+            "spe": 99
+          },
+          "speedStat": 218
+        },
+        {
+          "species": "Victini",
+          "levelRule": "Highest Lv",
+          "nature": "Hasty",
+          "ability": "Victory Star",
+          "item": "Normalium Z",
+          "moves": [
+            "Celebrate",
+            "Expanding Force",
+            "Pyro Ball",
+            "Focus Blast"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 100,
+            "def": 100,
+            "spa": 100,
+            "spd": 100,
+            "spe": 100
+          },
+          "speedStat": 221,
+          "speedAfterZCelebrate": 331
+        },
+        {
+          "species": "Calyrex-Shadow",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "As One",
+          "item": "Colbur Berry",
+          "moves": [
+            "Draining Kiss",
+            "Expanding Force",
+            "Astral Barrage",
+            "Nasty Plot"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 85,
+            "def": 80,
+            "spa": 165,
+            "spd": 100,
+            "spe": 150
+          },
+          "speedStat": 314
+        }
+      ]
+    },
+    {
+      "id": "e4-lance-one",
+      "name": "Lance",
+      "location": "Elite Four",
+      "levelCap": 85,
+      "sourcePage": 85,
+      "trainerIndexId": "rr41-114",
+      "teamVariant": "Team One",
+      "battleEffects": [
+        "Cannot Remove Hazards"
+      ],
+      "team": [
+        {
+          "species": "Glimmora",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Toxic Debris",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Power Gem",
+            "Earth Power",
+            "Energy Ball"
+          ],
+          "baseStats": {
+            "hp": 83,
+            "atk": 55,
+            "def": 90,
+            "spa": 130,
+            "spd": 81,
+            "spe": 86
+          },
+          "speedStat": 194
+        },
+        {
+          "species": "Melmetal",
+          "levelRule": "Highest Lv",
+          "nature": "Careful",
+          "ability": "Iron Fist",
+          "item": "Assault Vest",
+          "moves": [
+            "Double Iron Bash",
+            "Ice Punch",
+            "Earthquake",
+            "Thunder Punch"
+          ],
+          "baseStats": {
+            "hp": 135,
+            "atk": 143,
+            "def": 143,
+            "spa": 80,
+            "spd": 65,
+            "spe": 34
+          },
+          "speedStat": 89
+        },
+        {
+          "species": "Arceus-Fairy",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Multitype",
+          "item": "Pixie Plate",
+          "moves": [
+            "Calm Mind",
+            "Judgment",
+            "Flamethrower",
+            "Recover"
+          ],
+          "baseStats": {
+            "hp": 120,
+            "atk": 120,
+            "def": 120,
+            "spa": 120,
+            "spd": 120,
+            "spe": 120
+          },
+          "speedStat": 258
+        },
+        {
+          "species": "Dragonite",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Multiscale",
+          "item": "Lum Berry",
+          "moves": [
+            "Dragon Dance",
+            "Dual Wingbeat",
+            "Earthquake",
+            "Extreme Speed"
+          ],
+          "baseStats": {
+            "hp": 91,
+            "atk": 134,
+            "def": 95,
+            "spa": 100,
+            "spd": 100,
+            "spe": 80
+          },
+          "speedStat": 167
+        },
+        {
+          "species": "Dialga-Primal",
+          "levelRule": "Highest Lv",
+          "nature": "Calm",
+          "ability": "Primal Armor",
+          "item": "Adamant Orb",
+          "moves": [
+            "Roar of Time",
+            "Flash Cannon",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 120,
+            "def": 150,
+            "spa": 185,
+            "spd": 130,
+            "spe": 90
+          },
+          "speedStat": 184
+        },
+        {
+          "species": "Rayquaza-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Air Lock; Delta Stream (Mega)",
+          "item": "Sharp Beak",
+          "moves": [
+            "Extreme Speed",
+            "Flamethrower",
+            "Earthquake",
+            "Dragon Ascent"
+          ],
+          "baseStats": {
+            "hp": 105,
+            "atk": 180,
+            "def": 100,
+            "spa": 180,
+            "spd": 100,
+            "spe": 115
+          },
+          "speedStat": 248
+        }
+      ]
+    },
+    {
+      "id": "e4-lance-two",
+      "name": "Lance",
+      "location": "Elite Four",
+      "levelCap": 85,
+      "sourcePage": 85,
+      "trainerIndexId": "rr41-114",
+      "teamVariant": "Team Two",
+      "battleEffects": [
+        "Cannot Remove Hazards"
+      ],
+      "team": [
+        {
+          "species": "Glimmora",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Toxic Debris",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Power Gem",
+            "Sludge Wave",
+            "Energy Ball"
+          ],
+          "baseStats": {
+            "hp": 83,
+            "atk": 55,
+            "def": 90,
+            "spa": 130,
+            "spd": 81,
+            "spe": 86
+          },
+          "speedStat": 194
+        },
+        {
+          "species": "Melmetal",
+          "levelRule": "Highest Lv",
+          "nature": "Careful",
+          "ability": "Iron Fist",
+          "item": "Assault Vest",
+          "moves": [
+            "Double Iron Bash",
+            "Ice Punch",
+            "Earthquake",
+            "Thunder Punch"
+          ],
+          "baseStats": {
+            "hp": 135,
+            "atk": 143,
+            "def": 143,
+            "spa": 80,
+            "spd": 65,
+            "spe": 34
+          },
+          "speedStat": 89
+        },
+        {
+          "species": "Arceus-Fairy",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Multitype",
+          "item": "Pixie Plate",
+          "moves": [
+            "Calm Mind",
+            "Judgment",
+            "Flamethrower",
+            "Recover"
+          ],
+          "baseStats": {
+            "hp": 120,
+            "atk": 120,
+            "def": 120,
+            "spa": 120,
+            "spd": 120,
+            "spe": 120
+          },
+          "speedStat": 258
+        },
+        {
+          "species": "Dragonite",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Multiscale",
+          "item": "Flyinium Z",
+          "moves": [
+            "Dragon Dance",
+            "Dual Wingbeat",
+            "Earthquake",
+            "Extreme Speed"
+          ],
+          "baseStats": {
+            "hp": 91,
+            "atk": 134,
+            "def": 95,
+            "spa": 100,
+            "spd": 100,
+            "spe": 80
+          },
+          "speedStat": 167
+        },
+        {
+          "species": "Dialga-Primal",
+          "levelRule": "Highest Lv",
+          "nature": "Bold",
+          "ability": "Primal Armor",
+          "item": "Adamant Orb",
+          "moves": [
+            "Roar of Time",
+            "Flash Cannon",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 120,
+            "def": 150,
+            "spa": 185,
+            "spd": 130,
+            "spe": 90
+          },
+          "speedStat": 184
+        },
+        {
+          "species": "Rayquaza-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Air Lock; Delta Stream (Mega)",
+          "item": "Sharp Beak",
+          "moves": [
+            "Extreme Speed",
+            "Flamethrower",
+            "Earthquake",
+            "Dragon Ascent"
+          ],
+          "baseStats": {
+            "hp": 105,
+            "atk": 180,
+            "def": 100,
+            "spa": 180,
+            "spd": 100,
+            "spe": 115
+          },
+          "speedStat": 248
+        }
+      ]
     }
   ]
 }
