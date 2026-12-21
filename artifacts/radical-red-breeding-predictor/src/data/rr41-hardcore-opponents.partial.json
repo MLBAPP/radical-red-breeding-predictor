@@ -7386,6 +7386,435 @@
           "speedWithChoiceScarf": 304
         }
       ]
+    },
+    {
+      "id": "victory-colby",
+      "name": "Ace Colby",
+      "location": "Victory Road",
+      "levelCap": 85,
+      "sourcePage": 72,
+      "trainerIndexId": "rr41-107",
+      "team": [
+        {
+          "species": "Arcanine",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Intimidate",
+          "item": "Leftovers",
+          "moves": [
+            "Will-O-Wisp",
+            "Extreme Speed",
+            "Flare Blitz",
+            "Teleport"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 110,
+            "def": 80,
+            "spa": 100,
+            "spd": 80,
+            "spe": 95
+          },
+          "speedStat": 192
+        },
+        {
+          "species": "Diancie-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Clear Body; Magic Bounce (Mega)",
+          "item": "Diancite",
+          "moves": [
+            "Moonblast",
+            "Diamond Storm",
+            "Earth Power",
+            "Misty Explosion"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 160,
+            "def": 110,
+            "spa": 160,
+            "spd": 110,
+            "spe": 110
+          },
+          "speedStat": 239
+        },
+        {
+          "species": "Iron Leaves",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Sharpness",
+          "item": "Scope Lens",
+          "moves": [
+            "Swords Dance",
+            "Leaf Blade",
+            "Sacred Sword",
+            "Psycho Cut"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 130,
+            "def": 88,
+            "spa": 70,
+            "spd": 108,
+            "spe": 104
+          },
+          "speedStat": 228
+        },
+        {
+          "species": "Muk-Alola",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Poison Touch",
+          "item": "Assault Vest",
+          "moves": [
+            "Pursuit",
+            "Knock Off",
+            "Poison Jab",
+            "Fire Punch"
+          ],
+          "baseStats": {
+            "hp": 105,
+            "atk": 105,
+            "def": 75,
+            "spa": 65,
+            "spd": 100,
+            "spe": 50
+          },
+          "speedStat": 116
+        },
+        {
+          "species": "Mismagius",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Ghostium Z",
+          "moves": [
+            "Nasty Plot",
+            "Moonblast",
+            "Shadow Ball",
+            "Mystical Fire"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 60,
+            "def": 60,
+            "spa": 105,
+            "spd": 105,
+            "spe": 105
+          },
+          "speedStat": 229
+        },
+        {
+          "species": "Grapploct",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Technician",
+          "item": "Leftovers",
+          "moves": [
+            "Arm Thrust",
+            "Aqua Jet",
+            "Mach Punch",
+            "Ice Punch"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 118,
+            "def": 90,
+            "spa": 70,
+            "spd": 80,
+            "spe": 42
+          },
+          "speedStat": 102
+        }
+      ]
+    },
+    {
+      "id": "victory-alexa",
+      "name": "Ace Alexa",
+      "location": "Victory Road",
+      "levelCap": 85,
+      "sourcePage": 73,
+      "trainerIndexId": "rr41-108",
+      "team": [
+        {
+          "species": "Clefable",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Magic Guard",
+          "item": "Life Orb",
+          "moves": [
+            "Moonblast",
+            "Fire Blast",
+            "Thunderbolt",
+            "Stealth Rock"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 70,
+            "def": 73,
+            "spa": 95,
+            "spd": 90,
+            "spe": 60
+          },
+          "speedStat": 133
+        },
+        {
+          "species": "Dondozo",
+          "levelRule": "Highest Lv",
+          "nature": "Careful",
+          "ability": "Unaware",
+          "item": "Leftovers",
+          "moves": [
+            "Body Press",
+            "Liquidation",
+            "Earthquake",
+            "Toxic"
+          ],
+          "baseStats": {
+            "hp": 150,
+            "atk": 100,
+            "def": 115,
+            "spa": 65,
+            "spd": 65,
+            "spe": 35
+          },
+          "speedStat": 90
+        },
+        {
+          "species": "Mew",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Synchronize",
+          "item": "Leftovers",
+          "moves": [
+            "Dragon Dance",
+            "Drain Punch",
+            "Psycho Cut",
+            "Knock Off"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 100,
+            "def": 100,
+            "spa": 100,
+            "spd": 100,
+            "spe": 100
+          },
+          "speedStat": 221
+        },
+        {
+          "species": "Mienshao",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Regenerator",
+          "item": "Life Orb",
+          "moves": [
+            "Fake Out",
+            "Knock Off",
+            "Close Combat",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 125,
+            "def": 60,
+            "spa": 95,
+            "spd": 60,
+            "spe": 105
+          },
+          "speedStat": 229
+        },
+        {
+          "species": "Iron Treads",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Quark Drive",
+          "item": "Booster Energy",
+          "moves": [
+            "Earthquake",
+            "Iron Head",
+            "Knock Off",
+            "Wild Charge"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 112,
+            "def": 120,
+            "spa": 72,
+            "spd": 70,
+            "spe": 106
+          },
+          "speedStat": 232
+        },
+        {
+          "species": "Infernape",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Blaze",
+          "item": "Focus Sash",
+          "moves": [
+            "Nasty Plot",
+            "Fire Blast",
+            "Aura Sphere",
+            "Vacuum Wave"
+          ],
+          "baseStats": {
+            "hp": 76,
+            "atk": 110,
+            "def": 71,
+            "spa": 110,
+            "spd": 71,
+            "spe": 113
+          },
+          "speedStat": 245
+        }
+      ]
+    },
+    {
+      "id": "victory-ray-tyra",
+      "name": "Ray & Tyra",
+      "location": "Victory Road",
+      "levelCap": 85,
+      "sourcePage": 73,
+      "trainerIndexId": "rr41-109",
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Scrafty",
+          "levelRule": "Highest Lv",
+          "nature": "Brave",
+          "ability": "Intimidate",
+          "item": "Assault Vest",
+          "moves": [
+            "Fake Out",
+            "Knock Off",
+            "Drain Punch",
+            "Ice Punch"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 90,
+            "def": 115,
+            "spa": 45,
+            "spd": 115,
+            "spe": 58
+          },
+          "speedStat": 92
+        },
+        {
+          "species": "Copperajah-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Brave",
+          "ability": "Heavy Metal; Sheer Force (Mega)",
+          "item": "Copperajite",
+          "moves": [
+            "Double Iron Bash",
+            "Close Combat",
+            "Heat Crash",
+            "Power Whip"
+          ],
+          "baseStats": {
+            "hp": 122,
+            "atk": 155,
+            "def": 94,
+            "spa": 100,
+            "spd": 94,
+            "spe": 20
+          },
+          "speedStat": 35
+        },
+        {
+          "species": "Dragalge",
+          "levelRule": "Highest Lv",
+          "nature": "Quiet",
+          "ability": "Adaptability",
+          "item": "Poison Barb",
+          "moves": [
+            "Sludge Wave",
+            "Flamethrower",
+            "Draco Barrage",
+            "Scald"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 75,
+            "def": 90,
+            "spa": 97,
+            "spd": 123,
+            "spe": 44
+          },
+          "speedStat": 71
+        },
+        {
+          "species": "Darmanitan-Z",
+          "levelRule": "Highest Lv",
+          "nature": "Quiet",
+          "ability": "Zen Mode",
+          "item": "Iapapa Berry",
+          "moves": [
+            "Trick Room",
+            "Flamethrower",
+            "Psychic",
+            "Focus Blast"
+          ],
+          "baseStats": {
+            "hp": 105,
+            "atk": 30,
+            "def": 105,
+            "spa": 140,
+            "spd": 105,
+            "spe": 55
+          },
+          "speedStat": 88
+        },
+        {
+          "species": "Runerigus",
+          "levelRule": "Highest Lv",
+          "nature": "Relaxed",
+          "ability": "Shadow Shield",
+          "item": "Iapapa Berry",
+          "moves": [
+            "Will-O-Wisp",
+            "Trick Room",
+            "Earthquake",
+            "Poltergeist"
+          ],
+          "baseStats": {
+            "hp": 58,
+            "atk": 95,
+            "def": 145,
+            "spa": 50,
+            "spd": 105,
+            "spe": 30
+          },
+          "speedStat": 50
+        },
+        {
+          "species": "Vikavolt",
+          "levelRule": "Highest Lv",
+          "nature": "Quiet",
+          "ability": "Levitate",
+          "item": "Magnet",
+          "moves": [
+            "Thunderbolt",
+            "Bug Buzz",
+            "Energy Ball",
+            "Volt Switch"
+          ],
+          "baseStats": {
+            "hp": 77,
+            "atk": 70,
+            "def": 90,
+            "spa": 145,
+            "spd": 75,
+            "spe": 43
+          },
+          "speedStat": 70
+        }
+      ]
     }
   ]
 }
