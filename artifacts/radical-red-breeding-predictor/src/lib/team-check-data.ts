@@ -265,7 +265,7 @@ export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoi
   routeLabel: string | null;
 } {
   const branchTrainerIds = new Set(['rr41-011', 'rr41-045', 'rr41-101', 'rr41-115']);
-  const records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord }> = [];
+  const records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord; opponentVariants?: HardcoreOpponentRecord[] }> = [];
   const missingTrainerIds: string[] = [];
   const ambiguousTrainerIds: string[] = [];
   const partnerSourceLimitations: string[] = [];
