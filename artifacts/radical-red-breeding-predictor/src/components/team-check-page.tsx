@@ -131,9 +131,10 @@ export default function TeamCheckPage() {
         if (resolved.missingTrainerIds.length || resolved.ambiguousTrainerIds.length) {
           throw new Error('This route still has unresolved required trainer or Rival variant data. No missing battle will be guessed.');
         }
-        const campaign: CampaignBattle[] = resolved.records.map(({ trainer, opponent }) => ({
+        const campaign: CampaignBattle[] = resolved.records.map(({ trainer, opponent, opponentVariants }) => ({
           trainer,
           opponent,
+          opponentVariants,
           sequenceGroup: trainer.sequenceGroup,
         }));
         const summary = await evaluateCampaignProgress(campaign, initialState, runner, 10, routeChoice, onProgress);
