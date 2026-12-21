@@ -181,10 +181,14 @@ export function toRadicalRedPlayerSet(input: RadicalRedPlayerPokemonInput): Radi
       evValues.reduce((sum, value) => sum + value, 0) > 510) {
     throw new RangeError('Player EV spread is invalid: ' + speciesName);
   }
-  if (!Array.isArray(input.moves) || input.moves.length < 1 || input.moves.length > 4) {
-    throw new Error('Player Pokémon must have one to four documented moves');
+  if (!Array.isArray(input.moves) || input.moves.length > 4) {
+    throw new Error('Player Pokémon can have at most four documented moves');
   }
-  const movePp = input.moves.map((entry) => {
+  // A saved Pokémon can reach a battle with all equipped moves at zero PP.
+  // In that state the game permits Struggle, so use it as a one-PP emergency
+  // move rather than aborting the entire campaign simulation.
+  const battleMoves = input.moves.length ? input.moves : [{ id: 'Struggle', maxPp: 1 }];
+  const movePp = battleMoves.map((entry) => {
     if (!Number.isInteger(entry.maxPp) || entry.maxPp < 1) {
       throw new RangeError('Player move maximum PP must be a positive integer');
     }
