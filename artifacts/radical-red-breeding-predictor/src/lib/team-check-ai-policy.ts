@@ -375,8 +375,9 @@ function chooseSwitch(
   if (!active || !foe || request.active?.[activeIndex]?.trapped) return null;
   const sideCooldown = voluntarySwitchCooldown.get(battle)?.get(side) ?? -Infinity;
   if (Number(battle?.turn ?? 0) - sideCooldown === 1) return null;
+  const activePartyMembers = new Set((sideObject?.active ?? []).filter(Boolean));
   const bench = (sideObject?.pokemon ?? []).filter((pokemon: any, index: number) =>
-    !pokemon.active && !pokemon.fainted && pokemon.hp > 0 && !usedSwitches.has(index),
+    !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !usedSwitches.has(index),
   );
   if (!bench.length) return null;
   const scored = bench.map((pokemon: any) => ({
@@ -409,11 +410,12 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
   const sideObject = battle?.sides?.[sideIndex(side)];
   const foe = battle?.sides?.[1 - sideIndex(side)]?.active?.[0];
   const party = sideObject?.pokemon ?? [];
+  const activePartyMembers = new Set((sideObject?.active ?? []).filter(Boolean));
   const selected: number[] = [];
   const switches = (request.forceSwitch ?? []).map((mustSwitch: boolean) => {
     if (!mustSwitch) return 'pass';
     const candidates = party.map((pokemon: any, index: number) => ({ pokemon, index }))
-      .filter(({ pokemon, index }: any) => !pokemon.active && !pokemon.fainted && pokemon.hp > 0 && !selected.includes(index));
+      .filter(({ pokemon, index }: any) => !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !selected.includes(index));
     if (!candidates.length) return 'pass';
     const best = candidates.map(({ pokemon, index }: any) => ({
       index,
