@@ -20,7 +20,7 @@ export default function TeamCheckPage() {
   const { save } = useLoadedSave();
   const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : '');
   const [revision, setRevision] = useState(0);
-  const [routeChoice, setRouteChoice] = useState<CampaignRouteChoice>('west');
+  const [routeChoice, setRouteChoice] = useState<'auto' | CampaignRouteChoice>('auto');
 
   useEffect(() => {
     const refresh = () => setRevision((value) => value + 1);
@@ -42,8 +42,12 @@ export default function TeamCheckPage() {
 
   const coverage = getTrainerTeamDataCoverage();
   const missingPartners = getMissingPartnerTeamTrainerIds();
-  const campaignIndex = getMainStoryTrainerIndex(routeChoice);
-  const selectedRoute = CAMPAIGN_ROUTE_CHOICES[routeChoice];
+  const westCampaign = getMainStoryTrainerIndex('west');
+  const eastCampaign = getMainStoryTrainerIndex('east');
+  const campaignIndex = routeChoice === 'auto'
+    ? westCampaign.filter((trainer) => eastCampaign.some((candidate) => candidate.id === trainer.id))
+    : getMainStoryTrainerIndex(routeChoice);
+  const selectedRoute = routeChoice === 'auto' ? null : CAMPAIGN_ROUTE_CHOICES[routeChoice];
   const campaignPartnerGaps = missingPartners
     .filter((id) => campaignIndex.some((trainer) => trainer.id === id))
     .map((id) => {
@@ -52,7 +56,9 @@ export default function TeamCheckPage() {
       return { id, trainerName: trainer?.name ?? id, location: trainer?.location ?? 'Unknown location', partnerName: opponent?.partnerName ?? 'partner' };
     });
   const requiredBattles = campaignIndex.length;
-  const ready = canRunCampaignTeamCheck(routeChoice);
+  const ready = routeChoice === 'auto'
+    ? canRunCampaignTeamCheck('west') && canRunCampaignTeamCheck('east')
+    : canRunCampaignTeamCheck(routeChoice);
   const living = roster.filter((entry) => !entry.dead);
   const dead = roster.filter((entry) => entry.dead);
 
@@ -77,9 +83,15 @@ export default function TeamCheckPage() {
       ) : (
         <>
           <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
-            <strong>Choose your route after Sabrina</strong>
-            <p style={{ margin: '6px 0 12px', opacity: 0.75, fontSize: 13 }}>Only the selected route is included in the campaign check.</p>
+            <strong>Route choice after Sabrina</strong>
+            <p style={{ margin: '6px 0 12px', opacity: 0.75, fontSize: 13 }}>By default, Team Check compares both branches and selects the stronger full-campaign result. You can also lock a route manually.</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+              <button type="button" onClick={() => setRouteChoice('auto')} aria-pressed={routeChoice === 'auto'}
+                className="rr-panel" style={{ textAlign: 'left', padding: 13, cursor: 'pointer', border: routeChoice === 'auto' ? '2px solid var(--rr-accent, #4b9bdb)' : undefined, background: routeChoice === 'auto' ? 'rgba(70,145,210,.10)' : undefined }}>
+                <strong>Automatic choice{routeChoice === 'auto' ? ' · Selected' : ''}</strong>
+                <div style={{ fontSize: 13, marginTop: 5 }}>Compare West and East</div>
+                <div style={{ fontSize: 12, opacity: .72, marginTop: 3 }}>Choose the route with the stronger campaign result</div>
+              </button>
               {(['west', 'east'] as const).map((route) => {
                 const choice = CAMPAIGN_ROUTE_CHOICES[route];
                 const selected = routeChoice === route;
@@ -93,7 +105,11 @@ export default function TeamCheckPage() {
                 );
               })}
             </div>
-            <p style={{ margin: '10px 0 0', fontSize: 12, opacity: .72 }}>Campaign results will show: {selectedRoute.label} ({selectedRoute.routes}).</p>
+            <p style={{ margin: '10px 0 0', fontSize: 12, opacity: .72 }}>
+              {selectedRoute
+                ? `Manual route locked: ${selectedRoute.label} (${selectedRoute.routes}).`
+                : 'Automatic mode will report which route won the comparison in the campaign results. The battle simulator is still being completed, so no route is being declared the winner yet.'}
+            </p>
           </section>
 
           <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
@@ -107,7 +123,7 @@ export default function TeamCheckPage() {
                 : 'The required-trainer reference is still marked partial. Team Check will not guess missing battles, team variants, or partner teams.'}
             </p>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, opacity: 0.85 }}>
-              <span>{requiredBattles} required campaign entries indexed</span>
+              <span>{requiredBattles} {routeChoice === 'auto' ? 'shared campaign' : 'required campaign'} entries indexed</span>
               <span>{coverage.encoded}/{coverage.required} trainer records covered</span>
               <span>{campaignPartnerGaps.length} campaign partner-team gaps</span>
             </div>
