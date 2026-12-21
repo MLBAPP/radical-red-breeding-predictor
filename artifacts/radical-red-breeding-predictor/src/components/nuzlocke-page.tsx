@@ -530,9 +530,9 @@ export default function NuzlockePage() {
       const recordedAt = Date.now();
       return { ...current, [key]: { status, speciesId, routeId, updatedAt: recordedAt, recordedAt } };
     });
-    setExpanded((current) => ({ ...current, [routeId]: true }));
-    // Close only the encounter detail popup. Keep the location expanded so
-    // the user can continue recording nearby encounters without reopening it.
+    // The encounter popup can only be opened from an expanded location.
+    // Do not rewrite the expanded-state map here: that needlessly re-renders
+    // the full encounter grid behind the popup after every capture.
     setSelectedSpeciesId(null);
     setSelectedRouteId(null);
     window.dispatchEvent(new Event('rr-nuzlocke-log-updated'));
