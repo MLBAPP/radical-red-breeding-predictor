@@ -8,6 +8,7 @@ import {
   getMainStoryTrainerIndex,
   getMissingPartnerTeamTrainerIds,
   getTrainerTeamDataCoverage,
+  getVerifiedOpponentRecords,
   readNuzlockeRoster,
 } from '@/lib/team-check-data';
 
@@ -38,7 +39,15 @@ export default function TeamCheckPage() {
 
   const coverage = getTrainerTeamDataCoverage();
   const missingPartners = getMissingPartnerTeamTrainerIds();
-  const requiredBattles = getMainStoryTrainerIndex().length;
+  const campaignIndex = getMainStoryTrainerIndex();
+  const campaignPartnerGaps = missingPartners
+    .filter((id) => campaignIndex.some((trainer) => trainer.id === id))
+    .map((id) => {
+      const trainer = campaignIndex.find((entry) => entry.id === id);
+      const opponent = getVerifiedOpponentRecords(id)[0];
+      return { id, trainerName: trainer?.name ?? id, location: trainer?.location ?? 'Unknown location', partnerName: opponent?.partnerName ?? 'partner' };
+    });
+  const requiredBattles = campaignIndex.length;
   const ready = canRunCampaignTeamCheck();
   const living = roster.filter((entry) => !entry.dead);
   const dead = roster.filter((entry) => entry.dead);
@@ -76,8 +85,21 @@ export default function TeamCheckPage() {
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, opacity: 0.85 }}>
               <span>{requiredBattles} required campaign entries indexed</span>
               <span>{coverage.encoded}/{coverage.required} trainer records covered</span>
-              <span>{missingPartners.length} partner-team gaps</span>
+              <span>{campaignPartnerGaps.length} campaign partner-team gaps</span>
             </div>
+            {campaignPartnerGaps.length > 0 && (
+              <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: 'rgba(220,150,40,.09)', border: '1px solid rgba(220,150,40,.28)' }}>
+                <strong style={{ fontSize: 13 }}>Unresolved required battle data</strong>
+                {campaignPartnerGaps.map((gap) => (
+                  <p key={gap.id} style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45 }}>
+                    {gap.location} — {gap.trainerName}: doubles battle with {gap.partnerName}. The source does not provide {gap.partnerName}'s team for this specific fight, so it is not being guessed or copied from another battle.
+                  </p>
+                ))}
+              </div>
+            )}
+            <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
+              Battle Tower / Battle Simulator challenges are postgame content and are excluded from this main-story route.
+            </p>
           </section>
 
           <section style={{ marginTop: 22 }}>
