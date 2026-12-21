@@ -265,7 +265,7 @@ export default function TeamCheckPage() {
       'Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash',
       'Calm','Gentle','Sassy','Careful','Quirky',
     ];
-    const unusedParty = [...(save.analysis.partyPokemon ?? [])];
+    const unusedParty = [...(save.analysis.partyPokemon ?? []), ...(save.analysis.pcPokemon ?? [])];
     for (const entry of living) {
       const id = String(entry.routeId);
       if (!entry.species) continue;
@@ -474,7 +474,7 @@ export default function TeamCheckPage() {
               <details><summary>Simulation assumptions and data notes</summary>
                 <p>{ready ? 'Required trainer records and opponent IV spreads are verified. The trainer decision model is source-based and later-game/doubles decisions remain estimates.' : 'Required campaign records or opponent IV spreads are incomplete. Team Check will not guess missing battles or stats.'}</p>
                 {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Those fights are estimated without the NPC ally.</p>}
-                <p>Team Check reads exact party level, nature, IVs, EVs, moves and available held-item identity from decoded party records when present. It then optimizes legal moves, nature, ability and party selection against each upcoming opponent. Pokémon stored only in PC boxes still need save-box decoding before their individual battle details can be read automatically.</p>
+                <p>Team Check reads saved party and PC-box Pokémon details where the save contains them: species, nature, IVs, EVs, move slots and PP, plus held items when their game item ID is present in the local item map. It then optimizes legal moves, nature, ability and party selection against each upcoming opponent.</p>
                 <p>Decision model: {RR_TRAINER_AI_MODEL.label}. Results are estimates, not a byte-for-byte ROM emulation.</p>
               </details>
             </aside>
