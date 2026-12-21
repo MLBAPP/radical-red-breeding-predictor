@@ -20,6 +20,7 @@ type UnlockRule = { order: number; afterDefeat?: boolean; route?: CampaignRouteC
 
 const REWARD_UNLOCKS: Record<string, number> = {
   '003': 19, // Misty
+  '028': 20, // Required Dig House Rocket Grunt
   '019': 35, // Erika
   '036': 81, // Koga
   '038': 91, // Blaine
@@ -32,7 +33,7 @@ const REWARD_UNLOCKS: Record<string, number> = {
   '119': 98, // Clair
 };
 
-const OPTIONAL_REWARD_TMS = new Set(['011', '026', '028', '030', '060', '086', '089', '117']);
+const OPTIONAL_REWARD_TMS = new Set(['011', '026', '030', '060', '086', '089', '117']);
 
 function getTmUnlockRule(tm: TmItem): UnlockRule | null {
   const id = tm.num.padStart(3, '0');
