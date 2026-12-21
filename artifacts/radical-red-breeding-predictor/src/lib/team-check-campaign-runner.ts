@@ -21,7 +21,7 @@ export type CampaignTrialRunner = (
 
 export type CampaignTrialSummary = {
   trials: number;
-  wins: number;
+  clearedBattleCount: number;
   qualifies: boolean;
   furthestClearedOrder: number | null;
   firstUnclearedTrainerId: string | null;
@@ -59,7 +59,7 @@ export function evaluateCampaignProgress(
   if (campaign.length === 0) {
     return {
       trials,
-      wins: 0,
+      clearedBattleCount: 0,
       qualifies: false,
       furthestClearedOrder: null,
       firstUnclearedTrainerId: null,
@@ -111,10 +111,10 @@ export function evaluateCampaignProgress(
     clearedTrainerIds.push(outcome.trainerId);
   }
 
-  const wins = outcomesByTrainer.filter((outcome) => outcome.qualifies).length;
+  const clearedBattleCount = outcomesByTrainer.filter((outcome) => outcome.qualifies).length;
   return {
     trials,
-    wins,
+    clearedBattleCount,
     qualifies: firstUnclearedTrainerId === null,
     furthestClearedOrder,
     firstUnclearedTrainerId,
