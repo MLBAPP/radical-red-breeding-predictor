@@ -9,6 +9,7 @@ async function main() {
   );
   let convertedTrainerPokemon = 0;
   let trainerPokemonMissingIvs = 0;
+  const trainerConversionErrors: string[] = [];
   for (const trainer of campaignIndex.values()) {
     for (const record of getVerifiedOpponentRecords(trainer.id)) {
       for (const pokemon of record.team) {
@@ -17,13 +18,18 @@ async function main() {
           trainerPokemonMissingIvs += 1;
           continue;
         }
-        toRadicalRedOpponentSet(pokemon, record.levelCap, record.trainerIndexId);
-        convertedTrainerPokemon += 1;
+        try {
+          toRadicalRedOpponentSet(pokemon, record.levelCap, record.trainerIndexId);
+          convertedTrainerPokemon += 1;
+        } catch (error) {
+          trainerConversionErrors.push(`${record.name} / ${pokemon.species}: ${error instanceof Error ? error.message : String(error)}`);
+        }
       }
     }
   }
   assert.ok(convertedTrainerPokemon > 0, 'Trainer Pokémon with verified IV spreads should resolve into Radical Red battle sets');
   assert.equal(trainerPokemonMissingIvs, 0, 'Every required campaign opponent must have a verified IV spread');
+  assert.deepEqual(trainerConversionErrors, [], 'Every required trainer Pokémon must convert into a valid Radical Red battle set');
   const westIvCoverage = getCampaignOpponentIvCoverage('west');
   assert.equal(westIvCoverage.missingPokemon.length, 0, 'West campaign opponent IV coverage should be complete');
   assert.equal(canRunCampaignTeamCheck('west'), true, 'West campaign data should be ready once trainer teams and IV spreads are verified');
