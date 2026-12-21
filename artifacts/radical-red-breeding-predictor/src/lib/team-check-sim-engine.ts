@@ -41,6 +41,9 @@ const ABILITY_ALIASES: Record<string, string> = {
 };
 
 const SPECIES_ALIASES: Record<string, string> = {
+  // Saved form identifiers may arrive as normalized Showdown IDs without punctuation.
+  claunchersevii: 'Clauncher-Sevii',
+  clawitzersevii: 'Clawitzer-Sevii',
   'Darmanitan-GZ': 'Darmanitan-Galar',
   'Darmanitan-Z': 'Darmanitan-Zen',
   'Charizard-MegaX': 'Charizard-Mega-X',
