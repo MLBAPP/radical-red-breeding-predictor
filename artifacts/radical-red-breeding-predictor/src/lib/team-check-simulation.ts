@@ -781,6 +781,21 @@ export function createCampaignTrialRunner(
     }
     lastSequenceByTrial.set(trialNumber, battle.sequenceGroup);
     lastOrderByTrial.set(trialNumber, battle.trainer.order);
-    return { won: outcome.winner === 'p1', nextState };
+    return {
+      won: outcome.winner === 'p1',
+      nextState,
+      replay: {
+        turns: outcome.turns,
+        winner: outcome.winner,
+        battleLog: outcome.battleLog,
+        choiceLog: outcome.choiceLog,
+        playerTeam: playerSets.map(({ name, species, level, nature, ability, item, moves }) => ({
+          name, species, level, nature, ability, item, moves,
+        })),
+        opponentTeam: opponentTeam.map(({ species, level, nature, ability, item, moves }) => ({
+          species, level, nature, ability, item, moves,
+        })),
+      },
+    };
   };
 }
