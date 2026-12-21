@@ -25,6 +25,10 @@ export type RadicalRedShowdownPokemonSet = {
 };
 
 const ZERO_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+const ABILITY_ALIASES: Record<string, string> = {
+  'As One': 'As One (Spectrier)',
+};
+
 const SPECIES_ALIASES: Record<string, string> = {
   'Darmanitan-GZ': 'Darmanitan-Galar',
   'Darmanitan-Z': 'Darmanitan-Zen',
