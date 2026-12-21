@@ -705,9 +705,13 @@ function applySelectedMoveSets(
     const moves = selected.get(member.id);
     if (!moves?.length) return member;
     const maxPp = Object.fromEntries(moves.map((move) => [moveId(move.moveId), move.maxPp]));
-    // Outside B2B and E4 battles, move changes are legal and the new move
-    // starts at its full PP. E4 recovery items restore PP between fights.
-    return { ...member, pp: { ...maxPp }, maxPp };
+    // Keep remaining PP for moves that stay equipped; only newly taught moves
+    // start at full PP.
+    const pp = Object.fromEntries(moves.map((move) => {
+      const id = moveId(move.moveId);
+      return [id, member.pp[id] ?? move.maxPp];
+    }));
+    return { ...member, pp, maxPp };
   });
   return createBattleState({ ...state, pokemon, activePokemonId: null });
 }
@@ -854,6 +858,8 @@ export function createCampaignTrialRunner(
       recovered, profiles, speciesNames, cap, !sameBackToBackSequence,
       !sameBackToBackSequence && !isEliteFourBattle(battle),
     );
+    const canChangeMoves = previousOrder === undefined || hasPokemonCenter(battle.trainer.location) ||
+      (isEliteFourBattle(battle) && battle.trainer.order === 111);
 
     const selectedOpponent = getCampaignOpponentForTrial(battle, trialNumber);
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
@@ -911,7 +917,7 @@ export function createCampaignTrialRunner(
         eliteFourMoveLocks.set(partyKey, lockedMoves);
       }
       selectedMovesByPokemon = lockedMoves;
-    } else {
+    } else if (canChangeMoves) {
       for (const playerId of partyIds) {
         const profile = profiles[playerId];
         const candidates = moveCandidatesByPokemon.get(playerId) ?? [];
