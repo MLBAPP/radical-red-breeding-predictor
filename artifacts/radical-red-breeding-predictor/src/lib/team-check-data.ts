@@ -72,6 +72,8 @@ export type HardcoreOpponentRecord = {
   sourcePage: number;
   battleEffects: string[];
   team: HardcoreOpponentPokemon[];
+  partnerName?: string;
+  partnerTeam?: HardcoreOpponentPokemon[];
   teamVariant?: string;
   starterBranch?: string;
 };
