@@ -159,7 +159,7 @@ export async function simulateRadicalRedBattle(
   } = {},
 ): Promise<RadicalRedBattleOutcome> {
   if (!playerTeam.length || !opponentTeam.length) throw new Error('Both battle teams must contain at least one Pokémon');
-  const { stream, format } = createRadicalRedBattleStream(options.gameType ?? 'singles');
+  const { stream, format } = createRadicalRedBattleStream(options.gameType ?? 'singles', false);
   const players = BattleStreams.getPlayerStreams(stream);
   const playerAi = new RandomPlayerAI(players.p1, { move: 1, mega: 1, seed: options.seed ?? null });
   const opponentAi = new RandomPlayerAI(players.p2, { move: 1, mega: 1, seed: options.seed ?? null });
@@ -183,12 +183,12 @@ export async function simulateRadicalRedBattle(
   return result;
 }
 
-export function createRadicalRedBattleStream(gameType: 'singles' | 'doubles' = 'singles'): {
+export function createRadicalRedBattleStream(gameType: 'singles' | 'doubles' = 'singles', keepAlive = true): {
   stream: InstanceType<typeof BattleStreams.BattleStream>;
   format: RrBattleFormat;
   upstreamCommit: string;
 } {
   const format = getRadicalRedBattleFormat(gameType);
-  const stream = new BattleStreams.BattleStream({ keepAlive: true }, rrDex as any);
+  const stream = new BattleStreams.BattleStream({ keepAlive }, rrDex as any);
   return { stream, format, upstreamCommit: RR_SHOWDOWN_UPSTREAM_COMMIT };
 }
