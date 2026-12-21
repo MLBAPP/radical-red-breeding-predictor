@@ -5016,3 +5016,14 @@ body { color:var(--rr-mock-text); }
 .rr-team-excluded-list>summary{cursor:pointer;color:#c7b7ff;font-size:11px;font-weight:700}
 .rr-team-excluded-list>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rr-team-excluded-list button{padding:6px 9px;border:1px solid #52627d;border-radius:8px;color:#e8eefa;background:#1b2a43;font-size:10px;cursor:pointer}
+
+
+/* Team Check layout and Nuzlocke popup fixes. */
+.rr-encounter-modal-close{display:grid!important;z-index:5;cursor:pointer}
+.rr-encounter-modal{padding-top:54px}
+.rr-team-result-battles{min-width:0;max-height:72vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-right:6px}
+.rr-team-battle-list{min-width:0;max-width:100%}
+.rr-team-battle-item{min-width:0;max-width:100%}
+.rr-team-battle-events{max-width:100%;overflow-wrap:anywhere}
+.rr-team-run-layout{align-items:start}
+.rr-team-check-sidebar{min-width:0;align-self:start}
