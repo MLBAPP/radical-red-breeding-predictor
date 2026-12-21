@@ -279,32 +279,14 @@ export default function TeamCheckPage() {
   const living = activeRoster.filter((entry) => !entry.dead);
   const dead = activeRoster.filter((entry) => entry.dead);
   const playerProfiles = useMemo(() => {
-    // The decoded save is the authority for an individual Pokémon's battle
-    // stats, current ability slot, move slots and PP. Nuzlocke captures remain
-    // the roster authority; no default IVs, EVs or natures are fabricated.
+    // The uploaded save supplies the run's randomizer identity and Trainer ID.
+    // Individual Pokémon battle profiles come from the app's Radical Red
+    // species/learnset/ability databases, so captures never need to be present
+    // in the uploaded party or PC and no repeat save upload is required.
     const savedOverrides = readTeamCheckPlayerProfiles(
       window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId,
     );
     if (!save) return {};
-    const savedPokemon = [
-      ...(save.analysis.partyPokemon ?? []),
-      ...(save.analysis.pcPokemon ?? []),
-    ];
-    const savedMatches = matchTeamCheckSavedPokemon(
-      living.flatMap((entry) => entry.species
-        ? [{ id: String(entry.routeId), speciesId: entry.species.id, ancestorId: entry.species.ancestorId }]
-        : []),
-      savedPokemon,
-      speciesById,
-    );
-    const natureNames = [
-      'Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty',
-      'Bold', 'Docile', 'Relaxed', 'Impish', 'Lax',
-      'Timid', 'Hasty', 'Serious', 'Jolly', 'Naive',
-      'Modest', 'Mild', 'Quiet', 'Bashful', 'Rash',
-      'Calm', 'Gentle', 'Sassy', 'Careful', 'Quirky',
-    ];
-    const moveNames = (learnsetData as { moves: Record<string, string> }).moves;
     const profiles: Record<string, TeamCheckPlayerProfile> = {};
 
     for (const entry of living) {
@@ -312,55 +294,36 @@ export default function TeamCheckPage() {
       const id = String(entry.routeId);
       const override = savedOverrides[id];
       if (override?.verifiedFrom === 'manual-entry') {
-        profiles[id] = { ...override, speciesId: entry.species.id };
+        profiles[id] = { ...override, speciesId: entry.species.id, form: entry.species.name };
         continue;
       }
 
-      const savedIndex = savedMatches.get(id);
-      if (savedIndex === undefined) continue;
-      const saved = savedPokemon[savedIndex];
-      // The save can contain the evolved species while the Nuzlocke log keeps
-      // the originally captured species. Use the current decoded save species
-      // for battle stats, ability mapping and the simulation form.
-      const savedSpecies = speciesById.get(saved.speciesDexNumber) ?? entry.species;
-      const prediction = getAbilityPrediction(savedSpecies, save);
-      const requestedAbilitySlot = saved.hiddenAbility
-        ? 'Hidden' as const
-        : saved.abilitySlot === 0 ? 'Primary' as const : 'Secondary' as const;
-      // Species with only one regular ability have no meaningful secondary
-      // slot; do not reject an otherwise valid save record for that bit.
-      const abilitySlot = requestedAbilitySlot === 'Secondary' &&
-        !prediction.slots.some((slot) => slot.slot === 'Secondary')
-        ? 'Primary' as const
-        : requestedAbilitySlot;
-      const predictedSlot = prediction.slots.find((slot) => slot.slot === abilitySlot);
-      const ability = predictedSlot?.randomizedName ?? predictedSlot?.originalName;
+      const prediction = getAbilityPrediction(entry.species, save);
+      const primary = prediction.slots.find((slot) => slot.slot === 'Primary');
+      const ability = primary?.randomizedName ?? primary?.originalName;
       if (!ability) continue;
 
-      const moves = saved.moveIds.flatMap((moveId, slot) => {
-        if (!moveId) return [];
-        const name = moveNames[String(moveId)];
-        const move = name ? rrDex.moves.get(name) : null;
-        if (!move?.exists || !Number.isInteger(move.pp) || move.pp <= 0) return [];
-        const ppUps = saved.ppBonuses[slot] ?? 0;
-        const maxPp = Math.floor(move.pp * (5 + ppUps) / 5);
-        const currentPp = Math.max(0, Math.min(maxPp, saved.movePp[slot] ?? maxPp));
-        return [{ id: move.name, maxPp, currentPp }];
-      });
-
+      // Simulation defaults are an explicit optimized-build baseline, not
+      // claims about the captured Pokémon's real IVs, EVs, nature or moves.
+      // The battle runner chooses the legal randomized moves, best nature,
+      // ability option and held-item loadout for each campaign checkpoint.
+      const baseStats = rrDex.species.get(entry.species.name)?.baseStats;
+      const offensiveStat = baseStats && baseStats.atk >= baseStats.spa ? 'atk' : 'spa';
+      const evs = { hp: 4, atk: 0, def: 0, spa: 0, spd: 0, spe: 252 } as const;
+      const optimizedEvs = { ...evs, [offensiveStat]: 252 };
       profiles[id] = {
         rosterEntryId: id,
-        speciesId: savedSpecies.id,
-        form: savedSpecies.name,
-        level: saved.level,
-        nature: natureNames[saved.natureIndex] ?? '',
+        speciesId: entry.species.id,
+        form: entry.species.name,
+        level: 5,
+        nature: 'Hardy',
         ability,
-        abilitySlot,
+        abilitySlot: 'Primary',
         heldItem: null,
-        ivs: { ...saved.ivs },
-        evs: { ...saved.evs },
-        moves,
-        verifiedFrom: 'verified-save-decoder',
+        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+        evs: optimizedEvs,
+        moves: [],
+        verifiedFrom: 'simulation-default',
         updatedAt: 0,
       };
     }
