@@ -310,14 +310,13 @@ export default function TeamCheckPage() {
         continue;
       }
 
-      // The save stores the game's species dex number, not the app's internal
-      // species ID. Only use an exact, unambiguous species match.
-      const sameDexSpecies = [...speciesById.values()].filter(
-        (candidate) => candidate.dexNumber === entry.species!.dexNumber,
-      );
-      if (sameDexSpecies.length !== 1 || sameDexSpecies[0]?.id !== entry.species.id) continue;
+      // Gen III save records store the game's internal species number. This
+      // corresponds to the app species ID, not the national dex number: forms,
+      // regional variants and special species can share a national dex number.
+      // Match the exact internal ID so those valid captures are not rejected
+      // merely because another form shares their national dex entry.
       const savedIndex = savedPokemon.findIndex((pokemon, index) =>
-        !usedSavedPokemon.has(index) && pokemon.speciesDexNumber === entry.species!.dexNumber,
+        !usedSavedPokemon.has(index) && pokemon.speciesDexNumber === entry.species!.id,
       );
       if (savedIndex < 0) continue;
       usedSavedPokemon.add(savedIndex);
