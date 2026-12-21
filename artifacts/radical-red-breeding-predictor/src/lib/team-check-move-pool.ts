@@ -35,7 +35,7 @@ const REWARD_UNLOCKS: Record<string, number> = {
 
 const OPTIONAL_REWARD_TMS = new Set(['011', '026', '030', '060', '086', '089', '117']);
 
-export export function getTmUnlockRule(tm: TeamCheckTmItem): TeamCheckTmUnlockRule | null {
+export function getTmUnlockRule(tm: TeamCheckTmItem): TeamCheckTmUnlockRule | null {
   const id = tm.num.padStart(3, '0');
   const location = tm.location.toLowerCase();
   const notes = (tm.notes ?? []).join(' ').toLowerCase();
