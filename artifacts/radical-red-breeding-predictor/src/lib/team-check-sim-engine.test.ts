@@ -23,21 +23,15 @@ async function main() {
     }
   }
   assert.ok(convertedTrainerPokemon > 0, 'Trainer Pokémon with verified IV spreads should resolve into Radical Red battle sets');
-  assert.ok(trainerPokemonMissingIvs > 0, 'Unverified trainer IV spreads must remain explicitly unavailable');
+  assert.equal(trainerPokemonMissingIvs, 0, 'Every required campaign opponent must have a verified IV spread');
   const westIvCoverage = getCampaignOpponentIvCoverage('west');
-  assert.ok(westIvCoverage.missingPokemon.length > 0, 'Campaign IV coverage should expose unresolved opponent spreads');
-  assert.equal(canRunCampaignTeamCheck('west'), false, 'Campaign readiness must remain blocked while opponent IV spreads are missing');
+  assert.equal(westIvCoverage.missingPokemon.length, 0, 'West campaign opponent IV coverage should be complete');
+  assert.equal(canRunCampaignTeamCheck('west'), true, 'West campaign data should be ready once trainer teams and IV spreads are verified');
 
   const ghostRecord = getVerifiedOpponentRecords('rr41-041')[0];
   assert.equal(ghostRecord?.team[0]?.evs?.hp, 252, 'Ghost Marowak should retain its documented HP EV exception');
-  assert.throws(() => toRadicalRedOpponentSet({
-    species: 'Marowak-A',
-    level: 56,
-    nature: 'Jolly',
-    ability: 'Bone Zone',
-    item: 'Thick Club',
-    moves: ['Bonemerang', 'Shadow Bone', 'Fire Punch', 'Thunder Punch'],
-  }, 56, 'rr41-041'), /Verified trainer IV spread is unavailable/);
+  const ghostMarowak = toRadicalRedOpponentSet(ghostRecord.team[0], 56, 'rr41-041');
+  assert.equal(ghostMarowak.evs.hp, 252, 'Ghost Marowak battle set should preserve the documented HP EVs');
 
   const testStats = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
   const zeroEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
