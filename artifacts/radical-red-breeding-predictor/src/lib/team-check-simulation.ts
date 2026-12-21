@@ -891,7 +891,7 @@ export function createCampaignTrialRunner(
     let heldItemLoadout = partyKey ? heldItemLocks.get(partyKey) : undefined;
     if (!heldItemLoadout) {
       heldItemLoadout = chooseHeldItemLoadout(
-        movePreparedState, partyIds, profiles, speciesNames, moveCandidatesByPokemon,
+        movePreparedState, partyIds, profiles, speciesNames, selectedMovesByPokemon,
         opponentTeam, randomizerContext.itemInventory ?? {},
       );
       if (partyKey) heldItemLocks.set(partyKey, heldItemLoadout);
