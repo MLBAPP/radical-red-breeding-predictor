@@ -316,7 +316,6 @@ export async function simulateRadicalRedBattle(
     return await Promise.race([resultTask, timeoutTask]);
   } finally {
     if (timeout) clearTimeout(timeout);
-    stream.destroy();
   }
 }
 
