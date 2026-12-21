@@ -3,17 +3,12 @@
   "sourceTrainerBlocks": 736,
   "campaignTrainerRecords": 105,
   "matchedTrainerRecords": 105,
-  "matchedPokemon": 538,
+  "matchedPokemon": 539,
   "newlyAddedIvSpreads": 0,
-  "existingIvMatches": 538,
+  "existingIvMatches": 539,
   "ivConflicts": [],
-  "missingPokemon": [
-    {
-      "trainer": "Ray & Tyra",
-      "trainerId": "rr41-109",
-      "species": "Darmanitan-Z"
-    }
-  ],
+  "correctedMoveSets": [],
+  "missingPokemon": [],
   "ambiguousTrainerMatches": [],
   "unmatchedTrainerRecords": []
 }
