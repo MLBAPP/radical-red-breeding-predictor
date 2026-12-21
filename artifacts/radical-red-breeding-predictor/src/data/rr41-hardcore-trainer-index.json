@@ -616,7 +616,8 @@
       "optional": false,
       "pdfIndexPage": 7,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-055",
@@ -627,7 +628,8 @@
       "optional": false,
       "pdfIndexPage": 7,
       "sequenceGroup": "route12-justin-andrew",
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-056",
@@ -638,7 +640,8 @@
       "optional": false,
       "pdfIndexPage": 7,
       "sequenceGroup": "route12-justin-andrew",
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-057",
@@ -649,7 +652,8 @@
       "optional": false,
       "pdfIndexPage": 7,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-058",
@@ -660,7 +664,8 @@
       "optional": false,
       "pdfIndexPage": 7,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-059",
@@ -671,7 +676,8 @@
       "optional": false,
       "pdfIndexPage": 7,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-060",
@@ -682,7 +688,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-061",
@@ -693,7 +700,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-062",
@@ -704,7 +712,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-063",
@@ -715,7 +724,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "east"
     },
     {
       "id": "rr41-064",
@@ -737,7 +747,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": "route16-lao-koji-luke",
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "west"
     },
     {
       "id": "rr41-066",
@@ -748,7 +759,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": "route16-lao-koji-luke",
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "west"
     },
     {
       "id": "rr41-067",
@@ -759,7 +771,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": "route16-lao-koji-luke",
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "west"
     },
     {
       "id": "rr41-068",
@@ -770,7 +783,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "west"
     },
     {
       "id": "rr41-069",
@@ -781,7 +795,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "west"
     },
     {
       "id": "rr41-070",
@@ -792,7 +807,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "west"
     },
     {
       "id": "rr41-071",
@@ -803,7 +819,8 @@
       "optional": false,
       "pdfIndexPage": 8,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "west"
     },
     {
       "id": "rr41-072",
@@ -814,7 +831,8 @@
       "optional": false,
       "pdfIndexPage": 9,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "routeBranch": "west"
     },
     {
       "id": "rr41-073",
