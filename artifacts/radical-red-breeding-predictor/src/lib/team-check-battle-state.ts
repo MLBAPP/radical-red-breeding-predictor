@@ -3,7 +3,7 @@
  *
  * This module models state that must survive consecutive battles. It does not
  * choose moves or predict AI actions; those belong to the battle search layer.
- * Recovery is deliberately explicit so B2B transitions cannot accidentally heal.
+ * Recovery is explicit so B2B transitions cannot accidentally heal.
  */
 export type TeamCheckPokemonState = {
   id: string;
@@ -12,6 +12,7 @@ export type TeamCheckPokemonState = {
   status: string | null;
   fainted: boolean;
   pp: Record<string, number>;
+  maxPp: Record<string, number>;
   heldItem: string | null;
 };
 
@@ -26,7 +27,6 @@ export type BattleRecovery = {
   restorePp: boolean;
   clearStatus: boolean;
   revive: boolean;
-  restoreHeldItems: boolean;
 };
 
 function validateMember(member: TeamCheckPokemonState): void {
@@ -38,8 +38,19 @@ function validateMember(member: TeamCheckPokemonState): void {
     throw new Error('Fainted state must agree with zero HP');
   }
   for (const [move, pp] of Object.entries(member.pp)) {
-    if (!move || !Number.isInteger(pp) || pp < 0) throw new RangeError('Invalid remaining PP');
+    const maximum = member.maxPp[move];
+    if (!move || !Number.isInteger(pp) || pp < 0 ||
+        !Number.isInteger(maximum) || maximum < pp) {
+      throw new RangeError('Remaining PP must be valid and no greater than the move PP maximum');
+    }
   }
+  for (const move of Object.keys(member.maxPp)) {
+    if (!(move in member.pp)) throw new Error('Every PP maximum must have a matching current PP value');
+  }
+}
+
+function restoreAllPp(member: TeamCheckPokemonState): Record<string, number> {
+  return { ...member.maxPp };
 }
 
 /** Clone and validate an initial state before simulation begins. */
@@ -49,7 +60,7 @@ export function createBattleState(state: TeamCheckBattleState): TeamCheckBattleS
     validateMember(member);
     if (ids.has(member.id)) throw new Error('Duplicate Pokémon id in battle state');
     ids.add(member.id);
-    return { ...member, pp: { ...member.pp } };
+    return { ...member, pp: { ...member.pp }, maxPp: { ...member.maxPp } };
   });
   if (!Number.isInteger(state.usedVials) || state.usedVials < 0 || state.usedVials > 6) {
     throw new RangeError('usedVials must be an integer from 0 through 6');
@@ -60,15 +71,12 @@ export function createBattleState(state: TeamCheckBattleState): TeamCheckBattleS
   return { pokemon, activePokemonId: state.activePokemonId, usedVials: state.usedVials };
 }
 
-/**
- * A B2B transition carries every battle condition forward. No recovery,
- * switching preparation, PP restoration or held-item replenishment occurs.
- */
+/** A B2B transition carries HP, PP, status, fainting and item state unchanged. */
 export function transitionToBackToBackBattle(result: TeamCheckBattleState): TeamCheckBattleState {
   return createBattleState(result);
 }
 
-/** Apply only the recovery explicitly allowed at an ordinary checkpoint. */
+/** Apply only recovery explicitly permitted at an ordinary checkpoint. */
 export function recoverBattleState(
   state: TeamCheckBattleState,
   recovery: BattleRecovery,
@@ -80,24 +88,18 @@ export function recoverBattleState(
       : recovery.restoreHp && !member.fainted
         ? member.maxHp
         : member.hp;
-    const pp = recovery.restorePp
-      ? Object.fromEntries(Object.keys(member.pp).map((move) => [move, 99]))
-      : { ...member.pp };
     return {
       ...member,
       hp,
-      pp,
+      pp: recovery.restorePp ? restoreAllPp(member) : { ...member.pp },
       status: recovery.clearStatus ? null : member.status,
       fainted: hp === 0,
-      // Consumed items stay consumed unless an explicit pre-battle preparation
-      // layer assigns a newly obtainable item. Recovery never recreates them.
-      heldItem: member.heldItem,
     };
   });
   return { ...validated, pokemon, activePokemonId: null };
 }
 
-/** Use one Poké Vial outside battle: heal living members, never revive. */
+/** Use one Poké Vial outside battle: restore living members, never revive. */
 export function usePokeVial(state: TeamCheckBattleState): TeamCheckBattleState {
   const validated = createBattleState(state);
   if (validated.usedVials >= 6) throw new Error('No Poké Vials remain');
@@ -109,7 +111,7 @@ export function usePokeVial(state: TeamCheckBattleState): TeamCheckBattleState {
       ...member,
       hp: member.maxHp,
       status: null,
-      pp: Object.fromEntries(Object.keys(member.pp).map((move) => [move, 99])),
+      pp: restoreAllPp(member),
     })),
   };
 }
