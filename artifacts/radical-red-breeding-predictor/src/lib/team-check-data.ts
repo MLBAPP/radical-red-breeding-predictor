@@ -23,7 +23,7 @@ export const rr41HardcoreTrainerIndex = trainerIndexData as {
   trainers: TrainerIndexEntry[];
 };
 
-/** Team Check ends at the main-story Champion; post-game battles are excluded. */
+/** Team Check ends at the main-story Champion; postgame Sevii Islands content, including Pokémon Tower 8F–9F and One Island Battle Simulator challenges, is excluded. */
 export const TEAM_CHECK_CAMPAIGN_END = 'Champion' as const;
 
 export function getMainStoryTrainerIndex(): TrainerIndexEntry[] {
