@@ -308,8 +308,14 @@ export default function TeamCheckPage() {
       // ability option and held-item loadout for each campaign checkpoint.
       const baseStats = rrDex.species.get(entry.species.name)?.baseStats;
       const offensiveStat = baseStats && baseStats.atk >= baseStats.spa ? 'atk' : 'spa';
-      const evs = { hp: 4, atk: 0, def: 0, spa: 0, spd: 0, spe: 252 } as const;
-      const optimizedEvs = { ...evs, [offensiveStat]: 252 };
+      const optimizedEvs: TeamCheckPlayerProfile['evs'] = {
+        hp: 4,
+        atk: offensiveStat === 'atk' ? 252 : 0,
+        def: 0,
+        spa: offensiveStat === 'spa' ? 252 : 0,
+        spd: 0,
+        spe: 252,
+      };
       profiles[id] = {
         rosterEntryId: id,
         speciesId: entry.species.id,
