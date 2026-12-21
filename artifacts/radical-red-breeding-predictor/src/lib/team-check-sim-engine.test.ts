@@ -26,17 +26,24 @@ async function main() {
 
   let sawRequest = false;
   const chunks: string[] = [];
-  for (let index = 0; index < 12 && !sawRequest; index += 1) {
-    const next = await output.next();
-    if (next.done) break;
-    chunks.push(next.value);
-    sawRequest = next.value.includes('|request|');
+  try {
+    await Promise.race([
+      (async () => {
+        for (let index = 0; index < 12 && !sawRequest; index += 1) {
+          const next = await output.next();
+          if (next.done) break;
+          chunks.push(next.value);
+          sawRequest = next.value.includes('|request|');
+        }
+      })(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('RR battle engine did not emit a player request')), 8000)),
+    ]);
+    assert.ok(sawRequest, 'Radical Red Showdown engine should create valid player battle requests');
+    assert.ok(chunks.some((chunk) => chunk.includes('Pikachu')), 'Player species should resolve in the RR mod');
+    assert.ok(chunks.some((chunk) => chunk.includes('Swampert')), 'Opponent species should resolve in the RR mod');
+  } finally {
+    stream.destroy();
   }
-
-  assert.ok(sawRequest, 'Radical Red Showdown engine should create valid player battle requests');
-  assert.ok(chunks.some((chunk) => chunk.includes('Pikachu')), 'Player species should resolve in the RR mod');
-  assert.ok(chunks.some((chunk) => chunk.includes('Swampert')), 'Opponent species should resolve in the RR mod');
-  stream.destroy();
   process.stdout.write('Radical Red Showdown engine smoke test passed.\\n');
 }
 
