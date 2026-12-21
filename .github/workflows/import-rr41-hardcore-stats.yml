@@ -6,6 +6,7 @@ on:
       - cloudflare-workers-deploy
     paths:
       - 'artifacts/radical-red-breeding-predictor/scripts/import-rr41-hardcore-stats.ts'
+      - 'artifacts/radical-red-breeding-predictor/src/lib/team-check-sim-engine.ts'
       - '.github/workflows/import-rr41-hardcore-stats.yml'
   workflow_dispatch:
 
