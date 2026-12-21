@@ -6,6 +6,8 @@ import { CAMPAIGN_ROUTE_CHOICES, resolveCampaignOpponentRecords, type CampaignRo
 export type CampaignBattle = {
   trainer: TrainerIndexEntry;
   opponent: HardcoreOpponentRecord;
+  /** Officially documented alternative E4 teams, sampled across the ten trials. */
+  opponentVariants?: HardcoreOpponentRecord[];
   sequenceGroup: string | null;
 };
 
@@ -226,9 +228,10 @@ export async function evaluateResolvedCampaignRoutes(
   );
   if (blocked) return { ready: false, routeIssues };
 
-  const toCampaign = (resolved: typeof west): CampaignBattle[] => resolved.records.map(({ trainer, opponent }) => ({
+  const toCampaign = (resolved: typeof west): CampaignBattle[] => resolved.records.map(({ trainer, opponent, opponentVariants }) => ({
     trainer,
     opponent,
+    opponentVariants,
     sequenceGroup: trainer.sequenceGroup,
   }));
   return {
