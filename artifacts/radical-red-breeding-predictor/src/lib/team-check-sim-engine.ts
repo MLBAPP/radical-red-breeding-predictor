@@ -101,6 +101,80 @@ export function resolveRadicalRedOpponentLevel(
   throw new Error('Unsupported or missing trainer level rule: ' + (rule || 'N/A'));
 }
 
+export type RadicalRedPlayerPokemonInput = {
+  id: string;
+  species: string;
+  form?: string;
+  level: number;
+  nature: string;
+  ability: string;
+  heldItem?: string | null;
+  ivs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  evs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  moves: Array<{ id: string; maxPp: number }>;
+  currentPp?: Record<string, number>;
+};
+
+/** Convert an explicit player profile and persistent PP state into a battle set. */
+export function toRadicalRedPlayerSet(input: RadicalRedPlayerPokemonInput): RadicalRedShowdownPokemonSet {
+  if (!input.id.trim()) throw new Error('Player Pokémon needs a stable roster ID');
+  if (!Number.isInteger(input.level) || input.level < 1 || input.level > 100) {
+    throw new RangeError('Player Pokémon level must be between 1 and 100');
+  }
+  const speciesName = input.form?.trim() || input.species;
+  const species = rrDex.species.get(SPECIES_ALIASES[speciesName] ?? speciesName);
+  if (!species?.exists) throw new Error('Radical Red species data is unavailable: ' + speciesName);
+  const nature = rrDex.natures.get(input.nature);
+  if (!nature?.name) throw new Error('Radical Red nature data is unavailable: ' + input.nature);
+  const abilityName = ABILITY_ALIASES[input.ability] ?? input.ability;
+  const ability = rrDex.abilities.get(abilityName);
+  if (!ability?.exists) throw new Error('Radical Red ability data is unavailable: ' + input.ability);
+
+  const ivs = { ...input.ivs };
+  const evs = { ...input.evs };
+  const ivValues = Object.values(ivs);
+  const evValues = Object.values(evs);
+  if (ivValues.length !== 6 || ivValues.some((value) => !Number.isInteger(value) || value < 0 || value > 31)) {
+    throw new RangeError('Player IV spread is invalid: ' + speciesName);
+  }
+  if (evValues.length !== 6 || evValues.some((value) => !Number.isInteger(value) || value < 0 || value > 252) ||
+      evValues.reduce((sum, value) => sum + value, 0) > 510) {
+    throw new RangeError('Player EV spread is invalid: ' + speciesName);
+  }
+  if (!Array.isArray(input.moves) || input.moves.length < 1 || input.moves.length > 4) {
+    throw new Error('Player Pokémon must have one to four documented moves');
+  }
+  const movePp = input.moves.map((entry) => {
+    if (!Number.isInteger(entry.maxPp) || entry.maxPp < 1) {
+      throw new RangeError('Player move maximum PP must be a positive integer');
+    }
+    const candidate = entry.id.replace(/^HP\\s+/i, 'Hidden Power ').replace(/^Pow-Up Punch$/i, 'Power-Up Punch');
+    const move = rrDex.moves.get(candidate);
+    if (!move?.exists) throw new Error('Radical Red move data is unavailable: ' + entry.id);
+    const currentPp = input.currentPp?.[move.id] ?? input.currentPp?.[entry.id] ?? entry.maxPp;
+    if (!Number.isInteger(currentPp) || currentPp < 0 || currentPp > entry.maxPp) {
+      throw new RangeError('Player move current PP is invalid: ' + entry.id);
+    }
+    return { move: move.id, maxPp: entry.maxPp, currentPp };
+  });
+  const itemName = input.heldItem?.trim() ?? '';
+  const item = itemName ? rrDex.items.get(itemName) : null;
+  if (itemName && !item?.exists) throw new Error('Radical Red item data is unavailable: ' + itemName);
+
+  return {
+    name: input.id,
+    species: species.name,
+    level: input.level,
+    nature: nature.name,
+    ability: ability.name,
+    item: item?.name ?? '',
+    moves: movePp.map((entry) => rrDex.moves.get(entry.move).name),
+    ivs,
+    evs,
+    movePp,
+  };
+}
+
 /**
  * Convert one verified Hardcore trainer entry into a Showdown set.
  * Trainer IVs must come from the verified source record; they are not
