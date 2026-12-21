@@ -470,8 +470,8 @@ export async function simulateRadicalRedBattle(
   let lastStreamEvent = 'waiting for battle stream';
   let lastRequestSide = 'none';
   let lastSideUpdate = 'none';
-  let lastChoice = 'none';
-  let lastRequest = 'none';
+  const lastChoiceBySide: Record<string, string> = { p1: 'none', p2: 'none' };
+  const lastRequestBySide: Record<string, string> = { p1: 'none', p2: 'none' };
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   let playerPpApplied = false;
@@ -499,7 +499,7 @@ export async function simulateRadicalRedBattle(
       const side = data.slice(0, sideLineEnd) as RadicalRedBattleSide;
       lastRequestSide = side;
       lastSideUpdate = data.slice(sideLineEnd + 1).slice(0, 1200);
-      if (lastSideUpdate.includes('|error|')) throw new Error('Battle side error (' + side + '): ' + lastSideUpdate + ' | lastChoice=' + lastChoice + ' | lastRequest=' + lastRequest);
+      if (lastSideUpdate.includes('|error|')) throw new Error('Battle side error (' + side + '): ' + lastSideUpdate + ' | lastChoice=' + lastChoiceBySide[side] + ' | lastRequest=' + lastRequestBySide[side]);
       if (side !== 'p1' && side !== 'p2') continue;
       const requestLine = data.slice(sideLineEnd + 1).split('\n').find((line) => line.startsWith('|request|'));
       if (!requestLine) continue;
@@ -516,8 +516,8 @@ export async function simulateRadicalRedBattle(
       const request = JSON.parse(requestLine.slice('|request|'.length));
       const policy = side === 'p1' ? options.choosePlayerAction : options.chooseOpponentAction;
       const choice = policy ? policy(request, side, stream.battle) : chooseFirstLegalBattleAction(request);
-      lastChoice = side + ': ' + String(choice);
-      lastRequest = JSON.stringify(request).slice(0, 1800);
+      lastChoiceBySide[side] = String(choice);
+      lastRequestBySide[side] = JSON.stringify(request).slice(0, 5000);
       if (choice) await stream.write(`>${side} ${choice}\n`);
     }
     throw new Error('Radical Red battle stream ended without a result');
