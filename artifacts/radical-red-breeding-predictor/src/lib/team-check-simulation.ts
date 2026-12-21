@@ -7,6 +7,7 @@ import {
   applyBattlePartyState,
   createBattleState,
   recoverBattleState,
+  restoreHeldItemsForOrdinaryBattle,
   type TeamCheckBattleState,
   type TeamCheckPokemonState,
 } from './team-check-battle-state';
