@@ -25,10 +25,26 @@ import {
 } from '@/lib/team-check-data';
 
 
-function replayEventText(line: string): string | null {
+function replayActorNames(battleLog: string[]): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const line of battleLog) {
+    const parts = line.split('|');
+    if (parts[1] !== 'switch' && parts[1] !== 'drag') continue;
+    const slot = parts[2]?.trim();
+    // Switch details contain the actual species, even when the battle log actor is a numeric nickname.
+    const species = parts[3]?.split(',')[0]?.trim();
+    if (slot && species) names.set(slot, species);
+  }
+  return names;
+}
+
+function replayEventText(line: string, actorNames: Map<string, string>): string | null {
   const parts = line.split('|');
   const tag = parts[1];
-  const actor = (value: string) => value?.replace(/^p[12][a-z]:\s*/, '') || 'Pokémon';
+  const actor = (value: string) => {
+    const slot = value?.trim();
+    return actorNames.get(slot) || slot?.replace(/^p[12][a-z]:\\s*/, '') || 'Pokémon';
+  };
   switch (tag) {
     case 'turn': return 'Turn ' + parts[2];
     case 'move': return actor(parts[2]) + ' used ' + parts[3] + (parts[4] ? ' on ' + actor(parts[4]) : '');
@@ -139,7 +155,7 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Turn-by-turn battle events</div>
                   <ol style={{ margin: 0, paddingLeft: 22, fontSize: 12, lineHeight: 1.55 }}>
                     {battle.replay.battleLog.map((line, eventIndex) => {
-                      const text = replayEventText(line);
+                      const text = replayEventText(line, replayActorNames(battle.replay!.battleLog));
                       return text ? <li key={eventIndex}>{text}</li> : null;
                     })}
                   </ol>
