@@ -10,6 +10,7 @@ export type TrainerIndexEntry = {
   optional: boolean;
   pdfIndexPage: number;
   sequenceGroup: string | null;
+  routeBranch?: 'east' | 'west';
   teamDataStatus: 'not-yet-encoded' | 'verified';
 };
 
@@ -26,8 +27,17 @@ export const rr41HardcoreTrainerIndex = trainerIndexData as {
 /** Team Check ends at the main-story Champion; postgame Sevii Islands content, including Pokémon Tower 8F–9F and One Island Battle Simulator challenges, is excluded. */
 export const TEAM_CHECK_CAMPAIGN_END = 'Champion' as const;
 
-export function getMainStoryTrainerIndex(): TrainerIndexEntry[] {
-  return getRequiredTrainerIndex().filter((trainer) => trainer.order <= 115);
+export type CampaignRouteChoice = 'east' | 'west';
+
+export const CAMPAIGN_ROUTE_CHOICES: Record<CampaignRouteChoice, { label: string; routes: string; weather: string }> = {
+  west: { label: 'West route', routes: 'Route 16 → Route 18', weather: 'Sandstorm, then Rain' },
+  east: { label: 'East route', routes: 'Route 12 → Route 15', weather: 'Snow, then Sun' },
+};
+
+export function getMainStoryTrainerIndex(routeChoice?: CampaignRouteChoice): TrainerIndexEntry[] {
+  return getRequiredTrainerIndex().filter((trainer) =>
+    trainer.order <= 115 && (!trainer.routeBranch || (routeChoice ? trainer.routeBranch === routeChoice : false))
+  );
 }
 
 /** Return index entries in source order, excluding entries explicitly marked optional. */
@@ -161,8 +171,8 @@ export function getMissingPartnerTeamTrainerIds(): string[] {
 }
 
 /** Campaign simulation is limited to required main-story battles through the Champion. */
-export function canRunCampaignTeamCheck(): boolean {
-  const campaignIds = new Set(getMainStoryTrainerIndex().map((trainer) => trainer.id));
+export function canRunCampaignTeamCheck(routeChoice: CampaignRouteChoice): boolean {
+  const campaignIds = new Set(getMainStoryTrainerIndex(routeChoice).map((trainer) => trainer.id));
   const missingCampaignTrainer = getTrainerTeamDataCoverage().missingTrainerIds.some((id) => campaignIds.has(id));
   const missingCampaignPartner = getMissingPartnerTeamTrainerIds().some((id) => campaignIds.has(id));
   return rr41HardcoreOpponentData.status === 'complete-verified' &&
@@ -175,7 +185,7 @@ export function canRunCampaignTeamCheck(): boolean {
  * starter branches are selected explicitly; all other variant ambiguity and
  * missing source data remain visible instead of silently choosing a team.
  */
-export function resolveCampaignOpponentRecords(starterBranch?: string): {
+export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoice?: CampaignRouteChoice): {
   records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord }>;
   missingTrainerIds: string[];
   ambiguousTrainerIds: string[];
@@ -187,7 +197,7 @@ export function resolveCampaignOpponentRecords(starterBranch?: string): {
   const ambiguousTrainerIds: string[] = [];
   const partnerSourceLimitations: string[] = [];
 
-  for (const trainer of getMainStoryTrainerIndex()) {
+  for (const trainer of getMainStoryTrainerIndex(routeChoice)) {
     const available = getVerifiedOpponentRecords(trainer.id);
     if (!available.length) {
       missingTrainerIds.push(trainer.id);
@@ -224,9 +234,10 @@ export function resolveCampaignOpponentRecords(starterBranch?: string): {
 }
 
 /** Full-route simulation stays disabled until required trainer and partner data are complete. */
-export function canRunFullRouteTeamCheck(): boolean {
+export function canRunFullRouteTeamCheck(routeChoice: CampaignRouteChoice): boolean {
+  const campaignIds = new Set(getMainStoryTrainerIndex(routeChoice).map((trainer) => trainer.id));
   return rr41HardcoreOpponentData.status === 'complete-verified' &&
-    getTrainerTeamDataCoverage().missingTrainerIds.length === 0 &&
+    getTrainerTeamDataCoverage().missingTrainerIds.every((id) => !campaignIds.has(id)) &&
     getMissingPartnerTeamTrainerIds().length === 0;
 }
 
