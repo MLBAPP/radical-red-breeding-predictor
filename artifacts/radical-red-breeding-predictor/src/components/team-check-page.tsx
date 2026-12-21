@@ -464,7 +464,7 @@ export default function TeamCheckPage() {
                 <div className="rr-team-run-hint">
                   {isRunning ? 'Keep this page open while the trials run.' :
                     !living.length ? 'Record at least one living Pokémon to begin.' :
-                    !readyProfiles ? 'Open each Pokémon’s battle profile and enter its in-game stats, nature, ability and moves.' :
+                    !readyProfiles ? 'Automatic battle data is incomplete. Re-upload your .sav to refresh the party and PC-box records.' :
                     !starterBranch ? 'Mark your Oak’s Lab starter as caught in Nuzlocke to identify the Rival branch automatically.' :
                     !ready ? 'Required campaign data is not fully verified; simulation is unavailable.' :
                     'Runs 10 full-campaign trials using your captured living roster.'}
