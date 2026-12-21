@@ -6,6 +6,154 @@
   "completenessNote": "Only the trainer records listed here are encoded. Absence from this file does not mean a trainer is optional or absent from the game. Do not run full-route Team Check until every required trainer and battle sequence is encoded.",
   "trainers": [
     {
+      "id": "viridian-lass-anne",
+      "name": "Lass Anne",
+      "location": "Viridian Forest",
+      "levelCap": 16,
+      "sourcePage": 46,
+      "trainerIndexId": "rr41-003",
+      "team": [
+        {
+          "species": "Stufful",
+          "levelRule": "Highest Lv -1",
+          "nature": "Bashful",
+          "ability": "Fluffy",
+          "item": "Oran Berry",
+          "moves": [
+            "Low Sweep",
+            "Tackle",
+            "Aerial Ace"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 75,
+            "def": 50,
+            "spa": 45,
+            "spd": 50,
+            "spe": 50
+          },
+          "speedStat": 24
+        },
+        {
+          "species": "Clefairy",
+          "levelRule": "Highest Lv -3",
+          "nature": "Bashful",
+          "ability": "Magic Guard",
+          "item": "Life Orb",
+          "moves": [
+            "Metronome"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 45,
+            "def": 48,
+            "spa": 60,
+            "spd": 65,
+            "spe": 35
+          },
+          "speedStat": 18
+        },
+        {
+          "species": "Audino",
+          "levelRule": "Highest Lv -1",
+          "nature": "Bashful",
+          "ability": "Regenerator",
+          "item": null,
+          "moves": [
+            "Swagger",
+            "Protect",
+            "Wish",
+            "Yawn"
+          ],
+          "baseStats": {
+            "hp": 103,
+            "atk": 60,
+            "def": 86,
+            "spa": 60,
+            "spd": 86,
+            "spe": 50
+          },
+          "speedStat": 24
+        }
+      ]
+    },
+    {
+      "id": "viridian-sammy",
+      "name": "Bug Catcher Sammy",
+      "location": "Viridian Forest",
+      "levelCap": 16,
+      "sourcePage": 47,
+      "trainerIndexId": "rr41-005",
+      "team": [
+        {
+          "species": "Kricketune",
+          "levelRule": "Highest Lv -3",
+          "nature": "Bashful",
+          "ability": "Technician",
+          "item": "Lum Berry",
+          "moves": [
+            "Bug Bite",
+            "Bullet Seed",
+            "Bulldoze",
+            "Rock Tomb"
+          ],
+          "baseStats": {
+            "hp": 77,
+            "atk": 95,
+            "def": 71,
+            "spa": 55,
+            "spd": 71,
+            "spe": 80
+          },
+          "speedStat": 29
+        },
+        {
+          "species": "Dustox",
+          "levelRule": "Highest Lv -2",
+          "nature": "Bold",
+          "ability": "Shield Dust",
+          "item": "Black Sludge",
+          "moves": [
+            "Toxic",
+            "Protect",
+            "Roost",
+            "Psybeam"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 40,
+            "def": 70,
+            "spa": 60,
+            "spd": 90,
+            "spe": 65
+          },
+          "speedStat": 27
+        },
+        {
+          "species": "Volbeat",
+          "levelRule": "Highest Lv -3",
+          "nature": "Bashful",
+          "ability": "Prankster",
+          "item": "Lum Berry",
+          "moves": [
+            "HP Bug",
+            "Mega Drain",
+            "Flash",
+            "Water Pulse"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 47,
+            "def": 75,
+            "spa": 90,
+            "spd": 85,
+            "spe": 100
+          },
+          "speedStat": 34
+        }
+      ]
+    },
+    {
       "id": "falkner-pewter-museum",
       "name": "Falkner",
       "location": "Pewter Museum",
@@ -275,6 +423,227 @@
       "trainerIndexId": "rr41-007"
     },
     {
+      "id": "route3-sally",
+      "name": "Lass Sally",
+      "location": "Route 3",
+      "levelCap": 23,
+      "sourcePage": 47,
+      "trainerIndexId": "rr41-008",
+      "team": [
+        {
+          "species": "Pikachu-Flying",
+          "levelRule": "Highest Lv -2",
+          "nature": "Naive",
+          "ability": "Lightning Rod",
+          "item": "Light Ball",
+          "moves": [
+            "Zippy Zap",
+            "HP Flying",
+            "Extreme Speed",
+            "Grass Knot"
+          ],
+          "baseStats": {
+            "hp": 35,
+            "atk": 55,
+            "def": 40,
+            "spa": 50,
+            "spd": 50,
+            "spe": 90
+          },
+          "speedStat": 53
+        },
+        {
+          "species": "Oricorio-Sensu",
+          "levelRule": "Highest Lv -1",
+          "nature": "Timid",
+          "ability": "Dancer",
+          "item": "Spell Tag",
+          "moves": [
+            "Calm Mind",
+            "Air Cutter",
+            "HP Ghost",
+            "Roost"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 70,
+            "def": 70,
+            "spa": 98,
+            "spd": 70,
+            "spe": 93
+          },
+          "speedStat": 57
+        },
+        {
+          "species": "Whimsicott",
+          "levelRule": "Highest Lv -1",
+          "nature": "Modest",
+          "ability": "Prankster",
+          "item": "Leftovers",
+          "moves": [
+            "Leech Seed",
+            "Protect",
+            "Mega Drain",
+            "HP Psychic"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 67,
+            "def": 85,
+            "spa": 77,
+            "spd": 75,
+            "spe": 116
+          },
+          "speedStat": 62
+        },
+        {
+          "species": "Mawile",
+          "levelRule": "Highest Lv -2",
+          "nature": "Impish",
+          "ability": "Intimidate",
+          "item": "Leftovers",
+          "moves": [
+            "Toxic",
+            "Covet",
+            "Metal Claw",
+            "Fire Fang"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 85,
+            "def": 85,
+            "spa": 55,
+            "spd": 55,
+            "spe": 50
+          },
+          "speedStat": 32
+        }
+      ]
+    },
+    {
+      "id": "mtmoon-miguel",
+      "name": "Super Nerd Miguel",
+      "location": "Mt. Moon",
+      "levelCap": 23,
+      "sourcePage": 48,
+      "battleEffects": [
+        "Doubles"
+      ],
+      "trainerIndexId": "rr41-009",
+      "team": [
+        {
+          "species": "Thwackey",
+          "levelRule": "Highest Lv -2",
+          "nature": "Adamant",
+          "ability": "Grassy Surge",
+          "item": "Eviolite",
+          "moves": [
+            "Fake Out",
+            "Grassy Glide",
+            "Knock Off",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 85,
+            "def": 70,
+            "spa": 55,
+            "spd": 60,
+            "spe": 80
+          },
+          "speedStat": 45
+        },
+        {
+          "species": "Voltorb-H",
+          "levelRule": "Highest Lv -1",
+          "nature": "Naive",
+          "ability": "Reckless",
+          "item": "Focus Sash",
+          "moves": [
+            "Mega Drain",
+            "Self-Destruct",
+            "Volt Switch",
+            "HP Ice"
+          ],
+          "baseStats": {
+            "hp": 40,
+            "atk": 30,
+            "def": 50,
+            "spa": 55,
+            "spd": 55,
+            "spe": 100
+          },
+          "speedStat": 60
+        },
+        {
+          "species": "Swoobat",
+          "levelRule": "Highest Lv -1",
+          "nature": "Timid",
+          "ability": "Simple",
+          "item": "Grassy Seed",
+          "moves": [
+            "Calm Mind",
+            "Air Cutter",
+            "Psybeam",
+            "Roost"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 57,
+            "def": 65,
+            "spa": 77,
+            "spd": 55,
+            "spe": 114
+          },
+          "speedStat": 67
+        },
+        {
+          "species": "Skiddo",
+          "levelRule": "Highest Lv -1",
+          "nature": "Impish",
+          "ability": "Grass Pelt",
+          "item": "Miracle Seed",
+          "moves": [
+            "Horn Leech",
+            "Brick Break",
+            "Rock Slide",
+            "Milk Drink"
+          ],
+          "baseStats": {
+            "hp": 66,
+            "atk": 65,
+            "def": 48,
+            "spa": 62,
+            "spd": 57,
+            "spe": 52
+          },
+          "speedStat": 34
+        },
+        {
+          "species": "Sableye",
+          "levelRule": "Highest Lv -1",
+          "nature": "Careful",
+          "ability": "Prankster",
+          "item": "Leftovers",
+          "moves": [
+            "Will-O-Wisp",
+            "Recover",
+            "Protect",
+            "Foul Play"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 75,
+            "def": 75,
+            "spa": 65,
+            "spd": 65,
+            "spe": 50
+          },
+          "speedStat": 33
+        }
+      ]
+    },
+    {
       "id": "mtmoon-archer",
       "name": "Archer",
       "location": "Mt. Moon",
@@ -389,6 +758,399 @@
             "spa": 61,
             "spd": 61,
             "spe": 115
+          },
+          "speedStat": 57
+        }
+      ]
+    },
+    {
+      "id": "nugget-cale",
+      "name": "Bug Catcher Cale",
+      "location": "Nugget Bridge",
+      "levelCap": 28,
+      "sourcePage": 48,
+      "battleEffects": [
+        "Doubles"
+      ],
+      "trainerIndexId": "rr41-012",
+      "team": [
+        {
+          "species": "Vivillon",
+          "levelRule": "Highest Lv -3",
+          "nature": "Bashful",
+          "ability": "Friend Guard",
+          "item": "Charti Berry",
+          "moves": [
+            "Struggle Bug",
+            "Electroweb",
+            "Air Cutter",
+            "Draining Kiss"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 52,
+            "def": 50,
+            "spa": 90,
+            "spd": 50,
+            "spe": 89
+          },
+          "speedStat": 57
+        },
+        {
+          "species": "Butterfree",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Compound Eyes",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Sleep Powder",
+            "Mega Drain",
+            "Air Cutter",
+            "Bug Buzz"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 60,
+            "def": 45,
+            "spa": 50,
+            "spd": 95,
+            "spe": 70
+          },
+          "speedStat": 53
+        },
+        {
+          "species": "Wormadam-Sandy",
+          "levelRule": "Highest Lv -2",
+          "nature": "Careful",
+          "ability": "Overcoat",
+          "item": "Rocky Helmet",
+          "moves": [
+            "Bulldoze",
+            "Bug Bite",
+            "Rock Tomb",
+            "Sucker Punch"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 79,
+            "def": 105,
+            "spa": 79,
+            "spd": 85,
+            "spe": 36
+          },
+          "speedStat": 31
+        }
+      ]
+    },
+    {
+      "id": "nugget-ali",
+      "name": "Lass Ali",
+      "location": "Nugget Bridge",
+      "levelCap": 28,
+      "sourcePage": 49,
+      "battleEffects": [
+        "Doubles"
+      ],
+      "trainerIndexId": "rr41-013",
+      "team": [
+        {
+          "species": "Jigglypuff",
+          "levelRule": "Highest Lv -1",
+          "nature": "Bold",
+          "ability": "Friend Guard",
+          "item": "Eviolite",
+          "moves": [
+            "Round",
+            "Draining Kiss",
+            "Incinerate",
+            "Icy Wind"
+          ],
+          "baseStats": {
+            "hp": 115,
+            "atk": 45,
+            "def": 20,
+            "spa": 45,
+            "spd": 25,
+            "spe": 20
+          },
+          "speedStat": 24
+        },
+        {
+          "species": "Amaura",
+          "levelRule": "Highest Lv -2",
+          "nature": "Modest",
+          "ability": "Refrigerate",
+          "item": "Chople Berry",
+          "moves": [
+            "Round",
+            "Ancient Power",
+            "Water Pulse",
+            "Mud Shot"
+          ],
+          "baseStats": {
+            "hp": 77,
+            "atk": 59,
+            "def": 50,
+            "spa": 67,
+            "spd": 63,
+            "spe": 46
+          },
+          "speedStat": 36
+        },
+        {
+          "species": "Brionne",
+          "levelRule": "Highest Lv -2",
+          "nature": "Bashful",
+          "ability": "Liquid Voice",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Round",
+            "Draining Kiss",
+            "Icy Wind",
+            "Aqua Jet"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 69,
+            "def": 69,
+            "spa": 91,
+            "spd": 81,
+            "spe": 50
+          },
+          "speedStat": 39
+        }
+      ]
+    },
+    {
+      "id": "nugget-timmy",
+      "name": "Youngster Timmy",
+      "location": "Nugget Bridge",
+      "levelCap": 28,
+      "sourcePage": 49,
+      "battleEffects": [
+        "Doubles"
+      ],
+      "trainerIndexId": "rr41-014",
+      "team": [
+        {
+          "species": "Plusle",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Plus",
+          "item": "Shuca Berry",
+          "moves": [
+            "Grass Knot",
+            "Electroweb",
+            "Signal Beam",
+            "Charge Beam"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 50,
+            "def": 40,
+            "spa": 85,
+            "spd": 75,
+            "spe": 110
+          },
+          "speedStat": 77
+        },
+        {
+          "species": "Electrike",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Minus",
+          "item": "Magnet",
+          "moves": [
+            "Shock Wave",
+            "Round",
+            "Flame Burst",
+            "Signal Beam"
+          ],
+          "baseStats": {
+            "hp": 40,
+            "atk": 45,
+            "def": 40,
+            "spa": 65,
+            "spd": 40,
+            "spe": 65
+          },
+          "speedStat": 50
+        },
+        {
+          "species": "Snover",
+          "levelRule": "Highest Lv -2",
+          "nature": "Bashful",
+          "ability": "Ice Body",
+          "item": "Occa Berry",
+          "moves": [
+            "Ice Shard",
+            "Mega Drain",
+            "Icicle Crash",
+            "Water Pulse"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 62,
+            "def": 50,
+            "spa": 62,
+            "spd": 60,
+            "spe": 40
+          },
+          "speedStat": 33
+        }
+      ]
+    },
+    {
+      "id": "nugget-relli",
+      "name": "Lass Relli",
+      "location": "Nugget Bridge",
+      "levelCap": 28,
+      "sourcePage": 50,
+      "trainerIndexId": "rr41-015",
+      "team": [
+        {
+          "species": "Greedent",
+          "levelRule": "Highest Lv -2",
+          "nature": "Bashful",
+          "ability": "Cheek Pouch",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Stomping Tantrum",
+            "Facade",
+            "Seed Bomb",
+            "Swords Dance"
+          ],
+          "baseStats": {
+            "hp": 120,
+            "atk": 95,
+            "def": 95,
+            "spa": 55,
+            "spd": 75,
+            "spe": 20
+          },
+          "speedStat": 23
+        },
+        {
+          "species": "Togetic",
+          "levelRule": "Highest Lv -3",
+          "nature": "Bashful",
+          "ability": "Serene Grace",
+          "item": "Eviolite",
+          "moves": [
+            "Air Slash",
+            "Thunder Wave",
+            "Draining Kiss",
+            "Magical Leaf"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 40,
+            "def": 85,
+            "spa": 80,
+            "spd": 105,
+            "spe": 40
+          },
+          "speedStat": 32
+        },
+        {
+          "species": "Clamperl",
+          "levelRule": "Highest Lv -2",
+          "nature": "Modest",
+          "ability": "Battle Armor",
+          "item": "Deep Sea Tooth",
+          "moves": [
+            "Water Pulse",
+            "Icy Wind",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 35,
+            "atk": 64,
+            "def": 85,
+            "spa": 74,
+            "spd": 55,
+            "spe": 32
+          },
+          "speedStat": 29
+        }
+      ]
+    },
+    {
+      "id": "nugget-ethan",
+      "name": "Camper Ethan",
+      "location": "Nugget Bridge",
+      "levelCap": 28,
+      "sourcePage": 50,
+      "battleEffects": [
+        "Doubles"
+      ],
+      "trainerIndexId": "rr41-016",
+      "team": [
+        {
+          "species": "Mabosstiff",
+          "levelRule": "Highest Lv -2",
+          "nature": "Adamant",
+          "ability": "Intimidate",
+          "item": "Black Glasses",
+          "moves": [
+            "Trailblaze",
+            "Bite",
+            "Fire Fang",
+            "Ice Fang"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 120,
+            "def": 90,
+            "spa": 60,
+            "spd": 70,
+            "spe": 85
+          },
+          "speedStat": 57,
+          "speedAfterOneTrailblaze": 85
+        },
+        {
+          "species": "Salandit",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Corrosion",
+          "item": "Black Sludge",
+          "moves": [
+            "Toxic",
+            "Substitute",
+            "Protect",
+            "Incinerate"
+          ],
+          "baseStats": {
+            "hp": 48,
+            "atk": 44,
+            "def": 40,
+            "spa": 71,
+            "spd": 40,
+            "spe": 77
+          },
+          "speedStat": 58
+        },
+        {
+          "species": "Misdreavus",
+          "levelRule": "Highest Lv -2",
+          "nature": "Bashful",
+          "ability": "Levitate",
+          "item": "Eviolite",
+          "moves": [
+            "Hex",
+            "Will-O-Wisp",
+            "Icy Wind",
+            "Shock Wave"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 60,
+            "def": 60,
+            "spa": 85,
+            "spd": 85,
+            "spe": 85
           },
           "speedStat": 57
         }
