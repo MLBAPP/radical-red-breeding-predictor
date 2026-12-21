@@ -76,7 +76,7 @@ const STARTER_REGIONS = [
   { id: 'hoenn', label: 'Hoenn', speciesIds: [277, 283, 280] },
   { id: 'sinnoh', label: 'Sinnoh', speciesIds: [440, 446, 443] },
   { id: 'unova', label: 'Unova', speciesIds: [548, 554, 551] },
-  { id: 'kalos', label: 'Kalos', speciesIds: [758, 764, 761] },
+  { id: 'kalos', label: 'Kalos', speciesIds: [650, 656, 653] },
   { id: 'alola', label: 'Alola', speciesIds: [939, 945, 942] },
   { id: 'galar', label: 'Galar', speciesIds: [1102, 1108, 1105] },
   { id: 'paldea', label: 'Paldea', speciesIds: [921, 927, 924] },
