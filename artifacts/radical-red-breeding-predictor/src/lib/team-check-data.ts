@@ -96,12 +96,12 @@ export function readNuzlockeRoster(
           speciesId <= 0 ||
           !entry ||
           entry.status !== 'caught' ||
-          !Number.isFinite(entry.routeId)
+          !(typeof entry.routeId === 'number' && Number.isFinite(entry.routeId))
         ) return [];
-        const recordedAt = Number.isFinite(entry.recordedAt)
-          ? Number(entry.recordedAt)
-          : Number.isFinite(entry.updatedAt)
-            ? Number(entry.updatedAt)
+        const recordedAt = typeof entry.recordedAt === 'number' && Number.isFinite(entry.recordedAt)
+          ? entry.recordedAt
+          : typeof entry.updatedAt === 'number' && Number.isFinite(entry.updatedAt)
+            ? entry.updatedAt
             : 0;
         return [{
           speciesId,
