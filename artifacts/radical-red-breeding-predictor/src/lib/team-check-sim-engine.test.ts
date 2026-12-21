@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { createRadicalRedBattleStream, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet } from './team-check-sim-engine';
-import { getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
+import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
 
 async function main() {
   const campaignIndex = new Map(
@@ -24,6 +24,9 @@ async function main() {
   }
   assert.ok(convertedTrainerPokemon > 0, 'Trainer Pokémon with verified IV spreads should resolve into Radical Red battle sets');
   assert.ok(trainerPokemonMissingIvs > 0, 'Unverified trainer IV spreads must remain explicitly unavailable');
+  const westIvCoverage = getCampaignOpponentIvCoverage('west');
+  assert.ok(westIvCoverage.missingPokemon.length > 0, 'Campaign IV coverage should expose unresolved opponent spreads');
+  assert.equal(canRunCampaignTeamCheck('west'), false, 'Campaign readiness must remain blocked while opponent IV spreads are missing');
 
   const ghostRecord = getVerifiedOpponentRecords('rr41-041')[0];
   assert.equal(ghostRecord?.team[0]?.evs?.hp, 252, 'Ghost Marowak should retain its documented HP EV exception');
