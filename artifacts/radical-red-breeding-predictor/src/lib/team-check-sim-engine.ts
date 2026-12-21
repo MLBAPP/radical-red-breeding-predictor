@@ -299,7 +299,6 @@ export function getRadicalRedBattleFormat(gameType: 'singles' | 'doubles' = 'sin
   if (!base || !base.id) throw new Error('The base ' + gameType + ' custom-game format is unavailable');
   return {
     ...base,
-    id: gameType === 'doubles' ? 'rr41doubles' : 'rr41singles',
     name: gameType === 'doubles' ? 'Radical Red 4.1 Doubles' : 'Radical Red 4.1 Singles',
     mod: 'gen9rr',
     gameType,
@@ -478,6 +477,7 @@ export async function simulateRadicalRedBattle(
       const type = chunk.slice(0, firstLineEnd);
       const data = chunk.slice(firstLineEnd + 1);
 
+      if (type === 'error') throw new Error('Battle engine rejected the battle setup: ' + data.trim());
       if (type === 'end') {
         const result = JSON.parse(data) as Omit<RadicalRedBattleOutcome, 'playerParty' | 'opponentParty'>;
         return {
@@ -519,7 +519,7 @@ export async function simulateRadicalRedBattle(
     }, timeoutMs);
   });
   const executionTask = (async () => {
-    await stream.write('>start ' + JSON.stringify({ format, seed: options.seed }) + '\n');
+    await stream.write('>start ' + JSON.stringify({ formatid: format.id, seed: options.seed }) + '\n');
     const playerSets = playerTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
     const opponentSets = opponentTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
     await stream.write('>player p1 ' + JSON.stringify({ name: 'Team Check Player', team: playerSets }) + '\n');
