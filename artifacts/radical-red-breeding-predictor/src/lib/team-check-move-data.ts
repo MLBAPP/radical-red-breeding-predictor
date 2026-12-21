@@ -1,5 +1,4 @@
 // The vendored RRCalc package is CommonJS; a default import is required under Node ESM.
-// @ts-expect-error Synthetic default import for the local CommonJS vendor package.
 import RrCalcModule from '@/vendor/rrcalc';
 import type { FieldOptions, StatsTable } from '@/vendor/rrcalc';
 
