@@ -407,8 +407,23 @@ export default function NuzlockePage() {
   // Manual selection is only a fallback when detection is unavailable.
   useEffect(() => {
     setManualStarterRegion('');
-    setSelectedStarterPosition('');
+    try {
+      const savedPosition = window.localStorage.getItem(`rr-team-check-starter-${saveId}`);
+      setSelectedStarterPosition(savedPosition === '0' || savedPosition === '1' || savedPosition === '2' ? savedPosition : '');
+    } catch {
+      setSelectedStarterPosition('');
+    }
   }, [saveId]);
+
+  useEffect(() => {
+    try {
+      const key = `rr-team-check-starter-${saveId}`;
+      if (selectedStarterPosition) window.localStorage.setItem(key, selectedStarterPosition);
+      else window.localStorage.removeItem(key);
+    } catch {
+      // Keep the current selection usable for this session if storage is unavailable.
+    }
+  }, [selectedStarterPosition, saveId]);
 
   const starterChoices = STARTER_REGIONS.find((region) => region.id === selectedStarterRegion)?.speciesIds ?? [];
   const selectedStarterSpeciesId = selectedStarterPosition === '' ? null : starterChoices[Number(selectedStarterPosition)] ?? null;
