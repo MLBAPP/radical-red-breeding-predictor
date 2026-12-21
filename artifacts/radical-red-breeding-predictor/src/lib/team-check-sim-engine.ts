@@ -337,6 +337,10 @@ export type RadicalRedBattleOutcome = {
   p2: string;
   playerParty: RadicalRedBattlePokemonState[];
   opponentParty: RadicalRedBattlePokemonState[];
+  /** Raw Showdown protocol events captured during this exact simulated battle. */
+  battleLog: string[];
+  /** Actual action choices returned by the player and trainer decision policies. */
+  choiceLog: string[];
 };
 
 function readBattlePartyState(battle: any, sideIndex: number): RadicalRedBattlePokemonState[] {
@@ -472,6 +476,8 @@ export async function simulateRadicalRedBattle(
   let lastSideUpdate = 'none';
   const lastChoiceBySide: Record<string, string> = { p1: 'none', p2: 'none' };
   const lastRequestBySide: Record<string, string> = { p1: 'none', p2: 'none' };
+  const battleLog: string[] = [];
+  const choiceLog: string[] = [];
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   let playerPpApplied = false;
@@ -490,7 +496,13 @@ export async function simulateRadicalRedBattle(
           ...result,
           playerParty: readBattlePartyState(stream.battle, 0),
           opponentParty: readBattlePartyState(stream.battle, 1),
+          battleLog: [...battleLog],
+          choiceLog: [...choiceLog],
         };
+      }
+      if (type === 'update') {
+        battleLog.push(...data.split('\\n').filter((line) => line.startsWith('|')));
+        continue;
       }
       if (type !== 'sideupdate') continue;
 
@@ -518,6 +530,7 @@ export async function simulateRadicalRedBattle(
       const choice = policy ? policy(request, side, stream.battle) : chooseFirstLegalBattleAction(request);
       lastChoiceBySide[side] = String(choice);
       lastRequestBySide[side] = JSON.stringify(request).slice(0, 5000);
+      if (choice) choiceLog.push(side + ': ' + choice);
       if (choice) await stream.write(`>${side} ${choice}\n`);
     }
     throw new Error('Radical Red battle stream ended without a result');
