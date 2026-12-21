@@ -38,6 +38,18 @@ function replayActorNames(battleLog: string[]): Map<string, string> {
   return names;
 }
 
+function replayEvents(battleLog: string[]): string[] {
+  const actorNames = replayActorNames(battleLog);
+  const events: string[] = [];
+  for (const line of battleLog) {
+    const event = replayEventText(line, actorNames);
+    // The battle engine can emit the same protocol event twice in a row.
+    // Keep one visible copy while preserving later, genuinely repeated actions.
+    if (event && events[events.length - 1] !== event) events.push(event);
+  }
+  return events;
+}
+
 function replayEventText(line: string, actorNames: Map<string, string>): string | null {
   const parts = line.split('|');
   const tag = parts[1];
@@ -190,7 +202,7 @@ function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary;
       return <details key={outcome.trainerId} className="rr-team-battle-item">
         <summary><span>{index + 1}. {trainer?.name ?? outcome.trainerId}</span><b>{outcome.wins}/{outcome.attempts}</b></summary>
         <div className="rr-team-battle-detail">
-          <p>{outcome.wins} wins from {outcome.attempts} trials · {outcome.qualifies ? 'Meets 8/10 threshold' : 'Below 8/10 threshold'}</p>
+          <p>{outcome.attempts === 0 ? 'Not reached in any trial' : `${outcome.wins} wins from ${outcome.attempts} attempts · ${outcome.qualifies ? 'Meets 8/10 threshold' : 'Below 8/10 threshold'}`}</p>
           {replay?.replay ? <><div className="rr-team-battle-events">{replayEvents(replay.replay.battleLog).map((event, eventIndex) => <div key={eventIndex}>{event}</div>)}</div><details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p><strong>Opponent team</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p></div></details></> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
         </div>
       </details>;
