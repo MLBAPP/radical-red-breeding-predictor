@@ -405,23 +405,6 @@ export default function BreedingPage() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [popupOpen]);
 
-  const previousEvolutions = selectedSpecies
-    ? getPreviousEvolutionsForSpecies(selectedSpecies.id)
-        .flatMap((option) => {
-          const source = speciesById.get(option.speciesId);
-          return source ? [{ ...source, evolutionRequirement: option.requirement }] : [];
-        })
-        .filter((entry, index, entries) =>
-          entries.findIndex((candidate) => candidate.id === entry.id) === index,
-        )
-    : [];
-  const nextEvolutions = selectedSpecies
-    ? getEvolutionsForSpecies(selectedSpecies.id).flatMap((option) => {
-        const target = speciesById.get(option.speciesId);
-        return target ? [{ ...target, evolutionRequirement: option.requirement }] : [];
-      })
-    : [];
-
   const reverseRoutes = useMemo(() => {
     if (!supported || !save || !selectedSpecies || !activePool) return [];
     return findReverseBreedingRoutes(
