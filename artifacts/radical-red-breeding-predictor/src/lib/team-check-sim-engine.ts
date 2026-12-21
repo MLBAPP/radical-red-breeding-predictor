@@ -57,7 +57,7 @@ export function getRadicalRedCanonicalSpeciesId(name: string): string | null {
   if (/^Necrozma-/i.test(candidate)) candidate = 'Necrozma';
   if (/^Zygarde-(?:10|50|Complete|C)$/i.test(candidate)) candidate = 'Zygarde';
   if (/^Ursaluna-(?:BM|Bloodmoon)$/i.test(candidate)) candidate = 'Ursaluna';
-  if (/^Darmanitan-GZ$/i.test(candidate)) candidate = 'Darmanitan-Galar';
+  if (/^Darmanitan-GZ$/i.test(candidate) || /^Darmanitan-Galar-Zen$/i.test(candidate)) candidate = 'Darmanitan-Galar';
   if (/^Darmanitan-Z$/i.test(candidate)) candidate = 'Darmanitan';
   if (/^Rotom-/i.test(candidate)) candidate = 'Rotom';
   if (/^Arceus-/i.test(candidate)) candidate = 'Arceus';
