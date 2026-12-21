@@ -32,6 +32,7 @@ export type RadicalRedSaveAnalysis = {
   starterRegionValue?: number;
   scaledSpeciesEventFlags?: Record<string, boolean>;
   partyPokemon: RadicalRedSavedPokemon[];
+  pcPokemon: RadicalRedSavedPokemon[];
 };
 
 const SECTOR_SIZE = 0x1000;
@@ -58,7 +59,7 @@ const POKEMON_SUBSTRUCTURE_ORDERS = [
 ] as const;
 
 /** Decode the encrypted 48-byte Gen III Pokémon payload and its party stats. */
-function decodePartyPokemon(view: DataView, offset: number): RadicalRedSavedPokemon | null {
+function decodePartyPokemon(view: DataView, offset: number, inParty = true): RadicalRedSavedPokemon | null {
   const personality = view.getUint32(offset, true);
   const originalTrainerId = view.getUint32(offset + 4, true);
   const checksum = view.getUint16(offset + 0x1c, true);
@@ -83,8 +84,8 @@ function decodePartyPokemon(view: DataView, offset: number): RadicalRedSavedPoke
   const speciesDexNumber = growth.getUint16(0, true);
   if (!speciesDexNumber) return null;
   const packedIvs = misc.getUint32(4, true);
-  const level = view.getUint8(offset + 0x54);
-  if (level < 1 || level > 100) return null;
+  const level = inParty ? view.getUint8(offset + 0x54) : 5;
+  if (inParty && (level < 1 || level > 100)) return null;
   return {
     personality,
     originalTrainerId,
@@ -102,8 +103,8 @@ function decodePartyPokemon(view: DataView, offset: number): RadicalRedSavedPoke
       spe: (packedIvs >>> 15) & 31, spa: (packedIvs >>> 20) & 31, spd: (packedIvs >>> 25) & 31,
     },
     level,
-    currentHp: view.getUint16(offset + 0x56, true),
-    maxHp: view.getUint16(offset + 0x58, true),
+    currentHp: inParty ? view.getUint16(offset + 0x56, true) : 0,
+    maxHp: inParty ? view.getUint16(offset + 0x58, true) : 0,
     natureIndex: personality % 25,
     abilitySlot: ((packedIvs >>> 31) & 1) as 0 | 1,
   };
@@ -115,6 +116,26 @@ function readPartyPokemon(view: DataView, sectionOffset: number): RadicalRedSave
   const result: RadicalRedSavedPokemon[] = [];
   for (let index = 0; index < count; index += 1) {
     const pokemon = decodePartyPokemon(view, sectionOffset + 0x38 + index * 100);
+    if (pokemon) result.push(pokemon);
+  }
+  return result;
+}
+
+
+function readPcPokemon(view: DataView, sectorOffsets: Map<number, number>): RadicalRedSavedPokemon[] {
+  // FireRed's PokemonStorage begins with currentBox, followed by 14 × 30
+  // encrypted 80-byte BoxPokemon records spread across save sections 5–13.
+  const storage = new Uint8Array(9 * SECTOR_DATA_SIZE);
+  for (let sectionId = 5; sectionId <= 13; sectionId += 1) {
+    const sourceOffset = sectorOffsets.get(sectionId);
+    if (sourceOffset === undefined) return [];
+    storage.set(new Uint8Array(view.buffer, view.byteOffset + sourceOffset, SECTOR_DATA_SIZE), (sectionId - 5) * SECTOR_DATA_SIZE);
+  }
+  const storageView = new DataView(storage.buffer);
+  const result: RadicalRedSavedPokemon[] = [];
+  const firstBoxOffset = 4;
+  for (let index = 0; index < 14 * 30; index += 1) {
+    const pokemon = decodePartyPokemon(storageView, firstBoxOffset + index * 80, false);
     if (pokemon) result.push(pokemon);
   }
   return result;
@@ -225,6 +246,7 @@ export function parseRadicalRedSave(
     starterRegionValue,
     scaledSpeciesEventFlags,
     partyPokemon: readPartyPokemon(view, teamItemsSection),
+    pcPokemon: readPcPokemon(view, sectorOffsets),
     flags: {
       speciesRandomizer: (randomizerFlags & 0x01) !== 0,
       scaledSpeciesRandomizer: (scaledFlags & 0x04) !== 0,
