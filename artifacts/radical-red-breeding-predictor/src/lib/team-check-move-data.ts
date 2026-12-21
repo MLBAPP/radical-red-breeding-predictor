@@ -163,6 +163,7 @@ export type RrCalcDamageRequest = {
     nature: string;
     ivs: Required<StatsTable>;
     evs: Required<StatsTable>;
+    boosts?: Partial<StatsTable>;
     status?: string;
   };
   moveName: string;
