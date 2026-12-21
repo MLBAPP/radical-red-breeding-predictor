@@ -13,6 +13,7 @@ export type RadicalRedSavedPokemon = {
   speciesDexNumber: number;
   heldItemId: number;
   experience: number;
+  ppBonuses: number[];
   moveIds: number[];
   movePp: number[];
   evs: { hp: number; atk: number; def: number; spe: number; spa: number; spd: number };
@@ -92,6 +93,7 @@ function decodePartyPokemon(view: DataView, offset: number, inParty = true): Rad
     speciesDexNumber,
     heldItemId: growth.getUint16(2, true),
     experience: growth.getUint32(4, true),
+    ppBonuses: [0, 1, 2, 3].map((index) => (growth.getUint8(9) >>> (index * 2)) & 3),
     moveIds: [0, 1, 2, 3].map((index) => attacks.getUint16(index * 2, true)),
     movePp: [0, 1, 2, 3].map((index) => attacks.getUint8(8 + index)),
     evs: {
