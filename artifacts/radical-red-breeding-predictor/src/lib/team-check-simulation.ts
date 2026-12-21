@@ -72,7 +72,7 @@ export function buildInitialTeamCheckBattleState(
     }
     const speciesName = profile.form?.trim() || entry.speciesName;
     const maxHp = calculateRadicalRedMaxHp(speciesName, profile.level, profile.ivs, profile.evs);
-    const pp = Object.fromEntries(profile.moves.map((move) => [moveId(move.id), move.maxPp]));
+    const pp = Object.fromEntries(profile.moves.map((move) => [moveId(move.id), move.currentPp ?? move.maxPp]));
     return {
       id: entry.id,
       hp: maxHp,
