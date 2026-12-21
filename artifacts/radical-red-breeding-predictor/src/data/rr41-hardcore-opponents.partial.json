@@ -13041,6 +13041,154 @@
           "speedStat": 122
         }
       ]
+    },
+    {
+      "id": "brendan-safari-zone",
+      "trainerIndexId": "rr41-075",
+      "name": "Brendan",
+      "location": "Safari Zone (Fuchsia City)",
+      "levelCap": 68,
+      "sourcePage": 32,
+      "battleEffects": [
+        "Nihilego has 21 Special Defense IVs so Beast Boost raises Special Attack."
+      ],
+      "team": [
+        {
+          "species": "Gengar",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Focus Sash",
+          "moves": [
+            "Shadow Ball",
+            "Sludge Wave",
+            "Focus Blast",
+            "Giga Drain"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 65,
+            "def": 60,
+            "spa": 130,
+            "spd": 75,
+            "spe": 110
+          },
+          "speedStat": 192
+        },
+        {
+          "species": "Nihilego",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Beast Boost",
+          "item": "Power Herb",
+          "moves": [
+            "Meteor Beam",
+            "Sludge Wave",
+            "Thunderbolt",
+            "Grass Knot"
+          ],
+          "baseStats": {
+            "hp": 109,
+            "atk": 53,
+            "def": 47,
+            "spa": 127,
+            "spd": 131,
+            "spe": 103
+          },
+          "speedStat": 182,
+          "ivs": {
+            "spd": 21
+          }
+        },
+        {
+          "species": "Tapu Koko",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Electric Surge",
+          "item": "Leftovers",
+          "moves": [
+            "Wild Charge",
+            "Play Rough",
+            "Rising Voltage",
+            "Grass Knot"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 115,
+            "def": 85,
+            "spa": 95,
+            "spd": 75,
+            "spe": 130
+          },
+          "speedStat": 222
+        },
+        {
+          "species": "Urshifu-Rapid-Strike",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Unseen Fist",
+          "item": "Mystic Water",
+          "moves": [
+            "Surging Strikes",
+            "Close Combat",
+            "Aqua Jet",
+            "U-turn"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 130,
+            "def": 100,
+            "spa": 63,
+            "spd": 60,
+            "spe": 97
+          },
+          "speedStat": 173
+        },
+        {
+          "species": "Deoxys-Attack",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Pressure",
+          "item": "Life Orb",
+          "moves": [
+            "Psychic",
+            "Ice Beam",
+            "Extreme Speed",
+            "Fire Punch"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 180,
+            "def": 20,
+            "spa": 180,
+            "spd": 20,
+            "spe": 150
+          },
+          "speedStat": 253
+        },
+        {
+          "species": "Sceptile-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Overgrow; Technician (Mega)",
+          "item": "Sceptilite",
+          "moves": [
+            "Dragon Dance",
+            "Dual Chop",
+            "Bullet Seed",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 135,
+            "def": 75,
+            "spa": 110,
+            "spd": 85,
+            "spe": 145
+          },
+          "speedStat": 245
+        }
+      ]
     }
   ]
 }
