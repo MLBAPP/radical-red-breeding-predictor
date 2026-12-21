@@ -223,11 +223,12 @@ function bestMoveCandidates(
   if (!attacker) return [];
   const foeActives = (foeSide?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   const activeRequest = request.active?.[activeIndex];
-  const legalMoves = (activeRequest?.moves ?? []).filter((move: any) => !move.disabled);
+  const legalMoves = (activeRequest?.moves ?? []).map((move: any, index: number) => ({ move, index }))
+    .filter((entry: any) => !entry.move.disabled);
   const candidates: CandidateMove[] = [];
 
   for (let moveIndex = 0; moveIndex < legalMoves.length; moveIndex += 1) {
-    const requestMove = legalMoves[moveIndex];
+    const { move: requestMove, index: slotIndex } = legalMoves[moveIndex];
     const moveData = rrDex.moves.get(requestMove.id);
     if (!moveData?.exists) continue;
     const spreadTarget = ['allAdjacentFoes', 'allAdjacent'].includes(requestMove.target);
@@ -238,13 +239,15 @@ function bestMoveCandidates(
     for (const targetIndex of targets) {
       const targetsToScore = spreadTarget ? foeActives : targetIndex === null ? [null] : [foeActives[targetIndex]];
       const targetScores = targetsToScore.map((target: any) =>
-        target ? scoreMove(attacker, target, moveData.name, battle, isTrainer, battle?.turn === 0) : { score: 100, maxDamage: 0 },
+        target ? scoreMove(attacker, target, moveData.name, battle, isTrainer, battle?.turn <= 1) : { score: 100, maxDamage: 0 },
       );
       const score = spreadTarget
         ? targetScores.reduce((sum: number, item: any) => sum + item.score, 0) / Math.max(1, targetScores.length) + 3
-        : targetScores[0]?.score ?? 100;
+        : targetIndex === null && moveData.category === 'Status'
+          ? moveStatusScore(moveData, attacker, attacker, battle)
+          : targetScores[0]?.score ?? 100;
       const maxDamage = targetScores.reduce((best: number, item: any) => Math.max(best, item.maxDamage), 0);
-      let choice = 'move ' + (moveIndex + 1);
+      let choice = 'move ' + (slotIndex + 1);
       if (needsTarget && targetIndex !== null && battle?.gameType === 'doubles') {
         const targetPosition = side === 'p1' ? targetIndex + 1 : -(targetIndex + 1);
         choice += ' ' + targetPosition;
@@ -263,7 +266,7 @@ function bestMoveCandidates(
 }
 
 function switchInScore(candidate: any, foe: any, battle: any): number {
-  let score = 0;
+  let score = 100;
   const foeMoves = (foe?.moveSlots ?? []).map((slot: any) => rrDex.moves.get(slot.id)).filter((move: any) => move?.exists);
   const damagingMoves = foeMoves.filter((move: any) => move.category !== 'Status' && move.basePower > 0);
   const candidateTypes = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
@@ -309,7 +312,9 @@ function chooseSwitch(
   })).sort((a: any, b: any) => b.score - a.score);
   const best = scored[0];
   if (!best) return null;
-  const skipChance = isTrainer && ((Number(battle?.turn ?? 0) + activeIndex + sideIndex(side)) % 4 === 0);
+  const skipChance = isTrainer && (typeof battle?.randomChance === 'function'
+    ? battle.randomChance(1, 4)
+    : ((Number(battle?.turn ?? 0) + activeIndex + sideIndex(side)) % 4 === 0));
   if (skipChance) return null;
   const hpRatio = active.hp / Math.max(1, active.maxhp);
   if (best.score > currentMoveScore + 5 || (hpRatio <= 0.25 && best.score > currentMoveScore - 5)) {
