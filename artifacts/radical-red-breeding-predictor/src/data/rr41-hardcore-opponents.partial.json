@@ -11360,7 +11360,7 @@
       "levelCap": 56,
       "sourcePage": 40,
       "battleEffects": [
-        "Doubles with partner Brendan. Partner's three-Pokemon team is documented separately in the source and is not yet encoded in this record."
+        "Doubles battle with partner Brendan. The source identifies the partner but does not provide Brendan's team for this encounter; do not substitute another Brendan team."
       ],
       "team": [
         {
@@ -11474,7 +11474,9 @@
           "speedStat": 97
         }
       ],
-      "requiresPartnerTeam": true
+      "requiresPartnerTeam": true,
+      "partnerName": "Brendan",
+      "partnerTeamStatus": "not-provided-in-source"
     },
     {
       "id": "silph-ariana-archer",
