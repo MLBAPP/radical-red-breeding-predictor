@@ -283,9 +283,16 @@ export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoi
         ambiguousTrainerIds.push(trainer.id);
         continue;
       }
+      const rivalStarterName = starterBranch.startsWith('rival-has-')
+        ? starterBranch.slice('rival-has-'.length)
+        : '';
+      const expectedVariant = rivalStarterName
+        ? 'Rival has ' + rivalStarterName.charAt(0).toUpperCase() + rivalStarterName.slice(1)
+        : '';
       selected = available.find((record) =>
-        record.starterBranch === starterBranch || record.teamVariant === starterBranch ||
-        record.teamVariant === starterBranch.replace('rival-has-', 'Rival has ').replace(/^Rival has (.)/, (_match, first: string) => 'Rival has ' + first.toUpperCase()),
+        record.starterBranch === starterBranch ||
+        record.teamVariant === starterBranch ||
+        (expectedVariant !== '' && record.teamVariant === expectedVariant),
       );
     } else {
       selected = available.length === 1 ? available[0] : undefined;
