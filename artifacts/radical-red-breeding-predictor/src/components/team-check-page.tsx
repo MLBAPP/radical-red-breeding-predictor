@@ -76,7 +76,7 @@ export default function TeamCheckPage() {
   const selectedRoute = routeChoice === 'auto' ? null : CAMPAIGN_ROUTE_CHOICES[routeChoice];
   const campaignMissingTrainerIds = coverage.missingTrainerIds;
   const opponentIvCoverage = getCampaignOpponentIvCoverage(routeChoice === 'auto' ? undefined : routeChoice);
-  const requiredBattles = campaignIndex.length;
+  const requiredBattles = routeChoice === 'auto' ? Math.max(westCampaign.length, eastCampaign.length) : campaignIndex.length;
   const ready = routeChoice === 'auto'
     ? canRunCampaignTeamCheck('west') && canRunCampaignTeamCheck('east')
     : canRunCampaignTeamCheck(routeChoice);
@@ -199,12 +199,12 @@ export default function TeamCheckPage() {
             </p>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, opacity: 0.85 }}>
               <span>{requiredBattles} {routeChoice === 'auto' ? 'shared campaign' : 'required campaign'} entries indexed</span>
-              <span>{coverage.encoded}/{coverage.required} trainer records covered</span>
+              <span>{coverage.encoded}/{coverage.required} trainer records covered{routeChoice === 'auto' ? ' across both branches' : ''}</span>
               <span>{opponentIvCoverage.verifiedPokemon}/{opponentIvCoverage.requiredPokemon} opponent IV spreads verified</span>
               <span>{readyProfiles}/{living.length} living Pokémon have complete battle profiles</span>
             </div>
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
-              Team Check covers the standard main-story campaign, including the required Pokémon Tower progression battles, through the Elite Four and Champion. Postgame content after the Champion is excluded.
+              Team Check covers the standard main-story campaign, including the required Pokémon Tower progression battles, through the Elite Four and Champion.
             </p>
           </section>
 
