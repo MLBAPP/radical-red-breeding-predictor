@@ -70,6 +70,11 @@ export function toRadicalRedOpponentSet(
 
   const level = resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
   if (!input.ivs) throw new Error('Verified trainer IV spread is unavailable: ' + input.species);
+  const ivs = input.ivs;
+  const ivValues = Object.values(ivs);
+  if (ivValues.length !== 6 || ivValues.some((value) => !Number.isInteger(value) || value < 0 || value > 31)) {
+    throw new RangeError('Trainer IV spread is invalid: ' + input.species);
+  }
   const nature = rrDex.natures.get(input.nature);
   if (!nature?.name) throw new Error('Radical Red nature data is unavailable: ' + input.nature);
 
@@ -95,6 +100,11 @@ export function toRadicalRedOpponentSet(
   });
 
   const evs = { ...ZERO_EVS, ...(input.evs ?? {}) };
+  const evValues = Object.values(evs);
+  if (evValues.length !== 6 || evValues.some((value) => !Number.isInteger(value) || value < 0 || value > 252) ||
+      evValues.reduce((sum, value) => sum + value, 0) > 510) {
+    throw new RangeError('Trainer EV spread is invalid: ' + input.species);
+  }
   if (trainerIndexId === 'rr41-041' && /marowak/i.test(species.name) && evs.hp !== 252) {
     throw new Error('Ghost Marowak must retain its documented 252 HP EVs');
   }
@@ -106,7 +116,7 @@ export function toRadicalRedOpponentSet(
     ability: ability.name,
     item: item?.name ?? '',
     moves,
-    ivs: { ...input.ivs },
+    ivs: { ...ivs },
     evs,
   };
 }
