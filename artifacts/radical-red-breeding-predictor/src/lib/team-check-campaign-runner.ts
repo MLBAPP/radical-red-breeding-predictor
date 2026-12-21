@@ -1,6 +1,7 @@
 import type { HardcoreOpponentRecord, TrainerIndexEntry } from './team-check-data';
 import type { TeamCheckBattleState } from './team-check-battle-state';
 import { qualifiesAtEightOfTen } from './team-check-battle-math';
+import { CAMPAIGN_ROUTE_CHOICES, type CampaignRouteChoice } from './team-check-data';
 
 export type CampaignBattle = {
   trainer: TrainerIndexEntry;
@@ -26,6 +27,8 @@ export type CampaignTrialSummary = {
   furthestClearedOrder: number | null;
   firstUnclearedTrainerId: string | null;
   clearedTrainerIds: string[];
+  routeChoice?: CampaignRouteChoice;
+  routeLabel?: string;
   outcomesByTrainer: Array<{
     trainerId: string;
     wins: number;
@@ -52,6 +55,7 @@ export function evaluateCampaignProgress(
   initialState: TeamCheckBattleState,
   simulateBattle: CampaignTrialRunner,
   trials = 10,
+  routeChoice?: CampaignRouteChoice,
 ): CampaignTrialSummary {
   if (!Number.isInteger(trials) || trials !== 10) {
     throw new RangeError('Team Check reliability is defined as exactly 10 trials');
@@ -63,6 +67,8 @@ export function evaluateCampaignProgress(
       qualifies: false,
       furthestClearedOrder: null,
       firstUnclearedTrainerId: null,
+      routeChoice,
+      routeLabel: routeChoice ? CAMPAIGN_ROUTE_CHOICES[routeChoice].label : undefined,
       clearedTrainerIds: [],
       outcomesByTrainer: [],
     };
@@ -118,7 +124,57 @@ export function evaluateCampaignProgress(
     qualifies: firstUnclearedTrainerId === null,
     furthestClearedOrder,
     firstUnclearedTrainerId,
+    routeChoice,
+    routeLabel: routeChoice ? CAMPAIGN_ROUTE_CHOICES[routeChoice].label : undefined,
     clearedTrainerIds,
     outcomesByTrainer,
+  };
+}
+
+
+export type AutomaticRouteComparison = {
+  selectedRoute: CampaignRouteChoice;
+  selected: CampaignTrialSummary;
+  alternative: CampaignTrialSummary;
+  reason: string;
+};
+
+/**
+ * Simulate both mutually exclusive Sabrina branches and select the stronger
+ * complete-campaign outcome. A qualifying clear outranks a non-clear; otherwise
+ * compare the proportion of required battles cleared, then average battle win
+ * rate. The returned summary carries the route label for the results UI.
+ */
+export function evaluateBothCampaignRoutes(
+  westCampaign: CampaignBattle[],
+  eastCampaign: CampaignBattle[],
+  initialState: TeamCheckBattleState,
+  simulateBattle: CampaignTrialRunner,
+): AutomaticRouteComparison {
+  const west = evaluateCampaignProgress(westCampaign, initialState, simulateBattle, 10, 'west');
+  const east = evaluateCampaignProgress(eastCampaign, initialState, simulateBattle, 10, 'east');
+  const score = (result: CampaignTrialSummary) => {
+    const completion = result.outcomesByTrainer.length
+      ? result.clearedBattleCount / result.outcomesByTrainer.length
+      : 0;
+    const winRate = result.outcomesByTrainer.length
+      ? result.outcomesByTrainer.reduce((sum, item) => sum + item.wins / item.attempts, 0) / result.outcomesByTrainer.length
+      : 0;
+    return { qualifies: result.qualifies ? 1 : 0, completion, winRate };
+  };
+  const ws = score(west);
+  const es = score(east);
+  const eastWins = es.qualifies > ws.qualifies ||
+    (es.qualifies === ws.qualifies && (es.completion > ws.completion ||
+      (es.completion === ws.completion && es.winRate > ws.winRate)));
+  const selected = eastWins ? east : west;
+  const alternative = eastWins ? west : east;
+  return {
+    selectedRoute: eastWins ? 'east' : 'west',
+    selected,
+    alternative,
+    reason: selected.qualifies
+      ? 'This route met the 8-of-10 full-campaign reliability threshold.'
+      : 'Neither route qualified; this route had the stronger campaign completion and battle win-rate result.',
   };
 }
