@@ -261,13 +261,14 @@ export function createCampaignTrialRunner(
       : recoverBattleState(incomingState, { restoreHp: true, restorePp: true, clearStatus: true });
     const preparedState = preparePlayerStateForCap(recovered, profiles, speciesNames, cap, !sameBackToBackSequence);
 
-    const opponentTeam = battle.opponent.team.map((pokemon) =>
+    const selectedOpponent = battle.opponentVariants?.[trialNumber % battle.opponentVariants.length] ?? battle.opponent;
+    const opponentTeam = selectedOpponent.team.map((pokemon) =>
       toRadicalRedOpponentSet(pokemon, cap, battle.trainer.id),
     );
-    const partnerEntries = battle.opponent.partnerTeam ?? [];
+    const partnerEntries = selectedOpponent.partnerTeam ?? [];
     const hasPartner = partnerEntries.length > 0;
-    const partnerDouble = hasPartner || battle.opponent.battleEffects.some((effect) => /doubles battle with partner/i.test(effect));
-    const gameType = hasPartner || battle.opponent.battleEffects.some((effect) => /doubles/i.test(effect))
+    const partnerDouble = hasPartner || selectedOpponent.battleEffects.some((effect) => /doubles battle with partner/i.test(effect));
+    const gameType = hasPartner || selectedOpponent.battleEffects.some((effect) => /doubles/i.test(effect))
       ? 'doubles'
       : 'singles';
     const partySize = partnerDouble ? 3 : 6;
