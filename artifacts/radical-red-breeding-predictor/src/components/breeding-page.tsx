@@ -38,6 +38,22 @@ import SpeciesSprite from '@/components/species-sprite';
 import PokemonInfoCard from '@/components/pokemon-info-card';
 import { detectScaledSpeciesState, getScaledMilestonePool, SCALED_MILESTONES, type ScaledMilestoneValue } from '@/lib/scaled-species';
 
+function EvolutionChoice({ entry, requirement, selected, onSelect }: { entry: SpeciesRecord; requirement: string; selected: boolean; onSelect: () => void }) {
+  const [showStats, setShowStats] = useState(false);
+  const stats = entry.baseStats;
+  const statValues = stats ? [['HP', stats.hp], ['ATK', stats.attack], ['DEF', stats.defense], ['SP. ATK', stats.specialAttack], ['SP. DEF', stats.specialDefense], ['SPEED', stats.speed]] as const : [];
+  return <button type="button" className={'rr-evolution-choice' + (selected ? ' is-selected' : '') + (showStats ? ' is-flipped' : '')}
+    onClick={() => { if (selected) setShowStats((value) => !value); else { setShowStats(false); onSelect(); } }}
+    aria-pressed={selected} aria-label={`${entry.name}, ${showStats ? 'show front' : 'select or show stats'}`}>
+    {showStats ? <span className="rr-evolution-stats-face">
+      {stats ? <><span className="rr-evolution-stat-grid">{statValues.map(([label, value]) => <span key={label}><small>{label}</small><b className={value < 60 ? 'is-low' : value < 100 ? 'is-mid' : 'is-high'}>{value}</b></span>)}</span><strong className="rr-evolution-bst">BST {entry.baseStatTotal ?? 0}</strong></> : <span>Stats unavailable</span>}
+    </span> : <span className="rr-evolution-front-face">
+      <SpeciesSprite speciesId={entry.id} name={entry.name} size="medium" />
+      <span className="rr-evolution-copy"><strong>{entry.name}</strong><span>{requirement || 'Evolution requirement N/A'}</span></span>
+    </span>}
+  </button>;
+}
+
 function getSelectedPool() {
   const result = selectRandomizerSpeciesPool(
     randomizerMetadataData as RandomizerMetadata,
@@ -218,6 +234,8 @@ export default function BreedingPage() {
   const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
   const [popupTab, setPopupTab] = useState<'info' | 'stats'>('info');
+  const [popupRootId, setPopupRootId] = useState<number | null>(null);
+  const [selectedEvolutionId, setSelectedEvolutionId] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [availabilityView, setAvailabilityView] = useState<ScaledMilestoneValue>(() => {
@@ -247,6 +265,7 @@ export default function BreedingPage() {
 
   const selectedSpecies =
     selectedId === null ? null : speciesById.get(selectedId) ?? null;
+  const popupRootSpecies = popupRootId === null ? selectedSpecies : speciesById.get(popupRootId) ?? selectedSpecies;
   const hoveredSpecies =
     hoveredId === null ? null : speciesById.get(hoveredId) ?? null;
   const panelSpecies = hoveredSpecies ?? (popupOpen ? selectedSpecies : null);
@@ -527,7 +546,7 @@ export default function BreedingPage() {
                   className={`rr-species-tile rr-pc-slot${selectedId === entry.id ? ' is-selected' : ''}`}
                   onMouseEnter={() => setHoveredId(entry.id)}
                   onFocus={() => setHoveredId(entry.id)}
-                  onClick={() => { setSelectedId(entry.id); setPopupTab('info'); setPopupOpen(true); }}
+                  onClick={() => { setSelectedId(entry.id); setPopupRootId(entry.id); setSelectedEvolutionId(null); setPopupTab('info'); setPopupOpen(true); }}
                   aria-pressed={selectedId === entry.id}
                   aria-label={`Select ${entry.name}, internal ID ${entry.id}`}
                   role="listitem"
@@ -566,15 +585,39 @@ export default function BreedingPage() {
         <div className="rr-info-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPopupOpen(false); }}>
           <section className="rr-info-modal rr-breeding-popup" role="dialog" aria-modal="true" aria-label={`${selectedSpecies.name} details`}>
             <button type="button" className="rr-info-modal-close" onClick={() => setPopupOpen(false)} aria-label="Close Pokémon popup"><X size={20} /></button>
-            <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab}
-              onSelectMega={(speciesId) => { setSelectedId(speciesId); setPopupTab("info"); setPopupOpen(true); }}
-              previousEvolution={previousEvolutions[0]?.name}
-              previousEvolutionRequirement={previousEvolutions[0]?.evolutionRequirement}
-              nextEvolution={nextEvolutions[0]?.name}
-              nextEvolutionRequirement={nextEvolutions[0]?.evolutionRequirement}
-              onPreviousEvolution={() => previousEvolutions[0] && setSelectedId(previousEvolutions[0].id)}
-              onNextEvolution={() => nextEvolutions[0] && setSelectedId(nextEvolutions[0].id)}
-            />
+            <div className="rr-evolution-detail-layout">
+              <PokemonInfoCard species={selectedSpecies} mode="popup" activeTab={popupTab} onTabChange={setPopupTab}
+                onSelectMega={(speciesId) => { setSelectedId(speciesId); setPopupRootId(speciesId); setSelectedEvolutionId(null); setPopupTab("info"); setPopupOpen(true); }}
+              />
+              {popupTab === "info" && <div className="rr-evolution-list-panel">
+                <div className="rr-evolution-list-heading">EVOLUTIONS <span>Tap once to select · tap again for stats</span></div>
+                <div className="rr-evolution-list">
+                  {(() => {
+                    const root = popupRootSpecies;
+                    if (!root) return null;
+                    const rows: Array<{ entry: SpeciesRecord; requirement: string; depth: number }> = [];
+                    const visited = new Set<number>([root.id]);
+                    const walk = (parent: SpeciesRecord, depth: number) => {
+                      for (const option of getEvolutionsForSpecies(parent.id)) {
+                        const entry = speciesById.get(option.speciesId);
+                        if (!entry || visited.has(entry.id)) continue;
+                        visited.add(entry.id);
+                        const requirement = depth === 0 ? option.requirement : `from ${parent.name} · ${option.requirement}`;
+                        rows.push({ entry, requirement, depth });
+                        walk(entry, depth + 1);
+                      }
+                    };
+                    walk(root, 0);
+                    return rows.map(({ entry, requirement }) => (
+                      <EvolutionChoice key={entry.id} entry={entry} requirement={requirement}
+                        selected={selectedEvolutionId === entry.id}
+                        onSelect={() => { setSelectedId(entry.id); setSelectedEvolutionId(entry.id); setPopupTab('info'); }}
+                      />
+                    ));
+                  })()}
+                </div>
+              </div>}
+            </div>
             {popupTab === "info" && <>
 
 
