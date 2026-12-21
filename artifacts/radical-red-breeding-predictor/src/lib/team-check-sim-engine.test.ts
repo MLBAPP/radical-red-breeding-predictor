@@ -1,7 +1,32 @@
 import { strict as assert } from 'node:assert';
-import { createRadicalRedBattleStream } from './team-check-sim-engine';
+import { createRadicalRedBattleStream, toRadicalRedOpponentSet } from './team-check-sim-engine';
+import { getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
 
 async function main() {
+  const campaignIndex = new Map(
+    [...getMainStoryTrainerIndex('west'), ...getMainStoryTrainerIndex('east')]
+      .map((trainer) => [trainer.id, trainer] as const),
+  );
+  let convertedTrainerPokemon = 0;
+  for (const trainer of campaignIndex.values()) {
+    for (const record of getVerifiedOpponentRecords(trainer.id)) {
+      for (const pokemon of record.team) {
+        toRadicalRedOpponentSet(pokemon, record.levelCap, record.trainerIndexId);
+        convertedTrainerPokemon += 1;
+      }
+    }
+  }
+  assert.ok(convertedTrainerPokemon > 0, 'Main-story trainer teams should resolve into Radical Red battle sets');
+
+  const ghostMarowak = toRadicalRedOpponentSet({
+    species: 'Marowak-A',
+    nature: 'Jolly',
+    ability: 'Bone Zone',
+    item: 'Thick Club',
+    moves: ['Bonemerang', 'Shadow Bone', 'Fire Punch', 'Thunder Punch'],
+  }, 56, 'rr41-041');
+  assert.equal(ghostMarowak.evs.hp, 252, 'Ghost Marowak should retain its documented HP EV exception');
+
   const { stream, format } = createRadicalRedBattleStream('singles');
   const output = stream[Symbol.asyncIterator]();
 
