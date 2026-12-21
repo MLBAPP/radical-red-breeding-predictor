@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, getBestWildExpForRoute, getBestDexNavExpForRoute, getDexNavEncounterLevelForSpecies, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, encounterSourceRecords, getBestWildExpForRoute, getBestDexNavExpForRoute, getDexNavEncounterLevelForSpecies, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
 import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
-import { selectRandomizerSpeciesPool, type RandomizerMetadata } from '@/lib/breeding-engine';
+import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool, type RandomizerMetadata, type SpeciesPool } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
 import SpeciesSprite from '@/components/species-sprite';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
@@ -276,29 +276,35 @@ function hardcoreCapAtRoute(routeName: string): number {
   return cap;
 }
 
-function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRegion: string) {
+function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRegion: string, trainerId: number, pool: SpeciesPool) {
   type RouteGroup = { id: number; name: string; dayIds: number[]; nightIds: number[]; otherIds: number[]; methodIds: Record<string, number[]> };
   const groups = new Map<number, RouteGroup>();
   const starterRegion = STARTER_REGIONS.find((candidate) => candidate.id === selectedStarterRegion);
-  // Keep the original starter-slot-to-randomized-species relationship. The
-  // availability index groups by randomized species, which can reorder slots
-  // when two or more starter choices map to the same Pokémon.
+  // Build the Oak's Lab table directly from its source slots. The general
+  // availability index groups records by randomized result, which can merge
+  // multiple original starter slots when they map to the same species. Reading
+  // each original slot independently preserves the exact left/middle/right
+  // relationship and always displays the randomized Pokémon for that slot.
   const oakStarterSlots = new Map<number, number>();
+  if (starterRegion) {
+    for (const originalSlotId of starterRegion.speciesIds) {
+      const sourceRecord = encounterSourceRecords.find((record) =>
+        record.areaName === "Pallet Town Oak's Lab" &&
+        record.originalSpeciesId === originalSlotId
+      );
+      if (sourceRecord) {
+        oakStarterSlots.set(
+          originalSlotId,
+          mapSpeciesFromRandomizerPool(originalSlotId, trainerId, pool),
+        );
+      }
+    }
+  }
   for (const records of locations.values()) {
     for (const record of records) {
       if (record.kind === 'breeding') continue;
       const isOakLab = record.areaName === "Pallet Town Oak's Lab";
-      if (isOakLab) {
-        if (!starterRegion) continue;
-        const matchingStarterSlots = (record.originalSpeciesIds?.length
-          ? record.originalSpeciesIds
-          : [record.originalSpeciesId]
-        ).filter((id) => starterRegion.speciesIds.some((starterId: number) => starterId === id));
-        for (const originalSlotId of matchingStarterSlots) {
-          oakStarterSlots.set(originalSlotId, record.actualSpeciesId);
-        }
-        continue;
-      }
+      if (isOakLab) continue;
       let group = groups.get(record.areaId);
       if (!group) {
         group = { id: record.areaId, name: record.areaName === 'Pallet Town' ? 'Pallet Town (Fishing / Surfing)' : record.areaName, dayIds: [], nightIds: [], otherIds: [], methodIds: {} };        groups.set(record.areaId, group);
@@ -403,7 +409,7 @@ export default function NuzlockePage() {
     if (!supported || !save || !activePool) return null;
     return buildRunAvailability(save.analysis.trainerId, activePool);
   }, [save, supported, activePool]);
-  const routes = useMemo(() => locations ? groupLocations(locations, selectedStarterRegion) : [], [locations, selectedStarterRegion]);
+  const routes = useMemo(() => locations && save && activePool ? groupLocations(locations, selectedStarterRegion, save.analysis.trainerId, activePool) : [], [locations, selectedStarterRegion, save, activePool]);
 
   // Recover the starter slot from an already-recorded Oak's Lab capture too,
   // so existing runs gain the correct Rival branch without re-marking it.
@@ -419,15 +425,12 @@ export default function NuzlockePage() {
     try { window.localStorage.setItem(`rr-team-check-starter-${saveId}`, nextPosition); } catch { /* session state remains active */ }
   }, [routes, log, saveId, selectedStarterPosition]);
 
-  // Starter region and starter slot are derived from the uploaded save and
-  // the confirmed Oak's Lab encounter; no manual selector is needed.
+  // Never trust a cached starter position: derive it from the captured
+  // randomized species and the current save's exact Oak's Lab slot mapping.
+  // This prevents a stale position from a previous mapping from selecting the
+  // wrong starter branch after a new save or region is loaded.
   useEffect(() => {
-    try {
-      const savedPosition = window.localStorage.getItem(`rr-team-check-starter-${saveId}`);
-      setSelectedStarterPosition(savedPosition === '0' || savedPosition === '1' || savedPosition === '2' ? savedPosition : '');
-    } catch {
-      setSelectedStarterPosition('');
-    }
+    setSelectedStarterPosition('');
   }, [saveId]);
 
 
