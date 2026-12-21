@@ -11,7 +11,7 @@ import {
   type CampaignRouteChoice,
   getMainStoryTrainerIndex,
   getMissingPartnerTeamTrainerIds,
-  getTrainerTeamDataCoverage,
+  getCampaignTrainerTeamDataCoverage,
   getVerifiedOpponentRecords,
   readNuzlockeRoster,
 } from '@/lib/team-check-data';
@@ -44,7 +44,7 @@ export default function TeamCheckPage() {
       .sort((a, b) => a.recordedAt - b.recordedAt);
   }, [save, saveId, revision]);
 
-  const coverage = getTrainerTeamDataCoverage();
+  const coverage = getCampaignTrainerTeamDataCoverage(routeChoice === 'auto' ? undefined : routeChoice);
   const missingPartners = getMissingPartnerTeamTrainerIds();
   const westCampaign = getMainStoryTrainerIndex('west');
   const eastCampaign = getMainStoryTrainerIndex('east');
@@ -59,7 +59,7 @@ export default function TeamCheckPage() {
       const opponent = getVerifiedOpponentRecords(id)[0];
       return { id, trainerName: trainer?.name ?? id, location: trainer?.location ?? 'Unknown location', partnerName: opponent?.partnerName ?? 'partner' };
     });
-  const campaignMissingTrainerIds = coverage.missingTrainerIds.filter((id) => campaignIndex.some((trainer) => trainer.id === id));
+  const campaignMissingTrainerIds = coverage.missingTrainerIds;
   const requiredBattles = campaignIndex.length;
   const ready = routeChoice === 'auto'
     ? canRunCampaignTeamCheck('west') && canRunCampaignTeamCheck('east')
