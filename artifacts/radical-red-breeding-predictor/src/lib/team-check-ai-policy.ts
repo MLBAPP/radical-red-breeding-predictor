@@ -439,8 +439,11 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
   const sideObject = battle?.sides?.[sideIndex(side)];
   const usedSwitches = new Set<number>();
   const choices = request.active.map((activeRequest: any, activeIndex: number) => {
-    if (!activeRequest) return 'pass';
     const activePokemon = sideObject?.active?.[activeIndex];
+    // Showdown includes stale active request slots for Pokémon that have just fainted.
+    // Those slots must not receive a choice: the parser expects choices only for living actives.
+    if (activePokemon?.fainted || (typeof activePokemon?.hp === 'number' && activePokemon.hp <= 0)) return null;
+    if (!activeRequest) return 'pass';
     const partnerControlled = !isTrainer &&
       String(activePokemon?.set?.name ?? '').startsWith('partner-');
     const activeUsesTrainerPolicy = isTrainer || partnerControlled;
@@ -450,7 +453,7 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
     const switchChoice = chooseSwitch(request, side, battle, activeIndex, activeUsesTrainerPolicy, currentScore, usedSwitches);
     return switchChoice ?? bestMove?.choice ?? 'move 1';
   });
-  return choices.join(', ');
+  return choices.filter((choice: string | null) => choice !== null).join(', ');
 }
 
 export const chooseRadicalRedTrainerAction: RadicalRedChoicePolicy = (request, side, battle) =>
