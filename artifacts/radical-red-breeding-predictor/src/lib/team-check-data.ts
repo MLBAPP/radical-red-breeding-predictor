@@ -23,6 +23,13 @@ export const rr41HardcoreTrainerIndex = trainerIndexData as {
   trainers: TrainerIndexEntry[];
 };
 
+/** Team Check ends at the main-story Champion; post-game battles are excluded. */
+export const TEAM_CHECK_CAMPAIGN_END = 'Champion' as const;
+
+export function getMainStoryTrainerIndex(): TrainerIndexEntry[] {
+  return getRequiredTrainerIndex().filter((trainer) => trainer.order <= 115);
+}
+
 /** Return index entries in source order, excluding entries explicitly marked optional. */
 export function getRequiredTrainerIndex(): TrainerIndexEntry[] {
   return rr41HardcoreTrainerIndex.trainers
