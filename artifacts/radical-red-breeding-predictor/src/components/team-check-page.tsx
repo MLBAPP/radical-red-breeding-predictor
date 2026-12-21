@@ -11,6 +11,7 @@ import {
   type CampaignRouteChoice,
   getMainStoryTrainerIndex,
   getCampaignTrainerTeamDataCoverage,
+  getCampaignOpponentIvCoverage,
   readNuzlockeRoster,
 } from '@/lib/team-check-data';
 
@@ -50,6 +51,7 @@ export default function TeamCheckPage() {
     : getMainStoryTrainerIndex(routeChoice);
   const selectedRoute = routeChoice === 'auto' ? null : CAMPAIGN_ROUTE_CHOICES[routeChoice];
   const campaignMissingTrainerIds = coverage.missingTrainerIds;
+  const opponentIvCoverage = getCampaignOpponentIvCoverage(routeChoice === 'auto' ? undefined : routeChoice);
   const requiredBattles = campaignIndex.length;
   const ready = routeChoice === 'auto'
     ? canRunCampaignTeamCheck('west') && canRunCampaignTeamCheck('east')
@@ -117,12 +119,15 @@ export default function TeamCheckPage() {
             </div>
             <p style={{ margin: '0 0 10px', lineHeight: 1.5 }}>
               {ready
-                ? 'Required trainer records are complete. Battle simulation still requires verified player Pokémon battle data.'
-                : 'The required-trainer reference still has missing or ambiguous campaign data. Team Check will not guess missing battles or team variants.'}
+                ? 'Required trainer records and opponent IV spreads are verified. Battle simulation still requires complete player Pokémon battle data and the validated trainer decision model.'
+                : campaignMissingTrainerIds.length > 0
+                  ? 'The required-trainer reference still has missing or ambiguous campaign data. Team Check will not guess missing battles or team variants.'
+                  : `Trainer teams are indexed, but ${opponentIvCoverage.missingPokemon.length} opponent IV spreads are not verified. Team Check will not assume perfect IVs or invent missing stats.`}
             </p>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, opacity: 0.85 }}>
               <span>{requiredBattles} {routeChoice === 'auto' ? 'shared campaign' : 'required campaign'} entries indexed</span>
               <span>{coverage.encoded}/{coverage.required} trainer records covered</span>
+              <span>{opponentIvCoverage.verifiedPokemon}/{opponentIvCoverage.requiredPokemon} opponent IV spreads verified</span>
               <span>{readyProfiles}/{living.length} living Pokémon have complete battle profiles</span>
             </div>
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
@@ -170,7 +175,7 @@ export default function TeamCheckPage() {
               Player battle profiles are stored locally and separately for each loaded save. A profile is considered complete only when level, nature, randomized ability, IVs, EVs, and at least one move with its exact PP are supplied. No values are defaulted.
             </p>
             <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
-              No qualifying strategy or “unwinnable” result will be reported until both the trainer campaign data and player battle data are verified.
+              No qualifying strategy or “unwinnable” result will be reported until trainer teams, opponent stats, player battle data, and the battle decision model are verified.
             </p>
           </section>
         </>
