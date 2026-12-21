@@ -36,7 +36,11 @@ async function main() {
     trainerOrder: 115,
     routeChoice: 'west',
   });
-  assert.ok(lateMovePool.availableTmMoves.some((move) => move.tmId === '001'),
+  const lateAbsolMovePool = getTeamCheckMoveAvailability({
+    speciesName: 'Absol', speciesId: 359, trainerId: 0xDB5ADFDE, restricted: true,
+    learnsetRandomizer: false, levelCap: 85, trainerOrder: 115, routeChoice: 'west',
+  });
+  assert.ok(lateAbsolMovePool.availableTmMoves.some((move) => move.tmId === '001'),
     'Cerulean Cave TMs should become available after reaching that campaign checkpoint');
   assert.ok(!lateMovePool.availableTmMoves.some((move) => move.tmId === '004'),
     'East-branch Route 12 TMs must not leak into the West route move pool');
