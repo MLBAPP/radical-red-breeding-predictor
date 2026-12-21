@@ -62,7 +62,7 @@ function parseGistTrainers(raw: string): GistTrainer[] {
   };
 
   for (const rawLine of raw.split(/\r?\n/)) {
-    const line = rawLine.replace(/^\s*\|\s?/, '').trim();
+    const line = rawLine.replace(/^\s*\|\s?/, '').replace(/^#\s*/, '').trim();
     if (!line || line === '```' || line.startsWith('---')) continue;
 
     const trainerMatch = line.match(/^(.+?)\s+\(id:\s*(0x[0-9a-f]+)\)\s*$/i);
