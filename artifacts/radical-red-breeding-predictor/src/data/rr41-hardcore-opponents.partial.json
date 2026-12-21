@@ -1500,6 +1500,519 @@
       ]
     },
     {
+      "id": "route6-jeff",
+      "name": "Camper Jeff",
+      "location": "Route 6",
+      "levelCap": 28,
+      "sourcePage": 51,
+      "trainerIndexId": "rr41-021",
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Ambipom",
+          "levelRule": "Highest Lv -1",
+          "nature": "Jolly",
+          "ability": "Technician",
+          "item": "Chople Berry",
+          "moves": [
+            "Fake Out",
+            "Beat Up",
+            "Arm Thrust",
+            "Tail Slap"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 100,
+            "def": 66,
+            "spa": 60,
+            "spd": 66,
+            "spe": 115
+          },
+          "speedStat": 82
+        },
+        {
+          "species": "Mr. Mime-Galar",
+          "levelRule": "Highest Lv -1",
+          "nature": "Timid",
+          "ability": "Ice Body",
+          "item": "Eviolite",
+          "moves": [
+            "Freeze-Dry",
+            "Psyshock",
+            "Shadow Ball",
+            "HP Fire"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 65,
+            "def": 65,
+            "spa": 90,
+            "spd": 90,
+            "spe": 100
+          },
+          "speedStat": 73
+        },
+        {
+          "species": "Perrserker",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Tough Claws",
+          "item": "Metal Coat",
+          "moves": [
+            "Fake Out",
+            "U-Turn",
+            "Bullet Punch",
+            "Iron Head"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 110,
+            "def": 100,
+            "spa": 30,
+            "spd": 60,
+            "spe": 50
+          },
+          "speedStat": 41
+        },
+        {
+          "species": "Boltund",
+          "levelRule": "Highest Lv -1",
+          "nature": "Jolly",
+          "ability": "Strong Jaw",
+          "item": "Expert Belt",
+          "moves": [
+            "Thunder Fang",
+            "Ice Fang",
+            "Fire Fang",
+            "Psychic Fangs"
+          ],
+          "baseStats": {
+            "hp": 69,
+            "atk": 100,
+            "def": 60,
+            "spa": 80,
+            "spd": 60,
+            "spe": 121
+          },
+          "speedStat": 85
+        },
+        {
+          "species": "Granbull",
+          "levelRule": "Highest Lv -1",
+          "nature": "Adamant",
+          "ability": "Intimidate",
+          "item": "Iapapa Berry",
+          "moves": [
+            "Brick Break",
+            "Play Rough",
+            "Fire Punch",
+            "Thunder Punch"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 120,
+            "def": 75,
+            "spa": 60,
+            "spd": 60,
+            "spe": 45
+          },
+          "speedStat": 37
+        }
+      ]
+    },
+    {
+      "id": "ssanne-ann-brooks",
+      "name": "Lass Ann & Gentleman Brooks",
+      "location": "S.S. Anne",
+      "levelCap": 28,
+      "sourcePage": 51,
+      "trainerIndexId": "rr41-022",
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Samurott",
+          "levelRule": "Highest Lv",
+          "nature": "Bashful",
+          "ability": "Battle Armor",
+          "item": "Lum Berry",
+          "moves": [
+            "Water Pledge",
+            "Flash Cannon",
+            "Ice Beam",
+            "HP Grass"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 108,
+            "def": 85,
+            "spa": 95,
+            "spd": 70,
+            "spe": 90
+          },
+          "speedStat": 64
+        },
+        {
+          "species": "Simisear",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Sage Power",
+          "item": "Choice Scarf",
+          "moves": [
+            "Fire Pledge",
+            "Focus Blast",
+            "Grass Knot",
+            "HP Ice"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 98,
+            "def": 63,
+            "spa": 98,
+            "spd": 63,
+            "spe": 101
+          },
+          "speedStat": 77,
+          "speedWithChoiceScarf": 115
+        },
+        {
+          "species": "Decidueye",
+          "levelRule": "Highest Lv",
+          "nature": "Bashful",
+          "ability": "Tinted Lens",
+          "item": "Miracle Seed",
+          "moves": [
+            "Spirit Shackle",
+            "Grass Pledge",
+            "Air Slash",
+            "HP Fire"
+          ],
+          "baseStats": {
+            "hp": 78,
+            "atk": 107,
+            "def": 75,
+            "spa": 95,
+            "spd": 85,
+            "spe": 100
+          },
+          "speedStat": 69
+        },
+        {
+          "species": "Simisage",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Sage Power",
+          "item": "Choice Scarf",
+          "moves": [
+            "Grass Pledge",
+            "Focus Blast",
+            "HP Fire",
+            "Power Gem"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 98,
+            "def": 63,
+            "spa": 98,
+            "spd": 63,
+            "spe": 101
+          },
+          "speedStat": 77,
+          "speedWithChoiceScarf": 115
+        },
+        {
+          "species": "Wigglytuff",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Sheer Force",
+          "item": "Life Orb",
+          "moves": [
+            "Moonblast",
+            "Thunderbolt",
+            "Flamethrower",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 140,
+            "atk": 70,
+            "def": 45,
+            "spa": 85,
+            "spd": 50,
+            "spe": 45
+          },
+          "speedStat": 38
+        }
+      ]
+    },
+    {
+      "id": "ssanne-edmond-trevor",
+      "name": "Sailor Edmond & Sailor Trevor",
+      "location": "S.S. Anne",
+      "levelCap": 28,
+      "sourcePage": 52,
+      "trainerIndexId": "rr41-023",
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Cradily",
+          "levelRule": "Highest Lv -2",
+          "nature": "Modest",
+          "ability": "Storm Drain",
+          "item": "Assault Vest",
+          "moves": [
+            "Power Gem",
+            "Giga Drain",
+            "Earth Power",
+            "HP Fire"
+          ],
+          "baseStats": {
+            "hp": 86,
+            "atk": 81,
+            "def": 97,
+            "spa": 81,
+            "spd": 107,
+            "spe": 43
+          },
+          "speedStat": 35
+        },
+        {
+          "species": "Lumineon",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Storm Drain",
+          "item": "Mystic Water",
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "HP Grass",
+            "Flip Turn"
+          ],
+          "baseStats": {
+            "hp": 79,
+            "atk": 59,
+            "def": 76,
+            "spa": 96,
+            "spd": 69,
+            "spe": 101
+          },
+          "speedStat": 77
+        },
+        {
+          "species": "Tatsugiri",
+          "levelRule": "Highest Lv -1",
+          "nature": "Calm",
+          "ability": "Storm Drain",
+          "item": "Assault Vest",
+          "moves": [
+            "Scald",
+            "Dragon Pulse",
+            "HP Grass",
+            "Icy Wind"
+          ],
+          "baseStats": {
+            "hp": 78,
+            "atk": 50,
+            "def": 70,
+            "spa": 120,
+            "spd": 95,
+            "spe": 82
+          },
+          "speedStat": 57
+        },
+        {
+          "species": "Cramorant",
+          "levelRule": "Highest Lv -1",
+          "nature": "Timid",
+          "ability": "Gulp Missile",
+          "item": "Focus Sash",
+          "moves": [
+            "Surf",
+            "U-Turn",
+            "Ice Beam",
+            "Safeguard"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 85,
+            "def": 65,
+            "spa": 100,
+            "spd": 95,
+            "spe": 105
+          },
+          "speedStat": 77
+        },
+        {
+          "species": "Nidoqueen",
+          "levelRule": "Highest Lv -1",
+          "nature": "Timid",
+          "ability": "Sheer Force",
+          "item": "Assault Vest",
+          "moves": [
+            "Surf",
+            "Earth Power",
+            "Ice Beam",
+            "Reflect"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 92,
+            "def": 87,
+            "spa": 75,
+            "spd": 85,
+            "spe": 76
+          },
+          "speedStat": 59
+        },
+        {
+          "species": "Masquerain",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Intimidate",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Surf",
+            "Bug Buzz",
+            "Energy Ball",
+            "Safeguard"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 60,
+            "def": 62,
+            "spa": 100,
+            "spd": 82,
+            "spe": 80
+          },
+          "speedStat": 63
+        }
+      ]
+    },
+    {
+      "id": "vermilion-tucker",
+      "name": "Gentleman Tucker",
+      "location": "Vermillion City Gym",
+      "levelCap": 36,
+      "sourcePage": 52,
+      "trainerIndexId": "rr41-026",
+      "team": [
+        {
+          "species": "Alakazam",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Magic Guard",
+          "item": "Focus Sash",
+          "moves": [
+            "Psyshock",
+            "Shadow Ball",
+            "Energy Ball",
+            "HP Fighting"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 50,
+            "def": 45,
+            "spa": 135,
+            "spd": 95,
+            "spe": 120
+          },
+          "speedStat": 105
+        },
+        {
+          "species": "Farfetch'd",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Sharpness",
+          "item": "Leek",
+          "moves": [
+            "Sacred Sword",
+            "Night Slash",
+            "Cut",
+            "Brave Bird"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 90,
+            "def": 70,
+            "spa": 58,
+            "spd": 77,
+            "spe": 65
+          },
+          "speedStat": 68,
+          "speedWithLeek": 102
+        },
+        {
+          "species": "Swanna",
+          "levelRule": "Highest Lv -1",
+          "nature": "Timid",
+          "ability": "No Guard",
+          "item": "Sharp Beak",
+          "moves": [
+            "Hurricane",
+            "Hydro Pump",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 77,
+            "def": 63,
+            "spa": 97,
+            "spd": 63,
+            "spe": 108
+          },
+          "speedStat": 100
+        },
+        {
+          "species": "Pikachu-Surfing",
+          "levelRule": "Highest Lv -1",
+          "nature": "Naive",
+          "ability": "Lightning Rod",
+          "item": "Light Ball",
+          "moves": [
+            "Bouncy Bubble",
+            "Zippy Zap",
+            "Extreme Speed",
+            "Knock Off"
+          ],
+          "baseStats": {
+            "hp": 35,
+            "atk": 55,
+            "def": 40,
+            "spa": 50,
+            "spd": 50,
+            "spe": 90
+          },
+          "speedStat": 85
+        },
+        {
+          "species": "Dugtrio",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Arena Trap",
+          "item": "Life Orb",
+          "moves": [
+            "Earthquake",
+            "Rock Slide",
+            "Night Slash",
+            "Aerial Ace"
+          ],
+          "baseStats": {
+            "hp": 35,
+            "atk": 100,
+            "def": 50,
+            "spa": 50,
+            "spd": 70,
+            "spe": 120
+          },
+          "speedStat": 112
+        }
+      ]
+    },
+    {
       "id": "lt-surge-vermillion",
       "name": "Lt. Surge",
       "location": "Vermillion City",
@@ -1645,6 +2158,320 @@
         }
       ],
       "trainerIndexId": "rr41-027"
+    },
+    {
+      "id": "route9-alicia",
+      "name": "Picnicker Alicia",
+      "location": "Route 9",
+      "levelCap": 36,
+      "sourcePage": 53,
+      "trainerIndexId": "rr41-028",
+      "team": [
+        {
+          "species": "Roserade",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Technician",
+          "item": "Focus Sash",
+          "moves": [
+            "Clear Smog",
+            "Mega Drain",
+            "HP Fire",
+            "Sleep Powder"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 70,
+            "def": 65,
+            "spa": 125,
+            "spd": 105,
+            "spe": 90
+          },
+          "speedStat": 83
+        },
+        {
+          "species": "Bruxish",
+          "levelRule": "Highest Lv -1",
+          "nature": "Jolly",
+          "ability": "Strong Jaw",
+          "item": "Life Orb",
+          "moves": [
+            "Aqua Fang",
+            "Psychic Fangs",
+            "Crunch",
+            "Aqua Jet"
+          ],
+          "baseStats": {
+            "hp": 68,
+            "atk": 105,
+            "def": 70,
+            "spa": 70,
+            "spd": 70,
+            "spe": 92
+          },
+          "speedStat": 88
+        },
+        {
+          "species": "Flareon",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Toxic Boost",
+          "item": "Toxic Orb",
+          "moves": [
+            "Flame Charge",
+            "Sacred Fire",
+            "Facade",
+            "Stomping Tantrum"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 130,
+            "def": 70,
+            "spa": 65,
+            "spd": 100,
+            "spe": 95
+          },
+          "speedStat": 90,
+          "speedAfterOneFlameCharge": 135
+        },
+        {
+          "species": "Chatot",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Punk Rock",
+          "item": "Silk Scarf",
+          "moves": [
+            "Chatter",
+            "Boomburst",
+            "Heat Wave",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 76,
+            "atk": 65,
+            "def": 45,
+            "spa": 92,
+            "spd": 42,
+            "spe": 101
+          },
+          "speedStat": 96
+        }
+      ]
+    },
+    {
+      "id": "route9-caitlin",
+      "name": "Picnicker Caitlin",
+      "location": "Route 9",
+      "levelCap": 36,
+      "sourcePage": 53,
+      "trainerIndexId": "rr41-029",
+      "team": [
+        {
+          "species": "Smeargle",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Own Tempo",
+          "item": "Choice Scarf",
+          "moves": [
+            "V-Create",
+            "Dragon Ascent",
+            "Trick",
+            "Close Combat"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 20,
+            "def": 35,
+            "spa": 20,
+            "spd": 45,
+            "spe": 75
+          },
+          "speedStat": 77,
+          "speedWithChoiceScarf": 115
+        },
+        {
+          "species": "Spinda",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Contrary",
+          "item": "Choice Scarf",
+          "moves": [
+            "Assist"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 80,
+            "def": 80,
+            "spa": 80,
+            "spd": 80,
+            "spe": 80
+          },
+          "speedStat": 80,
+          "speedWithChoiceScarf": 120
+        },
+        {
+          "species": "Sneasel-Hisui",
+          "levelRule": "Highest Lv -1",
+          "nature": "Bashful",
+          "ability": "Inner Focus",
+          "item": "Eviolite",
+          "moves": [
+            "Assist"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 95,
+            "def": 55,
+            "spa": 35,
+            "spd": 75,
+            "spe": 115
+          },
+          "speedStat": 96
+        },
+        {
+          "species": "Liepard",
+          "levelRule": "Highest Lv -1",
+          "nature": "Adamant",
+          "ability": "Prankster",
+          "item": "Focus Sash",
+          "moves": [
+            "Assist"
+          ],
+          "baseStats": {
+            "hp": 64,
+            "atk": 98,
+            "def": 50,
+            "spa": 78,
+            "spd": 50,
+            "spe": 106
+          },
+          "speedStat": 90
+        }
+      ]
+    },
+    {
+      "id": "rocktunnel-dana",
+      "name": "Picnicker Dana",
+      "location": "Rock Tunnel",
+      "levelCap": 36,
+      "sourcePage": 54,
+      "trainerIndexId": "rr41-030",
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Ribombee",
+          "levelRule": "Highest Lv -2",
+          "nature": "Naive",
+          "ability": "Shield Dust",
+          "item": "Focus Sash",
+          "moves": [
+            "Sticky Web",
+            "U-Turn",
+            "Moonblast",
+            "Stun Spore"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 55,
+            "def": 60,
+            "spa": 95,
+            "spd": 70,
+            "spe": 124
+          },
+          "speedStat": 108
+        },
+        {
+          "species": "Bouffalant",
+          "levelRule": "Highest Lv -1",
+          "nature": "Jolly",
+          "ability": "Bull Rush",
+          "item": "Silk Scarf",
+          "moves": [
+            "Head Charge",
+            "Throat Chop",
+            "Earthquake",
+            "Rock Slide"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 110,
+            "def": 95,
+            "spa": 40,
+            "spd": 95,
+            "spe": 65
+          },
+          "speedStat": 67,
+          "speedWithBullRush": 100
+        },
+        {
+          "species": "Clawitzer",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Mega Launcher",
+          "item": "Expert Belt",
+          "moves": [
+            "Water Pulse",
+            "Dark Pulse",
+            "Aura Sphere",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 71,
+            "atk": 73,
+            "def": 88,
+            "spa": 120,
+            "spd": 89,
+            "spe": 72
+          },
+          "speedStat": 74
+        },
+        {
+          "species": "Rampardos",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Mold Breaker",
+          "item": "Hard Stone",
+          "moves": [
+            "Power-Up Punch",
+            "Accelerock",
+            "Earthquake",
+            "Head Smash"
+          ],
+          "baseStats": {
+            "hp": 97,
+            "atk": 165,
+            "def": 60,
+            "spa": 65,
+            "spd": 50,
+            "spe": 58
+          },
+          "speedStat": 62
+        },
+        {
+          "species": "Magmortar",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Mega Launcher",
+          "item": "Magmarizer",
+          "moves": [
+            "Flamethrower",
+            "Aura Sphere",
+            "Thunderbolt",
+            "Dark Pulse"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 80,
+            "def": 67,
+            "spa": 125,
+            "spd": 95,
+            "spe": 98
+          },
+          "speedStat": 94
+        }
+      ]
     },
     {
       "id": "erika-celadon",
