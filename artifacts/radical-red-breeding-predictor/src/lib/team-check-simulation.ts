@@ -206,11 +206,29 @@ function selectPlayerParty(
       const nature = chooseBestNature(
         profile, speciesNames[member.id], moveCandidates, natureOpponentTeam, levelCap,
       );
+      const leadFoe = opponentTeam[0];
+      const leadFoeSpecies = leadFoe ? rrDex.species.get(leadFoe.species) : null;
+      const leadDamage = leadFoe && leadFoeSpecies?.exists ? Math.max(0, ...bestMoves.map((entry) => {
+        const move = rrDex.moves.get(entry.moveId);
+        if (!move?.exists || move.category === 'Status' || move.basePower <= 0) return 0;
+        const effectiveness = getTeamCheckTypeEffectiveness(move.type, leadFoeSpecies.types) ?? 1;
+        const stab = species.types.includes(move.type) ? 1.5 : 1;
+        const accuracy = typeof move.accuracy === 'number' ? move.accuracy / 100 : 1;
+        return move.basePower * effectiveness * stab * accuracy;
+      })) : 0;
+      const leadIncoming = leadFoe ? Math.max(0, ...leadFoe.moves.map((name) => {
+        const move = rrDex.moves.get(name);
+        if (!move?.exists || move.category === 'Status' || move.basePower <= 0) return 0;
+        return move.basePower * (getTeamCheckTypeEffectiveness(move.type, species.types) ?? 1);
+      })) : 0;
+      const leadScore = leadDamage - leadIncoming * 0.12 +
+        (leadFoeSpecies && species.baseStats.spe > leadFoeSpecies.baseStats.spe ? 8 : 0);
       return [{
         id: member.id,
         score: scorePlayerPokemon(
           member, profile, speciesNames[member.id], opponentTeam, levelCap, moveCandidates, nature,
         ),
+        leadScore,
         primaryType: species.types[0] ?? '',
         moveTypes,
         coveredOpponents,
@@ -246,7 +264,7 @@ function selectPlayerParty(
     hasPhysical ||= chosen.hasPhysical;
     hasSpecial ||= chosen.hasSpecial;
   }
-  return selected.map((entry) => entry.id);
+  return selected.sort((a, b) => b.leadScore - a.leadScore).map((entry) => entry.id);
 }
 
 const NATURE_NAMES = [
