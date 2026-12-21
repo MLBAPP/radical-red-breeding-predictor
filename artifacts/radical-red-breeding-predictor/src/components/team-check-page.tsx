@@ -3,6 +3,9 @@ import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
+import { rrDex } from '@/vendor/rrshowdown/gen9rr';
+import learnsetData from '@/data/radical-red-learnsets.json';
+import heldItemsData from '@/data/held-items.json';
 import { speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle, type CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
@@ -251,10 +254,53 @@ export default function TeamCheckPage() {
   const dead = roster.filter((entry) => entry.dead);
   const playerProfiles = useMemo(() => {
     const profiles = readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId);
-    if (!save || !save.analysis.flags.hardcore) return profiles;
+    if (!save) return profiles;
+    const moveNames = (learnsetData as { moves: Record<string, string> }).moves;
+    const itemNames = new Map<number, string>();
+    for (const item of (heldItemsData as { records: Array<{ itemId: number; itemName: string }> }).records) {
+      if (!itemNames.has(item.itemId)) itemNames.set(item.itemId, item.itemName);
+    }
+    const natureNames = [
+      'Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax',
+      'Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash',
+      'Calm','Gentle','Sassy','Careful','Quirky',
+    ];
+    const unusedParty = [...(save.analysis.partyPokemon ?? [])];
     for (const entry of living) {
       const id = String(entry.routeId);
-      if (profiles[id]?.verifiedFrom === 'verified-save-decoder' || !entry.species) continue;
+      if (!entry.species) continue;
+      const partyIndex = unusedParty.findIndex((pokemon) => pokemon.speciesDexNumber === entry.species?.dexNumber);
+      const saved = partyIndex >= 0 ? unusedParty.splice(partyIndex, 1)[0] : undefined;
+      if (saved) {
+        const prediction = getAbilityPrediction(entry.species, save);
+        const currentSlot = saved.abilitySlot === 1 ? 'Secondary' : 'Primary';
+        const ability = prediction.slots.find((slot) => slot.slot === currentSlot)?.randomizedName
+          ?? prediction.slots.find((slot) => slot.slot === currentSlot)?.originalName
+          ?? prediction.slots.find((slot) => slot.randomizedName)?.randomizedName
+          ?? prediction.slots[0]?.originalName ?? 'N/A';
+        const moves = saved.moveIds.flatMap((moveId, index) => {
+          if (!moveId) return [];
+          const name = moveNames[String(moveId)];
+          const move = name ? rrDex.moves.get(name) : null;
+          return move?.exists ? [{ id: move.name, maxPp: Math.max(1, move.pp ?? saved.movePp[index] ?? 1) }] : [];
+        });
+        profiles[id] = {
+          rosterEntryId: id,
+          speciesId: entry.species.id,
+          level: saved.level,
+          nature: natureNames[saved.natureIndex] ?? 'Hardy',
+          ability,
+          heldItem: itemNames.get(saved.heldItemId) ?? null,
+          ivs: { hp: saved.ivs.hp, atk: saved.ivs.atk, def: saved.ivs.def, spa: saved.ivs.spa, spd: saved.ivs.spd, spe: saved.ivs.spe },
+          evs: { hp: saved.evs.hp, atk: saved.evs.atk, def: saved.evs.def, spa: saved.evs.spa, spd: saved.evs.spd, spe: saved.evs.spe },
+          moves,
+          verifiedFrom: 'verified-save-decoder',
+          updatedAt: 0,
+        } satisfies TeamCheckPlayerProfile;
+        continue;
+      }
+      if (profiles[id]?.verifiedFrom === 'verified-save-decoder') continue;
+      if (!save.analysis.flags.hardcore || profiles[id]?.verifiedFrom === 'manual-entry') continue;
       const prediction = getAbilityPrediction(entry.species, save);
       const ability = prediction.slots.find((slot) => slot.randomizedName)?.randomizedName
         ?? prediction.slots[0]?.originalName ?? 'N/A';
@@ -428,7 +474,7 @@ export default function TeamCheckPage() {
               <details><summary>Simulation assumptions and data notes</summary>
                 <p>{ready ? 'Required trainer records and opponent IV spreads are verified. The trainer decision model is source-based and later-game/doubles decisions remain estimates.' : 'Required campaign records or opponent IV spreads are incomplete. Team Check will not guess missing battles or stats.'}</p>
                 {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Those fights are estimated without the NPC ally.</p>}
-                <p>Automatic Hardcore simulation: 31 IVs and 0 EVs. Nature is optimized by the simulator; abilities are selected from the save-verified randomized ability pool; moves are selected from the randomized learnset. The current save decoder does not extract each Pokémon’s exact held item or current move PP, so those are modeled rather than read from the party.</p>
+                <p>Team Check reads exact party level, nature, IVs, EVs, moves and available held-item identity from decoded party records when present. It then optimizes legal moves, nature, ability and party selection against each upcoming opponent. Pokémon stored only in PC boxes still need save-box decoding before their individual battle details can be read automatically.</p>
                 <p>Decision model: {RR_TRAINER_AI_MODEL.label}. Results are estimates, not a byte-for-byte ROM emulation.</p>
               </details>
             </aside>
