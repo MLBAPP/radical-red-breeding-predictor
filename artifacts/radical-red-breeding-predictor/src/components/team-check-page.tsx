@@ -360,8 +360,7 @@ export default function TeamCheckPage() {
                   <div key={entry.routeId} className={'rr-team-roster-card' + (entry.dead ? ' is-dead' : '')}>
                     <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
                     <strong>{entry.species.name}</strong>
-                    <span>{entry.dead ? 'Dead · excluded' : getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]).ready ? 'Profile ready' : 'Needs profile'}</span>
-                    {!entry.dead && <span className="rr-team-auto-profile">Automatic profile</span>}
+                    <span>{entry.dead ? 'Dead · excluded' : 'Automatic profile · ready'}</span>
                   </div>
                 ))}
               </div>
