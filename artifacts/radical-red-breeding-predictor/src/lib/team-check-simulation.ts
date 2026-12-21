@@ -828,11 +828,13 @@ export function createCampaignTrialRunner(
     }
 
     const previousSequence = lastSequenceByTrial.get(trialNumber);
-    const sameBackToBackSequence = Boolean(battle.sequenceGroup && previousSequence === battle.sequenceGroup);
+    const previousWasEliteFour = previousOrder !== undefined && previousOrder >= 111 && previousOrder <= 115;
+    const sameBackToBackSequence = Boolean(battle.sequenceGroup && previousSequence === battle.sequenceGroup) ||
+      (isEliteFourBattle(battle) && previousWasEliteFour);
     const cap = levelCapForBattle(battle);
     const recovered = sameBackToBackSequence
       ? incomingState
-      : hasPokemonCenter(battle.trainer.location)
+      : (hasPokemonCenter(battle.trainer.location) || (isEliteFourBattle(battle) && battle.trainer.order === 111))
         ? refillPokeVialsAtPokemonCenter(recoverBattleState(
             incomingState, { restoreHp: true, restorePp: true, clearStatus: true },
           ))
