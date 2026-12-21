@@ -10317,10 +10317,10 @@
           }
         },
         {
-          "species": "Darmanitan-Z",
+          "species": "Darmanitan",
           "levelRule": "Highest Lv",
           "nature": "Quiet",
-          "ability": "Zen Mode",
+          "ability": "Sheer Force",
           "item": "Iapapa Berry",
           "moves": [
             "Trick Room",
@@ -10330,13 +10330,21 @@
           ],
           "baseStats": {
             "hp": 105,
-            "atk": 30,
-            "def": 105,
-            "spa": 140,
-            "spd": 105,
-            "spe": 55
+            "atk": 140,
+            "def": 55,
+            "spa": 30,
+            "spd": 55,
+            "spe": 95
           },
-          "speedStat": 88
+          "speedStat": 166,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Runerigus",
@@ -14275,7 +14283,6 @@
           "moves": [
             "Double-Edge",
             "Fire Punch",
-            "Close Combat",
             "Knock Off",
             "Ice Punch"
           ],
