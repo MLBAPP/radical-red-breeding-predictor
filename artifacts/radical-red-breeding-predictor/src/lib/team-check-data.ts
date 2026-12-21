@@ -190,6 +190,8 @@ export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoi
   missingTrainerIds: string[];
   ambiguousTrainerIds: string[];
   partnerSourceLimitations: string[];
+  routeChoice: CampaignRouteChoice | null;
+  routeLabel: string | null;
 } {
   const branchTrainerIds = new Set(['rr41-011', 'rr41-045', 'rr41-101', 'rr41-115']);
   const records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord }> = [];
@@ -230,7 +232,14 @@ export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoi
     }
   }
 
-  return { records, missingTrainerIds, ambiguousTrainerIds, partnerSourceLimitations };
+  return {
+    records,
+    missingTrainerIds,
+    ambiguousTrainerIds,
+    partnerSourceLimitations,
+    routeChoice: routeChoice ?? null,
+    routeLabel: routeChoice ? CAMPAIGN_ROUTE_CHOICES[routeChoice].label : null,
+  };
 }
 
 /** Full-route simulation stays disabled until required trainer and partner data are complete. */
@@ -238,7 +247,7 @@ export function canRunFullRouteTeamCheck(routeChoice: CampaignRouteChoice): bool
   const campaignIds = new Set(getMainStoryTrainerIndex(routeChoice).map((trainer) => trainer.id));
   return rr41HardcoreOpponentData.status === 'complete-verified' &&
     getTrainerTeamDataCoverage().missingTrainerIds.every((id) => !campaignIds.has(id)) &&
-    getMissingPartnerTeamTrainerIds().length === 0;
+    getMissingPartnerTeamTrainerIds().every((id) => campaignIds.has(id));
 }
 
 export type NuzlockeRosterEntry = {
