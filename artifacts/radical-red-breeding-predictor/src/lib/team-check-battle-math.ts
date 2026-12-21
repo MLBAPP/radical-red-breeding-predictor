@@ -41,7 +41,7 @@ export function calculateBattleDamage(input: BattleDamageInput, randomFactor = 1
   if (multipliers.some((value) => !Number.isFinite(value) || value < 0)) {
     throw new RangeError('Damage multipliers must be finite and non-negative');
   }
-  const base = Math.floor(Math.floor(Math.floor((2 * level) / 5 + 2) * power * attack / defense) / 50) + 2;
+  const base = Math.floor((((2 * level) / 5 + 2) * power * attack / defense) / 50 + 2);
   const criticalMultiplier = input.critical ? 1.5 : 1;
   const modifier = input.stab * input.typeEffectiveness * (input.burnPenalty ?? 1) *
     (input.weatherMultiplier ?? 1) * (input.screenMultiplier ?? 1) *
