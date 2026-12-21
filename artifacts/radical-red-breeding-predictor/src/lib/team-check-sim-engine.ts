@@ -1,4 +1,4 @@
-import { BattleStream } from '@pkmn/sim';
+import { BattleStreams } from '@pkmn/sim';
 import { rrDex, RR_SHOWDOWN_UPSTREAM_COMMIT } from '@/vendor/rrshowdown/gen9rr';
 
 export type RrBattleFormat = Record<string, unknown> & {
@@ -33,11 +33,11 @@ export function getRadicalRedBattleFormat(gameType: 'singles' | 'doubles' = 'sin
  * those layers are connected and validated.
  */
 export function createRadicalRedBattleStream(gameType: 'singles' | 'doubles' = 'singles'): {
-  stream: InstanceType<typeof BattleStream>;
+  stream: InstanceType<typeof BattleStreams.BattleStream>;
   format: RrBattleFormat;
   upstreamCommit: string;
 } {
   const format = getRadicalRedBattleFormat(gameType);
-  const stream = new BattleStream({ keepAlive: true }, rrDex as any);
+  const stream = new BattleStreams.BattleStream({ keepAlive: true }, rrDex as any);
   return { stream, format, upstreamCommit: RR_SHOWDOWN_UPSTREAM_COMMIT };
 }
