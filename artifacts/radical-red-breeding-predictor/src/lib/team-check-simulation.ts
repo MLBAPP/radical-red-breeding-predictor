@@ -374,7 +374,15 @@ function getAbilityCandidates(
   if (!species) return [profile.ability];
   const prediction = getAbilityPrediction(species, context.save);
   if (!prediction.isVerifiedForSave) return [profile.ability];
-  const options = [...new Set(prediction.slots.map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name)))];
+  const currentSlot = profile.abilitySlot ?? 'Primary';
+  const canSwapRegular = (context.itemInventory?.abilitycapsule ?? 0) > 0;
+  const allowedSlots = currentSlot === 'Hidden'
+    ? ['Hidden']
+    : canSwapRegular ? ['Primary', 'Secondary'] : [currentSlot];
+  const options = [...new Set(prediction.slots
+    .filter((slot) => allowedSlots.includes(slot.slot))
+    .map((slot) => slot.randomizedName)
+    .filter((name): name is string => Boolean(name)))];
   return options.length ? options : [profile.ability];
 }
 
