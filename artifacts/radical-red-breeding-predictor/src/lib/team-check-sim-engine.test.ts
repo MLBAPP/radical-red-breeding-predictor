@@ -113,6 +113,41 @@ async function main() {
   assert.equal(campaignResult.nextState.pokemon.length, 1, 'Campaign runner should return persistent player state');
   assert.ok(campaignResult.nextState.pokemon[0].maxHp > 0, 'Campaign runner should retain player max HP');
 
+  const doubleRoster = [
+    { id: 'double-pika', speciesName: 'Pikachu', dead: false },
+    { id: 'double-zard', speciesName: 'Charizard', dead: false },
+    { id: 'double-toise', speciesName: 'Blastoise', dead: false },
+  ];
+  const makeProfile = (id: string, speciesId: number, ability: string, moves: Array<{ id: string; maxPp: number }>) => ({
+    rosterEntryId: id,
+    speciesId,
+    level: 50,
+    nature: 'Serious',
+    ability,
+    heldItem: null,
+    ivs: testStats,
+    evs: zeroEvs,
+    moves,
+    verifiedFrom: 'manual-entry' as const,
+    updatedAt: 0,
+  });
+  const doubleProfiles = {
+    'double-pika': makeProfile('double-pika', 25, 'Static', [{ id: 'Thunderbolt', maxPp: 15 }, { id: 'Quick Attack', maxPp: 30 }]),
+    'double-zard': makeProfile('double-zard', 6, 'Blaze', [{ id: 'Flamethrower', maxPp: 15 }, { id: 'Air Slash', maxPp: 15 }]),
+    'double-toise': makeProfile('double-toise', 9, 'Torrent', [{ id: 'Surf', maxPp: 15 }, { id: 'Ice Beam', maxPp: 10 }]),
+  };
+  const towerTrainer = getMainStoryTrainerIndex('west').find((trainer) => trainer.id === 'rr41-044');
+  const towerOpponent = getVerifiedOpponentRecords('rr41-044')[0];
+  assert.ok(towerTrainer && towerOpponent, 'Required doubles trainer data should be available');
+  const doubleState = buildInitialTeamCheckBattleState(doubleRoster, doubleProfiles);
+  const doubleRunner = createCampaignTrialRunner(doubleRoster, doubleProfiles);
+  const doubleResult = await doubleRunner({
+    trainer: towerTrainer,
+    opponent: towerOpponent,
+    sequenceGroup: towerTrainer.sequenceGroup,
+  }, doubleState, 0);
+  assert.equal(doubleResult.nextState.pokemon.length, 3, 'Doubles campaign battle should preserve the three user Pokémon');
+
   process.stdout.write('Radical Red Showdown engine smoke test passed.\\n');
 }
 
