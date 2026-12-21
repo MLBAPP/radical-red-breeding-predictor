@@ -587,12 +587,16 @@ export function createCampaignTrialRunner(
   const partySelections = new Map<string, string[]>();
   const partnerStates = new Map<string, RadicalRedBattlePokemonState[]>();
   const eliteFourMoveLocks = new Map<string, Map<string, TeamCheckMoveCandidate[]>>();
+  const natureAbilityLocks = new Map<string, { natures: Map<string, string>; abilities: Map<string, string> }>();
   const e4Resolved = resolveCampaignOpponentRecords(randomizerContext.starterBranch, 'west');
-  const eliteFourOpponentTeams = e4Resolved.records
-    .filter((entry) => entry.trainer.order >= 111 && entry.trainer.order <= 115)
+  const eliteFourRecords = e4Resolved.records.filter((entry) => entry.trainer.order >= 111 && entry.trainer.order <= 115);
+  const eliteFourOpponentTeams = eliteFourRecords
     .flatMap((entry) => (entry.opponentVariants ?? [entry.opponent]).flatMap((opponent) =>
       opponent.team.map((pokemon) => toRadicalRedOpponentSet(pokemon, 85, entry.trainer.id)),
     ));
+  const eliteFourBattleEffects = eliteFourRecords.flatMap((entry) =>
+    (entry.opponentVariants ?? [entry.opponent]).flatMap((opponent) => opponent.battleEffects),
+  );
 
   return async (battle, incomingState, trialNumber) => {
     const previousOrder = lastOrderByTrial.get(trialNumber);
@@ -601,6 +605,7 @@ export function createCampaignTrialRunner(
       for (const key of partySelections.keys()) if (key.startsWith(prefix)) partySelections.delete(key);
       for (const key of partnerStates.keys()) if (key.startsWith(prefix)) partnerStates.delete(key);
       for (const key of eliteFourMoveLocks.keys()) if (key.startsWith(prefix)) eliteFourMoveLocks.delete(key);
+      for (const key of natureAbilityLocks.keys()) if (key.startsWith(prefix)) natureAbilityLocks.delete(key);
       lastSequenceByTrial.delete(trialNumber);
     }
 
@@ -640,10 +645,11 @@ export function createCampaignTrialRunner(
         preparedState,
         profiles,
         speciesNames,
-        isE4 ? [] : opponentTeam,
+        isE4 ? eliteFourOpponentTeams : opponentTeam,
         partySize,
         cap,
         moveCandidatesByPokemon,
+        isE4 ? eliteFourOpponentTeams : opponentTeam,
       );
       if (partyKey) partySelections.set(partyKey, partyIds);
     }
@@ -682,6 +688,33 @@ export function createCampaignTrialRunner(
       ? applySelectedMoveSets(preparedState, selectedMovesByPokemon)
       : preparedState;
 
+    const optimizationOpponentTeam = isE4 ? eliteFourOpponentTeams : opponentTeam;
+    const optimizationEffects = isE4 ? eliteFourBattleEffects : selectedOpponent.battleEffects;
+    let lockedNatureAbility = partyKey ? natureAbilityLocks.get(partyKey) : undefined;
+    if (!lockedNatureAbility) {
+      const natures = new Map<string, string>();
+      const abilities = new Map<string, string>();
+      for (const playerId of partyIds) {
+        const member = battleState.pokemon.find((entry) => entry.id === playerId);
+        const profile = profiles[playerId];
+        if (!member || !profile) continue;
+        const speciesName = profile.form?.trim() || speciesNames[playerId];
+        const moveSet = selectedMovesByPokemon.get(playerId) ??
+          Object.entries(member.maxPp).map(([moveId, maxPp]) => ({ moveId, maxPp, source: 'level-up' as const }));
+        const nature = chooseBestNature(profile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap);
+        const abilityCandidates = getAbilityCandidates(profile, randomizerContext, isE4 ? 110 : battle.trainer.order);
+        const ability = chooseBestAbility(
+          abilityCandidates, profile, moveSet, speciesName, optimizationOpponentTeam, optimizationEffects,
+        );
+        natures.set(playerId, nature);
+        abilities.set(playerId, ability);
+      }
+      lockedNatureAbility = { natures, abilities };
+      if (partyKey) natureAbilityLocks.set(partyKey, lockedNatureAbility);
+    }
+    const natureByPokemon = lockedNatureAbility.natures;
+    const abilityByPokemon = lockedNatureAbility.abilities;
+
     const playerSets = partyIds.map((playerId) => {
       const member = battleState.pokemon.find((entry) => entry.id === playerId);
       const profile = profiles[playerId];
@@ -692,8 +725,8 @@ export function createCampaignTrialRunner(
         id: playerId,
         species: speciesName,
         level: cap,
-        nature: profile.nature,
-        ability: profile.ability,
+        nature: natureByPokemon.get(playerId) ?? profile.nature,
+        ability: abilityByPokemon.get(playerId) ?? profile.ability,
         heldItem: member.heldItem,
         ivs: profile.ivs,
         evs: profile.evs,
