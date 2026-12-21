@@ -26,7 +26,7 @@ async function main() {
 
   const earlyMovePool = getTeamCheckMoveAvailability({
     speciesName: 'Abomasnow',
-    speciesId: 460,
+    speciesId: 513,
     trainerId: 0xDB5ADFDE,
     restricted: true,
     learnsetRandomizer: false,
@@ -36,10 +36,10 @@ async function main() {
   });
   assert.ok(earlyMovePool.levelUpMoves.length > 0, 'Randomized species should receive a source-backed level-up move pool');
   const baseLearnsetMoveId = learnsetData.species.Abomasnow.l[0][0];
-  const randomizedLearnsetMoveId = randomizeLearnsetMove(baseLearnsetMoveId, 460, 0xDB5ADFDE, true);
+  const randomizedLearnsetMoveId = randomizeLearnsetMove(baseLearnsetMoveId, 513, 0xDB5ADFDE, true);
   const expectedRandomizedMove = learnsetData.moves[String(randomizedLearnsetMoveId)];
   const randomizedMovePool = getTeamCheckMoveAvailability({
-    speciesName: 'Abomasnow', speciesId: 460, trainerId: 0xDB5ADFDE, restricted: true,
+    speciesName: 'Abomasnow', speciesId: 513, trainerId: 0xDB5ADFDE, restricted: true,
     learnsetRandomizer: true, levelCap: 34, trainerOrder: 34, routeChoice: 'east',
   });
   assert.ok(randomizedMovePool.levelUpMoves.some((move) => move.moveId === expectedRandomizedMove),
@@ -55,7 +55,7 @@ async function main() {
 
   const lateMovePool = getTeamCheckMoveAvailability({
     speciesName: 'Abomasnow',
-    speciesId: 460,
+    speciesId: 513,
     trainerId: 0xDB5ADFDE,
     restricted: true,
     learnsetRandomizer: false,
@@ -64,7 +64,7 @@ async function main() {
     routeChoice: 'west',
   });
   const lateAbsolMovePool = getTeamCheckMoveAvailability({
-    speciesName: 'Absol', speciesId: 359, trainerId: 0xDB5ADFDE, restricted: true,
+    speciesName: 'Absol', speciesId: 376, trainerId: 0xDB5ADFDE, restricted: true,
     learnsetRandomizer: false, levelCap: 85, trainerOrder: 115, routeChoice: 'west',
   });
   assert.ok(lateAbsolMovePool.availableTmMoves.some((move) => move.tmId === '001'),
