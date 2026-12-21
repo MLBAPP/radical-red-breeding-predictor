@@ -1,4 +1,4 @@
-import { BattleStreams, RandomPlayerAI } from '@pkmn/sim';
+import { BattleStreams } from '@pkmn/sim';
 import { rrDex, RR_SHOWDOWN_UPSTREAM_COMMIT } from '@/vendor/rrshowdown/gen9rr';
 
 export type RadicalRedOpponentPokemonInput = {
@@ -145,10 +145,53 @@ export type RadicalRedBattleOutcome = {
   p2: string;
 };
 
+export type RadicalRedBattleSide = 'p1' | 'p2';
+export type RadicalRedChoicePolicy = (request: any, side: RadicalRedBattleSide) => string | null;
+
+/** Conservative legal-action fallback used only for engine smoke tests. */
+function chooseFirstLegalBattleAction(request: any): string | null {
+  if (request.wait) return null;
+  if (request.teamPreview) {
+    const count = Math.max(1, request.side?.pokemon?.length ?? 1);
+    return 'team ' + Array.from({ length: count }, (_, index) => String(index + 1)).join('');
+  }
+  if (Array.isArray(request.forceSwitch)) {
+    const party = request.side?.pokemon ?? [];
+    const selected: number[] = [];
+    return request.forceSwitch.map((mustSwitch: boolean) => {
+      if (!mustSwitch) return 'pass';
+      const slot = party.findIndex((pokemon: any, index: number) =>
+        !pokemon.active &&
+        !String(pokemon.condition ?? '').endsWith(' fnt') &&
+        !selected.includes(index + 1),
+      );
+      if (slot < 0) return 'pass';
+      selected.push(slot + 1);
+      return 'switch ' + (slot + 1);
+    }).join(', ');
+  }
+  if (Array.isArray(request.active)) {
+    return request.active.map((active: any, index: number) => {
+      if (!active) return 'pass';
+      const moves = active.moves ?? [];
+      const moveIndex = moves.findIndex((move: any) => !move.disabled);
+      let choice = 'move ' + (moveIndex >= 0 ? moveIndex + 1 : 1);
+      if (request.active.length > 1 && moveIndex >= 0 &&
+          ['normal', 'any', 'adjacentFoe'].includes(moves[moveIndex].target)) {
+        choice += ' ' + (index + 1);
+      }
+      if (active.canMegaEvo) choice += ' mega';
+      else if (active.canUltraBurst) choice += ' ultra';
+      return choice;
+    }).join(', ');
+  }
+  return null;
+}
+
 /**
- * Run a complete battle through the Radical Red mechanics engine.
- * Decision policies are intentionally injected: the stock Showdown random
- * player is only a smoke-test baseline, not a model of Radical Red's trainer AI.
+ * Execute a full battle using the Radical Red mechanics engine.
+ * A caller may inject decision policies for each side. The default policy
+ * merely picks the first legal action and is not the Radical Red trainer AI.
  */
 export async function simulateRadicalRedBattle(
   playerTeam: RadicalRedShowdownPokemonSet[],
@@ -156,20 +199,42 @@ export async function simulateRadicalRedBattle(
   options: {
     gameType?: 'singles' | 'doubles';
     seed?: string | number[];
+    choosePlayerAction?: RadicalRedChoicePolicy;
+    chooseOpponentAction?: RadicalRedChoicePolicy;
+    maxRequests?: number;
   } = {},
 ): Promise<RadicalRedBattleOutcome> {
   if (!playerTeam.length || !opponentTeam.length) throw new Error('Both battle teams must contain at least one Pokémon');
   const { stream, format } = createRadicalRedBattleStream(options.gameType ?? 'singles', false);
-  const players = BattleStreams.getPlayerStreams(stream);
-  const playerAi = new RandomPlayerAI(players.p1, { move: 1, mega: 1, seed: options.seed ?? null });
-  const opponentAi = new RandomPlayerAI(players.p2, { move: 1, mega: 1, seed: options.seed ?? null });
-  const playerTask = playerAi.start();
-  const opponentTask = opponentAi.start();
+  const maxRequests = options.maxRequests ?? 2000;
+  let requestCount = 0;
+
   const resultTask = (async () => {
     for await (const chunk of stream) {
-      if (chunk.startsWith('end\\n')) {
-        return JSON.parse(chunk.slice(4)) as RadicalRedBattleOutcome;
+      const firstLineEnd = chunk.indexOf('\\n');
+      if (firstLineEnd < 0) continue;
+      const type = chunk.slice(0, firstLineEnd);
+      const data = chunk.slice(firstLineEnd + 1);
+
+      if (type === 'end') return JSON.parse(data) as RadicalRedBattleOutcome;
+      if (type !== 'sideupdate') continue;
+
+      const sideLineEnd = data.indexOf('\\n');
+      if (sideLineEnd < 0) continue;
+      const side = data.slice(0, sideLineEnd) as RadicalRedBattleSide;
+      if (side !== 'p1' && side !== 'p2') continue;
+      const requestLine = data.slice(sideLineEnd + 1).split('\\n').find((line) => line.startsWith('|request|'));
+      if (!requestLine) continue;
+
+      requestCount += 1;
+      if (requestCount > maxRequests) {
+        await stream.write('>forcetie');
+        continue;
       }
+      const request = JSON.parse(requestLine.slice('|request|'.length));
+      const policy = side === 'p1' ? options.choosePlayerAction : options.chooseOpponentAction;
+      const choice = policy ? policy(request, side) : chooseFirstLegalBattleAction(request);
+      if (choice) await stream.write(`>${side} ${choice}`);
     }
     throw new Error('Radical Red battle stream ended without a result');
   })();
@@ -177,10 +242,7 @@ export async function simulateRadicalRedBattle(
   await stream.write(`>start ${JSON.stringify({ format, seed: options.seed })}`);
   await stream.write(`>player p1 ${JSON.stringify({ name: 'Team Check Player', team: playerTeam })}`);
   await stream.write(`>player p2 ${JSON.stringify({ name: 'Team Check Opponent', team: opponentTeam })}`);
-
-  const result = await resultTask;
-  await Promise.all([playerTask, opponentTask]);
-  return result;
+  return resultTask;
 }
 
 export function createRadicalRedBattleStream(gameType: 'singles' | 'doubles' = 'singles', keepAlive = true): {
