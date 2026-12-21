@@ -36,7 +36,7 @@ export function resolveRadicalRedOpponentLevel(
     throw new RangeError('A valid trainer level cap is required');
   }
   const rule = (levelRule ?? '').trim();
-  const relative = rule.match(/highest\s*lv(?:\s*([+-])\s*(\d+))?/i);
+  const relative = rule.match(/^(?:highest\s*lv|cap)(?:\s*([+-])\s*(\d+))?$/i);
   if (relative) {
     const offset = relative[2] ? Number(relative[2]) * (relative[1] === '-' ? -1 : 1) : 0;
     const level = trainerLevelCap + offset;
