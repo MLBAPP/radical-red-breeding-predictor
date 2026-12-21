@@ -35,17 +35,18 @@ function buildEvolutionPath(selectedId: number) {
     }
   }
 
-  const result: Array<{ speciesId: number; requirement: string; fromName: string }> = [];
+  const result: Array<{ speciesId: number; requirement: string; fromName: string; depth: number }> = [];
   const seen = new Set<number>([selectedId]);
-  const queue = [selectedId];
+  const queue: Array<{ id: number; depth: number }> = [{ id: selectedId, depth: 0 }];
 
   while (queue.length) {
-    const currentId = queue.shift()!;
+    const current = queue.shift()!;
+    const currentId = current.id;
     for (const edge of adjacency.get(currentId) ?? []) {
       if (seen.has(edge.speciesId)) continue;
       seen.add(edge.speciesId);
-      result.push({ speciesId: edge.speciesId, requirement: edge.requirement, fromName: speciesById.get(currentId)?.name ?? 'N/A' });
-      queue.push(edge.speciesId);
+      result.push({ speciesId: edge.speciesId, requirement: edge.requirement, fromName: speciesById.get(currentId)?.name ?? 'N/A', depth: current.depth });
+      queue.push({ id: edge.speciesId, depth: current.depth + 1 });
     }
   }
 
@@ -779,7 +780,7 @@ undefined      <button type="button" className="rr-nuzlocke-clear" onClick={() =
       const activeRouteId = selectedRouteId ?? 0;
       const entry = log[String(activeRouteId)];
       const evolutionPath = buildEvolutionPath(selectedSpecies.id);
-      return <div className="rr-encounter-modal-backdrop" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }}>
+      return <div className="rr-encounter-modal-backdrop" onPointerDown={(event) => { if (event.target === event.currentTarget) { event.currentTarget.dataset.downX = String(event.clientX); event.currentTarget.dataset.downY = String(event.clientY); } }} onPointerUp={(event) => { const node = event.currentTarget; const x = Number(node.dataset.downX); const y = Number(node.dataset.downY); delete node.dataset.downX; delete node.dataset.downY; if (event.target === node && Number.isFinite(x) && Number.isFinite(y) && Math.hypot(event.clientX - x, event.clientY - y) < 8) { setSelectedSpeciesId(null); setSelectedRouteId(null); } }}>
         <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
           <div className="rr-encounter-modal-content">
             <div className="rr-encounter-modal-main">
@@ -789,7 +790,7 @@ undefined      <button type="button" className="rr-nuzlocke-clear" onClick={() =
                   {evolutionPath.map((node, index) => <div className={'rr-encounter-evolution-node node-' + index} key={node.speciesId}>
                     <span className="rr-encounter-evolution-connector" aria-hidden="true">{index === 0 ? <ChevronRight size={16}/> : <ChevronDown size={15}/>}</span>
                     <button type="button" className={'rr-encounter-evolution-option' + ((abilitySpeciesId ?? selectedSpecies.id) === node.speciesId ? ' is-current' : '') + (evolutionStatsSpeciesId === node.speciesId ? ' is-stats-side' : '')} onClick={() => { if (abilitySpeciesId === node.speciesId && evolutionStatsSpeciesId === node.speciesId) { setEvolutionStatsSpeciesId(null); } else if (abilitySpeciesId === node.speciesId) { setEvolutionStatsSpeciesId(node.speciesId); } else { setAbilitySpeciesId(node.speciesId); setEvolutionStatsSpeciesId(null); } setOpenAbilityName(null); }} aria-label={'Select ' + node.species.name + ' or show its base stats'}>
-                      {evolutionStatsSpeciesId === node.speciesId ? <span className="rr-evolution-stat-back">{[{ label: 'HP', value: node.species.baseStats?.hp ?? 0 }, { label: 'ATK', value: node.species.baseStats?.attack ?? 0 }, { label: 'DEF', value: node.species.baseStats?.defense ?? 0 }, { label: 'SP. ATK', value: node.species.baseStats?.specialAttack ?? 0 }, { label: 'SP. DEF', value: node.species.baseStats?.specialDefense ?? 0 }, { label: 'SPEED', value: node.species.baseStats?.speed ?? 0 }].map((stat) => <span key={stat.label}><small>{stat.label}</small><b className={(stat.value < 60 ? 'is-poor' : stat.value < 100 ? 'is-average' : 'is-good')}>{stat.value}</b></span>)}<strong>BST {Object.values(node.species.baseStats ?? {}).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0)}</strong></span> : <><SpeciesSprite speciesId={node.species.id} name={node.species.name} size="small"/><strong>{node.species.name}</strong>{node.requirement && <span>{node.requirement}</span>}</>}
+                      {evolutionStatsSpeciesId === node.speciesId ? <span className="rr-evolution-stat-back">{[{ label: 'HP', value: node.species.baseStats?.hp ?? 0 }, { label: 'ATK', value: node.species.baseStats?.attack ?? 0 }, { label: 'DEF', value: node.species.baseStats?.defense ?? 0 }, { label: 'SP. ATK', value: node.species.baseStats?.specialAttack ?? 0 }, { label: 'SP. DEF', value: node.species.baseStats?.specialDefense ?? 0 }, { label: 'SPEED', value: node.species.baseStats?.speed ?? 0 }].map((stat) => <span key={stat.label}><small>{stat.label}</small><b className={(stat.value < 60 ? 'is-poor' : stat.value < 100 ? 'is-average' : 'is-good')}>{stat.value}</b></span>)}<strong>BST {Object.values(node.species.baseStats ?? {}).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0)}</strong></span> : <><SpeciesSprite speciesId={node.species.id} name={node.species.name} size="small"/><strong>{node.species.name}</strong>{node.requirement && <span>{node.depth > 0 ? 'from ' + node.fromName + ' · ' : ''}{node.requirement}</span>}</>}
                     </button>
                   </div>)}
                 </div>}
