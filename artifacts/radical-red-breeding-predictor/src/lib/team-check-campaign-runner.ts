@@ -11,6 +11,16 @@ export type CampaignBattle = {
   sequenceGroup: string | null;
 };
 
+/** Select a documented opponent variant deterministically across independent trials. */
+export function getCampaignOpponentForTrial(battle: CampaignBattle, trialNumber: number): HardcoreOpponentRecord {
+  if (!Number.isInteger(trialNumber) || trialNumber < 0) {
+    throw new RangeError('Trial number must be a non-negative integer');
+  }
+  const variants = battle.opponentVariants;
+  if (!variants?.length) return battle.opponent;
+  return variants[trialNumber % variants.length] ?? battle.opponent;
+}
+
 export type BattleTrialResult = {
   won: boolean;
   nextState: TeamCheckBattleState;
