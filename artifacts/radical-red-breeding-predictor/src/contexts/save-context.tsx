@@ -102,14 +102,14 @@ export function SaveProvider({ children }: { children: ReactNode }) {
     setUploadError(null);
     try {
       const analysis = parseRadicalRedSave(await file.arrayBuffer());
+      const sameSave = Boolean(save && save.fileName === file.name && save.size === file.size &&
+        save.analysis.trainerId === analysis.trainerId);
       const loadedSave = {
         fileName: file.name,
         size: file.size,
         analysis,
-        versionConfirmed: false,
-        uploadId: save && save.fileName === file.name && save.size === file.size && save.analysis.trainerId === analysis.trainerId
-          ? save.uploadId
-          : `${Date.now()}-${file.name}-${file.size}`,
+        versionConfirmed: sameSave ? save!.versionConfirmed : false,
+        uploadId: sameSave ? save!.uploadId : `${Date.now()}-${file.name}-${file.size}`,
       };
       setSave(loadedSave);
       try {
