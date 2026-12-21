@@ -107,7 +107,9 @@ export function SaveProvider({ children }: { children: ReactNode }) {
         size: file.size,
         analysis,
         versionConfirmed: false,
-        uploadId: `${Date.now()}-${file.name}-${file.size}`,
+        uploadId: save && save.fileName === file.name && save.size === file.size && save.analysis.trainerId === analysis.trainerId
+          ? save.uploadId
+          : `${Date.now()}-${file.name}-${file.size}`,
       };
       setSave(loadedSave);
       try {
