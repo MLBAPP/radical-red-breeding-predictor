@@ -7,7 +7,7 @@ import {
   type TeamCheckPokemonState,
 } from './team-check-battle-state';
 import { getCampaignOpponentForTrial, type CampaignBattle, type CampaignTrialRunner } from './team-check-campaign-runner';
-import type { HardcoreOpponentPokemon } from './team-check-data';
+import { resolveCampaignOpponentRecords, type CampaignRouteChoice, type HardcoreOpponentPokemon } from './team-check-data';
 import type { TeamCheckPlayerProfile } from './team-check-player-data';
 import {
   calculateRadicalRedMaxHp,
@@ -19,6 +19,8 @@ import {
 } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { getTeamCheckTypeEffectiveness } from './team-check-move-data';
+import { getLegalMoveCandidates, type TeamCheckMoveCandidate } from './team-check-move-legality';
+import { getTeamCheckMoveAvailability } from './team-check-move-pool';
 
 export type TeamCheckSimulationRosterEntry = {
   id: string;
@@ -27,6 +29,13 @@ export type TeamCheckSimulationRosterEntry = {
 };
 
 export type TeamCheckPlayerProfiles = Record<string, TeamCheckPlayerProfile>;
+
+export type TeamCheckRandomizerContext = {
+  trainerId: number;
+  learnsetRandomizer: boolean;
+  restricted: boolean;
+  starterBranch: string;
+};
 
 function moveId(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -96,6 +105,7 @@ function scorePlayerPokemon(
   speciesName: string,
   opponentTeam: RadicalRedShowdownPokemonSet[],
   levelCap: number,
+  moveCandidates: TeamCheckMoveCandidate[],
 ): number {
   const species = rrDex.species.get(profile.form?.trim() || speciesName);
   if (!species?.exists) return -Infinity;
@@ -107,8 +117,8 @@ function scorePlayerPokemon(
     const foe = rrDex.species.get(opponent.species);
     if (!foe?.exists) continue;
     let bestMove = 0;
-    for (const profileMove of profile.moves) {
-      const move = rrDex.moves.get(profileMove.id);
+    for (const profileMove of moveCandidates) {
+      const move = rrDex.moves.get(profileMove.moveId);
       if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
       const effectiveness = getTeamCheckTypeEffectiveness(move.type, foe.types) ?? 1;
       const stab = playerTypes.includes(move.type) ? 1.5 : 1;
@@ -136,7 +146,7 @@ function scorePlayerPokemon(
   const specialAttack = calculatedStat('spa');
   const bulk = member.maxHp + calculatedStat('def') + calculatedStat('spd');
   const speed = calculatedStat('spe');
-  const moveTypes = new Set(profile.moves.map((entry) => rrDex.moves.get(entry.id)?.type).filter(Boolean));
+  const moveTypes = new Set(moveCandidates.map((entry) => rrDex.moves.get(entry.moveId)?.type).filter(Boolean));
   return offense + defense * 35 + bulk * 0.15 + speed * 0.1 +
     Math.max(attack, specialAttack) * 0.2 + moveTypes.size * 10;
 }
@@ -148,6 +158,7 @@ function selectPlayerParty(
   opponentTeam: RadicalRedShowdownPokemonSet[],
   partySize: number,
   levelCap: number,
+  moveCandidatesByPokemon: Map<string, TeamCheckMoveCandidate[]>,
 ): string[] {
   return state.pokemon
     .filter((member) => !member.fainted && member.hp > 0)
@@ -156,12 +167,143 @@ function selectPlayerParty(
       if (!profile) return { id: member.id, score: -Infinity };
       return {
         id: member.id,
-        score: scorePlayerPokemon(member, profile, speciesNames[member.id], opponentTeam, levelCap),
+        score: scorePlayerPokemon(member, profile, speciesNames[member.id], opponentTeam, levelCap, moveCandidatesByPokemon.get(member.id) ?? []),
       };
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, partySize)
     .map((entry) => entry.id);
+}
+
+function getMoveCandidatesForBattle(
+  profile: TeamCheckPlayerProfile,
+  speciesName: string,
+  battle: CampaignBattle,
+  context: TeamCheckRandomizerContext,
+): TeamCheckMoveCandidate[] {
+  const routeChoice = battle.routeChoice ?? battle.trainer.routeBranch ?? 'west';
+  const trainerOrder = isEliteFourBattle(battle) ? 110 : battle.trainer.order;
+  try {
+    const availability = getTeamCheckMoveAvailability({
+      speciesName: profile.form?.trim() || speciesName,
+      speciesId: profile.speciesId,
+      trainerId: context.trainerId,
+      restricted: context.restricted,
+      learnsetRandomizer: context.learnsetRandomizer,
+      levelCap: isEliteFourBattle(battle) ? 85 : levelCapForBattle(battle),
+      trainerOrder,
+      routeChoice,
+    });
+    const legal = getLegalMoveCandidates(availability);
+    return legal.map((candidate) => {
+      const manual = profile.moves.find((entry) => moveId(entry.id) === moveId(candidate.moveId));
+      return { ...candidate, maxPp: manual?.maxPp ?? candidate.maxPp };
+    });
+  } catch (error) {
+    // A missing species/form learnset is not silently fabricated. Explicitly
+    // entered moves are the only fallback when the source has no learnset row.
+    if (profile.moves.length) {
+      return profile.moves.map((move) => ({
+        moveId: move.id,
+        source: 'level-up' as const,
+        maxPp: move.maxPp,
+      }));
+    }
+    throw error;
+  }
+}
+
+function scoreMoveCandidate(
+  candidate: TeamCheckMoveCandidate,
+  profile: TeamCheckPlayerProfile,
+  speciesName: string,
+  opponentTeam: RadicalRedShowdownPokemonSet[],
+  levelCap: number,
+): number {
+  const move = rrDex.moves.get(candidate.moveId);
+  const species = rrDex.species.get(profile.form?.trim() || speciesName);
+  if (!move?.exists || !species?.exists) return -Infinity;
+  if (move.category === 'Status' || move.basePower <= 0) {
+    const data = move as typeof move & Record<string, any>;
+    return 12 + (data.boosts ? 38 : 0) + (data.heal ? 32 : 0) +
+      (data.status ? 26 : 0) + (data.volatileStatus ? 18 : 0) +
+      (data.sideCondition ? 18 : 0) + (data.weather || data.terrain ? 14 : 0);
+  }
+  const nature = rrDex.natures.get(profile.nature);
+  const stat = (key: 'atk' | 'spa') => {
+    const raw = Math.floor(((2 * species.baseStats[key] + profile.ivs[key] + Math.floor(profile.evs[key] / 4)) * levelCap) / 100) + 5;
+    if (nature?.plus === key) return Math.floor(raw * 1.1);
+    if (nature?.minus === key) return Math.floor(raw * 0.9);
+    return raw;
+  };
+  const attack = move.category === 'Physical' ? stat('atk') : stat('spa');
+  const accuracy = typeof move.accuracy === 'number' ? move.accuracy / 100 : 1;
+  const stab = species.types.includes(move.type) ? 1.5 : 1;
+  let total = 0;
+  for (const opponent of opponentTeam) {
+    const foe = rrDex.species.get(opponent.species);
+    if (!foe?.exists) continue;
+    const defenseKey = move.category === 'Physical' ? 'def' : 'spd';
+    const defense = Math.max(1, foe.baseStats[defenseKey]);
+    const effectiveness = getTeamCheckTypeEffectiveness(move.type, foe.types) ?? 1;
+    total += move.basePower * effectiveness * stab * (attack / defense) * accuracy;
+  }
+  const average = opponentTeam.length ? total / opponentTeam.length : move.basePower * stab * accuracy;
+  return average + Math.max(0, move.priority) * 4;
+}
+
+function optimizeMoveSet(
+  candidates: TeamCheckMoveCandidate[],
+  profile: TeamCheckPlayerProfile,
+  speciesName: string,
+  opponentTeam: RadicalRedShowdownPokemonSet[],
+  levelCap: number,
+): TeamCheckMoveCandidate[] {
+  const scored = candidates
+    .map((candidate) => ({ candidate, score: scoreMoveCandidate(candidate, profile, speciesName, opponentTeam, levelCap) }))
+    .filter((entry) => Number.isFinite(entry.score))
+    .sort((a, b) => b.score - a.score);
+  const selected: TeamCheckMoveCandidate[] = [];
+  const coveredTypes = new Set<string>();
+  const categories = new Set<string>();
+  while (selected.length < 4 && scored.length) {
+    let bestIndex = 0;
+    let bestScore = -Infinity;
+    for (let index = 0; index < scored.length; index += 1) {
+      const entry = scored[index];
+      const move = rrDex.moves.get(entry.candidate.moveId);
+      const type = move?.type ?? '';
+      const category = move?.category ?? '';
+      const adjusted = entry.score + (type && !coveredTypes.has(type) ? 18 : -8) +
+        (category && !categories.has(category) ? 5 : 0);
+      if (adjusted > bestScore) {
+        bestScore = adjusted;
+        bestIndex = index;
+      }
+    }
+    const [chosen] = scored.splice(bestIndex, 1);
+    if (!chosen) break;
+    selected.push(chosen.candidate);
+    const move = rrDex.moves.get(chosen.candidate.moveId);
+    if (move?.type) coveredTypes.add(move.type);
+    if (move?.category) categories.add(move.category);
+  }
+  return selected;
+}
+
+function applySelectedMoveSets(
+  state: TeamCheckBattleState,
+  selected: Map<string, TeamCheckMoveCandidate[]>,
+): TeamCheckBattleState {
+  const pokemon = state.pokemon.map((member) => {
+    const moves = selected.get(member.id);
+    if (!moves?.length) return member;
+    const maxPp = Object.fromEntries(moves.map((move) => [moveId(move.moveId), move.maxPp]));
+    // Outside B2B and E4 battles, move changes are legal and the new move
+    // starts at its full PP. E4 recovery items restore PP between fights.
+    return { ...member, pp: { ...maxPp }, maxPp };
+  });
+  return createBattleState({ ...state, pokemon, activePokemonId: null });
 }
 
 function buildPartnerSet(
@@ -237,12 +379,20 @@ function isEliteFourBattle(battle: CampaignBattle): boolean {
 export function createCampaignTrialRunner(
   roster: TeamCheckSimulationRosterEntry[],
   profiles: TeamCheckPlayerProfiles,
+  randomizerContext: TeamCheckRandomizerContext,
 ): CampaignTrialRunner {
   const speciesNames = Object.fromEntries(roster.map((entry) => [entry.id, entry.speciesName]));
   const lastOrderByTrial = new Map<number, number>();
   const lastSequenceByTrial = new Map<number, string | null>();
   const partySelections = new Map<string, string[]>();
   const partnerStates = new Map<string, RadicalRedBattlePokemonState[]>();
+  const eliteFourMoveLocks = new Map<string, Map<string, TeamCheckMoveCandidate[]>>();
+  const e4Resolved = resolveCampaignOpponentRecords(randomizerContext.starterBranch, 'west');
+  const eliteFourOpponentTeams = e4Resolved.records
+    .filter((entry) => entry.trainer.order >= 111 && entry.trainer.order <= 115)
+    .flatMap((entry) => (entry.opponentVariants ?? [entry.opponent]).flatMap((opponent) =>
+      opponent.team.map((pokemon) => toRadicalRedOpponentSet(pokemon, 85, entry.trainer.id)),
+    ));
 
   return async (battle, incomingState, trialNumber) => {
     const previousOrder = lastOrderByTrial.get(trialNumber);
@@ -250,6 +400,7 @@ export function createCampaignTrialRunner(
       const prefix = trialNumber + ':';
       for (const key of partySelections.keys()) if (key.startsWith(prefix)) partySelections.delete(key);
       for (const key of partnerStates.keys()) if (key.startsWith(prefix)) partnerStates.delete(key);
+      for (const key of eliteFourMoveLocks.keys()) if (key.startsWith(prefix)) eliteFourMoveLocks.delete(key);
       lastSequenceByTrial.delete(trialNumber);
     }
 
@@ -276,6 +427,13 @@ export function createCampaignTrialRunner(
     const groupKey = battle.sequenceGroup ? trialNumber + ':' + battle.sequenceGroup : null;
     const partyKey = groupKey ?? (isE4 ? trialNumber + ':elite-four' : null);
 
+    const moveCandidatesByPokemon = new Map<string, TeamCheckMoveCandidate[]>();
+    for (const member of preparedState.pokemon) {
+      const profile = profiles[member.id];
+      if (!profile) continue;
+      moveCandidatesByPokemon.set(member.id, getMoveCandidatesForBattle(profile, speciesNames[member.id], battle, randomizerContext));
+    }
+
     let partyIds = partyKey ? partySelections.get(partyKey) : undefined;
     if (!partyIds) {
       partyIds = selectPlayerParty(
@@ -285,15 +443,51 @@ export function createCampaignTrialRunner(
         isE4 ? [] : opponentTeam,
         partySize,
         cap,
+        moveCandidatesByPokemon,
       );
       if (partyKey) partySelections.set(partyKey, partyIds);
     }
 
+    let selectedMovesByPokemon = new Map<string, TeamCheckMoveCandidate[]>();
+    if (sameBackToBackSequence) {
+      // No move changes or relearner access during a back-to-back sequence.
+      selectedMovesByPokemon = new Map();
+    } else if (isE4 && partyKey) {
+      let lockedMoves = eliteFourMoveLocks.get(partyKey);
+      if (!lockedMoves) {
+        lockedMoves = new Map();
+        for (const playerId of partyIds) {
+          const profile = profiles[playerId];
+          const candidates = moveCandidatesByPokemon.get(playerId) ?? [];
+          if (!profile) continue;
+          lockedMoves.set(playerId, optimizeMoveSet(
+            candidates, profile, speciesNames[playerId], eliteFourOpponentTeams, 85,
+          ));
+        }
+        eliteFourMoveLocks.set(partyKey, lockedMoves);
+      }
+      selectedMovesByPokemon = lockedMoves;
+    } else {
+      for (const playerId of partyIds) {
+        const profile = profiles[playerId];
+        const candidates = moveCandidatesByPokemon.get(playerId) ?? [];
+        if (!profile) continue;
+        selectedMovesByPokemon.set(playerId, optimizeMoveSet(
+          candidates, profile, speciesNames[playerId], opponentTeam, cap,
+        ));
+      }
+    }
+
+    const battleState = selectedMovesByPokemon.size
+      ? applySelectedMoveSets(preparedState, selectedMovesByPokemon)
+      : preparedState;
+
     const playerSets = partyIds.map((playerId) => {
-      const member = preparedState.pokemon.find((entry) => entry.id === playerId);
+      const member = battleState.pokemon.find((entry) => entry.id === playerId);
       const profile = profiles[playerId];
       if (!member || !profile) throw new Error('Selected player Pokémon profile is unavailable: ' + playerId);
       const speciesName = profile.form?.trim() || speciesNames[playerId];
+      const moves = Object.entries(member.maxPp).map(([id, maxPp]) => ({ id, maxPp }));
       return toRadicalRedPlayerSet({
         id: playerId,
         species: speciesName,
@@ -303,7 +497,7 @@ export function createCampaignTrialRunner(
         heldItem: member.heldItem,
         ivs: profile.ivs,
         evs: profile.evs,
-        moves: profile.moves,
+        moves,
         currentPp: member.pp,
         battleState: {
           hp: member.hp,
@@ -332,7 +526,7 @@ export function createCampaignTrialRunner(
     });
 
     const playerParty = outcome.playerParty.filter((member) => !member.id.startsWith('partner-'));
-    const nextState = applyBattlePartyState(preparedState, playerParty);
+    const nextState = applyBattlePartyState(battleState, playerParty);
     if (groupKey) {
       partnerStates.set(groupKey, outcome.playerParty.filter((member) => member.id.startsWith('partner-')));
     }
