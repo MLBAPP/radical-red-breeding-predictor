@@ -99,6 +99,7 @@ const STARTER_REGION_BY_VALUE: Record<number, string> = {
 const PROGRESSION_ORDER = [
   "Pallet Town Oak's Lab",
   'Pallet Town (Fishing / Surfing)',
+  'Route 21 North',
   'Route 1',
   'Viridian City',
   'Route 22',
@@ -194,7 +195,6 @@ const PROGRESSION_ORDER = [
   'Cerulean Cave 1F',
   'Cerulean Cave 2F',
   'Cerulean Cave B1F',
-  'Route 21 North',
   'One Island Poke Center',
   'Treasure Beach',
   'Kindle Road',
