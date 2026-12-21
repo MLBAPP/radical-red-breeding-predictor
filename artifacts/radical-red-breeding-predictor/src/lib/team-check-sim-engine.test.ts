@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
-import { createRadicalRedBattleStream, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet } from './team-check-sim-engine';
+import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
+import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
 
 async function main() {
@@ -41,16 +42,6 @@ async function main() {
 
   const testStats = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
   const zeroEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-  const fullBattle = await simulateRadicalRedBattle(
-    [{ species: 'Pikachu', level: 50, ability: 'Static', item: '', nature: 'Hardy', moves: ['Thunderbolt'], ivs: testStats, evs: zeroEvs }],
-    [{ species: 'Swampert', level: 50, ability: 'Torrent', item: '', nature: 'Hardy', moves: ['Earthquake'], ivs: testStats, evs: zeroEvs }],
-  );
-  assert.ok(fullBattle.winner, 'The full battle runner should return a completed battle result');
-  assert.ok(fullBattle.turns >= 1, 'The full battle runner should advance at least one turn');
-
-  const { stream, format } = createRadicalRedBattleStream('singles');
-  const output = stream[Symbol.asyncIterator]();
-
   const playerTeam = [toRadicalRedPlayerSet({
     id: 'test-pika',
     species: 'Pikachu',
@@ -59,44 +50,35 @@ async function main() {
     ability: 'Static',
     heldItem: null,
     ivs: testStats,
-    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+    evs: zeroEvs,
     moves: [
       { id: 'Thunderbolt', maxPp: 15 },
       { id: 'Quick Attack', maxPp: 30 },
     ],
   })];
-  const opponentTeam = [{
+  const opponentTeam = [toRadicalRedOpponentSet({
     species: 'Swampert',
     level: 50,
-    ability: 'Torrent',
     nature: 'Hardy',
+    ability: 'Torrent',
+    item: null,
     moves: ['Earthquake'],
-  }];
+    ivs: testStats,
+    evs: zeroEvs,
+  }, 50)];
+  const fullBattle = await simulateRadicalRedBattle(playerTeam, opponentTeam, {
+    seed: [1, 2, 3, 4],
+    choosePlayerAction: chooseRadicalRedPlayerAction,
+    chooseOpponentAction: chooseRadicalRedTrainerAction,
+  });
+  assert.ok(fullBattle.winner, 'The full battle runner should return a completed battle result');
+  assert.ok(fullBattle.turns >= 1, 'The full battle runner should advance at least one turn');
+  assert.equal(fullBattle.playerParty.length, 1, 'Battle outcome should return the player party state');
+  assert.equal(fullBattle.opponentParty.length, 1, 'Battle outcome should return the opponent party state');
+  assert.equal(fullBattle.playerParty[0].id, 'test-pika', 'Player party state should retain the stable roster ID');
+  assert.ok(fullBattle.playerParty[0].maxHp > 0, 'Battle outcome should preserve calculated max HP');
+  assert.equal(fullBattle.playerParty[0].moves.find((move) => move.id === 'thunderbolt')?.maxPp, 15, 'Battle should apply exact profile maximum PP');
 
-  stream.write(`>start ${JSON.stringify({ format })}\n`);
-  stream.write(`>player p1 ${JSON.stringify({ name: 'Team Check Player', team: playerTeam })}\n`);
-  stream.write(`>player p2 ${JSON.stringify({ name: 'Team Check Opponent', team: opponentTeam })}\n`);
-
-  let sawRequest = false;
-  const chunks: string[] = [];
-  try {
-    await Promise.race([
-      (async () => {
-        for (let index = 0; index < 12 && !sawRequest; index += 1) {
-          const next = await output.next();
-          if (next.done) break;
-          chunks.push(next.value);
-          sawRequest = next.value.includes('|request|');
-        }
-      })(),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('RR battle engine did not emit a player request')), 8000)),
-    ]);
-    assert.ok(sawRequest, 'Radical Red Showdown engine should create valid player battle requests');
-    assert.ok(chunks.some((chunk) => chunk.includes('Pikachu')), 'Player species should resolve in the RR mod');
-    assert.ok(chunks.some((chunk) => chunk.includes('Swampert')), 'Opponent species should resolve in the RR mod');
-  } finally {
-    stream.destroy();
-  }
   process.stdout.write('Radical Red Showdown engine smoke test passed.\\n');
 }
 
