@@ -160,6 +160,16 @@ export function getMissingPartnerTeamTrainerIds(): string[] {
     .map((trainer) => trainer.trainerIndexId);
 }
 
+/** Campaign simulation is limited to required main-story battles through the Champion. */
+export function canRunCampaignTeamCheck(): boolean {
+  const campaignIds = new Set(getMainStoryTrainerIndex().map((trainer) => trainer.id));
+  const missingCampaignTrainer = getTrainerTeamDataCoverage().missingTrainerIds.some((id) => campaignIds.has(id));
+  const missingCampaignPartner = getMissingPartnerTeamTrainerIds().some((id) => campaignIds.has(id));
+  return rr41HardcoreOpponentData.status === 'complete-verified' &&
+    !missingCampaignTrainer &&
+    !missingCampaignPartner;
+}
+
 /** Full-route simulation stays disabled until required trainer and partner data are complete. */
 export function canRunFullRouteTeamCheck(): boolean {
   return rr41HardcoreOpponentData.status === 'complete-verified' &&
