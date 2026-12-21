@@ -48,7 +48,19 @@ const SPECIES_ALIASES: Record<string, string> = {
 
 /** Canonical Showdown species ID for matching source datasets and battle sets. */
 export function getRadicalRedCanonicalSpeciesId(name: string): string | null {
-  const candidate = SPECIES_ALIASES[name] ?? name;
+  let candidate = SPECIES_ALIASES[name] ?? name;
+  candidate = candidate
+    .replace(/-Mega(?:-[XY])?$/i, '')
+    .replace(/-Primal$/i, '')
+    .replace(/-Eternamax$/i, '')
+    .replace(/-Ultra$/i, '');
+  if (/^Necrozma-/i.test(candidate)) candidate = 'Necrozma';
+  if (/^Zygarde-(?:10|50|Complete|C)$/i.test(candidate)) candidate = 'Zygarde';
+  if (/^Ursaluna-(?:BM|Bloodmoon)$/i.test(candidate)) candidate = 'Ursaluna';
+  if (/^Darmanitan-GZ$/i.test(candidate)) candidate = 'Darmanitan-Galar';
+  if (/^Darmanitan-Z$/i.test(candidate)) candidate = 'Darmanitan';
+  if (/^Rotom-/i.test(candidate)) candidate = 'Rotom';
+  if (/^Arceus-/i.test(candidate)) candidate = 'Arceus';
   const species = rrDex.species.get(candidate);
   return species?.exists ? species.id : null;
 }
