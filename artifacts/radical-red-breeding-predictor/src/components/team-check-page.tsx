@@ -98,7 +98,7 @@ export default function TeamCheckPage() {
               </div>
             )}
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
-              Team Check covers the standard main-story campaign through the Elite Four and Champion. Pokémon Tower and the Mr. Fuji rescue encounters are excluded from this campaign scope.
+              Team Check covers the standard main-story campaign, including the required Pokémon Tower progression battles, through the Elite Four and Champion. Postgame content after the Champion is excluded.
             </p>
           </section>
 
