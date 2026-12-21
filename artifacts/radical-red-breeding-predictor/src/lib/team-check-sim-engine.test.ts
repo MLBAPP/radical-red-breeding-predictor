@@ -43,8 +43,17 @@ async function main() {
     for (const route of ['west', 'east'] as const) {
       const resolved = resolveCampaignOpponentRecords(starterBranch, route);
       assert.equal(resolved.missingTrainerIds.length, 0, `${route} campaign should have no missing trainer records for ${starterBranch}`);
-      assert.equal(resolved.ambiguousTrainerIds.length, 0, `${route} campaign should resolve every starter-dependent Rival for ${starterBranch}`);
+      assert.equal(resolved.ambiguousTrainerIds.length, 0, `${route} campaign should resolve Rival and all documented E4 team variants for ${starterBranch}`);
       assert.ok(resolved.records.length > 0, `${route} campaign should resolve a non-empty ordered campaign`);
+      const champion = resolved.records.find((entry) => entry.trainer.id === 'rr41-115');
+      assert.ok(champion, 'Champion record should be present');
+      assert.equal(champion.opponent.starterBranch, starterBranch, 'Champion team should match the original starter');
+      for (const e4Id of ['rr41-111', 'rr41-112', 'rr41-113', 'rr41-114']) {
+        const e4 = resolved.records.find((entry) => entry.trainer.id === e4Id);
+        assert.equal(e4?.opponentVariants?.length, 2, `${e4Id} should retain both documented teams`);
+        assert.equal(e4?.opponentVariants?.[0]?.teamVariant, 'Team One');
+        assert.equal(e4?.opponentVariants?.[1]?.teamVariant, 'Team Two');
+      }
     }
   }
 
