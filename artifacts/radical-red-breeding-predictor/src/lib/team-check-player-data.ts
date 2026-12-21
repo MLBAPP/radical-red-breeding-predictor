@@ -16,6 +16,8 @@ export type TeamCheckPlayerMove = {
   id: string;
   /** Exact in-game PP after PP Ups/Max, not a guessed base value. */
   maxPp: number;
+  /** Remaining PP decoded from the active save; omitted for manual profiles. */
+  currentPp?: number;
 };
 
 export type TeamCheckPlayerProfile = {
@@ -72,7 +74,8 @@ export function validateTeamCheckPlayerProfile(value: unknown): value is TeamChe
   const moveIds = new Set<string>();
   for (const move of value.moves) {
     if (!isRecord(move) || typeof move.id !== 'string' || !move.id.trim() ||
-        !Number.isInteger(move.maxPp) || Number(move.maxPp) < 1) return false;
+        !Number.isInteger(move.maxPp) || Number(move.maxPp) < 1 ||
+        (move.currentPp !== undefined && (!Number.isInteger(move.currentPp) || Number(move.currentPp) < 0 || Number(move.currentPp) > Number(move.maxPp)))) return false;
     if (moveIds.has(move.id)) return false;
     moveIds.add(move.id);
   }
