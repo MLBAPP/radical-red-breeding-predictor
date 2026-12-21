@@ -417,8 +417,6 @@ export default function NuzlockePage() {
   }, [saveId]);
 
 
-  const starterChoices = STARTER_REGIONS.find((region) => region.id === selectedStarterRegion)?.speciesIds ?? [];
-  const selectedStarterSpeciesId = selectedStarterPosition === '' ? null : starterChoices[Number(selectedStarterPosition)] ?? null;
   const rivalStarterBranch = selectedStarterPosition === '2'
     ? 'rival-has-squirtle'
     : selectedStarterPosition === '1'
@@ -815,7 +813,7 @@ undefined      <button type="button" className="rr-nuzlocke-clear" onClick={() =
     })()}
     <p className="rr-nuzlocke-footnote">Encounter options are generated from the uploaded randomized run. Marking an encounter never changes or writes to your save file.</p>
     <div className="rr-tracker-fab-wrap">
-      {trackerFabOpen && <div className="rr-tracker-fab-panel" style={trackerFabPoint ? { left: trackerFabPoint.x < window.innerWidth / 2 ? 8 : 'auto', right: trackerFabPoint.x >= window.innerWidth / 2 ? 8 : 'auto', top: Math.max(8, Math.min(window.innerHeight - 150, trackerFabPoint.y - 118)) } : undefined} aria-label="Run status counts">
+      {trackerFabOpen && <div className="rr-tracker-fab-panel" style={trackerFabPoint ? { left: trackerFabPoint.x < window.innerWidth / 2 ? 8 : 'auto', right: trackerFabPoint.x >= window.innerWidth / 2 ? 8 : 'auto', top: Math.max(8, Math.min(window.innerHeight - 150, trackerFabPoint.y - 118)) } : { right: 14, bottom: 72 }} aria-label="Run status counts">
         <span><Check size={15}/> <strong>{caught}</strong> caught</span>
         <span><Skull size={15}/> <strong>{dead}</strong> dead</span>
         <span><X size={15}/> <strong>{failed}</strong> failed</span>
