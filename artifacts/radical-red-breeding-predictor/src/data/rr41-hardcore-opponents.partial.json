@@ -275,6 +275,222 @@
       "trainerIndexId": "rr41-007"
     },
     {
+      "id": "mtmoon-archer",
+      "name": "Archer",
+      "location": "Mt. Moon",
+      "levelCap": 23,
+      "sourcePage": 36,
+      "trainerIndexId": "rr41-010",
+      "team": [
+        {
+          "species": "Glimmet",
+          "levelRule": "Highest Lv -3",
+          "nature": "Bashful",
+          "ability": "Toxic Debris",
+          "item": "Shuca Berry",
+          "moves": [
+            "Ancient Power",
+            "Venoshock",
+            "Mud Shot",
+            "Protect"
+          ],
+          "baseStats": {
+            "hp": 48,
+            "atk": 35,
+            "def": 42,
+            "spa": 105,
+            "spd": 60,
+            "spe": 60
+          },
+          "speedStat": 35
+        },
+        {
+          "species": "Seviper",
+          "levelRule": "Highest Lv -2",
+          "nature": "Bashful",
+          "ability": "Fatal Precision",
+          "item": "Shuca Berry",
+          "moves": [
+            "Mega Drain",
+            "Poison Fang",
+            "Bulldoze",
+            "Hypnosis"
+          ],
+          "baseStats": {
+            "hp": 83,
+            "atk": 100,
+            "def": 83,
+            "spa": 100,
+            "spd": 83,
+            "spe": 85
+          },
+          "speedStat": 47
+        },
+        {
+          "species": "Houndour",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Flash Fire",
+          "item": "Focus Sash",
+          "moves": [
+            "Nasty Plot",
+            "Incinerate",
+            "Snarl",
+            "HP Electric"
+          ],
+          "baseStats": {
+            "hp": 45,
+            "atk": 60,
+            "def": 30,
+            "spa": 80,
+            "spd": 50,
+            "spe": 65
+          },
+          "speedStat": 46
+        },
+        {
+          "species": "Mightyena",
+          "levelRule": "Highest Lv -2",
+          "nature": "Bashful",
+          "ability": "Strong Jaw",
+          "item": "Berry Juice",
+          "moves": [
+            "Bite",
+            "Ice Fang",
+            "Poison Fang",
+            "Howl"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 95,
+            "def": 70,
+            "spa": 60,
+            "spd": 60,
+            "spe": 70
+          },
+          "speedStat": 40
+        },
+        {
+          "species": "Fearow",
+          "levelRule": "Highest Lv -3",
+          "nature": "Bashful",
+          "ability": "Technician",
+          "item": "Muscle Band",
+          "moves": [
+            "Pursuit",
+            "Pluck",
+            "Drill Run",
+            "Double Hit"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 100,
+            "def": 65,
+            "spa": 61,
+            "spd": 61,
+            "spe": 115
+          },
+          "speedStat": 57
+        }
+      ]
+    },
+    {
+      "id": "nugget-grunt",
+      "name": "Grunt",
+      "location": "Nugget Bridge",
+      "levelCap": 28,
+      "sourcePage": 36,
+      "trainerIndexId": "rr41-017",
+      "team": [
+        {
+          "species": "Arcanine",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Dragon Rage",
+            "Flame Wheel",
+            "Thunder Fang",
+            "Bulldoze"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 110,
+            "def": 80,
+            "spa": 100,
+            "spd": 80,
+            "spe": 95
+          },
+          "speedStat": 68
+        },
+        {
+          "species": "Druddigon",
+          "levelRule": "Highest Lv",
+          "nature": "Impish",
+          "ability": "Rough Skin",
+          "item": "Leftovers",
+          "moves": [
+            "Toxic",
+            "Protect",
+            "Dragon Tail",
+            "Poison Tail"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 120,
+            "def": 90,
+            "spa": 60,
+            "spd": 90,
+            "spe": 41
+          },
+          "speedStat": 36
+        },
+        {
+          "species": "Togedemaru",
+          "levelRule": "Highest Lv -1",
+          "nature": "Careful",
+          "ability": "Iron Barbs",
+          "item": "Rocky Helmet",
+          "moves": [
+            "U-Turn",
+            "Zippy Zap",
+            "Iron Head",
+            "Nuzzle"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 98,
+            "def": 63,
+            "spa": 40,
+            "spd": 73,
+            "spe": 96
+          },
+          "speedStat": 65
+        },
+        {
+          "species": "Komala",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Comatose",
+          "item": "Silk Scarf",
+          "moves": [
+            "Sleep Talk",
+            "Last Resort"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 115,
+            "def": 65,
+            "spa": 75,
+            "spd": 95,
+            "spe": 65
+          },
+          "speedStat": 50
+        }
+      ]
+    },
+    {
       "id": "misty-cerulean",
       "name": "Misty",
       "location": "Cerulean City",
@@ -419,6 +635,107 @@
         }
       ],
       "trainerIndexId": "rr41-019"
+    },
+    {
+      "id": "dig-house-grunt",
+      "name": "Grunt",
+      "location": "Dig House",
+      "levelCap": 28,
+      "sourcePage": 37,
+      "battleEffects": [
+        "Doubles"
+      ],
+      "trainerIndexId": "rr41-020",
+      "team": [
+        {
+          "species": "Persian-A",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Feline Prowess",
+          "item": "Black Glasses",
+          "moves": [
+            "Dark Pulse",
+            "Water Pulse",
+            "Parting Shot",
+            "Shock Wave"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 60,
+            "def": 60,
+            "spa": 55,
+            "spd": 65,
+            "spe": 115
+          },
+          "speedStat": 79
+        },
+        {
+          "species": "Crobat",
+          "levelRule": "Highest Lv -2",
+          "nature": "Naive",
+          "ability": "Sniper",
+          "item": "Scope Lens",
+          "moves": [
+            "Mega Drain",
+            "Cross Poison",
+            "Air Cutter",
+            "HP Fire"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 90,
+            "def": 80,
+            "spa": 90,
+            "spd": 80,
+            "spe": 130
+          },
+          "speedStat": 88
+        },
+        {
+          "species": "Raticate",
+          "levelRule": "Highest Lv -1",
+          "nature": "Jolly",
+          "ability": "Guts",
+          "item": "Flame Orb",
+          "moves": [
+            "Facade",
+            "Stomping Tantrum",
+            "Sucker Punch",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 91,
+            "def": 60,
+            "spa": 50,
+            "spd": 70,
+            "spe": 97
+          },
+          "speedStat": 71
+        },
+        {
+          "species": "Veluza",
+          "levelRule": "Highest Lv -3",
+          "nature": "Jolly",
+          "ability": "Sharpness",
+          "item": "Expert Belt",
+          "moves": [
+            "Aqua Cutter",
+            "Psycho Cut",
+            "Aqua Jet",
+            "Crunch"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 102,
+            "def": 83,
+            "spa": 78,
+            "spd": 75,
+            "spe": 70
+          },
+          "speedStat": 51
+        }
+      ]
     },
     {
       "id": "lt-surge-vermillion",
