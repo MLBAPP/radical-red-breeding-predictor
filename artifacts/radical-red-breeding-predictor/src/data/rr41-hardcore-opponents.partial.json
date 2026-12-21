@@ -3224,6 +3224,598 @@
       ]
     },
     {
+      "id": "route13-jared",
+      "name": "Biker Jared",
+      "location": "Route 13",
+      "levelCap": 68,
+      "sourcePage": 61,
+      "trainerIndexId": "rr41-062",
+      "battleEffects": [
+        "Permanent Sun"
+      ],
+      "team": [
+        {
+          "species": "Crustle",
+          "levelRule": "Highest Lv -2",
+          "nature": "Adamant",
+          "ability": "Sturdy",
+          "item": "Custap Berry",
+          "moves": [
+            "Stealth Rock",
+            "Spikes",
+            "Stone Edge",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 105,
+            "def": 125,
+            "spa": 65,
+            "spd": 75,
+            "spe": 55
+          },
+          "speedStat": 98
+        },
+        {
+          "species": "Leavanny",
+          "levelRule": "Highest Lv -2",
+          "nature": "Adamant",
+          "ability": "Chlorophyll",
+          "item": "Focus Sash",
+          "moves": [
+            "Solar Blade",
+            "Swords Dance",
+            "X-Scissor",
+            "Sacred Sword"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 103,
+            "def": 80,
+            "spa": 70,
+            "spd": 80,
+            "spe": 92
+          },
+          "speedStat": 146,
+          "speedWithChlorophyll": 292
+        },
+        {
+          "species": "Camerupt-Mega",
+          "levelRule": "Highest Lv -2",
+          "nature": "Modest",
+          "ability": "Solid Rock / Sheer Force (Mega)",
+          "item": "Cameruptite",
+          "moves": [
+            "Fire Blast",
+            "Earth Power",
+            "Solar Beam",
+            "Ancient Power"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 100,
+            "def": 110,
+            "spa": 145,
+            "spd": 115,
+            "spe": 20
+          },
+          "speedStat": 51
+        },
+        {
+          "species": "Eelektross",
+          "levelRule": "Highest Lv -2",
+          "nature": "Calm",
+          "ability": "Levitate",
+          "item": "Assault Vest",
+          "moves": [
+            "Thunderbolt",
+            "Fire Blast",
+            "Giga Drain",
+            "Volt Switch"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 105,
+            "def": 80,
+            "spa": 115,
+            "spd": 80,
+            "spe": 50
+          },
+          "speedStat": 91
+        },
+        {
+          "species": "Mamoswine",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Thick Fat",
+          "item": "Icium Z",
+          "moves": [
+            "Headlong Rush",
+            "Mountain Gale",
+            "Ice Shard",
+            "Rock Tomb"
+          ],
+          "baseStats": {
+            "hp": 110,
+            "atk": 130,
+            "def": 80,
+            "spa": 70,
+            "spd": 60,
+            "spe": 80
+          },
+          "speedStat": 144
+        }
+      ]
+    },
+    {
+      "id": "route13-robert",
+      "name": "Bird Keeper Robert",
+      "location": "Route 13",
+      "levelCap": 68,
+      "sourcePage": 61,
+      "trainerIndexId": "rr41-063",
+      "battleEffects": [
+        "Permanent Sun"
+      ],
+      "team": [
+        {
+          "species": "Exeggutor",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Chlorophyll",
+          "item": "Focus Sash",
+          "moves": [
+            "Sleep Powder",
+            "Solar Beam",
+            "Psyshock",
+            "Weather Ball"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 95,
+            "def": 85,
+            "spa": 125,
+            "spd": 75,
+            "spe": 55
+          },
+          "speedStat": 107,
+          "speedWithChlorophyll": 214
+        },
+        {
+          "species": "Archeops",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Defeatist",
+          "item": "Sharp Beak",
+          "moves": [
+            "Brave Bird",
+            "Head Smash",
+            "Earthquake",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 140,
+            "def": 65,
+            "spa": 112,
+            "spd": 65,
+            "spe": 110
+          },
+          "speedStat": 187
+        },
+        {
+          "species": "Emboar",
+          "levelRule": "Highest Lv -2",
+          "nature": "Naive",
+          "ability": "Bull Rush",
+          "item": "Fire Gem",
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "Wild Charge",
+            "Solar Beam"
+          ],
+          "baseStats": {
+            "hp": 110,
+            "atk": 123,
+            "def": 65,
+            "spa": 100,
+            "spd": 65,
+            "spe": 65
+          },
+          "speedStat": 122,
+          "speedWithBullRush": 183
+        },
+        {
+          "species": "Jolteon",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Volt Absorb",
+          "item": "Eevium Z",
+          "moves": [
+            "Last Resort",
+            "Thunderbolt",
+            "Weather Ball",
+            "HP Grass"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 65,
+            "def": 60,
+            "spa": 110,
+            "spd": 95,
+            "spe": 130
+          },
+          "speedStat": 216
+        },
+        {
+          "species": "Druddigon",
+          "levelRule": "Highest Lv -2",
+          "nature": "Careful",
+          "ability": "Rough Skin",
+          "item": "Rocky Helmet",
+          "moves": [
+            "Glare",
+            "Dragon Hammer",
+            "Gunk Shot",
+            "Fire Punch"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 120,
+            "def": 90,
+            "spa": 60,
+            "spd": 90,
+            "spe": 41
+          },
+          "speedStat": 79
+        }
+      ]
+    },
+    {
+      "id": "route16-lao",
+      "name": "Biker Lao",
+      "location": "Route 16",
+      "levelCap": 68,
+      "sourcePage": 62,
+      "trainerIndexId": "rr41-065",
+      "battleEffects": [
+        "Permanent Sandstorm",
+        "Back-to-back-to-back sequence begins"
+      ],
+      "team": [
+        {
+          "species": "Mienshao",
+          "levelRule": "Highest Lv -3",
+          "nature": "Jolly",
+          "ability": "Inner Focus",
+          "item": "Life Orb",
+          "moves": [
+            "Fake Out",
+            "Close Combat",
+            "Knock Off",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 125,
+            "def": 60,
+            "spa": 95,
+            "spd": 60,
+            "spe": 105
+          },
+          "speedStat": 177
+        },
+        {
+          "species": "Heliolisk",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Sand Veil",
+          "item": "Focus Sash",
+          "moves": [
+            "Volt Switch",
+            "Boomburst",
+            "Weather Ball",
+            "Surf"
+          ],
+          "baseStats": {
+            "hp": 62,
+            "atk": 55,
+            "def": 52,
+            "spa": 109,
+            "spd": 94,
+            "spe": 109
+          },
+          "speedStat": 185
+        },
+        {
+          "species": "Dugtrio-Alola",
+          "levelRule": "Highest Lv -2",
+          "nature": "Naive",
+          "ability": "Sand Force",
+          "item": "Life Orb",
+          "moves": [
+            "Earthquake",
+            "Iron Head",
+            "Sucker Punch",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 35,
+            "atk": 110,
+            "def": 60,
+            "spa": 50,
+            "spd": 70,
+            "spe": 110
+          },
+          "speedStat": 187
+        }
+      ]
+    },
+    {
+      "id": "route16-koji",
+      "name": "Cue Ball Koji",
+      "location": "Route 16",
+      "levelCap": 68,
+      "sourcePage": 62,
+      "trainerIndexId": "rr41-066",
+      "battleEffects": [
+        "Permanent Sandstorm",
+        "Back-to-back-to-back sequence continues"
+      ],
+      "team": [
+        {
+          "species": "Kingler-Mega",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Hyper Cutter / Tough Claws (Mega)",
+          "item": "Kinglerite",
+          "moves": [
+            "Crabhammer",
+            "Meteor Mash",
+            "Close Combat",
+            "Aqua Jet"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 150,
+            "def": 125,
+            "spa": 50,
+            "spd": 70,
+            "spe": 110
+          },
+          "speedStat": 187
+        },
+        {
+          "species": "Dracozolt",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Sand Rush",
+          "item": "Electric Gem",
+          "moves": [
+            "Bolt Beak",
+            "Dragon Claw",
+            "Earthquake",
+            "Fire Blast"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 100,
+            "def": 90,
+            "spa": 80,
+            "spd": 70,
+            "spe": 75
+          },
+          "speedStat": 136,
+          "speedWithSandRush": 272
+        }
+      ]
+    },
+    {
+      "id": "route16-luke",
+      "name": "Cue Ball Luke",
+      "location": "Route 16",
+      "levelCap": 68,
+      "sourcePage": 63,
+      "trainerIndexId": "rr41-067",
+      "battleEffects": [
+        "Permanent Sandstorm",
+        "Back-to-back-to-back sequence ends"
+      ],
+      "team": [
+        {
+          "species": "Zygarde-10%",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Aura Break",
+          "item": "Life Orb",
+          "moves": [
+            "Thousand Arrows",
+            "Extreme Speed",
+            "Draco Barrage",
+            "Glare"
+          ],
+          "baseStats": {
+            "hp": 54,
+            "atk": 100,
+            "def": 71,
+            "spa": 61,
+            "spd": 85,
+            "spe": 115
+          },
+          "speedStat": 194
+        },
+        {
+          "species": "Hariyama",
+          "levelRule": "Highest Lv -1",
+          "nature": "Careful",
+          "ability": "Thick Fat",
+          "item": "Assault Vest",
+          "moves": [
+            "Fake Out",
+            "Knock Off",
+            "Drain Punch",
+            "Heavy Slam"
+          ],
+          "baseStats": {
+            "hp": 144,
+            "atk": 120,
+            "def": 60,
+            "spa": 40,
+            "spd": 60,
+            "spe": 50
+          },
+          "speedStat": 92
+        },
+        {
+          "species": "Golem",
+          "levelRule": "Highest Lv -2",
+          "nature": "Adamant",
+          "ability": "Sand Veil",
+          "item": "Rock Gem",
+          "moves": [
+            "Head Smash",
+            "Headlong Rush",
+            "Sucker Punch",
+            "Explosion"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 120,
+            "def": 130,
+            "spa": 55,
+            "spd": 65,
+            "spe": 45
+          },
+          "speedStat": 84
+        }
+      ]
+    },
+    {
+      "id": "route16-ruben",
+      "name": "Biker Ruben",
+      "location": "Route 16",
+      "levelCap": 68,
+      "sourcePage": 63,
+      "trainerIndexId": "rr41-068",
+      "battleEffects": [
+        "Permanent Sandstorm"
+      ],
+      "team": [
+        {
+          "species": "Accelgor",
+          "levelRule": "Highest Lv -3",
+          "nature": "Timid",
+          "ability": "Sheer Force",
+          "item": "Life Orb",
+          "moves": [
+            "U-Turn",
+            "Bug Buzz",
+            "Focus Blast",
+            "Sludge Bomb"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 70,
+            "def": 40,
+            "spa": 100,
+            "spd": 60,
+            "spe": 145
+          },
+          "speedStat": 234
+        },
+        {
+          "species": "Excadrill",
+          "levelRule": "Highest Lv -2",
+          "nature": "Adamant",
+          "ability": "Sand Rush",
+          "item": "Air Balloon",
+          "moves": [
+            "Earthquake",
+            "Iron Head",
+            "Stone Edge",
+            "Swords Dance"
+          ],
+          "baseStats": {
+            "hp": 110,
+            "atk": 135,
+            "def": 60,
+            "spa": 50,
+            "spd": 65,
+            "spe": 88
+          },
+          "speedStat": 141,
+          "speedWithSandRush": 282
+        },
+        {
+          "species": "Gigalith",
+          "levelRule": "Highest Lv -2",
+          "nature": "Careful",
+          "ability": "Sand Force",
+          "item": "Assault Vest",
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Explosion",
+            "Body Press"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 135,
+            "def": 130,
+            "spa": 60,
+            "spd": 80,
+            "spe": 25
+          },
+          "speedStat": 58
+        },
+        {
+          "species": "Roserade",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Technician",
+          "item": "Fire Gem",
+          "moves": [
+            "Giga Drain",
+            "Weather Ball",
+            "HP Fire",
+            "Sleep Powder"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 70,
+            "def": 65,
+            "spa": 125,
+            "spd": 105,
+            "spe": 90
+          },
+          "speedStat": 157
+        },
+        {
+          "species": "Lopunny-Mega",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Limber / Scrappy (Mega)",
+          "item": "Lopunnite",
+          "moves": [
+            "Fake Out",
+            "Return",
+            "Close Combat",
+            "Triple Axel"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 136,
+            "def": 94,
+            "spa": 54,
+            "spd": 96,
+            "spe": 135
+          },
+          "speedStat": 223
+        }
+      ]
+    },
+    {
       "id": "brock-rematch",
       "name": "Brock (Rematch)",
       "location": "Pewter City",
