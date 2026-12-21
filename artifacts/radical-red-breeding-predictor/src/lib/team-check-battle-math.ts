@@ -78,3 +78,43 @@ export function oneHitKoProbability(input: BattleDamageInput, targetHp: number, 
 export function qualifiesAtEightOfTen(outcomes: boolean[]): boolean {
   return outcomes.length === 10 && outcomes.filter(Boolean).length >= 8;
 }
+
+
+export type TeamCheckTypeChart = Record<string, Record<string, number>>;
+
+/**
+ * Resolve dual-type effectiveness from an explicitly supplied game type chart.
+ * A missing attacking or defending type is an error, not neutral damage.
+ */
+export function resolveTypeEffectiveness(
+  attackType: string,
+  defendingTypes: string[],
+  chart: TeamCheckTypeChart,
+): number {
+  if (!attackType.trim() || defendingTypes.length === 0 ||
+      defendingTypes.some((type) => !type.trim())) {
+    throw new Error('Attack and defending types must be supplied');
+  }
+  const row = chart[attackType];
+  if (!row) throw new Error('Missing type-chart row for attacking type: ' + attackType);
+  return defendingTypes.reduce((multiplier, defendingType) => {
+    const value = row[defendingType];
+    if (value === undefined || !Number.isFinite(value) || value < 0) {
+      throw new Error('Missing or invalid type-chart value for ' + attackType + ' vs ' + defendingType);
+    }
+    return multiplier * value;
+  }, 1);
+}
+
+/** Choose the correct offensive and defensive stat pair for a move category. */
+export function getDamageStatPair(
+  category: 'physical' | 'special',
+  attacker: { attack: number; specialAttack: number },
+  defender: { defense: number; specialDefense: number },
+): { attack: number; defense: number } {
+  const attack = category === 'physical' ? attacker.attack : attacker.specialAttack;
+  const defense = category === 'physical' ? defender.defense : defender.specialDefense;
+  positiveFinite(attack, 'selected attack stat');
+  positiveFinite(defense, 'selected defense stat');
+  return { attack, defense };
+}
