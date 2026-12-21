@@ -8,6 +8,7 @@ import { randomizeLearnsetMove } from './move-randomizer';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
+import { matchTeamCheckSavedPokemon } from './team-check-player-data';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
@@ -162,6 +163,37 @@ async function main() {
   assert.equal(ghostRecord?.team[0]?.evs?.hp, 252, 'Ghost Marowak should retain its documented HP EV exception');
   const ghostMarowak = toRadicalRedOpponentSet(ghostRecord.team[0], 56, 'rr41-041');
   assert.equal(ghostMarowak.evs.hp, 252, 'Ghost Marowak battle set should preserve the documented HP EVs');
+
+  const matchSpecies = new Map([
+    [25, { ancestorId: 172 }],
+    [1085, { ancestorId: 172 }],
+    [172, { ancestorId: 172 }],
+    [173, { ancestorId: 172 }],
+  ]);
+  const exactFormMatch = matchTeamCheckSavedPokemon(
+    [{ id: 'surf-pikachu', speciesId: 1085, ancestorId: 172 }],
+    [{ speciesDexNumber: 25 }, { speciesDexNumber: 1085 }],
+    matchSpecies,
+  );
+  assert.equal(exactFormMatch.get('surf-pikachu'), 1,
+    'Team Check must match the exact internal species ID even when another form shares its national dex number');
+  const evolvedCaptureMatch = matchTeamCheckSavedPokemon(
+    [{ id: 'captured-pichu', speciesId: 172, ancestorId: 172 }],
+    [{ speciesDexNumber: 25 }],
+    matchSpecies,
+  );
+  assert.equal(evolvedCaptureMatch.get('captured-pichu'), 0,
+    'A uniquely identifiable evolved save record should match its originally captured Nuzlocke species');
+  const ambiguousEvolutionMatch = matchTeamCheckSavedPokemon(
+    [
+      { id: 'capture-one', speciesId: 172, ancestorId: 172 },
+      { id: 'capture-two', speciesId: 173, ancestorId: 172 },
+    ],
+    [{ speciesDexNumber: 25 }],
+    matchSpecies,
+  );
+  assert.equal(ambiguousEvolutionMatch.size, 0,
+    'Team Check must not assign one evolved save record to the wrong capture when multiple captures share an evolution family');
 
   const testStats = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
   const zeroEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
