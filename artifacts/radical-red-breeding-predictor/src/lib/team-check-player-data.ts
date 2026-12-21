@@ -27,6 +27,8 @@ export type TeamCheckPlayerProfile = {
   nature: string;
   /** Current randomized ability shown in-game. */
   ability: string;
+  /** Optional held item currently equipped in-game. */
+  heldItem?: string | null;
   ivs: TeamCheckStatValues;
   evs: TeamCheckStatValues;
   moves: TeamCheckPlayerMove[];
@@ -76,6 +78,7 @@ export function validateTeamCheckPlayerProfile(value: unknown): value is TeamChe
   if (!Number.isFinite(value.updatedAt) || Number(value.updatedAt) < 0) return false;
   if (value.nickname !== undefined && typeof value.nickname !== 'string') return false;
   if (value.form !== undefined && typeof value.form !== 'string') return false;
+  if (value.heldItem !== undefined && value.heldItem !== null && typeof value.heldItem !== 'string') return false;
   return true;
 }
 
