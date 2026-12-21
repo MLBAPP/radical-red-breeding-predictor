@@ -384,18 +384,22 @@ export default function TeamCheckPage() {
                 <span className="rr-eyebrow">SIMULATION RESULT</span>
                 {simulationResult.mode === 'auto' ? (
                   <>
-                    <h2>{CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.selectedRoute as CampaignRouteChoice].label} is the stronger route</h2>
-                    <p>{simulationResult.comparison.reason}</p>
-                    <div className="rr-team-result-grid">
+                    <div className="rr-team-result-overview">
+                      <h2>{CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.selectedRoute as CampaignRouteChoice].label} is the stronger route</h2>
+                      <p>{simulationResult.comparison.reason}</p>
+                      <div className="rr-team-result-grid">
                       {[{route:simulationResult.comparison.selectedRoute as CampaignRouteChoice,summary:simulationResult.comparison.selected},{route:simulationResult.comparison.selectedRoute==='west'?'east':'west',summary:simulationResult.comparison.alternative}].map(({route,summary})=><div key={route}><strong>{CAMPAIGN_ROUTE_CHOICES[route].label}</strong><b>{summary.clearedBattleCount}/{summary.outcomesByTrainer.length}</b><span>{summary.qualifies?'8/10 threshold met':'Below 8/10 threshold'}</span></div>)}
                     </div>
-                    <CampaignBattleList summary={simulationResult.comparison.selected} route={simulationResult.comparison.selectedRoute as CampaignRouteChoice}/>
+                    </div>
+                    <div className="rr-team-result-battles"><CampaignBattleList summary={simulationResult.comparison.selected} route={simulationResult.comparison.selectedRoute as CampaignRouteChoice}/></div>
                   </>
                 ) : (
                   <>
-                    <h2>{CAMPAIGN_ROUTE_CHOICES[simulationResult.route as CampaignRouteChoice].label}: {simulationResult.summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</h2>
-                    <p>{simulationResult.summary.trials} trials · {simulationResult.summary.clearedBattleCount}/{simulationResult.summary.outcomesByTrainer.length} required battles met the 8/10 threshold.</p>
-                    <CampaignBattleList summary={simulationResult.summary} route={simulationResult.route as CampaignRouteChoice}/>
+                    <div className="rr-team-result-overview">
+                      <h2>{CAMPAIGN_ROUTE_CHOICES[simulationResult.route as CampaignRouteChoice].label}: {simulationResult.summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</h2>
+                      <p>{simulationResult.summary.trials} trials · {simulationResult.summary.clearedBattleCount}/{simulationResult.summary.outcomesByTrainer.length} required battles met the 8/10 threshold.</p>
+                    </div>
+                    <div className="rr-team-result-battles"><CampaignBattleList summary={simulationResult.summary} route={simulationResult.route as CampaignRouteChoice}/></div>
                   </>
                 )}
               </section>}
