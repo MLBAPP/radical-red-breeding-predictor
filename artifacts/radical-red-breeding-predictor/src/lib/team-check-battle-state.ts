@@ -10,6 +10,8 @@ export type TeamCheckPokemonState = {
   hp: number;
   maxHp: number;
   status: string | null;
+  /** Sleep/toxic counters and other persistent major-status state from the battle engine. */
+  statusState?: Record<string, unknown>;
   fainted: boolean;
   pp: Record<string, number>;
   maxPp: Record<string, number>;
@@ -59,7 +61,7 @@ export function createBattleState(state: TeamCheckBattleState): TeamCheckBattleS
     validateMember(member);
     if (ids.has(member.id)) throw new Error('Duplicate Pokémon id in battle state');
     ids.add(member.id);
-    return { ...member, pp: { ...member.pp }, maxPp: { ...member.maxPp } };
+    return { ...member, pp: { ...member.pp }, maxPp: { ...member.maxPp }, statusState: member.statusState ? { ...member.statusState } : undefined };
   });
   if (!Number.isInteger(state.usedVials) || state.usedVials < 0 || state.usedVials > 6) {
     throw new RangeError('usedVials must be an integer from 0 through 6');
@@ -78,6 +80,7 @@ export function applyBattlePartyState(
     hp: number;
     maxHp: number;
     status: string | null;
+    statusState?: Record<string, unknown>;
     fainted: boolean;
     heldItem: string | null;
     moves: Array<{ id: string; pp: number; maxPp: number }>;
@@ -101,6 +104,7 @@ export function applyBattlePartyState(
       hp,
       maxHp,
       status: result.status,
+      statusState: result.statusState ? { ...result.statusState } : undefined,
       fainted: hp === 0,
       heldItem: result.heldItem,
       pp,
@@ -129,6 +133,7 @@ export function recoverBattleState(
       hp,
       pp: recovery.restorePp ? restoreAllPp(member) : { ...member.pp },
       status: recovery.clearStatus ? null : member.status,
+      statusState: recovery.clearStatus ? undefined : member.statusState ? { ...member.statusState } : undefined,
       fainted: hp === 0,
     };
   });
@@ -147,6 +152,7 @@ export function usePokeVial(state: TeamCheckBattleState): TeamCheckBattleState {
       ...member,
       hp: member.maxHp,
       status: null,
+      statusState: undefined,
       pp: restoreAllPp(member),
     })),
   };
