@@ -860,6 +860,298 @@
       ]
     },
     {
+      "id": "brock-rematch",
+      "name": "Brock (Rematch)",
+      "location": "Pewter City",
+      "levelCap": 68,
+      "sourcePage": 18,
+      "battleEffects": [
+        "Permanent Sandstorm",
+        "Super-effective moves deal 33% less damage to Brock"
+      ],
+      "trainerIndexId": "rr41-076",
+      "team": [
+        {
+          "species": "Iron Boulder",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Quark Drive",
+          "item": "Lum Berry",
+          "moves": [
+            "Stealth Rock",
+            "Close Combat",
+            "Mighty Cleave",
+            "Zen Headbutt"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 120,
+            "def": 80,
+            "spa": 68,
+            "spd": 108,
+            "spe": 124
+          },
+          "speedAtLevel68": 213
+        },
+        {
+          "species": "Landorus-I",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Sand Force",
+          "item": "Life Orb",
+          "moves": [
+            "U-Turn",
+            "Earthquake",
+            "Stone Edge",
+            "Grass Knot"
+          ],
+          "baseStats": {
+            "hp": 89,
+            "atk": 125,
+            "def": 90,
+            "spa": 115,
+            "spd": 80,
+            "spe": 101
+          },
+          "speedAtLevel68": 179
+        },
+        {
+          "species": "Zygarde-C",
+          "levelRule": "Highest Lv",
+          "nature": "Careful",
+          "ability": "Power Construct",
+          "item": "Leftovers",
+          "moves": [
+            "Coil",
+            "Thousand Arrows",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 216,
+            "atk": 100,
+            "def": 121,
+            "spa": 91,
+            "spd": 95,
+            "spe": 85
+          },
+          "speedAtLevel68": 141
+        },
+        {
+          "species": "Iron Treads",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Quark Drive",
+          "item": "Booster Energy",
+          "moves": [
+            "Knock Off",
+            "Earthquake",
+            "Iron Head",
+            "Ice Spinner"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 112,
+            "def": 120,
+            "spa": 72,
+            "spd": 70,
+            "spe": 106
+          },
+          "speedAtLevel68": 187
+        },
+        {
+          "species": "Ursaluna-BM",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Scrappy",
+          "item": "Leftovers",
+          "moves": [
+            "Blood Moon",
+            "Earth Power",
+            "Vacuum Wave",
+            "Hyper Voice"
+          ],
+          "baseStats": {
+            "hp": 113,
+            "atk": 70,
+            "def": 120,
+            "spa": 135,
+            "spd": 65,
+            "spe": 52
+          },
+          "speedAtLevel68": 96
+        },
+        {
+          "species": "Aerodactyl-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Pressure / Tough Claws (Mega)",
+          "item": "Aerodactylite",
+          "moves": [
+            "Dragon Dance",
+            "Stone Edge",
+            "Earthquake",
+            "Dual Wingbeat"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 135,
+            "def": 85,
+            "spa": 70,
+            "spd": 95,
+            "spe": 150
+          },
+          "speedAtLevel68": 253
+        }
+      ]
+    },
+    {
+      "id": "misty-rematch",
+      "name": "Misty (Rematch)",
+      "location": "Cerulean City",
+      "levelCap": 68,
+      "sourcePage": 18,
+      "battleEffects": [
+        "Permanent Rain",
+        "Palafin is pre-transformed"
+      ],
+      "trainerIndexId": "rr41-077",
+      "team": [
+        {
+          "species": "Iron Bundle",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Quark Drive",
+          "item": "Focus Sash",
+          "moves": [
+            "Hydro Pump",
+            "Freeze-Dry",
+            "Flip Turn",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 56,
+            "atk": 80,
+            "def": 114,
+            "spa": 124,
+            "spd": 60,
+            "spe": 136
+          },
+          "speedAtLevel68": 232
+        },
+        {
+          "species": "Palafin-Hero",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Mold Breaker",
+          "item": "Mystic Water",
+          "moves": [
+            "Jet Punch",
+            "Waterfall",
+            "Drain Punch",
+            "Bulk Up"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 160,
+            "def": 97,
+            "spa": 106,
+            "spd": 87,
+            "spe": 100
+          },
+          "speedAtLevel68": 178
+        },
+        {
+          "species": "Kingdra",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Swift Swim",
+          "item": "Life Orb",
+          "moves": [
+            "Hydro Pump",
+            "Draco Barrage",
+            "Hurricane",
+            "Flip Turn"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 95,
+            "def": 95,
+            "spa": 95,
+            "spd": 95,
+            "spe": 85
+          },
+          "speedAtLevel68": 141
+        },
+        {
+          "species": "Archaludon",
+          "levelRule": "Highest Lv",
+          "nature": "Calm",
+          "ability": "Stamina",
+          "item": "Assault Vest",
+          "moves": [
+            "Body Press",
+            "Electro Shot",
+            "Dragon Pulse",
+            "Flash Cannon"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 105,
+            "def": 130,
+            "spa": 125,
+            "spd": 65,
+            "spe": 85
+          },
+          "speedAtLevel68": 141
+        },
+        {
+          "species": "Thundurus-T",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Volt Absorb",
+          "item": "Fightinium Z",
+          "moves": [
+            "Nasty Plot",
+            "Thunder",
+            "Weather Ball",
+            "Focus Blast"
+          ],
+          "baseStats": {
+            "hp": 79,
+            "atk": 105,
+            "def": 70,
+            "spa": 145,
+            "spd": 80,
+            "spe": 101
+          },
+          "speedAtLevel68": 179
+        },
+        {
+          "species": "Gyarados-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intimidate / Mold Breaker (Mega)",
+          "item": "Gyaradosite",
+          "moves": [
+            "Dragon Dance",
+            "Waterfall",
+            "Crunch",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 155,
+            "def": 109,
+            "spa": 70,
+            "spd": 130,
+            "spe": 81
+          },
+          "speedAtLevel68": 149
+        }
+      ]
+    },
+    {
       "id": "koga-fuchsia",
       "name": "Koga",
       "location": "Fuchsia City",
