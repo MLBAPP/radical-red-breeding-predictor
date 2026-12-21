@@ -139,9 +139,8 @@ export function getPlayerProfileReadiness(profile: TeamCheckPlayerProfile | unde
   missing: string[];
 } {
   if (!profile || !validateTeamCheckPlayerProfile(profile)) {
-    return { ready: false, missing: ['species/form', 'level', 'nature', 'randomized ability', 'IVs', 'EVs', 'legal moves'] };
+    return { ready: false, missing: ['species/form', 'level', 'nature', 'randomized ability', 'IVs', 'EVs'] };
   }
   const missing: string[] = [];
-  if (profile.moves.length === 0) missing.push('legal moves');
   return { ready: missing.length === 0, missing };
 }
