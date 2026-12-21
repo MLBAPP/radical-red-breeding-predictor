@@ -170,14 +170,44 @@ export function getMissingPartnerTeamTrainerIds(): string[] {
     .map((trainer) => trainer.trainerIndexId);
 }
 
+/**
+ * Coverage for the actual main-story campaign only. Postgame and other
+ * out-of-campaign records must never block a route that ends at the Champion.
+ * With no route supplied, report the union of both mutually exclusive branches.
+ */
+export function getCampaignTrainerTeamDataCoverage(routeChoice?: CampaignRouteChoice): {
+  required: number;
+  encoded: number;
+  missingTrainerIds: string[];
+} {
+  const campaign = routeChoice
+    ? getMainStoryTrainerIndex(routeChoice)
+    : [...new Map(
+        [...getMainStoryTrainerIndex('west'), ...getMainStoryTrainerIndex('east')]
+          .map((trainer) => [trainer.id, trainer]),
+      ).values()];
+  const missingTrainerIds = campaign.filter((trainer) => {
+    const records = getVerifiedOpponentRecords(trainer.id);
+    if (!records.length) return true;
+    const expected = REQUIRED_VARIANT_LABELS[trainer.id];
+    if (!expected) return records.length !== 1;
+    const actual = new Set(records.map((record) => record.starterBranch ?? record.teamVariant));
+    return expected.some((variant) => !actual.has(variant));
+  }).map((trainer) => trainer.id);
+  return {
+    required: campaign.length,
+    encoded: campaign.length - missingTrainerIds.length,
+    missingTrainerIds,
+  };
+}
+
 /** Campaign simulation is limited to required main-story battles through the Champion. */
 export function canRunCampaignTeamCheck(routeChoice: CampaignRouteChoice): boolean {
-  const campaignIds = new Set(getMainStoryTrainerIndex(routeChoice).map((trainer) => trainer.id));
-  const missingCampaignTrainer = getTrainerTeamDataCoverage().missingTrainerIds.some((id) => campaignIds.has(id));
+  const campaign = getMainStoryTrainerIndex(routeChoice);
+  const coverage = getCampaignTrainerTeamDataCoverage(routeChoice);
+  const campaignIds = new Set(campaign.map((trainer) => trainer.id));
   const missingCampaignPartner = getMissingPartnerTeamTrainerIds().some((id) => campaignIds.has(id));
-  return rr41HardcoreOpponentData.status === 'complete-verified' &&
-    !missingCampaignTrainer &&
-    !missingCampaignPartner;
+  return coverage.missingTrainerIds.length === 0 && !missingCampaignPartner;
 }
 
 /**
