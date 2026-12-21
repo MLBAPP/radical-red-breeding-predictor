@@ -257,7 +257,7 @@ export function canRunCampaignTeamCheck(routeChoice: CampaignRouteChoice): boole
  * missing source data remain visible instead of silently choosing a team.
  */
 export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoice?: CampaignRouteChoice): {
-  records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord }>;
+  records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord; opponentVariants?: HardcoreOpponentRecord[] }>;
   missingTrainerIds: string[];
   ambiguousTrainerIds: string[];
   partnerSourceLimitations: string[];
@@ -278,6 +278,7 @@ export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoi
     }
 
     let selected: HardcoreOpponentRecord | undefined;
+    let opponentVariants: HardcoreOpponentRecord[] | undefined;
     if (branchTrainerIds.has(trainer.id)) {
       if (!starterBranch) {
         ambiguousTrainerIds.push(trainer.id);
@@ -294,15 +295,24 @@ export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoi
         record.teamVariant === starterBranch ||
         (expectedVariant !== '' && record.teamVariant === expectedVariant),
       );
-    } else {
-      selected = available.length === 1 ? available[0] : undefined;
+    } else if (available.length === 1) {
+      selected = available[0];
+    } else if (
+      available.length === 2 &&
+      available.some((record) => record.teamVariant === 'Team One') &&
+      available.some((record) => record.teamVariant === 'Team Two')
+    ) {
+      // The official Hardcore sheet documents two valid E4 variants. Both
+      // must be exercised across the independent trials; neither is assumed.
+      opponentVariants = available;
+      selected = available[0];
     }
 
     if (!selected) {
       ambiguousTrainerIds.push(trainer.id);
       continue;
     }
-    records.push({ trainer, opponent: selected });
+    records.push({ trainer, opponent: selected, opponentVariants });
     if (selected.requiresPartnerTeam && selected.partnerTeamStatus === 'not-provided-in-source') {
       partnerSourceLimitations.push(trainer.id);
     } else if (selected.requiresPartnerTeam && !selected.partnerTeam?.length) {
