@@ -290,9 +290,9 @@ function chooseBestNature(
 function getAbilityCandidates(
   profile: TeamCheckPlayerProfile,
   context: TeamCheckRandomizerContext,
-  trainerOrder: number,
+  _trainerOrder: number,
 ): string[] {
-  if (trainerOrder < 52 || !context.save) return [profile.ability];
+  if (!context.save) return [profile.ability];
   const species = speciesById.get(profile.speciesId);
   if (!species) return [profile.ability];
   const prediction = getAbilityPrediction(species, context.save);
