@@ -5,7 +5,7 @@ import SpeciesSprite from '@/components/species-sprite';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import learnsetData from '@/data/radical-red-learnsets.json';
-import heldItemsData from '@/data/held-items.json';
+import itemIdData from '@/data/radical-red-item-id-map.json';
 import { speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle, type CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
@@ -256,10 +256,10 @@ export default function TeamCheckPage() {
     const profiles = readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId);
     if (!save) return profiles;
     const moveNames = (learnsetData as { moves: Record<string, string> }).moves;
-    const itemNames = new Map<number, string>();
-    for (const item of (heldItemsData as { records: Array<{ itemId: number; itemName: string }> }).records) {
-      if (!itemNames.has(item.itemId)) itemNames.set(item.itemId, item.itemName);
-    }
+    const itemNames = new Map<number, string>(
+      Object.entries((itemIdData as { itemKeysById: Record<string, string> }).itemKeysById)
+        .map(([id, key]) => [Number(id), key]),
+    );
     const natureNames = [
       'Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax',
       'Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash',
@@ -293,7 +293,7 @@ export default function TeamCheckPage() {
           level: saved.level,
           nature: natureNames[saved.natureIndex] ?? 'Hardy',
           ability,
-          heldItem: itemNames.get(saved.heldItemId) ?? null,
+          heldItem: (() => { const key = itemNames.get(saved.heldItemId); return key && rrDex.items.get(key)?.exists ? key : null; })(),
           ivs: { hp: saved.ivs.hp, atk: saved.ivs.atk, def: saved.ivs.def, spa: saved.ivs.spa, spd: saved.ivs.spd, spe: saved.ivs.spe },
           evs: { hp: saved.evs.hp, atk: saved.evs.atk, def: saved.evs.def, spa: saved.evs.spa, spd: saved.evs.spd, spe: saved.evs.spe },
           moves,
@@ -324,10 +324,10 @@ export default function TeamCheckPage() {
     return profiles;
   }, [save, saveId, living, revision]);
   const availableHeldItemCounts = useMemo(() => {
-    const namesById = new Map<number, string>();
-    for (const item of (heldItemsData as { records: Array<{ itemId: number; itemName: string }> }).records) {
-      if (!namesById.has(item.itemId)) namesById.set(item.itemId, item.itemName);
-    }
+    const namesById = new Map<number, string>(
+      Object.entries((itemIdData as { itemKeysById: Record<string, string> }).itemKeysById)
+        .map(([id, key]) => [Number(id), key]),
+    );
     const counts: Record<string, number> = {};
     for (const item of save?.analysis.inventoryItems ?? []) {
       const name = namesById.get(item.itemId);
