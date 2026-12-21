@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
+import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
 import { speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY } from '@/lib/team-check-player-data';
 import {
@@ -27,9 +28,11 @@ export default function TeamCheckPage() {
     const refresh = () => setRevision((value) => value + 1);
     window.addEventListener('storage', refresh);
     window.addEventListener('rr-nuzlocke-reset', refresh);
+    window.addEventListener('rr-team-check-profiles-updated', refresh);
     return () => {
       window.removeEventListener('storage', refresh);
       window.removeEventListener('rr-nuzlocke-reset', refresh);
+      window.removeEventListener('rr-team-check-profiles-updated', refresh);
     };
   }, []);
 
@@ -166,6 +169,12 @@ export default function TeamCheckPage() {
                       {entry.dead && <Skull size={12} />}
                       {entry.dead ? 'Dead · unavailable' : 'Living'}
                     </div>
+                    {!entry.dead && <TeamCheckProfileEditor
+                      saveId={saveId}
+                      rosterEntryId={String(entry.routeId)}
+                      speciesId={entry.species.id}
+                      speciesName={entry.species.name}
+                    />}
                   </div>
                 ))}
               </div>
