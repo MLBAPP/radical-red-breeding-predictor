@@ -111,6 +111,7 @@ function scorePlayerPokemon(
   opponentTeam: RadicalRedShowdownPokemonSet[],
   levelCap: number,
   moveCandidates: TeamCheckMoveCandidate[],
+  natureName: string,
 ): number {
   const species = rrDex.species.get(profile.form?.trim() || speciesName);
   if (!species?.exists) return -Infinity;
@@ -140,7 +141,7 @@ function scorePlayerPokemon(
   }
 
   const base = species.baseStats;
-  const nature = rrDex.natures.get(profile.nature);
+  const nature = rrDex.natures.get(natureName);
   const calculatedStat = (stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe') => {
     const raw = Math.floor(((2 * base[stat] + profile.ivs[stat] + Math.floor(profile.evs[stat] / 4)) * levelCap) / 100) + 5;
     if (nature?.plus === stat) return Math.floor(raw * 1.1);
@@ -164,6 +165,7 @@ function selectPlayerParty(
   partySize: number,
   levelCap: number,
   moveCandidatesByPokemon: Map<string, TeamCheckMoveCandidate[]>,
+  natureOpponentTeam: RadicalRedShowdownPokemonSet[],
 ): string[] {
   return state.pokemon
     .filter((member) => !member.fainted && member.hp > 0)
@@ -172,7 +174,11 @@ function selectPlayerParty(
       if (!profile) return { id: member.id, score: -Infinity };
       return {
         id: member.id,
-        score: scorePlayerPokemon(member, profile, speciesNames[member.id], opponentTeam, levelCap, moveCandidatesByPokemon.get(member.id) ?? []),
+        score: scorePlayerPokemon(
+          member, profile, speciesNames[member.id], opponentTeam, levelCap,
+          moveCandidatesByPokemon.get(member.id) ?? [],
+          chooseBestNature(profile, speciesNames[member.id], moveCandidatesByPokemon.get(member.id) ?? [], natureOpponentTeam, levelCap),
+        ),
       };
     })
     .sort((a, b) => b.score - a.score)
