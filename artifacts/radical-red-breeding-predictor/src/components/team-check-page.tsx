@@ -274,7 +274,7 @@ export default function TeamCheckPage() {
       const saved = partyIndex >= 0 ? unusedParty.splice(partyIndex, 1)[0] : undefined;
       if (saved) {
         const prediction = getAbilityPrediction(entry.species, save);
-        const currentSlot = saved.abilitySlot === 1 ? 'Secondary' : 'Primary';
+        const currentSlot = saved.hiddenAbility ? 'Hidden' : saved.abilitySlot === 1 ? 'Secondary' : 'Primary';
         const ability = prediction.slots.find((slot) => slot.slot === currentSlot)?.randomizedName
           ?? prediction.slots.find((slot) => slot.slot === currentSlot)?.originalName
           ?? prediction.slots.find((slot) => slot.randomizedName)?.randomizedName
