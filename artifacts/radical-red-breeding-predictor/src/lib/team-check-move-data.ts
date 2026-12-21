@@ -1,7 +1,10 @@
-import * as RrCalc from '@/vendor/rrcalc';
+// The vendored RRCalc package is CommonJS; a default import is required under Node ESM.
+// @ts-expect-error Synthetic default import for the local CommonJS vendor package.
+import RrCalcModule from '@/vendor/rrcalc';
 import type { FieldOptions, StatsTable } from '@/vendor/rrcalc';
 
-const { calculate, Field, Generations, Move, Pokemon, TYPE_CHART, toID } = RrCalc;
+const { calculate, Field, Generations, Move, Pokemon, TYPE_CHART, toID } =
+  RrCalcModule as unknown as typeof import('@/vendor/rrcalc');
 import { enumerateDamageRolls, getDamageStatPair, type BattleDamageInput, type DamageRoll } from './team-check-battle-math';
 
 /**
