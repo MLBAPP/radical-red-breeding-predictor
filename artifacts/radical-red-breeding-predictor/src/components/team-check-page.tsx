@@ -98,7 +98,7 @@ export default function TeamCheckPage() {
               </div>
             )}
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
-              The required Lavender Town Pokémon Tower climb (Channeler Ruth through Grunt 3) is included. The later 8F–9F Pokémon Tower floors unlocked through the Sevii Islands storyline are postgame and excluded. One Island Battle Simulator / Battle Tower challenges are also excluded.
+              The required Lavender Town Pokémon Tower story battles are included, including the 7F Double Battle against Rocket Grunt 3 and Brendan after Grunts 1 and 2. Brendan's team for this specific fight is not supplied by the verified source, so the simulator will not invent it or reuse his team from another battle.
             </p>
           </section>
 
