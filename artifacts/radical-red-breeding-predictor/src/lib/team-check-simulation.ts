@@ -298,7 +298,6 @@ function getAbilityCandidates(
   const prediction = getAbilityPrediction(species, context.save);
   if (!prediction.isVerifiedForSave) return [profile.ability];
   const options = [...new Set(prediction.slots.map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name)))];
-  if (profile.ability && !options.includes(profile.ability)) options.push(profile.ability);
   return options.length ? options : [profile.ability];
 }
 
