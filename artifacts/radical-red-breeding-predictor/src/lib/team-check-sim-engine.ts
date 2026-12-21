@@ -1,4 +1,4 @@
-import { BattleStreams } from '@pkmn/sim';
+import { BattleStreams, RandomPlayerAI } from '@pkmn/sim';
 import { rrDex, RR_SHOWDOWN_UPSTREAM_COMMIT } from '@/vendor/rrshowdown/gen9rr';
 
 export type RadicalRedOpponentPokemonInput = {
@@ -137,6 +137,52 @@ export function getRadicalRedBattleFormat(gameType: 'singles' | 'doubles' = 'sin
  * search are deliberately separate; do not report a campaign result until
  * those layers are connected and validated.
  */
+export type RadicalRedBattleOutcome = {
+  winner: string | null;
+  turns: number;
+  score: number[];
+  p1: string;
+  p2: string;
+};
+
+/**
+ * Run a complete battle through the Radical Red mechanics engine.
+ * Decision policies are intentionally injected: the stock Showdown random
+ * player is only a smoke-test baseline, not a model of Radical Red's trainer AI.
+ */
+export async function simulateRadicalRedBattle(
+  playerTeam: RadicalRedShowdownPokemonSet[],
+  opponentTeam: RadicalRedShowdownPokemonSet[],
+  options: {
+    gameType?: 'singles' | 'doubles';
+    seed?: string | number[];
+  } = {},
+): Promise<RadicalRedBattleOutcome> {
+  if (!playerTeam.length || !opponentTeam.length) throw new Error('Both battle teams must contain at least one Pokémon');
+  const { stream, format } = createRadicalRedBattleStream(options.gameType ?? 'singles');
+  const players = BattleStreams.getPlayerStreams(stream);
+  const playerAi = new RandomPlayerAI(players.p1, { move: 1, mega: 1, seed: options.seed ?? null });
+  const opponentAi = new RandomPlayerAI(players.p2, { move: 1, mega: 1, seed: options.seed ?? null });
+  const playerTask = playerAi.start();
+  const opponentTask = opponentAi.start();
+  const resultTask = (async () => {
+    for await (const chunk of stream) {
+      if (chunk.startsWith('end\\n')) {
+        return JSON.parse(chunk.slice(4)) as RadicalRedBattleOutcome;
+      }
+    }
+    throw new Error('Radical Red battle stream ended without a result');
+  })();
+
+  await stream.write(`>start ${JSON.stringify({ format, seed: options.seed })}`);
+  await stream.write(`>player p1 ${JSON.stringify({ name: 'Team Check Player', team: playerTeam })}`);
+  await stream.write(`>player p2 ${JSON.stringify({ name: 'Team Check Opponent', team: opponentTeam })}`);
+
+  const result = await resultTask;
+  await Promise.all([playerTask, opponentTask]);
+  return result;
+}
+
 export function createRadicalRedBattleStream(gameType: 'singles' | 'doubles' = 'singles'): {
   stream: InstanceType<typeof BattleStreams.BattleStream>;
   format: RrBattleFormat;
