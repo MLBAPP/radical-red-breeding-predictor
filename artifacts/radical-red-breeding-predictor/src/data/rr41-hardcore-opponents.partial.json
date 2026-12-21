@@ -11224,7 +11224,15 @@
             "spd": 70,
             "spe": 92
           },
-          "speedStat": 205
+          "speedStat": 205,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mewtwo-Mega-X",
@@ -11246,7 +11254,15 @@
             "spd": 100,
             "spe": 130
           },
-          "speedStat": 277
+          "speedStat": 277,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Yveltal",
@@ -11268,7 +11284,15 @@
             "spd": 98,
             "spe": 99
           },
-          "speedStat": 218
+          "speedStat": 218,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Flutter Mane",
@@ -11291,7 +11315,15 @@
             "spe": 135
           },
           "speedStat": 286,
-          "speedWithProtosynthesis": 429
+          "speedWithProtosynthesis": 429,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Victini",
@@ -11314,7 +11346,15 @@
             "spe": 100
           },
           "speedStat": 221,
-          "speedAfterZCelebrate": 331
+          "speedAfterZCelebrate": 331,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Calyrex-Shadow",
@@ -11336,7 +11376,15 @@
             "spd": 100,
             "spe": 150
           },
-          "speedStat": 314
+          "speedStat": 314,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -11372,7 +11420,15 @@
             "spd": 70,
             "spe": 92
           },
-          "speedStat": 205
+          "speedStat": 205,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Flutter Mane",
@@ -11395,7 +11451,15 @@
             "spe": 135
           },
           "speedStat": 286,
-          "speedWithProtosynthesis": 429
+          "speedWithProtosynthesis": 429,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mewtwo-Mega-X",
@@ -11417,7 +11481,15 @@
             "spd": 100,
             "spe": 130
           },
-          "speedStat": 277
+          "speedStat": 277,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Yveltal",
@@ -11439,7 +11511,15 @@
             "spd": 98,
             "spe": 99
           },
-          "speedStat": 218
+          "speedStat": 218,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Victini",
@@ -11462,7 +11542,15 @@
             "spe": 100
           },
           "speedStat": 221,
-          "speedAfterZCelebrate": 331
+          "speedAfterZCelebrate": 331,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Calyrex-Shadow",
@@ -11484,7 +11572,15 @@
             "spd": 100,
             "spe": 150
           },
-          "speedStat": 314
+          "speedStat": 314,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -15176,7 +15272,16 @@
             "spd": 95,
             "spe": 50
           },
-          "speedStat": 78
+          "speedStat": 78,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 56
         },
         {
           "species": "Articuno-G",
@@ -15268,7 +15373,8 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          }
+          },
+          "level": 56
         }
       ],
       "partnerName": "Brendan",

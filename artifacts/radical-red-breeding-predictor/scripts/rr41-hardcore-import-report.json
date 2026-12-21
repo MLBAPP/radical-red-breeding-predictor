@@ -2,10 +2,10 @@
   "sourceCharacters": 466820,
   "sourceTrainerBlocks": 736,
   "campaignTrainerRecords": 105,
-  "matchedTrainerRecords": 103,
-  "matchedPokemon": 525,
-  "newlyAddedIvSpreads": 70,
-  "existingIvMatches": 455,
+  "matchedTrainerRecords": 105,
+  "matchedPokemon": 538,
+  "newlyAddedIvSpreads": 13,
+  "existingIvMatches": 525,
   "ivConflicts": [],
   "missingPokemon": [
     {
@@ -14,32 +14,6 @@
       "species": "Darmanitan-Z"
     }
   ],
-  "ambiguousTrainerMatches": [
-    {
-      "trainer": "Agatha",
-      "trainerId": "rr41-113",
-      "candidates": [
-        "Elite Four Agatha 0x53",
-        "Elite Four Agatha 0x54"
-      ]
-    },
-    {
-      "trainer": "Agatha",
-      "trainerId": "rr41-113",
-      "candidates": [
-        "Elite Four Agatha 0x53",
-        "Elite Four Agatha 0x54"
-      ]
-    },
-    {
-      "trainer": "Ariana & Archer",
-      "trainerId": "rr41-046",
-      "candidates": [
-        "Mawile {\"hp\":31,\"atk\":31,\"def\":31,\"spa\":0,\"spd\":31,\"spe\":31}",
-        "Mawile {\"hp\":31,\"atk\":31,\"def\":31,\"spa\":31,\"spd\":31,\"spe\":31}",
-        "Mawile {\"hp\":31,\"atk\":31,\"def\":31,\"spa\":0,\"spd\":31,\"spe\":31}"
-      ]
-    }
-  ],
+  "ambiguousTrainerMatches": [],
   "unmatchedTrainerRecords": []
 }
