@@ -7,7 +7,8 @@ const tabs = [
   { href: '/', label: 'Breeding', Icon: Egg },
   { href: '/held-items', label: 'Items', Icon: ShoppingBag },
   { href: '/mansion-shards', label: 'Mansion Shards', Icon: Gem },
-  { href: '/nuzlocke', label: 'Nuzlocke', Icon: ClipboardList },\n  { href: '/team-check', label: 'Team Check', Icon: ShieldCheck },
+  { href: '/nuzlocke', label: 'Nuzlocke', Icon: ClipboardList },
+  { href: '/team-check', label: 'Team Check', Icon: ShieldCheck },
 ];
 
 function getRunLabel(
