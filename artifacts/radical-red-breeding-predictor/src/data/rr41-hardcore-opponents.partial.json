@@ -5209,6 +5209,521 @@
       ]
     },
     {
+      "trainerIndexId": "rr41-087",
+      "name": "Burglar Lewis",
+      "location": "Pokemon Mansion",
+      "levelCap": 73,
+      "sourcePage": 68,
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Arcanine",
+          "levelRule": "Highest Lv -2",
+          "nature": "Adamant",
+          "ability": "Intimidate",
+          "item": "Leftovers",
+          "moves": [
+            "Will-O-Wisp",
+            "Extreme Speed",
+            "Flare Blitz",
+            "Morning Sun"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 110,
+            "def": 80,
+            "spa": 100,
+            "spd": 80,
+            "spe": 95
+          },
+          "speedStat": 168
+        },
+        {
+          "species": "Rillaboom",
+          "levelRule": "Highest Lv -1",
+          "nature": "Adamant",
+          "ability": "Grassy Surge",
+          "item": "Assault Vest",
+          "moves": [
+            "Fake Out",
+            "Grassy Glide",
+            "U-Turn",
+            "Knock Off"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 125,
+            "def": 90,
+            "spa": 60,
+            "spd": 70,
+            "spe": 85
+          },
+          "speedStat": 155
+        },
+        {
+          "species": "Drapion",
+          "levelRule": "Highest Lv -1",
+          "nature": "Jolly",
+          "ability": "Sniper",
+          "item": "Life Orb",
+          "moves": [
+            "Leech Life",
+            "Poison Jab",
+            "Wicked Blow",
+            "Aqua Tail"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 80,
+            "def": 110,
+            "spa": 60,
+            "spd": 75,
+            "spe": 95
+          },
+          "speedStat": 187
+        },
+        {
+          "species": "Lopunny-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Limber / Scrappy (Mega)",
+          "item": "Lopunnite",
+          "moves": [
+            "U-Turn",
+            "Return",
+            "Close Combat",
+            "Triple Axel"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 136,
+            "def": 94,
+            "spa": 54,
+            "spd": 96,
+            "spe": 135
+          },
+          "speedStat": 256
+        },
+        {
+          "species": "Spectrier",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Grim Neigh",
+          "item": "Ghostium Z",
+          "moves": [
+            "Shadow Ball",
+            "HP Fighting",
+            "Dark Pulse",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 65,
+            "def": 60,
+            "spa": 145,
+            "spd": 80,
+            "spe": 130
+          },
+          "speedStat": 248
+        },
+        {
+          "species": "Articuno-Galar",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Competitive",
+          "item": "Grassy Seed",
+          "moves": [
+            "Calm Mind",
+            "Roost",
+            "Freezing Glare",
+            "Air Slash"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 70,
+            "def": 85,
+            "spa": 125,
+            "spd": 100,
+            "spe": 95
+          },
+          "speedStat": 198
+        }
+      ]
+    },
+    {
+      "trainerIndexId": "rr41-088",
+      "name": "Ace Trainer Derek",
+      "location": "Cinnabar Island Gym",
+      "levelCap": 76,
+      "sourcePage": 68,
+      "battleEffects": [
+        "Permanent Desolate Land"
+      ],
+      "team": [
+        {
+          "species": "Zapdos-Galar",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Defiant",
+          "item": "Flying Gem",
+          "moves": [
+            "Acrobatics",
+            "Close Combat",
+            "U-Turn",
+            "Thunderous Kick"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 125,
+            "def": 90,
+            "spa": 85,
+            "spd": 90,
+            "spe": 100
+          },
+          "speedStat": 198
+        },
+        {
+          "species": "Arcanine-Hisui",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Rock Head",
+          "item": "Fire Gem",
+          "moves": [
+            "Head Smash",
+            "Flare Blitz",
+            "Wild Charge",
+            "Accelerock"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 125,
+            "def": 80,
+            "spa": 85,
+            "spd": 80,
+            "spe": 90
+          },
+          "speedStat": 181
+        },
+        {
+          "species": "Rhyperior",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Solid Rock",
+          "item": "Rockium Z",
+          "moves": [
+            "Stone Edge",
+            "Earthquake",
+            "Fire Punch",
+            "Megahorn"
+          ],
+          "baseStats": {
+            "hp": 115,
+            "atk": 140,
+            "def": 130,
+            "spa": 55,
+            "spd": 55,
+            "spe": 40
+          },
+          "speedStat": 97
+        },
+        {
+          "species": "Delphox",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Magic Guard",
+          "item": "Life Orb",
+          "moves": [
+            "Mind Blown",
+            "Psychic",
+            "Grass Knot",
+            "Shadow Ball"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 69,
+            "def": 72,
+            "spa": 114,
+            "spd": 100,
+            "spe": 104
+          },
+          "speedStat": 204
+        },
+        {
+          "species": "Centiskorch-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Flash Fire / Mountaineer (Mega)",
+          "item": "Centiskite",
+          "moves": [
+            "Flare Blitz",
+            "Leech Life",
+            "Power Whip",
+            "Coil"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 150,
+            "def": 80,
+            "spa": 90,
+            "spd": 110,
+            "spe": 85
+          },
+          "speedStat": 172
+        }
+      ]
+    },
+    {
+      "trainerIndexId": "rr41-089",
+      "name": "Ace Trainer Lucy",
+      "location": "Cinnabar Island Gym",
+      "levelCap": 76,
+      "sourcePage": 69,
+      "battleEffects": [
+        "Permanent Desolate Land"
+      ],
+      "team": [
+        {
+          "species": "Lycanroc",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Steadfast",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Endeavor",
+            "Accelerock",
+            "Rock Tomb"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 115,
+            "def": 65,
+            "spa": 55,
+            "spd": 65,
+            "spe": 112
+          },
+          "speedStat": 217
+        },
+        {
+          "species": "Darmanitan",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Sheer Force",
+          "item": "Life Orb",
+          "moves": [
+            "Flare Blitz",
+            "U-Turn",
+            "Rock Slide",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 105,
+            "atk": 140,
+            "def": 55,
+            "spa": 30,
+            "spd": 55,
+            "spe": 95
+          },
+          "speedStat": 189
+        },
+        {
+          "species": "Gliscor",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Hyper Cutter",
+          "item": "Flying Gem",
+          "moves": [
+            "Swords Dance",
+            "Earthquake",
+            "Acrobatics",
+            "Rock Slide"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 95,
+            "def": 125,
+            "spa": 45,
+            "spd": 75,
+            "spe": 95
+          },
+          "speedStat": 189
+        },
+        {
+          "species": "Raging Bolt",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Protosynthesis",
+          "item": "Assault Vest",
+          "moves": [
+            "Volt Switch",
+            "Weather Ball",
+            "Thunderclap",
+            "Solar Beam"
+          ],
+          "baseStats": {
+            "hp": 125,
+            "atk": 73,
+            "def": 91,
+            "spa": 137,
+            "spd": 89,
+            "spe": 75
+          },
+          "speedStat": 142
+        },
+        {
+          "species": "Charizard",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Solar Power",
+          "item": "Firium Z",
+          "moves": [
+            "Fire Blast",
+            "Solar Beam",
+            "Air Slash",
+            "Scorching Sands"
+          ],
+          "baseStats": {
+            "hp": 78,
+            "atk": 84,
+            "def": 78,
+            "spa": 109,
+            "spd": 85,
+            "spe": 100
+          },
+          "speedStat": 198
+        }
+      ]
+    },
+    {
+      "trainerIndexId": "rr41-090",
+      "name": "Ace Trainer Zac",
+      "location": "Cinnabar Island Gym",
+      "levelCap": 76,
+      "sourcePage": 70,
+      "battleEffects": [
+        "Doubles",
+        "Permanent Desolate Land"
+      ],
+      "team": [
+        {
+          "species": "Cinderace",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Libero",
+          "item": "Focus Sash",
+          "moves": [
+            "Pyro Ball",
+            "High Jump Kick",
+            "Gunk Shot",
+            "Sucker Punch"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 116,
+            "def": 75,
+            "spa": 65,
+            "spd": 75,
+            "spe": 119
+          },
+          "speedStat": 229
+        },
+        {
+          "species": "Salamence-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Intimidate / Aerilate (Mega)",
+          "item": "Salamencite",
+          "moves": [
+            "Heat Wave",
+            "Tailwind",
+            "Double-Edge",
+            "Draco Barrage"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 145,
+            "def": 130,
+            "spa": 120,
+            "spd": 90,
+            "spe": 120
+          },
+          "speedStat": 231,
+          "speedWithTailwind": 462
+        },
+        {
+          "species": "Braviary-Hisui",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Tinted Lens",
+          "item": "Life Orb",
+          "moves": [
+            "Air Slash",
+            "Heat Wave",
+            "Roost",
+            "Esper Wing"
+          ],
+          "baseStats": {
+            "hp": 115,
+            "atk": 58,
+            "def": 80,
+            "spa": 112,
+            "spd": 80,
+            "spe": 65
+          },
+          "speedStat": 139,
+          "speedWithTailwind": 278
+        },
+        {
+          "species": "Excadrill",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Mold Breaker",
+          "item": "Ground Gem",
+          "moves": [
+            "High Horsepower",
+            "Iron Head",
+            "Earthquake",
+            "Rock Slide"
+          ],
+          "baseStats": {
+            "hp": 110,
+            "atk": 135,
+            "def": 60,
+            "spa": 50,
+            "spd": 65,
+            "spe": 88
+          },
+          "speedStat": 162,
+          "speedWithTailwind": 324
+        },
+        {
+          "species": "Volcarona",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Flame Body",
+          "item": "Fire Gem",
+          "moves": [
+            "Fire Blast",
+            "Bug Buzz",
+            "Giga Drain",
+            "Psychic"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 60,
+            "def": 65,
+            "spa": 135,
+            "spd": 105,
+            "spe": 100
+          },
+          "speedStat": 198,
+          "speedWithTailwind": 396
+        }
+      ]
+    },
+    {
       "id": "blaine-cinnabar",
       "name": "Blaine",
       "location": "Cinnabar Island",
