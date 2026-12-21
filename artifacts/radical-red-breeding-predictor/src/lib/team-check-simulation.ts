@@ -6,7 +6,7 @@ import {
   type TeamCheckBattleState,
   type TeamCheckPokemonState,
 } from './team-check-battle-state';
-import type { CampaignBattle, CampaignTrialRunner } from './team-check-campaign-runner';
+import { getCampaignOpponentForTrial, type CampaignBattle, type CampaignTrialRunner } from './team-check-campaign-runner';
 import type { HardcoreOpponentPokemon } from './team-check-data';
 import type { TeamCheckPlayerProfile } from './team-check-player-data';
 import {
@@ -261,7 +261,7 @@ export function createCampaignTrialRunner(
       : recoverBattleState(incomingState, { restoreHp: true, restorePp: true, clearStatus: true });
     const preparedState = preparePlayerStateForCap(recovered, profiles, speciesNames, cap, !sameBackToBackSequence);
 
-    const selectedOpponent = battle.opponentVariants?.[trialNumber % battle.opponentVariants.length] ?? battle.opponent;
+    const selectedOpponent = getCampaignOpponentForTrial(battle, trialNumber);
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
       toRadicalRedOpponentSet(pokemon, cap, battle.trainer.id),
     );
