@@ -62,7 +62,8 @@ export function validateTeamCheckPlayerProfile(value: unknown): value is TeamChe
   if (typeof value.nature !== 'string' || !value.nature.trim()) return false;
   if (typeof value.ability !== 'string' || !value.ability.trim()) return false;
   if (!isStatValues(value.ivs, 31) || !isStatValues(value.evs, 252)) return false;
-  if (STAT_KEYS.reduce((sum, key) => sum + value.evs[key], 0) > 510) return false;
+  const evs = value.evs as TeamCheckStatValues;
+  if (STAT_KEYS.reduce((sum, key) => sum + evs[key], 0) > 510) return false;
   if (!Array.isArray(value.moves) || value.moves.length > 4) return false;
   const moveIds = new Set<string>();
   for (const move of value.moves) {
