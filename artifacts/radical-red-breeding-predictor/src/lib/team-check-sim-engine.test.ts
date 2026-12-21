@@ -1,6 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
+import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
+import { getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
 
 async function main() {
@@ -78,6 +80,38 @@ async function main() {
   assert.equal(fullBattle.playerParty[0].id, 'test-pika', 'Player party state should retain the stable roster ID');
   assert.ok(fullBattle.playerParty[0].maxHp > 0, 'Battle outcome should preserve calculated max HP');
   assert.equal(fullBattle.playerParty[0].moves.find((move) => move.id === 'thunderbolt')?.maxPp, 15, 'Battle should apply exact profile maximum PP');
+
+  const campaignRoster = [{ id: 'test-pika', speciesName: 'Pikachu', dead: false }];
+  const campaignProfiles = {
+    'test-pika': {
+      rosterEntryId: 'test-pika',
+      speciesId: 25,
+      level: 50,
+      nature: 'Serious',
+      ability: 'Static',
+      heldItem: null,
+      ivs: testStats,
+      evs: zeroEvs,
+      moves: [
+        { id: 'Thunderbolt', maxPp: 15 },
+        { id: 'Quick Attack', maxPp: 30 },
+      ],
+      verifiedFrom: 'manual-entry' as const,
+      updatedAt: 0,
+    },
+  };
+  const initialCampaignState = buildInitialTeamCheckBattleState(campaignRoster, campaignProfiles);
+  const firstTrainer = getMainStoryTrainerIndex('west')[0];
+  const firstOpponent = getVerifiedOpponentRecords(firstTrainer.id)[0];
+  assert.ok(firstOpponent, 'The first required campaign trainer should have a verified team record');
+  const campaignRunner = createCampaignTrialRunner(campaignRoster, campaignProfiles);
+  const campaignResult = await campaignRunner({
+    trainer: firstTrainer,
+    opponent: firstOpponent,
+    sequenceGroup: firstTrainer.sequenceGroup,
+  }, initialCampaignState, 0);
+  assert.equal(campaignResult.nextState.pokemon.length, 1, 'Campaign runner should return persistent player state');
+  assert.ok(campaignResult.nextState.pokemon[0].maxHp > 0, 'Campaign runner should retain player max HP');
 
   process.stdout.write('Radical Red Showdown engine smoke test passed.\\n');
 }
