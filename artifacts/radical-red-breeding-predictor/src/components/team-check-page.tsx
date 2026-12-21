@@ -296,6 +296,7 @@ export default function TeamCheckPage() {
           level: saved.level,
           nature: natureNames[saved.natureIndex] ?? 'Hardy',
           ability,
+          abilitySlot: saved.hiddenAbility ? 'Hidden' : saved.abilitySlot === 1 ? 'Secondary' : 'Primary',
           heldItem: (() => { const key = itemNames.get(saved.heldItemId); return key && rrDex.items.get(key)?.exists ? key : null; })(),
           ivs: { hp: saved.ivs.hp, atk: saved.ivs.atk, def: saved.ivs.def, spa: saved.ivs.spa, spd: saved.ivs.spd, spe: saved.ivs.spe },
           evs: { hp: saved.evs.hp, atk: saved.evs.atk, def: saved.evs.def, spa: saved.evs.spa, spd: saved.evs.spd, spe: saved.evs.spe },
