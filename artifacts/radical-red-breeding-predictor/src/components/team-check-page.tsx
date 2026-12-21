@@ -41,9 +41,6 @@ export default function TeamCheckPage() {
       .sort((a, b) => a.recordedAt - b.recordedAt);
   }, [save, saveId, revision]);
 
-  const playerProfiles = useMemo(() => readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId), [saveId, revision]);
-  const profileReadiness = living.map((entry) => ({ entry, readiness: getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]) }));
-  const readyProfiles = profileReadiness.filter((item) => item.readiness.ready).length;
   const coverage = getTrainerTeamDataCoverage();
   const missingPartners = getMissingPartnerTeamTrainerIds();
   const westCampaign = getMainStoryTrainerIndex('west');
@@ -65,6 +62,9 @@ export default function TeamCheckPage() {
     : canRunCampaignTeamCheck(routeChoice);
   const living = roster.filter((entry) => !entry.dead);
   const dead = roster.filter((entry) => entry.dead);
+  const playerProfiles = useMemo(() => readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId), [saveId, revision]);
+  const profileReadiness = living.map((entry) => ({ entry, readiness: getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]) }));
+  const readyProfiles = profileReadiness.filter((item) => item.readiness.ready).length;
 
   return (
     <div className="rr-page" style={{ maxWidth: 1100, margin: '0 auto', padding: '20px 16px 48px' }}>
