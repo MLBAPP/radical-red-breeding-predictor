@@ -24,6 +24,17 @@ async function main() {
   const westRouteTm = itemData.tms.find((entry) => entry.num === '100');
   assert.deepEqual(getTmUnlockRule(westRouteTm!), { order: 65, route: 'west' });
 
+  const landorusPool = getTeamCheckMoveAvailability({
+    speciesName: 'Landorus', speciesId: 698, trainerId: 0xDB5ADFDE, restricted: true,
+    learnsetRandomizer: false, levelCap: 85, trainerOrder: 115, routeChoice: 'west',
+  });
+  const landorusTherianPool = getTeamCheckMoveAvailability({
+    speciesName: 'Landorus-Therian', speciesId: 756, trainerId: 0xDB5ADFDE, restricted: true,
+    learnsetRandomizer: false, levelCap: 85, trainerOrder: 115, routeChoice: 'west',
+  });
+  assert.ok(landorusPool.levelUpMoves.length > 0, 'Incarnate Landorus should resolve its form-specific Radical Red learnset');
+  assert.ok(landorusTherianPool.levelUpMoves.length > 0, 'Therian Landorus should resolve its form-specific Radical Red learnset');
+
   const earlyMovePool = getTeamCheckMoveAvailability({
     speciesName: 'Abomasnow',
     speciesId: 513,
