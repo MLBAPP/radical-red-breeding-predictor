@@ -300,7 +300,6 @@ function scoreAbilityCandidate(
   const key = abilityName.toLowerCase().replace(/[^a-z0-9]/g, '');
   const description = abilityDescriptions[key];
   const effect = ((description?.shortEffect ?? '') + ' ' + (description?.effect ?? '')).toLowerCase();
-  const ability = key.replace(/([a-z])([0-9])/g, '$1 $2');
   const species = rrDex.species.get(speciesName);
   const playerTypes = species?.types ?? [];
   const moves = moveCandidates.map((candidate) => rrDex.moves.get(candidate.moveId)).filter((move) => move?.exists);
@@ -319,7 +318,7 @@ function scoreAbilityCandidate(
   if (key === 'megalauncher' && moves.some((move) => move.flags?.pulse)) score += 42;
   if (key === 'skilllink' && moves.some((move) => move.multihit)) score += 36;
   if (key === 'reckless' && moves.some((move) => move.recoil)) score += 30;
-  if (key === 'sheerforce' && moves.some((move) => move.secondaries?.length)) score += 28;
+  if (key === 'sheerforce' && moves.some((move) => (move as any).secondary)) score += 28;
   if (key === 'magicguard' || key === 'sturdy' || key === 'speedboost') score += 16;
   if (effect.includes('doubles attack') && physicalCount) score += 36;
   if (effect.includes('doubles special attack') && specialCount) score += 36;
@@ -350,7 +349,7 @@ function scoreAbilityCandidate(
   }
   if (effect.includes('lowers opponents attack') && opponentTeam.length) score += 14;
   if (effect.includes('prevents poison') && opponentTeam.some((opponent) => opponent.moves.some((move) => /toxic|poison/i.test(move)))) score += 12;
-  return score + (abilityName.toLowerCase() === ' ' ? 0 : 0);
+  return score;
 }
 
 function chooseBestAbility(
