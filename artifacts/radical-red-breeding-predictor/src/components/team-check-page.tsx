@@ -5,6 +5,8 @@ import SpeciesSprite from '@/components/species-sprite';
 import { speciesById } from '@/lib/run-data';
 import {
   canRunCampaignTeamCheck,
+  CAMPAIGN_ROUTE_CHOICES,
+  type CampaignRouteChoice,
   getMainStoryTrainerIndex,
   getMissingPartnerTeamTrainerIds,
   getTrainerTeamDataCoverage,
@@ -18,6 +20,7 @@ export default function TeamCheckPage() {
   const { save } = useLoadedSave();
   const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : '');
   const [revision, setRevision] = useState(0);
+  const [routeChoice, setRouteChoice] = useState<CampaignRouteChoice>('west');
 
   useEffect(() => {
     const refresh = () => setRevision((value) => value + 1);
@@ -39,7 +42,8 @@ export default function TeamCheckPage() {
 
   const coverage = getTrainerTeamDataCoverage();
   const missingPartners = getMissingPartnerTeamTrainerIds();
-  const campaignIndex = getMainStoryTrainerIndex();
+  const campaignIndex = getMainStoryTrainerIndex(routeChoice);
+  const selectedRoute = CAMPAIGN_ROUTE_CHOICES[routeChoice];
   const campaignPartnerGaps = missingPartners
     .filter((id) => campaignIndex.some((trainer) => trainer.id === id))
     .map((id) => {
@@ -48,7 +52,7 @@ export default function TeamCheckPage() {
       return { id, trainerName: trainer?.name ?? id, location: trainer?.location ?? 'Unknown location', partnerName: opponent?.partnerName ?? 'partner' };
     });
   const requiredBattles = campaignIndex.length;
-  const ready = canRunCampaignTeamCheck();
+  const ready = canRunCampaignTeamCheck(routeChoice);
   const living = roster.filter((entry) => !entry.dead);
   const dead = roster.filter((entry) => entry.dead);
 
@@ -72,6 +76,26 @@ export default function TeamCheckPage() {
         </section>
       ) : (
         <>
+          <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
+            <strong>Choose your route after Sabrina</strong>
+            <p style={{ margin: '6px 0 12px', opacity: 0.75, fontSize: 13 }}>Only the selected route is included in the campaign check.</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+              {(['west', 'east'] as const).map((route) => {
+                const choice = CAMPAIGN_ROUTE_CHOICES[route];
+                const selected = routeChoice === route;
+                return (
+                  <button key={route} type="button" onClick={() => setRouteChoice(route)} aria-pressed={selected}
+                    className="rr-panel" style={{ textAlign: 'left', padding: 13, cursor: 'pointer', border: selected ? '2px solid var(--rr-accent, #4b9bdb)' : undefined, background: selected ? 'rgba(70,145,210,.10)' : undefined }}>
+                    <strong>{choice.label}{selected ? ' · Selected' : ''}</strong>
+                    <div style={{ fontSize: 13, marginTop: 5 }}>{choice.routes}</div>
+                    <div style={{ fontSize: 12, opacity: .72, marginTop: 3 }}>Weather: {choice.weather}</div>
+                  </button>
+                );
+              })}
+            </div>
+            <p style={{ margin: '10px 0 0', fontSize: 12, opacity: .72 }}>Campaign results will show: {selectedRoute.label} ({selectedRoute.routes}).</p>
+          </section>
+
           <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 10 }}>
               {ready ? <ShieldCheck size={19} /> : <AlertTriangle size={19} />}
