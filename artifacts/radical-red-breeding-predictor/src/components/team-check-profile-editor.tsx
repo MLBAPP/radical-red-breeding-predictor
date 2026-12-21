@@ -102,7 +102,7 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
           ))}
         </div>
         <strong style={{ fontSize: 12 }}>Current moves / PP overrides (optional)</strong>
-        <div style={{ fontSize: 11, opacity: .72 }}>Leave blank to let Team Check optimize four legal moves for each fight from the save's randomized learnset, relearner and unlocked reusable TMs. Entered PP values override base PP when that move is selected.</div>
+        <div style={{ fontSize: 11, opacity: .72 }}>Leave blank to let Team Check score and choose four legal moves for each fight from the save's randomized learnset, relearner and unlocked reusable TMs. Entered PP values override base PP when that move is selected. If a form has no source learnset, enter its verified legal moves manually.</div>
         {moves.map((move, index) => (
           <div key={index} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 70px', gap: 6 }}>
             <input value={move.id} onChange={(event) => setMoves((current) => current.map((item, i) => i === index ? { ...item, id: event.target.value } : item))} placeholder={'Move ' + (index + 1)} />
