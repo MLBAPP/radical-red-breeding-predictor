@@ -388,7 +388,7 @@ export default function TeamCheckPage() {
                       <h2>{CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.selectedRoute as CampaignRouteChoice].label} is the stronger route</h2>
                       <p>{simulationResult.comparison.reason}</p>
                       <div className="rr-team-result-grid">
-                      {[{route:simulationResult.comparison.selectedRoute as CampaignRouteChoice,summary:simulationResult.comparison.selected},{route:simulationResult.comparison.selectedRoute==='west'?'east':'west',summary:simulationResult.comparison.alternative}].map(({route,summary})=><div key={route}><strong>{CAMPAIGN_ROUTE_CHOICES[route].label}</strong><b>{summary.clearedBattleCount}/{summary.outcomesByTrainer.length}</b><span>{summary.qualifies?'8/10 threshold met':'Below 8/10 threshold'}</span></div>)}
+                      {[{route:simulationResult.comparison.selectedRoute as CampaignRouteChoice,summary:simulationResult.comparison.selected},{route:(simulationResult.comparison.selectedRoute==='west'?'east':'west') as CampaignRouteChoice,summary:simulationResult.comparison.alternative}].map(({route,summary})=><div key={route}><strong>{CAMPAIGN_ROUTE_CHOICES[route].label}</strong><b>{summary.clearedBattleCount}/{summary.outcomesByTrainer.length}</b><span>{summary.qualifies?'8/10 threshold met':'Below 8/10 threshold'}</span></div>)}
                     </div>
                     </div>
                     <div className="rr-team-result-battles"><CampaignBattleList summary={simulationResult.comparison.selected} route={simulationResult.comparison.selectedRoute as CampaignRouteChoice}/></div>
