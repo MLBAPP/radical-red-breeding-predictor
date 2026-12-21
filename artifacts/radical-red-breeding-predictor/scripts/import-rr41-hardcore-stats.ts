@@ -137,6 +137,7 @@ async function main() {
     newlyAddedIvSpreads: 0,
     existingIvMatches: 0,
     ivConflicts: [] as Array<{ trainer: string; species: string; current: Spread; source: Spread }>,
+    correctedMoveSets: [] as Array<{ trainer: string; species: string; removedMoves: string[] }>,
     missingPokemon: [] as Array<{ trainer: string; trainerId: string; species: string }>,
     ambiguousTrainerMatches: [] as Array<{ trainer: string; trainerId: string; candidates: string[] }>,
     unmatchedTrainerRecords: [] as Array<{ trainer: string; trainerId: string }>,
@@ -309,6 +310,17 @@ async function main() {
       }
       const source = [...distinct.values()][0];
       report.matchedPokemon += 1;
+      const sourceMoveIds = source.moves.map((move) => normalizeName(move).replace(/^hp/, 'hiddenpower'));
+      const appMoveIds = (mon.moves ?? []).map((move: string) => normalizeName(move).replace(/^hp/, 'hiddenpower'));
+      if (source.moves.length >= 1 && source.moves.length <= 4 &&
+          appMoveIds.length > sourceMoveIds.length &&
+          sourceMoveIds.every((moveId) => appMoveIds.includes(moveId))) {
+        const removedMoves = mon.moves.filter((move: string) =>
+          !sourceMoveIds.includes(normalizeName(move).replace(/^hp/, 'hiddenpower')),
+        );
+        mon.moves = source.moves;
+        report.correctedMoveSets.push({ trainer: record.name, species: mon.species, removedMoves });
+      }
       if (mon.ivs) {
         if (sameSpread(mon.ivs, source.ivs)) report.existingIvMatches += 1;
         else report.ivConflicts.push({ trainer: record.name, species: mon.species, current: mon.ivs, source: source.ivs! });
