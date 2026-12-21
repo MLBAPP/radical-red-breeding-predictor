@@ -546,14 +546,14 @@ function scoreHeldItem(
   else if (key === 'metalpowder' || key === 'quickpowder') score = /ditto/i.test(species.name) ? 65 : -20;
   else if (key === 'stick' || key === 'leek') score = /farfetch/i.test(species.name) ? 55 : -20;
   else if (key === 'luckyPunch'.toLowerCase()) score = /chansey/i.test(species.name) ? 55 : -20;
-  else if (key === 'scopeLens') score = 9;
+  else if (key === 'scopelens') score = 9;
   else if (key === 'widelens') score = moves.some((move) => typeof move.accuracy === 'number' && move.accuracy < 100) ? 13 : 3;
   else if (key === 'quickclaw') score = 8;
   else if (key === 'shellbell') score = damaging ? 9 : 0;
   else if (key === 'safetygoggles') score = 5;
   else {
     const typeItems: Record<string, string> = {
-      charcoal: 'Fire', mysticwater: 'Water', miracleSeed: 'Grass', magnet: 'Electric',
+      charcoal: 'Fire', mysticwater: 'Water', miracleseed: 'Grass', magnet: 'Electric',
       nevermeltice: 'Ice', blackbelt: 'Fighting', poisonbarb: 'Poison', softsand: 'Ground',
       sharpbeak: 'Flying', twistedspoon: 'Psychic', silverpowder: 'Bug', hardstone: 'Rock',
       spelltag: 'Ghost', blackglasses: 'Dark', metalcoat: 'Steel', dragonfang: 'Dragon',
