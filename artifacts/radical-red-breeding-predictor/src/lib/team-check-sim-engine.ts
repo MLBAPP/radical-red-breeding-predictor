@@ -29,6 +29,7 @@ export type RadicalRedShowdownPokemonSet = {
     hp: number;
     maxHp: number;
     status: string | null;
+    statusState?: Record<string, unknown>;
     fainted: boolean;
     heldItem: string | null;
   };
@@ -318,6 +319,7 @@ export type RadicalRedBattlePokemonState = {
   hp: number;
   maxHp: number;
   status: string | null;
+  statusState?: Record<string, unknown>;
   fainted: boolean;
   heldItem: string | null;
   moves: Array<{ id: string; pp: number; maxPp: number }>;
@@ -350,6 +352,7 @@ function readBattlePartyState(battle: any, sideIndex: number): RadicalRedBattleP
       hp: Number(pokemon?.hp ?? 0),
       maxHp: Number(pokemon?.maxhp ?? 0),
       status: pokemon?.status ? String(pokemon.status) : null,
+      statusState: pokemon?.statusState ? { ...pokemon.statusState } : undefined,
       fainted: Boolean(pokemon?.fainted || pokemon?.hp <= 0),
       heldItem,
       moves: (pokemon?.moveSlots ?? []).map((slot: any) => ({
@@ -377,6 +380,7 @@ function applyInitialPlayerBattleState(battle: any, playerTeam: RadicalRedShowdo
       if (Number.isFinite(state.hp)) pokemon.hp = state.fainted ? 0 : Math.max(0, Math.min(state.hp, pokemon.maxhp));
       pokemon.fainted = pokemon.hp === 0;
       if (state.status && typeof pokemon.setStatus === 'function') pokemon.setStatus(state.status);
+      if (state.statusState) pokemon.statusState = { ...pokemon.statusState, ...state.statusState };
       if (state.heldItem !== undefined) {
         const item = state.heldItem ? rrDex.items.get(state.heldItem) : null;
         if (typeof pokemon.setItem === 'function') pokemon.setItem(item?.id ?? '');
