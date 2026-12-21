@@ -182,9 +182,9 @@ export function getCampaignTrainerTeamDataCoverage(routeChoice?: CampaignRouteCh
 } {
   const campaign = routeChoice
     ? getMainStoryTrainerIndex(routeChoice)
-    : [...new Map(
+     : [...new Map<string, TrainerIndexEntry>(
         [...getMainStoryTrainerIndex('west'), ...getMainStoryTrainerIndex('east')]
-          .map((trainer) => [trainer.id, trainer]),
+          .map((trainer) => [trainer.id, trainer] as const),
       ).values()];
   const missingTrainerIds = campaign.filter((trainer) => {
     const records = getVerifiedOpponentRecords(trainer.id);
