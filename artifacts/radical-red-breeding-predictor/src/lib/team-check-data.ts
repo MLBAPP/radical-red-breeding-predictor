@@ -61,6 +61,7 @@ type StoredEncounter = {
   dead?: unknown;
   recordedAt?: unknown;
   updatedAt?: unknown;
+  speciesId?: unknown;
 };
 
 type StoredNuzlockeEnvelope = {
@@ -70,8 +71,8 @@ type StoredNuzlockeEnvelope = {
 
 /**
  * Reads the existing Nuzlocke tracker envelope without mutating browser storage.
- * The caller supplies the active save ID so encounters from another save cannot
- * leak into the current Team Check roster.
+ * Entries are keyed by route ID; speciesId must therefore come from the entry,
+ * never from the object key. The active save ID prevents cross-save leakage.
  */
 export function readNuzlockeRoster(
   raw: string | null | undefined,
@@ -90,14 +91,13 @@ export function readNuzlockeRoster(
 
     return Object.entries(parsed.entries as Record<string, StoredEncounter>)
       .flatMap(([key, entry]) => {
-        const speciesId = Number(key);
         if (
-          !Number.isInteger(speciesId) ||
-          speciesId <= 0 ||
           !entry ||
           entry.status !== 'caught' ||
+          !(typeof entry.speciesId === 'number' && Number.isInteger(entry.speciesId) && entry.speciesId > 0) ||
           !(typeof entry.routeId === 'number' && Number.isFinite(entry.routeId))
         ) return [];
+        const speciesId = entry.speciesId;
         const recordedAt = typeof entry.recordedAt === 'number' && Number.isFinite(entry.recordedAt)
           ? entry.recordedAt
           : typeof entry.updatedAt === 'number' && Number.isFinite(entry.updatedAt)
