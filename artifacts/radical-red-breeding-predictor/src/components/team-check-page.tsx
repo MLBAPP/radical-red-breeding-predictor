@@ -203,7 +203,7 @@ export default function TeamCheckPage() {
             </div>
             <p style={{ margin: '0 0 10px', lineHeight: 1.5 }}>
               {ready
-                ? 'Required trainer records, partner teams, and opponent IV spreads are verified. The campaign runner is available with a source-based beta trainer-AI model; later-game and doubles decisions remain estimates.'
+                ? 'Required trainer records and opponent IV spreads are verified. Any unavailable partner team is labeled below and simulated without the NPC ally. The campaign runner uses a source-based beta trainer-AI model; later-game and doubles decisions remain estimates.'
                 : campaignMissingTrainerIds.length > 0
                   ? 'The required-trainer reference still has missing or ambiguous campaign data. Team Check will not guess missing battles or team variants.'
                   : `Trainer teams are indexed, but ${opponentIvCoverage.missingPokemon.length} opponent IV spreads are not verified. Team Check will not assume perfect IVs or invent missing stats.`}
