@@ -146,6 +146,7 @@ export type RadicalRedPlayerPokemonInput = {
     hp: number;
     maxHp: number;
     status: string | null;
+    statusState?: Record<string, unknown>;
     fainted: boolean;
     heldItem: string | null;
   }
