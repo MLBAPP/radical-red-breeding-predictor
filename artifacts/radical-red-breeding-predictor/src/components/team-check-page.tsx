@@ -461,6 +461,22 @@ export default function TeamCheckPage() {
                 ))}
               </div>
             )}
+            {excludedRoster.length > 0 && (
+              <div className="rr-team-roster-excluded">
+                <strong>Removed from Team Check</strong>
+                <span>These Pokémon remain caught in your Nuzlocke log. Add any of them back whenever you want.</span>
+                <div className="rr-team-roster-strip">
+                  {excludedRoster.map((entry) => entry.species && (
+                    <div key={entry.routeId} className="rr-team-roster-card">
+                      <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
+                      <strong>{entry.species.name}</strong>
+                      <span>{entry.dead ? 'Dead · cannot be used in simulation' : 'Not currently in Team Check'}</span>
+                      <button type="button" className="rr-team-roster-remove" onClick={() => setRosterExcluded(String(entry.routeId), false)}>Add back to Team Check</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
 
           <section className="rr-team-run-layout">
