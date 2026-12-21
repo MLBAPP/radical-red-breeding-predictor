@@ -30,8 +30,28 @@ const SPECIES_ALIASES: Record<string, string> = {
   'Darmanitan-Z': 'Darmanitan-Zen',
   'Charizard-MegaX': 'Charizard-Mega-X',
   'Mewtwo-MegaY': 'Mewtwo-Mega-Y',
+  'Rotom-F': 'Rotom-Frost',
+  'Rotom-W': 'Rotom-Wash',
+  'Rotom-H': 'Rotom-Heat',
+  'Rotom-M': 'Rotom-Mow',
+  'Rotom-S': 'Rotom-Fan',
+  'Marowak-A': 'Marowak-Alola',
+  'Raichu-A': 'Raichu-Alola',
+  'Persian-A': 'Persian-Alola',
+  'Raticate-A': 'Raticate-Alola',
+  'Ninetales-A': 'Ninetales-Alola',
+  'Muk-A': 'Muk-Alola',
+  'Exeggutor-A': 'Exeggutor-Alola',
+  'Golem-A': 'Golem-Alola',
 };
 
+
+/** Canonical Showdown species ID for matching source datasets and battle sets. */
+export function getRadicalRedCanonicalSpeciesId(name: string): string | null {
+  const candidate = SPECIES_ALIASES[name] ?? name;
+  const species = rrDex.species.get(candidate);
+  return species?.exists ? species.id : null;
+}
 
 /** Resolve printed cap-relative trainer levels without silently guessing. */
 export function resolveRadicalRedOpponentLevel(
