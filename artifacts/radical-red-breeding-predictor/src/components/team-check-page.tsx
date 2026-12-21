@@ -422,8 +422,8 @@ export default function TeamCheckPage() {
       ) : (
         <>
           <section className="rr-team-roster-panel">
-            <div className="rr-team-roster-heading"><div><strong>Your captured team</strong><span>{living.length} living · {dead.length} dead</span></div><span>{readyProfiles}/{living.length} battle-ready · {(save.analysis.partyPokemon ?? []).length} party · {(save.analysis.pcPokemon ?? []).length} PC</span></div>
-            {!Array.isArray(save.analysis.pcPokemon) && <p className="rr-team-run-hint">Re-upload your Radical Red .sav once to unlock automatic party and PC-box detail reading.</p>}
+            <div className="rr-team-roster-heading"><div><strong>Your captured team</strong><span>{living.length} living · {dead.length} dead</span></div><span>{readyProfiles}/{living.length} auto-built for simulation</span></div>
+            <p className="rr-team-run-hint">The uploaded save identifies this run's randomizer mapping. Captures and deaths update from your Nuzlocke log; Pokémon do not need to be in the saved party or PC.</p>
             {roster.length === 0 ? (
               <p className="rr-team-empty">No caught Pokémon recorded yet. Add captures on the Nuzlocke page.</p>
             ) : (
@@ -459,7 +459,7 @@ export default function TeamCheckPage() {
                 <div className="rr-team-run-hint">
                   {isRunning ? 'Keep this page open while the trials run.' :
                     !living.length ? 'Record at least one living Pokémon to begin.' :
-                    !readyProfiles ? 'A captured Pokémon could not be matched to an unambiguous decoded save record. Check its recorded species/form or enter verified battle details.' :
+                    !readyProfiles ? 'Automatic battle data is unavailable for one or more captured species. Check that the species/form is supported by the Radical Red data.' :
                     !starterBranch ? 'Mark your Oak’s Lab starter as caught in Nuzlocke to identify the Rival branch automatically.' :
                     !ready ? 'Required campaign data is not fully verified; simulation is unavailable.' :
                     'Runs 10 full-campaign trials using your captured living roster.'}
@@ -502,7 +502,7 @@ export default function TeamCheckPage() {
               <details><summary>Simulation assumptions and data notes</summary>
                 <p>{ready ? 'Required trainer records and opponent IV spreads are verified. The trainer decision model is source-based and later-game/doubles decisions remain estimates.' : 'Required campaign records or opponent IV spreads are incomplete. Team Check will not guess missing battles or stats.'}</p>
                 {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Those fights are estimated without the NPC ally.</p>}
-                <p>Team Check reads saved party and PC-box Pokémon details: species, nature, IVs, EVs, move slots, PP, held items and owned item inventory. It optimizes legal moves, nature, ability, team composition and reusable held-item assignments against each upcoming opponent.</p>
+                <p>The uploaded save supplies the run identity and randomizer settings. Pokémon profiles are built from the app's Radical Red species data and the run's randomized ability and learnset mappings. The simulator uses an explicit optimized-build baseline (31 IVs and an offensive/speed EV spread), then selects legal moves, nature, ability, team composition and held items for each upcoming opponent. These are simulation assumptions, not claims about each captured Pokémon's exact in-game stats.</p>
                 <p>Decision model: {RR_TRAINER_AI_MODEL.label}. Results are estimates, not a byte-for-byte ROM emulation.</p>
               </details>
             </aside>
