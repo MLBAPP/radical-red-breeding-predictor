@@ -353,12 +353,17 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
   if (Array.isArray(request.forceSwitch)) return chooseForcedSwitch(request, side, battle);
   if (!Array.isArray(request.active)) return null;
 
+  const sideObject = battle?.sides?.[sideIndex(side)];
   const choices = request.active.map((activeRequest: any, activeIndex: number) => {
     if (!activeRequest) return 'pass';
-    const candidates = bestMoveCandidates(request, side, battle, activeIndex, isTrainer);
+    const activePokemon = sideObject?.active?.[activeIndex];
+    const partnerControlled = !isTrainer &&
+      String(activePokemon?.set?.name ?? '').startsWith('partner-');
+    const activeUsesTrainerPolicy = isTrainer || partnerControlled;
+    const candidates = bestMoveCandidates(request, side, battle, activeIndex, activeUsesTrainerPolicy);
     const bestMove = candidates.sort((a, b) => b.score - a.score)[0];
     const currentScore = bestMove?.score ?? -1000;
-    const switchChoice = chooseSwitch(request, side, battle, activeIndex, isTrainer, currentScore);
+    const switchChoice = chooseSwitch(request, side, battle, activeIndex, activeUsesTrainerPolicy, currentScore);
     return switchChoice ?? bestMove?.choice ?? 'move 1';
   });
   return choices.join(', ');
