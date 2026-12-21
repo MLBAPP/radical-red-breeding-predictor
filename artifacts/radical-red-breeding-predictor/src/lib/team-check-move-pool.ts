@@ -12,7 +12,7 @@ type LearnsetData = {
   species: Record<string, LearnsetRecord>;
 };
 
-type TmItem = { num: string; move: string; location: string; notes: string[] };
+type TmItem = { num: string; move: string; location: string; notes?: string[] };
 const learnsets = learnsetData as unknown as LearnsetData;
 const tmItems = (itemData as { tms: TmItem[] }).tms;
 
