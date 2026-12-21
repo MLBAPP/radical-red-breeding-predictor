@@ -469,6 +469,7 @@ export async function simulateRadicalRedBattle(
   let requestCount = 0;
   let lastStreamEvent = 'waiting for battle stream';
   let lastRequestSide = 'none';
+  let lastSideUpdate = 'none';
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   let playerPpApplied = false;
@@ -495,6 +496,8 @@ export async function simulateRadicalRedBattle(
       if (sideLineEnd < 0) continue;
       const side = data.slice(0, sideLineEnd) as RadicalRedBattleSide;
       lastRequestSide = side;
+      lastSideUpdate = data.slice(sideLineEnd + 1).slice(0, 1200);
+      if (lastSideUpdate.includes('|error|')) throw new Error('Battle side error (' + side + '): ' + lastSideUpdate);
       if (side !== 'p1' && side !== 'p2') continue;
       const requestLine = data.slice(sideLineEnd + 1).split('\n').find((line) => line.startsWith('|request|'));
       if (!requestLine) continue;
@@ -519,7 +522,7 @@ export async function simulateRadicalRedBattle(
   const timeoutTask = new Promise<never>((_, reject) => {
     timeout = setTimeout(() => {
       stream.destroy();
-      reject(new Error('Radical Red battle exceeded the ' + timeoutMs + 'ms simulation timeout (requests=' + requestCount + ', lastEvent=' + lastStreamEvent + ', lastSide=' + lastRequestSide + ')'));
+      reject(new Error('Radical Red battle exceeded the ' + timeoutMs + 'ms simulation timeout (requests=' + requestCount + ', lastEvent=' + lastStreamEvent + ', lastSide=' + lastRequestSide + ', lastSideUpdate=' + lastSideUpdate + ')'));
     }, timeoutMs);
   });
   const executionTask = (async () => {
