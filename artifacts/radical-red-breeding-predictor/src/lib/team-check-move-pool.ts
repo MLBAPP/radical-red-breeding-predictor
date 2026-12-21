@@ -46,13 +46,14 @@ function getTmUnlockRule(tm: TmItem): UnlockRule | null {
   if (REWARD_UNLOCKS[id] !== undefined) return { order: REWARD_UNLOCKS[id], afterDefeat: true };
 
   // Route choices after Sabrina are mutually exclusive for the campaign model.
+  if (id === '048') return { order: 81 }; // Surf required on East Route 12
   if (/route 1[2345]/i.test(tm.location)) return { order: 54, route: 'east' };
   if (/route 1[678]/i.test(tm.location)) return { order: 65, route: 'west' };
 
   if (location.includes('viridian forest')) {
     return id === '081' ? { order: 81 } : { order: 2 };
   }
-  if (location.includes('route 2')) return { order: 27 }; // Cut outside use
+  if (/(?:^|[^0-9])route 2(?:[^0-9]|$)/i.test(location)) return { order: 27 }; // Cut outside use
   if (location.includes('route 3')) return { order: 8 };
   if (location.includes('mt. moon') || location.includes('route 4')) return { order: 9 };
   if (location.includes('cerulean city')) return { order: 11 };
