@@ -196,6 +196,7 @@ function buildPartnerSet(
           hp: previousState.hp,
           maxHp: previousState.maxHp,
           status: previousState.status,
+          statusState: previousState.statusState,
           fainted: previousState.fainted,
           heldItem: previousState.heldItem,
         }
@@ -203,6 +204,7 @@ function buildPartnerSet(
           hp: maxHp,
           maxHp,
           status: null,
+          statusState: undefined,
           fainted: false,
           heldItem: set.item || null,
         },
@@ -306,6 +308,7 @@ export function createCampaignTrialRunner(
           hp: member.hp,
           maxHp: member.maxHp,
           status: member.status,
+          statusState: member.statusState,
           fainted: member.fainted,
           heldItem: member.heldItem,
         },
