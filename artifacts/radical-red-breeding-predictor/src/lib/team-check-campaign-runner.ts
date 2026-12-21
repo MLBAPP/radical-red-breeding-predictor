@@ -8,6 +8,7 @@ export type CampaignBattle = {
   opponent: HardcoreOpponentRecord;
   /** Officially documented alternative E4 teams, sampled across the ten trials. */
   opponentVariants?: HardcoreOpponentRecord[];
+  routeChoice?: CampaignRouteChoice;
   sequenceGroup: string | null;
 };
 
@@ -107,7 +108,7 @@ export async function evaluateCampaignProgress(
 
     for (let index = 0; index < campaign.length; index += 1) {
       onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length });
-      const result = await simulateBattle(campaign[index], state, trial);
+      const result = await simulateBattle({ ...campaign[index], routeChoice: routeChoice ?? campaign[index].routeChoice }, state, trial);
       state = result.nextState;
       if (!result.won) break;
       outcomesByTrainer[index].wins += 1;
@@ -242,6 +243,7 @@ export async function evaluateResolvedCampaignRoutes(
     trainer,
     opponent,
     opponentVariants,
+    routeChoice: resolved.routeChoice,
     sequenceGroup: trainer.sequenceGroup,
   }));
   return {
