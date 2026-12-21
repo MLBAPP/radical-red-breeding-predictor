@@ -36,7 +36,7 @@ export function resolveRadicalRedOpponentLevel(
     throw new RangeError('A valid trainer level cap is required');
   }
   const rule = (levelRule ?? '').trim();
-  const relative = rule.match(/highest\\s*lv(?:\\s*([+-])\\s*(\\d+))?/i);
+  const relative = rule.match(/highest\s*lv(?:\s*([+-])\s*(\d+))?/i);
   if (relative) {
     const offset = relative[2] ? Number(relative[2]) * (relative[1] === '-' ? -1 : 1) : 0;
     const level = trainerLevelCap + offset;
@@ -45,7 +45,7 @@ export function resolveRadicalRedOpponentLevel(
     }
     return level;
   }
-  const exact = rule.match(/^(?:lv\\.?\\s*)?(\\d+)$/i);
+  const exact = rule.match(/^(?:lv\.?\s*)?(\d+)$/i);
   if (exact) {
     const level = Number(exact[1]);
     if (level >= 1 && level <= 100) return level;
@@ -70,7 +70,7 @@ export function toRadicalRedOpponentSet(
   const nature = rrDex.natures.get(input.nature);
   if (!nature?.name) throw new Error('Radical Red nature data is unavailable: ' + input.nature);
 
-  const abilityParts = input.ability.split(/[;/]/).map((part) => part.replace(/\\s*\\([^)]*\\)/g, '').trim()).filter(Boolean);
+  const abilityParts = input.ability.split(/[;/]/).map((part) => part.replace(/\s*\([^)]*\)/g, '').trim()).filter(Boolean);
   const isFinalForm = /-(?:mega(?:-[xy])?|ultra)$/i.test(species.name);
   const abilityName = isFinalForm ? (abilityParts.at(-1) ?? '') : (abilityParts[0] ?? '');
   const ability = rrDex.abilities.get(abilityName);
@@ -85,7 +85,7 @@ export function toRadicalRedOpponentSet(
     throw new Error('Trainer Pokémon must have one to four documented moves');
   }
   const moves = input.moves.map((rawMove) => {
-    const candidate = rawMove.replace(/^HP\\s+/i, 'Hidden Power ');
+    const candidate = rawMove.replace(/^HP\s+/i, 'Hidden Power ');
     const move = rrDex.moves.get(candidate);
     if (!move?.exists) throw new Error('Radical Red move data is unavailable: ' + rawMove);
     return move.name;
