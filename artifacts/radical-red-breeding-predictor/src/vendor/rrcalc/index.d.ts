@@ -94,9 +94,19 @@ export interface Generation {
   species: { get(id: string): { name: string; baseStats: Required<StatsTable>; nfe?: boolean; baseSpecies?: string; otherFormes?: string[]; types?: string[] } | undefined } & Iterable<{ name: string }>;
   moves: {
     get(id: string): {
+      id: string;
       name: string;
+      type: string;
+      category: 'Physical' | 'Special' | 'Status' | string;
+      basePower: number;
+      accuracy?: number | true;
+      pp?: number;
+      priority?: number;
       multihit?: number | [number, number];
       multiaccuracy?: boolean;
+      drain?: [number, number];
+      recoil?: [number, number];
+      flags?: Record<string, number>;
     } | undefined;
   } & Iterable<{ name: string }>;
   natures: Iterable<{ name: string }>;
@@ -127,3 +137,6 @@ export function calcStat(
   level: number,
   nature?: string,
 ): number;
+
+/** Generation-indexed attacking-type -> defending-type multipliers. */
+export const TYPE_CHART: Array<Record<string, Record<string, number>>>;
