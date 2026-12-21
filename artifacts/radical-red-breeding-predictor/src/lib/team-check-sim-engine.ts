@@ -501,7 +501,7 @@ export async function simulateRadicalRedBattle(
         };
       }
       if (type === 'update') {
-        battleLog.push(...data.split('\\n').filter((line) => line.startsWith('|')));
+        battleLog.push(...data.split('\n').filter((line) => line.startsWith('|')));
         continue;
       }
       if (type !== 'sideupdate') continue;
