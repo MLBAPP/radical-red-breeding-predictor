@@ -59,6 +59,7 @@ export default function TeamCheckPage() {
       const opponent = getVerifiedOpponentRecords(id)[0];
       return { id, trainerName: trainer?.name ?? id, location: trainer?.location ?? 'Unknown location', partnerName: opponent?.partnerName ?? 'partner' };
     });
+  const campaignMissingTrainerIds = coverage.missingTrainerIds.filter((id) => campaignIndex.some((trainer) => trainer.id === id));
   const requiredBattles = campaignIndex.length;
   const ready = routeChoice === 'auto'
     ? canRunCampaignTeamCheck('west') && canRunCampaignTeamCheck('east')
@@ -127,7 +128,9 @@ export default function TeamCheckPage() {
             <p style={{ margin: '0 0 10px', lineHeight: 1.5 }}>
               {ready
                 ? 'Required trainer records are complete. Battle simulation still requires verified player Pokémon battle data.'
-                : 'The required-trainer reference is still marked partial. Team Check will not guess missing battles, team variants, or partner teams.'}
+                : campaignMissingTrainerIds.length === 0 && campaignPartnerGaps.length > 0
+                  ? 'All required campaign trainer teams and documented variants are encoded. At least one required doubles partner team is not supplied by the source, so the campaign cannot be simulated accurately yet.'
+                  : 'The required-trainer reference still has missing or ambiguous campaign data. Team Check will not guess missing battles, team variants, or partner teams.'}
             </p>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, opacity: 0.85 }}>
               <span>{requiredBattles} {routeChoice === 'auto' ? 'shared campaign' : 'required campaign'} entries indexed</span>
