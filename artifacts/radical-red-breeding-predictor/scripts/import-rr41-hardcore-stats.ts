@@ -159,8 +159,29 @@ async function main() {
       const scored = gistTrainers.map((candidate) => {
         const sourceSpecies = new Set(candidate.team.map((mon) => canonicalSpecies(mon.species)));
         const overlap = appSpecies.filter((species: string) => sourceSpecies.has(species)).length;
+        let moveOverlap = 0;
+        let natureMatches = 0;
+        let itemMatches = 0;
+        for (const appMon of record.team) {
+          const sourceMons = candidate.team.filter((sourceMon) =>
+            canonicalSpecies(sourceMon.species) === canonicalSpecies(appMon.species),
+          );
+          for (const sourceMon of sourceMons) {
+            const appMoves = new Set((appMon.moves ?? []).map((move: string) =>
+              normalizeName(move).replace(/^hp/, 'hiddenpower'),
+            ));
+            moveOverlap += sourceMon.moves.filter((move) =>
+              appMoves.has(normalizeName(move).replace(/^hp/, 'hiddenpower')),
+            ).length;
+            if (appMon.nature && sourceMon.nature &&
+                normalizeName(appMon.nature) === normalizeName(sourceMon.nature)) natureMatches += 1;
+            if (appMon.item && sourceMon.item &&
+                normalizeName(appMon.item) === normalizeName(sourceMon.item)) itemMatches += 1;
+          }
+        }
         const nameMatch = normalizeName(candidate.name) === appName;
-        return { candidate, overlap, nameMatch, score: overlap * 10 + (nameMatch ? 5 : 0) };
+        const score = overlap * 100 + moveOverlap * 10 + natureMatches * 3 + itemMatches * 2 + (nameMatch ? 5 : 0);
+        return { candidate, overlap, nameMatch, moveOverlap, score };
       }).filter((entry) => entry.overlap > 0).sort((a, b) => b.score - a.score);
       if (scored.length) {
         const best = scored[0];
