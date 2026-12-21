@@ -423,7 +423,7 @@ export default function NuzlockePage() {
     if (starterIndex < 0 || starterIndex > 2) return;
     const nextPosition = String(starterIndex);
     setSelectedStarterPosition(nextPosition);
-    try { window.localStorage.setItem(`rr-team-check-starter-${saveId}`, nextPosition); } catch { /* session state remains active */ }
+    try { window.localStorage.setItem(`rr-team-check-starter-${saveId}`, nextPosition); window.dispatchEvent(new Event('rr-nuzlocke-starter-updated')); } catch { /* session state remains active */ }
   }, [routes, log, saveId, selectedStarterPosition]);
 
   // Never trust a cached starter position: derive it from the captured
