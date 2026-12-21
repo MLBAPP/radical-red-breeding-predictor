@@ -70,6 +70,46 @@ export function createBattleState(state: TeamCheckBattleState): TeamCheckBattleS
   return { pokemon, activePokemonId: state.activePokemonId, usedVials: state.usedVials };
 }
 
+/** Apply the actual end-of-battle party state returned by the battle engine. */
+export function applyBattlePartyState(
+  state: TeamCheckBattleState,
+  party: Array<{
+    id: string;
+    hp: number;
+    maxHp: number;
+    status: string | null;
+    fainted: boolean;
+    heldItem: string | null;
+    moves: Array<{ id: string; pp: number; maxPp: number }>;
+  }>,
+): TeamCheckBattleState {
+  const validated = createBattleState(state);
+  const byId = new Map(party.map((member) => [member.id, member]));
+  const pokemon = validated.pokemon.map((member) => {
+    const result = byId.get(member.id);
+    if (!result) return member;
+    const maxHp = Number.isFinite(result.maxHp) && result.maxHp > 0 ? result.maxHp : member.maxHp;
+    const hp = result.fainted ? 0 : Math.max(0, Math.min(result.hp, maxHp));
+    const pp = result.moves.length
+      ? Object.fromEntries(result.moves.map((move) => [move.id, move.pp]))
+      : { ...member.pp };
+    const maxPp = result.moves.length
+      ? Object.fromEntries(result.moves.map((move) => [move.id, move.maxPp]))
+      : { ...member.maxPp };
+    return {
+      ...member,
+      hp,
+      maxHp,
+      status: result.status,
+      fainted: hp === 0,
+      heldItem: result.heldItem,
+      pp,
+      maxPp,
+    };
+  });
+  return createBattleState({ ...validated, pokemon, activePokemonId: null });
+}
+
 /** A B2B transition carries HP, PP, status, fainting and item state unchanged. */
 export function transitionToBackToBackBattle(result: TeamCheckBattleState): TeamCheckBattleState {
   return createBattleState(result);
