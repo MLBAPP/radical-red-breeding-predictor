@@ -32,6 +32,7 @@ async function main() {
   assert.equal(ghostRecord?.team[0]?.evs?.hp, 252, 'Ghost Marowak should retain its documented HP EV exception');
   assert.throws(() => toRadicalRedOpponentSet({
     species: 'Marowak-A',
+    level: 56,
     nature: 'Jolly',
     ability: 'Bone Zone',
     item: 'Thick Club',
