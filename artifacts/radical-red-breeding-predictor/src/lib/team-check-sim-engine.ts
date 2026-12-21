@@ -303,7 +303,21 @@ export async function simulateRadicalRedBattle(
     throw new Error('Radical Red battle stream ended without a result');
   })();
 
-  const timeoutTask = new Promise<never>((_, reject) => {\n    timeout = setTimeout(() => {\n      stream.destroy();\n      reject(new Error(`Radical Red battle exceeded the ${timeoutMs}ms simulation timeout`));\n    }, timeoutMs);\n  });\n  try {\n    await stream.write(`>start ${JSON.stringify({ format, seed: options.seed })}\\n`);\n    await stream.write(`>player p1 ${JSON.stringify({ name: 'Team Check Player', team: playerTeam })}\\n`);\n    await stream.write(`>player p2 ${JSON.stringify({ name: 'Team Check Opponent', team: opponentTeam })}\\n`);\n    return await Promise.race([resultTask, timeoutTask]);\n  } finally {\n    if (timeout) clearTimeout(timeout);\n    stream.destroy();\n  }
+  const timeoutTask = new Promise<never>((_, reject) => {
+    timeout = setTimeout(() => {
+      stream.destroy();
+      reject(new Error('Radical Red battle exceeded the ' + timeoutMs + 'ms simulation timeout'));
+    }, timeoutMs);
+  });
+  try {
+    await stream.write('>start ' + JSON.stringify({ format, seed: options.seed }) + '\n');
+    await stream.write('>player p1 ' + JSON.stringify({ name: 'Team Check Player', team: playerTeam }) + '\n');
+    await stream.write('>player p2 ' + JSON.stringify({ name: 'Team Check Opponent', team: opponentTeam }) + '\n');
+    return await Promise.race([resultTask, timeoutTask]);
+  } finally {
+    if (timeout) clearTimeout(timeout);
+    stream.destroy();
+  }
 }
 
 export function createRadicalRedBattleStream(gameType: 'singles' | 'doubles' = 'singles', keepAlive = true): {
