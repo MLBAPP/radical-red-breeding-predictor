@@ -324,9 +324,15 @@ export default function TeamCheckPage() {
       const saved = savedPokemon[savedIndex];
 
       const prediction = getAbilityPrediction(entry.species, save);
-      const abilitySlot = saved.hiddenAbility
+      const requestedAbilitySlot = saved.hiddenAbility
         ? 'Hidden' as const
         : saved.abilitySlot === 0 ? 'Primary' as const : 'Secondary' as const;
+      // Species with only one regular ability have no meaningful secondary
+      // slot; do not reject an otherwise valid save record for that bit.
+      const abilitySlot = requestedAbilitySlot === 'Secondary' &&
+        !prediction.slots.some((slot) => slot.slot === 'Secondary')
+        ? 'Primary' as const
+        : requestedAbilitySlot;
       const predictedSlot = prediction.slots.find((slot) => slot.slot === abilitySlot);
       const ability = predictedSlot?.randomizedName ?? predictedSlot?.originalName;
       if (!ability) continue;
