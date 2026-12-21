@@ -222,6 +222,9 @@ async function main() {
   assert.equal(campaignResult.nextState.pokemon.length, 1, 'Campaign runner should return persistent player state');
   assert.ok(campaignResult.replay, 'Campaign runner should attach an inspectable battle replay');
   assert.ok(campaignResult.replay?.playerTeam[0]?.moves.length, 'Campaign replay should include the selected player moves');
+  assert.equal(campaignResult.replay?.carryoverState.before.length, 1, 'Replay should capture the player state entering the battle');
+  assert.equal(campaignResult.replay?.carryoverState.after[0]?.hp, campaignResult.nextState.pokemon[0].hp, 'Replay after-state HP should match persistent campaign state');
+  assert.deepEqual(campaignResult.replay?.carryoverState.after[0]?.pp, campaignResult.nextState.pokemon[0].pp, 'Replay after-state PP should match persistent campaign state');
   assert.ok(campaignResult.nextState.pokemon[0].maxHp > 0, 'Campaign runner should retain player max HP');
 
   const doubleRoster = [
