@@ -1,0 +1,163 @@
+import trainerIndexData from '@/data/rr41-hardcore-trainer-index.json';
+
+export type TrainerIndexEntry = {
+  id: string;
+  order: number;
+  name: string;
+  location: string;
+  levelCapLabel: string;
+  optional: boolean;
+  pdfIndexPage: number;
+  sequenceGroup: string | null;
+  teamDataStatus: 'not-yet-encoded' | 'verified';
+};
+
+export const rr41HardcoreTrainerIndex = trainerIndexData as {
+  schemaVersion: number;
+  game: string;
+  mode: string;
+  source: string;
+  sourcePages: number[];
+  notes: string[];
+  trainers: TrainerIndexEntry[];
+};
+
+/** Return index entries in source order, excluding entries explicitly marked optional. */
+export function getRequiredTrainerIndex(): TrainerIndexEntry[] {
+  return rr41HardcoreTrainerIndex.trainers
+    .filter((trainer) => !trainer.optional)
+    .slice()
+    .sort((a, b) => a.order - b.order);
+}
+
+/**
+ * The printed index sometimes gives alternative caps (for example 28/36)
+ * or a plus suffix. Preserve those semantics instead of guessing a single cap.
+ */
+export function parsePrintedLevelCaps(label: string): {
+  candidates: number[];
+  hasPlusSuffix: boolean;
+} {
+  const trimmed = label.trim();
+  const hasPlusSuffix = trimmed.endsWith('+');
+  const candidates = trimmed
+    .replace(/\+$/, '')
+    .split('/')
+    .map((value) => Number(value.trim()))
+    .filter((value) => Number.isInteger(value) && value > 0);
+  return { candidates, hasPlusSuffix };
+}
+
+export type NuzlockeRosterEntry = {
+  speciesId: number;
+  routeId: number;
+  dead: boolean;
+  recordedAt: number;
+};
+
+type StoredEncounter = {
+  status?: unknown;
+  routeId?: unknown;
+  dead?: unknown;
+  recordedAt?: unknown;
+  updatedAt?: unknown;
+};
+
+type StoredNuzlockeEnvelope = {
+  saveId?: unknown;
+  entries?: unknown;
+};
+
+/**
+ * Reads the existing Nuzlocke tracker envelope without mutating browser storage.
+ * The caller supplies the active save ID so encounters from another save cannot
+ * leak into the current Team Check roster.
+ */
+export function readNuzlockeRoster(
+  raw: string | null | undefined,
+  activeSaveId: string,
+): NuzlockeRosterEntry[] {
+  if (!raw || !activeSaveId) return [];
+  try {
+    const parsed = JSON.parse(raw) as StoredNuzlockeEnvelope;
+    if (
+      !parsed ||
+      parsed.saveId !== activeSaveId ||
+      !parsed.entries ||
+      typeof parsed.entries !== 'object' ||
+      Array.isArray(parsed.entries)
+    ) return [];
+
+    return Object.entries(parsed.entries as Record<string, StoredEncounter>)
+      .flatMap(([key, entry]) => {
+        const speciesId = Number(key);
+        if (
+          !Number.isInteger(speciesId) ||
+          speciesId <= 0 ||
+          !entry ||
+          entry.status !== 'caught' ||
+          !Number.isFinite(entry.routeId)
+        ) return [];
+        const recordedAt = Number.isFinite(entry.recordedAt)
+          ? Number(entry.recordedAt)
+          : Number.isFinite(entry.updatedAt)
+            ? Number(entry.updatedAt)
+            : 0;
+        return [{
+          speciesId,
+          routeId: Number(entry.routeId),
+          dead: Boolean(entry.dead),
+          recordedAt,
+        }];
+      })
+      .sort((a, b) => a.recordedAt - b.recordedAt || a.speciesId - b.speciesId);
+  } catch {
+    return [];
+  }
+}
+
+export type BattlePokemonCondition = {
+  pokemonId: string;
+  currentHp: number;
+  maxHp: number;
+  remainingPp: Record<string, number>;
+  status: string | null;
+  fainted: boolean;
+  heldItemId: string | null;
+};
+
+export type BattleConditionSnapshot = {
+  pokemon: BattlePokemonCondition[];
+};
+
+/**
+ * Carry battle condition into an immediate next fight. HP, PP, status,
+ * fainting and held-item consumption are all represented by the resulting
+ * snapshot supplied by the battle runner. This helper intentionally does not
+ * heal, restore PP, revive, or replenish held items.
+ */
+export function carryConditionIntoBackToBackBattle(
+  result: BattleConditionSnapshot,
+): BattleConditionSnapshot {
+  return {
+    pokemon: result.pokemon.map((member) => ({
+      ...member,
+      remainingPp: { ...member.remainingPp },
+    })),
+  };
+}
+
+/** A held item is present only if it survived the preceding battle. */
+export function getHeldItemForNextBattle(
+  heldItemId: string | null,
+  wasConsumed: boolean,
+): string | null {
+  return wasConsumed ? null : heldItemId;
+}
+
+/** The user's agreed reliability threshold: at least 8 wins in 10 trials. */
+export function qualifiesAsReliable(wins: number, attempts = 10): boolean {
+  if (!Number.isInteger(wins) || !Number.isInteger(attempts)) return false;
+  if (attempts !== 10 || wins < 0 || wins > attempts) return false;
+  return wins >= 8;
+}
