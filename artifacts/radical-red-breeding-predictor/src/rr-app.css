@@ -4977,3 +4977,6 @@ body { color:var(--rr-mock-text); }
  .rr-encounter-modal-actions{display:flex;flex-wrap:wrap}
  .rr-encounter-modal-actions button{width:auto;flex:1 1 120px}
 }
+
+.rr-team-auto-profile{display:block;margin-top:5px;padding:4px 6px;border:1px solid #425779;border-radius:6px;color:#bcaeff;background:#263450;font-size:10px;font-weight:700}
+.rr-team-run-control-row{grid-template-columns:minmax(0,1fr)}
