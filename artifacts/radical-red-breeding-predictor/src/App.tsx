@@ -5,7 +5,8 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import BreedingPage from '@/components/breeding-page';
 import HeldItemsPage from '@/components/held-items-page';
 import MansionShardsPage from '@/components/mansion-shards-page';
-const NuzlockePage = lazy(() => import('@/components/nuzlocke-page'));\nconst TeamCheckPage = lazy(() => import('@/components/team-check-page'));
+const NuzlockePage = lazy(() => import('@/components/nuzlocke-page'));
+const TeamCheckPage = lazy(() => import('@/components/team-check-page'));
 import SettingsPage from '@/components/settings-page';
 import SiteHeader from '@/components/site-header';
 import { SaveProvider } from '@/contexts/save-context';
@@ -40,7 +41,8 @@ function Router() {
                 <Route path="/" component={BreedingPage} />
                 <Route path="/held-items" component={HeldItemsPage} />
                 <Route path="/mansion-shards" component={MansionShardsPage} />
-                <Route path="/nuzlocke" component={NuzlockePage} />\n                <Route path="/team-check" component={TeamCheckPage} />
+                <Route path="/nuzlocke" component={NuzlockePage} />
+                <Route path="/team-check" component={TeamCheckPage} />
                 <Route path="/settings" component={SettingsPage} />
                 <Route component={NotFound} />
               </Switch>
