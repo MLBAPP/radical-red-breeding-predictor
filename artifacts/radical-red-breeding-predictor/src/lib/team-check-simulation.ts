@@ -95,6 +95,7 @@ function scorePlayerPokemon(
   profile: TeamCheckPlayerProfile,
   speciesName: string,
   opponentTeam: RadicalRedShowdownPokemonSet[],
+  levelCap: number,
 ): number {
   const species = rrDex.species.get(profile.form?.trim() || speciesName);
   if (!species?.exists) return -Infinity;
@@ -123,11 +124,21 @@ function scorePlayerPokemon(
     }
   }
 
-  const stats = species.baseStats;
-  const bulk = stats.hp + stats.def + stats.spd;
-  const speed = stats.spe + profile.ivs.spe + profile.evs.spe / 4;
+  const base = species.baseStats;
+  const nature = rrDex.natures.get(profile.nature);
+  const calculatedStat = (stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe') => {
+    const raw = Math.floor(((2 * base[stat] + profile.ivs[stat] + Math.floor(profile.evs[stat] / 4)) * levelCap) / 100) + 5;
+    if (nature?.plus === stat) return Math.floor(raw * 1.1);
+    if (nature?.minus === stat) return Math.floor(raw * 0.9);
+    return raw;
+  };
+  const attack = calculatedStat('atk');
+  const specialAttack = calculatedStat('spa');
+  const bulk = member.maxHp + calculatedStat('def') + calculatedStat('spd');
+  const speed = calculatedStat('spe');
   const moveTypes = new Set(profile.moves.map((entry) => rrDex.moves.get(entry.id)?.type).filter(Boolean));
-  return offense + defense * 35 + bulk * 0.15 + speed * 0.1 + moveTypes.size * 10 + member.maxHp * 0.02;
+  return offense + defense * 35 + bulk * 0.15 + speed * 0.1 +
+    Math.max(attack, specialAttack) * 0.2 + moveTypes.size * 10;
 }
 
 function selectPlayerParty(
@@ -136,6 +147,7 @@ function selectPlayerParty(
   speciesNames: Record<string, string>,
   opponentTeam: RadicalRedShowdownPokemonSet[],
   partySize: number,
+  levelCap: number,
 ): string[] {
   return state.pokemon
     .filter((member) => !member.fainted && member.hp > 0)
@@ -144,7 +156,7 @@ function selectPlayerParty(
       if (!profile) return { id: member.id, score: -Infinity };
       return {
         id: member.id,
-        score: scorePlayerPokemon(member, profile, speciesNames[member.id], opponentTeam),
+        score: scorePlayerPokemon(member, profile, speciesNames[member.id], opponentTeam, levelCap),
       };
     })
     .sort((a, b) => b.score - a.score)
@@ -269,6 +281,7 @@ export function createCampaignTrialRunner(
         speciesNames,
         isE4 ? [] : opponentTeam,
         partySize,
+        cap,
       );
       if (partyKey) partySelections.set(partyKey, partyIds);
     }
