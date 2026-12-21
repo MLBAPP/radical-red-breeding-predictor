@@ -263,12 +263,15 @@ export async function simulateRadicalRedBattle(
     choosePlayerAction?: RadicalRedChoicePolicy;
     chooseOpponentAction?: RadicalRedChoicePolicy;
     maxRequests?: number;
+    timeoutMs?: number;
   } = {},
 ): Promise<RadicalRedBattleOutcome> {
   if (!playerTeam.length || !opponentTeam.length) throw new Error('Both battle teams must contain at least one Pokémon');
   const { stream, format } = createRadicalRedBattleStream(options.gameType ?? 'singles', false);
   const maxRequests = options.maxRequests ?? 2000;
+  const timeoutMs = options.timeoutMs ?? 30000;
   let requestCount = 0;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
 
   const resultTask = (async () => {
     for await (const chunk of stream) {
@@ -289,21 +292,18 @@ export async function simulateRadicalRedBattle(
 
       requestCount += 1;
       if (requestCount > maxRequests) {
-        await stream.write('>forcetie');
+        await stream.write('>forcetie\n');
         continue;
       }
       const request = JSON.parse(requestLine.slice('|request|'.length));
       const policy = side === 'p1' ? options.choosePlayerAction : options.chooseOpponentAction;
       const choice = policy ? policy(request, side, stream.battle) : chooseFirstLegalBattleAction(request);
-      if (choice) await stream.write(`>${side} ${choice}`);
+      if (choice) await stream.write(`>${side} ${choice}\n`);
     }
     throw new Error('Radical Red battle stream ended without a result');
   })();
 
-  await stream.write(`>start ${JSON.stringify({ format, seed: options.seed })}`);
-  await stream.write(`>player p1 ${JSON.stringify({ name: 'Team Check Player', team: playerTeam })}`);
-  await stream.write(`>player p2 ${JSON.stringify({ name: 'Team Check Opponent', team: opponentTeam })}`);
-  return resultTask;
+  const timeoutTask = new Promise<never>((_, reject) => {\n    timeout = setTimeout(() => {\n      stream.destroy();\n      reject(new Error(`Radical Red battle exceeded the ${timeoutMs}ms simulation timeout`));\n    }, timeoutMs);\n  });\n  try {\n    await stream.write(`>start ${JSON.stringify({ format, seed: options.seed })}\\n`);\n    await stream.write(`>player p1 ${JSON.stringify({ name: 'Team Check Player', team: playerTeam })}\\n`);\n    await stream.write(`>player p2 ${JSON.stringify({ name: 'Team Check Opponent', team: opponentTeam })}\\n`);\n    return await Promise.race([resultTask, timeoutTask]);\n  } finally {\n    if (timeout) clearTimeout(timeout);\n    stream.destroy();\n  }
 }
 
 export function createRadicalRedBattleStream(gameType: 'singles' | 'doubles' = 'singles', keepAlive = true): {
