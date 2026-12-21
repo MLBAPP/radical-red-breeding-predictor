@@ -4942,7 +4942,7 @@ body { color:var(--rr-mock-text); }
 @media(max-width:760px){.rr-team-run-layout{grid-template-columns:1fr}.rr-team-check-sidebar{position:static}.rr-team-run-control-row{grid-template-columns:1fr}.rr-team-result-grid{grid-template-columns:1fr}.rr-team-roster-card{flex:1 1 105px}}
 
 
-.rr-team-result-panel{grid-template-columns:1fr}.rr-team-result-overview,.rr-team-result-battles{grid-column:1;grid-row:auto}.rr-team-result-battles{padding:12px 0 0;border-left:0;border-top:1px solid #34445f;max-height:520px}}
+.rr-team-result-panel{grid-template-columns:1fr}.rr-team-result-overview,.rr-team-result-battles{grid-column:1;grid-row:auto}.rr-team-result-battles{padding:12px 0 0;border-left:0;border-top:1px solid #34445f;max-height:520px}
 
 
 /* Nuzlocke-only detail popup refinements. */
