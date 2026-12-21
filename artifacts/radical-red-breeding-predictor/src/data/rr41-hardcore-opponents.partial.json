@@ -12291,6 +12291,187 @@
           ]
         }
       ]
+    },
+    {
+      "id": "game-corner-guard",
+      "trainerIndexId": "rr41-036",
+      "name": "Guard",
+      "location": "Game Corner",
+      "levelCap": 47,
+      "sourcePage": 37,
+      "battleEffects": [
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Hypno",
+          "levelRule": "Highest Lv",
+          "nature": "Calm",
+          "ability": "Bad Dreams",
+          "item": "Colbur Berry",
+          "moves": [
+            "Dark Void",
+            "Psychic",
+            "Knock Off",
+            "Shadow Ball"
+          ]
+        },
+        {
+          "species": "Aerodactyl",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Unnerve",
+          "item": "Focus Sash",
+          "moves": [
+            "Rock Slide",
+            "Dual Wingbeat",
+            "Headlong Rush",
+            "Iron Head"
+          ]
+        },
+        {
+          "species": "Tinkaton",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Own Tempo",
+          "item": "Steel Gem",
+          "moves": [
+            "Gigaton Hammer",
+            "Play Rough",
+            "Knock Off",
+            "Ice Hammer"
+          ]
+        },
+        {
+          "species": "Inteleon",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Sniper",
+          "item": "Mystic Water",
+          "moves": [
+            "Snipe Shot",
+            "Ice Beam",
+            "Dark Pulse",
+            "Air Slash"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tower-ghost",
+      "trainerIndexId": "rr41-041",
+      "name": "Ghost",
+      "location": "Pokemon Tower",
+      "levelCap": 56,
+      "sourcePage": 56,
+      "battleEffects": [
+        "Permanent Snow",
+        "Omni-boosted; 252 HP EVs; stats cannot be reduced; Safeguard"
+      ],
+      "team": [
+        {
+          "species": "Marowak-A",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Bone Zone",
+          "item": "Thick Club",
+          "moves": [
+            "Bonemerang",
+            "Shadow Bone",
+            "Fire Punch",
+            "Thunder Punch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fuchsia-juggler-kayden",
+      "trainerIndexId": "rr41-080",
+      "name": "Juggler Kayden",
+      "location": "Fuchsia City Gym",
+      "levelCap": 68,
+      "sourcePage": 67,
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Mr. Mime",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Misty Surge",
+          "item": "Life Orb",
+          "moves": [
+            "Misty Explosion",
+            "Psyshock",
+            "Mystical Fire",
+            "Focus Blast"
+          ]
+        },
+        {
+          "species": "Hatterene",
+          "levelRule": "Highest Lv",
+          "nature": "Bold",
+          "ability": "Magic Bounce",
+          "item": "Life Orb",
+          "moves": [
+            "Misty Explosion",
+            "Psyshock",
+            "Mystical Fire",
+            "Draining Kiss"
+          ]
+        },
+        {
+          "species": "Electrode",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Galvanize",
+          "item": "Life Orb",
+          "moves": [
+            "Explosion",
+            "Hyper Voice",
+            "Focus Blast",
+            "HP Grass"
+          ]
+        },
+        {
+          "species": "Turtonator",
+          "levelRule": "Highest Lv",
+          "nature": "Brave",
+          "ability": "Shell Armor",
+          "item": "Leftovers",
+          "moves": [
+            "Explosion",
+            "Flamethrower",
+            "Dragon Pulse",
+            "Focus Blast"
+          ]
+        },
+        {
+          "species": "Silvally",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Battle Armor",
+          "item": "Life Orb",
+          "moves": [
+            "Explosion",
+            "Multi-Attack",
+            "Parting Shot",
+            "Shadow Claw"
+          ]
+        },
+        {
+          "species": "Volcanion",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Water Absorb",
+          "item": "Life Orb",
+          "moves": [
+            "Explosion",
+            "Steam Eruption",
+            "Flamethrower",
+            "Earth Power"
+          ]
+        }
+      ]
     }
   ]
 }
