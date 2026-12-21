@@ -294,14 +294,18 @@ export type RrBattleFormat = Record<string, unknown> & {
  * custom-game format while forcing the pinned RR mod for all mechanics.
  */
 export function getRadicalRedBattleFormat(gameType: 'singles' | 'doubles' = 'singles'): RrBattleFormat {
-  const base = rrDex.formats.get('gen9customgame');
-  if (!base || !base.id) throw new Error('The base custom-game format is unavailable');
+  const baseId = gameType === 'doubles' ? 'gen9doublescustomgame' : 'gen9customgame';
+  const base = rrDex.formats.get(baseId);
+  if (!base || !base.id) throw new Error('The base ' + gameType + ' custom-game format is unavailable');
   return {
     ...base,
     id: gameType === 'doubles' ? 'rr41doubles' : 'rr41singles',
     name: gameType === 'doubles' ? 'Radical Red 4.1 Doubles' : 'Radical Red 4.1 Singles',
     mod: 'gen9rr',
     gameType,
+    // In-game trainer doubles use the full party rather than a four-Pokémon
+    // online team-preview selection.
+    ...(gameType === 'doubles' ? { teamLength: { validate: 6, battle: 6 } } : {}),
   } as RrBattleFormat;
 }
 
