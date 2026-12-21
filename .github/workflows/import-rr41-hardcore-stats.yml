@@ -1,0 +1,49 @@
+name: Import Radical Red 4.1 trainer stats
+
+on:
+  push:
+    branches:
+      - cloudflare-workers-deploy
+    paths:
+      - 'artifacts/radical-red-breeding-predictor/scripts/import-rr41-hardcore-stats.ts'
+      - '.github/workflows/import-rr41-hardcore-stats.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-trainer-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out working branch
+        uses: actions/checkout@v4
+        with:
+          ref: cloudflare-workers-deploy
+          fetch-depth: 0
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.4.1
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Import source-verified IV spreads
+        working-directory: artifacts/radical-red-breeding-predictor
+        run: pnpm exec tsx scripts/import-rr41-hardcore-stats.ts --apply
+      - name: Commit imported trainer data and audit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/radical-red-breeding-predictor/src/data/rr41-hardcore-opponents.partial.json
+          git add artifacts/radical-red-breeding-predictor/scripts/rr41-hardcore-import-report.json
+          if git diff --cached --quiet; then
+            echo "No verified trainer stat updates to commit."
+            exit 0
+          fi
+          git commit -m "Import verified Radical Red 4.1 trainer stat spreads"
+          git push origin cloudflare-workers-deploy
