@@ -5,7 +5,7 @@ import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './t
 import { getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
-import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
+import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
   const earlyMovePool = getTeamCheckMoveAvailability({
@@ -248,6 +248,9 @@ async function main() {
   const consumedState = consumeHeldItem(persistentState, 'alive');
   assert.equal(consumedState.pokemon[0].heldItem, null, 'Consumed held items must remain absent');
   assert.equal(consumedState.pokemon[1].heldItem, 'Leftovers', 'Other held items must remain equipped');
+  const restockedState = restoreHeldItemsForOrdinaryBattle(consumedState, { alive: 'Sitrus Berry', dead: 'Leftovers' });
+  assert.equal(restockedState.pokemon[0].heldItem, 'Sitrus Berry', 'Ordinary checkpoints can re-equip stocked held items');
+  assert.equal(transitionToBackToBackBattle(consumedState).pokemon[0].heldItem, null, 'B2B transitions must not re-equip consumed items');
   assert.equal(qualifiesAsReliable(8), true, 'Exactly 8/10 wins should qualify');
   assert.equal(qualifiesAsReliable(7), false, '7/10 wins must not qualify');
 
