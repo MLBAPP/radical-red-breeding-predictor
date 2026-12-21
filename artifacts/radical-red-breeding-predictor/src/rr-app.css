@@ -4856,3 +4856,31 @@ body { color:var(--rr-mock-text); }
   .rr-encounter-evolution-option strong{font-size:9px}
   .rr-encounter-evolution-option span{font-size:8px}
 }
+
+/* Compact draggable, edge-snapping Nuzlocke status control. */
+.rr-tracker-fab-wrap{position:relative;z-index:90}
+.rr-tracker-fab{
+  position:fixed;right:14px;bottom:18px;z-index:91;
+  display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;
+  border:1px solid #66539a;border-radius:16px;color:#f4f0ff;
+  background:linear-gradient(145deg,#292044,#171d34);
+  box-shadow:0 8px 24px #0008, inset 0 1px 0 #ffffff18;
+  touch-action:none;cursor:grab;user-select:none;
+}
+.rr-tracker-fab:active{cursor:grabbing}
+.rr-tracker-fab.is-open{border-color:#a78bfa;box-shadow:0 0 0 2px #8b6cf633,0 8px 24px #0008}
+.rr-tracker-fab>span{display:inline-flex;align-items:center;gap:3px;color:#e7e2f5;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.rr-tracker-fab>span:first-child svg{color:#7ed9aa}
+.rr-tracker-fab>span:nth-child(2) svg{color:#b8a9d8}
+.rr-tracker-fab>span:nth-child(3) svg{color:#f09a91}
+.rr-tracker-fab-panel{
+  position:fixed;z-index:90;bottom:auto;display:grid;gap:8px;min-width:132px;
+  padding:11px 13px;border:1px solid #4b426c;border-radius:12px;
+  color:#edf0fa;background:#121c31;box-shadow:0 12px 32px #0009;
+}
+.rr-tracker-fab-panel>span{display:flex;align-items:center;gap:8px;font-size:12px}
+.rr-tracker-fab-panel>span:first-child svg{color:#7ed9aa}
+.rr-tracker-fab-panel>span:nth-child(2) svg{color:#b8a9d8}
+.rr-tracker-fab-panel>span:nth-child(3) svg{color:#f09a91}
+.rr-tracker-fab-panel strong{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.rr-tracker-fab{right:10px;bottom:12px;min-height:44px;padding:0 10px;gap:7px}.rr-tracker-fab>span{font-size:10px}}
