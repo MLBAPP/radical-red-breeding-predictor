@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
+import { Bot, Check, ChevronDown, ChevronRight, Circle, Skull, Layers, ListCollapse } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
 import { buildRunAvailability, encounterSourceRecords, getBestWildExpForRoute, getBestDexNavExpForRoute, getDexNavEncounterLevelForSpecies, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
 import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
@@ -35,7 +35,7 @@ function buildEvolutionPath(selectedId: number) {
     }
   }
 
-  const result: Array<{ speciesId: number; requirement: string }> = [];
+  const result: Array<{ speciesId: number; requirement: string; fromName: string }> = [];
   const seen = new Set<number>([selectedId]);
   const queue = [selectedId];
 
@@ -44,7 +44,7 @@ function buildEvolutionPath(selectedId: number) {
     for (const edge of adjacency.get(currentId) ?? []) {
       if (seen.has(edge.speciesId)) continue;
       seen.add(edge.speciesId);
-      result.push({ speciesId: edge.speciesId, requirement: edge.requirement });
+      result.push({ speciesId: edge.speciesId, requirement: edge.requirement, fromName: speciesById.get(currentId)?.name ?? 'N/A' });
       queue.push(edge.speciesId);
     }
   }
@@ -434,11 +434,11 @@ export default function NuzlockePage() {
   }, [saveId]);
 
 
-  const rivalStarterBranch = selectedStarterPosition === '2'
+  const rivalStarterBranch = selectedStarterPosition === '0'
     ? 'rival-has-squirtle'
     : selectedStarterPosition === '1'
       ? 'rival-has-bulbasaur'
-      : selectedStarterPosition === '0'
+      : selectedStarterPosition === '2'
         ? 'rival-has-charmander'
         : null;
 
@@ -480,21 +480,6 @@ export default function NuzlockePage() {
       // Keep the tracker usable in the current session if browser storage is unavailable.
     }
   }, [log, saveId]);
-
-  useEffect(() => {
-    const markedRouteIds = [...new Set(Object.values(log).map((entry) => entry.routeId))];
-    if (!markedRouteIds.length) return;
-    setCollapsing(markedRouteIds);
-    const timer = window.setTimeout(() => {
-      setExpanded((current) => {
-        const next = { ...current };
-        markedRouteIds.forEach((id) => { next[id] = false; });
-        return next;
-      });
-      setCollapsing([]);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [log]);
 
   useEffect(() => {
     const reset = () => {
@@ -544,8 +529,7 @@ export default function NuzlockePage() {
       const recordedAt = Date.now();
       return { ...current, [key]: { status, speciesId, routeId, updatedAt: recordedAt, recordedAt } };
     });
-    setSelectedSpeciesId(null);
-    setSelectedRouteId(null);
+    setExpanded((current) => ({ ...current, [routeId]: true }));
   };
   const clearEntry = (routeId: number) => setLog((current) => {
     const next = { ...current };
@@ -797,7 +781,6 @@ undefined      <button type="button" className="rr-nuzlocke-clear" onClick={() =
       const evolutionPath = buildEvolutionPath(selectedSpecies.id);
       return <div className="rr-encounter-modal-backdrop" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }}>
         <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
-          <button className="rr-encounter-modal-close" type="button" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }} aria-label="Close details"><X size={18}/></button>
           <div className="rr-encounter-modal-content">
             <div className="rr-encounter-modal-main">
               <div className="rr-encounter-modal-top">
