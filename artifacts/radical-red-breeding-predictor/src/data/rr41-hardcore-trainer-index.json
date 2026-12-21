@@ -20,7 +20,7 @@
     "Level cap labels are copied as printed; ranges and plus signs are not normalized.",
     "Back-to-back relationships are not inferred from adjacency; sequenceGroup remains null until independently verified.",
     "The index does not encode full opponent teams or rival randomized branch data.",
-    "Verified opponent records are stored in rr41-hardcore-opponents.partial.json and linked by trainerIndexId. All other trainers remain unencoded."
+    "Verified opponent records are stored in rr41-hardcore-opponents.partial.json and linked by trainerIndexId. Full-route coverage remains incomplete."
   ],
   "trainers": [
     {
@@ -406,7 +406,7 @@
       "optional": false,
       "pdfIndexPage": 5,
       "sequenceGroup": null,
-      "teamDataStatus": "not-yet-encoded"
+      "teamDataStatus": "verified"
     },
     {
       "id": "rr41-036",
