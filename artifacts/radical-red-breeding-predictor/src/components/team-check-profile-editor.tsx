@@ -28,6 +28,7 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
   const [level, setLevel] = useState(String(existing?.level ?? ''));
   const [nature, setNature] = useState(existing?.nature ?? '');
   const [ability, setAbility] = useState(existing?.ability ?? '');
+  const [heldItem, setHeldItem] = useState(existing?.heldItem ?? '');
   const [ivs, setIvs] = useState<Record<TeamCheckStatKey, string>>(existing ? Object.fromEntries(STAT_KEYS.map((key) => [key, String(existing.ivs[key])])) as Record<TeamCheckStatKey, string> : { ...EMPTY_STATS });
   const [evs, setEvs] = useState<Record<TeamCheckStatKey, string>>(existing ? Object.fromEntries(STAT_KEYS.map((key) => [key, String(existing.evs[key])])) as Record<TeamCheckStatKey, string> : { ...EMPTY_STATS });
   const [moves, setMoves] = useState(Array.from({ length: 4 }, (_, index) => ({
@@ -48,6 +49,7 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
     }));
     const profile: TeamCheckPlayerProfile = {
       rosterEntryId, speciesId, level: parsedLevel, nature: nature.trim(), ability: ability.trim(),
+      heldItem: heldItem.trim() || null,
       ivs: Object.fromEntries(STAT_KEYS.map((key) => [key, Number(ivs[key])])) as TeamCheckStatValues,
       evs: Object.fromEntries(STAT_KEYS.map((key) => [key, Number(evs[key])])) as TeamCheckStatValues,
       moves: cleanMoves, verifiedFrom: 'manual-entry', updatedAt: Date.now(),
@@ -78,6 +80,9 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
         </label>
         <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Randomized ability
           <input value={ability} onChange={(event) => setAbility(event.target.value)} placeholder="Current in-game ability" />
+        </label>
+        <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Held item (optional)
+          <input value={heldItem} onChange={(event) => setHeldItem(event.target.value)} placeholder="Current held item, if any" />
         </label>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
           {STAT_KEYS.map((stat) => (
