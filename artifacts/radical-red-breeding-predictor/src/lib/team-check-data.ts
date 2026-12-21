@@ -1,4 +1,5 @@
 import trainerIndexData from '@/data/rr41-hardcore-trainer-index.json';
+import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 
 export type TrainerIndexEntry = {
   id: string;
@@ -46,6 +47,55 @@ export function parsePrintedLevelCaps(label: string): {
     .map((value) => Number(value.trim()))
     .filter((value) => Number.isInteger(value) && value > 0);
   return { candidates, hasPlusSuffix };
+}
+
+
+export type HardcoreOpponentPokemon = {
+  species: string;
+  level?: number;
+  levelRule?: string;
+  nature: string;
+  ability: string;
+  item: string;
+  moves: string[];
+  baseStats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  speedStat: number;
+  [key: string]: unknown;
+};
+
+export type HardcoreOpponentRecord = {
+  id: string;
+  trainerIndexId: string;
+  name: string;
+  location: string;
+  levelCap: number;
+  sourcePage: number;
+  battleEffects: string[];
+  team: HardcoreOpponentPokemon[];
+};
+
+const rr41HardcoreOpponentData = opponentData as {
+  schemaVersion: number;
+  game: string;
+  status: 'partial-verified' | 'complete-verified';
+  trainers: HardcoreOpponentRecord[];
+};
+
+/** Only explicitly encoded source-backed trainer records are returned. */
+export function getVerifiedOpponentRecord(trainerIndexId: string): HardcoreOpponentRecord | undefined {
+  return rr41HardcoreOpponentData.trainers.find((trainer) => trainer.trainerIndexId === trainerIndexId);
+}
+
+/** A conservative coverage report; missing records are never treated as empty teams. */
+export function getTrainerTeamDataCoverage(): {
+  required: number;
+  encoded: number;
+  missingTrainerIds: string[];
+} {
+  const required = getRequiredTrainerIndex();
+  const encodedIds = new Set(rr41HardcoreOpponentData.trainers.map((trainer) => trainer.trainerIndexId));
+  const missingTrainerIds = required.filter((trainer) => !encodedIds.has(trainer.id)).map((trainer) => trainer.id);
+  return { required: required.length, encoded: required.length - missingTrainerIds.length, missingTrainerIds };
 }
 
 export type NuzlockeRosterEntry = {
