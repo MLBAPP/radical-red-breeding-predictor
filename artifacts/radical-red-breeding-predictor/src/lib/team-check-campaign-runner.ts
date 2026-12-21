@@ -1,7 +1,7 @@
 import type { HardcoreOpponentRecord, TrainerIndexEntry } from './team-check-data';
 import type { TeamCheckBattleState } from './team-check-battle-state';
 import { qualifiesAtEightOfTen } from './team-check-battle-math';
-import { CAMPAIGN_ROUTE_CHOICES, type CampaignRouteChoice } from './team-check-data';
+import { CAMPAIGN_ROUTE_CHOICES, resolveCampaignOpponentRecords, type CampaignRouteChoice } from './team-check-data';
 
 export type CampaignBattle = {
   trainer: TrainerIndexEntry;
@@ -176,5 +176,64 @@ export function evaluateBothCampaignRoutes(
     reason: selected.qualifies
       ? 'This route met the 8-of-10 full-campaign reliability threshold.'
       : 'Neither route qualified; this route had the stronger campaign completion and battle win-rate result.',
+  };
+}
+
+
+export type ResolvedAutomaticCampaignEvaluation =
+  | { ready: true; comparison: AutomaticRouteComparison }
+  | {
+      ready: false;
+      routeIssues: Record<CampaignRouteChoice, {
+        missingTrainerIds: string[];
+        ambiguousTrainerIds: string[];
+        partnerSourceLimitations: string[];
+      }>;
+    };
+
+/**
+ * Resolve the two tracker-backed campaign branches and run the automatic
+ * comparison. Refuses to simulate if either branch has missing/ambiguous
+ * trainer variants or undocumented partner teams.
+ */
+export function evaluateResolvedCampaignRoutes(
+  starterBranch: string,
+  initialState: TeamCheckBattleState,
+  simulateBattle: CampaignTrialRunner,
+): ResolvedAutomaticCampaignEvaluation {
+  const west = resolveCampaignOpponentRecords(starterBranch, 'west');
+  const east = resolveCampaignOpponentRecords(starterBranch, 'east');
+  const routeIssues = {
+    west: {
+      missingTrainerIds: west.missingTrainerIds,
+      ambiguousTrainerIds: west.ambiguousTrainerIds,
+      partnerSourceLimitations: west.partnerSourceLimitations,
+    },
+    east: {
+      missingTrainerIds: east.missingTrainerIds,
+      ambiguousTrainerIds: east.ambiguousTrainerIds,
+      partnerSourceLimitations: east.partnerSourceLimitations,
+    },
+  };
+  const blocked = [west, east].some((route) =>
+    route.missingTrainerIds.length > 0 ||
+    route.ambiguousTrainerIds.length > 0 ||
+    route.partnerSourceLimitations.length > 0
+  );
+  if (blocked) return { ready: false, routeIssues };
+
+  const toCampaign = (resolved: typeof west): CampaignBattle[] => resolved.records.map(({ trainer, opponent }) => ({
+    trainer,
+    opponent,
+    sequenceGroup: trainer.sequenceGroup,
+  }));
+  return {
+    ready: true,
+    comparison: evaluateBothCampaignRoutes(
+      toCampaign(west),
+      toCampaign(east),
+      initialState,
+      simulateBattle,
+    ),
   };
 }
