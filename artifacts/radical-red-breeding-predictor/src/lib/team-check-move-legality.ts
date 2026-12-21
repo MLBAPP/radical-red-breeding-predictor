@@ -22,6 +22,8 @@ export type TeamCheckMoveAvailability = {
   levelUpMoves: Array<{ moveId: string; requiredLevel: number; maxPp: number }>;
   /** Moves the in-game relearner can currently teach; caller resolves this from game data. */
   relearnerMoves: Array<{ moveId: string; maxPp: number }>;
+  /** Exact moves already prepared before entering the Elite Four. */
+  lockedPreparedMoves?: Array<{ moveId: string; maxPp: number }>;
   /** TMs actually obtained/unlocked by this campaign checkpoint. */
   availableTmMoves: Array<{ moveId: string; tmId: string; maxPp: number }>;
 };
@@ -56,16 +58,21 @@ export function getLegalMoveCandidates(
     candidates.push(candidate);
   };
 
+  if (availability.duringEliteFour) {
+    for (const move of availability.lockedPreparedMoves ?? []) {
+      add({ moveId: move.moveId, source: 'level-up', maxPp: move.maxPp });
+    }
+    return candidates;
+  }
+
   for (const move of availability.levelUpMoves) {
     if (Number.isInteger(move.requiredLevel) && move.requiredLevel <= availability.levelCap) {
       add({ moveId: move.moveId, source: 'level-up', requiredLevel: move.requiredLevel, maxPp: move.maxPp });
     }
   }
 
-  if (!availability.duringEliteFour) {
-    for (const move of availability.relearnerMoves) {
-      add({ moveId: move.moveId, source: 'relearner', maxPp: move.maxPp });
-    }
+  for (const move of availability.relearnerMoves) {
+    add({ moveId: move.moveId, source: 'relearner', maxPp: move.maxPp });
   }
 
   for (const move of availability.availableTmMoves) {
