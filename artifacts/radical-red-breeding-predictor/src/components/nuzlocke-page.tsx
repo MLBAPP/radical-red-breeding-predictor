@@ -370,6 +370,7 @@ export default function NuzlockePage() {
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
   const [openAbilityName, setOpenAbilityName] = useState<string | null>(null);
   const [manualStarterRegion, setManualStarterRegion] = useState<string>('');
+  const [selectedStarterPosition, setSelectedStarterPosition] = useState<string>('');
   const detectedStarterRegion = save && typeof save.analysis.starterRegionValue === 'number'
     ? STARTER_REGION_BY_VALUE[save.analysis.starterRegionValue] ?? ''
     : '';
@@ -406,7 +407,18 @@ export default function NuzlockePage() {
   // Manual selection is only a fallback when detection is unavailable.
   useEffect(() => {
     setManualStarterRegion('');
+    setSelectedStarterPosition('');
   }, [saveId]);
+
+  const starterChoices = STARTER_REGIONS.find((region) => region.id === selectedStarterRegion)?.speciesIds ?? [];
+  const selectedStarterSpeciesId = selectedStarterPosition === '' ? null : starterChoices[Number(selectedStarterPosition)] ?? null;
+  const rivalStarterBranch = selectedStarterPosition === '2'
+    ? 'rival-has-squirtle'
+    : selectedStarterPosition === '1'
+      ? 'rival-has-bulbasaur'
+      : selectedStarterPosition === '0'
+        ? 'rival-has-charmander'
+        : null;
 
   // Follow the device's local clock. Manual tab selections remain usable until the
   // next Day/Night boundary, when the tracker returns to the automatic tab.
@@ -488,6 +500,7 @@ export default function NuzlockePage() {
   const campaignTrainerCount = getMainStoryTrainerIndex().length;
   const campaignCoverage = getTrainerTeamDataCoverage();
   const campaignPartnerGaps = getMissingPartnerTeamTrainerIds();
+  const teamCheckStarter = selectedStarterSpeciesId ? speciesById.get(selectedStarterSpeciesId) : undefined;
 
 
   const updateStatus = (speciesId: number, routeId: number, status: EncounterStatus) => {
@@ -551,6 +564,17 @@ export default function NuzlockePage() {
                   ? 'Automatically detected: Kanto (default or declined)'
                   : `Automatically detected: ${STARTER_REGIONS.find((region) => region.id === detectedStarterRegion)?.label ?? detectedStarterRegion}`
                 : `Unknown save value (${save.analysis.starterRegionValue}) — choose a region manually`}</small>
+      </label>
+      <label className="rr-starter-region-control">
+        <span>Chosen starter</span>
+        <select value={selectedStarterPosition} onChange={(event) => setSelectedStarterPosition(event.currentTarget.value)} disabled={!starterChoices.length}>
+          <option value="">Select your starter</option>
+          {starterChoices.map((speciesId, index) => {
+            const species = speciesById.get(speciesId);
+            return <option key={speciesId} value={String(index)}>{species?.name ?? `Starter ${index + 1}`}</option>;
+          })}
+        </select>
+        <small>{rivalStarterBranch ? `Rival branch: ${rivalStarterBranch.replace('rival-has-', '').replace(/^./, (letter) => letter.toUpperCase())}` : 'Choose the exact starter to identify the correct Rival teams.'}</small>
       </label>
       <button type="button" className="rr-nuzlocke-clear" onClick={() => {
         if (window.confirm('Clear every caught, failed, and dead entry for this uploaded save?')) {
