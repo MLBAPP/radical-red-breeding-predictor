@@ -3550,7 +3550,10 @@
           },
           "speedStat": 187
         }
-      ]
+      ],
+      "sequenceGroup": "route16-lao-koji-luke",
+      "sequenceOrder": 1,
+      "sequenceLength": 3
     },
     {
       "id": "route16-koji",
@@ -3609,7 +3612,10 @@
           "speedStat": 136,
           "speedWithSandRush": 272
         }
-      ]
+      ],
+      "sequenceGroup": "route16-lao-koji-luke",
+      "sequenceOrder": 2,
+      "sequenceLength": 3
     },
     {
       "id": "route16-luke",
@@ -3689,7 +3695,10 @@
           },
           "speedStat": 84
         }
-      ]
+      ],
+      "sequenceGroup": "route16-lao-koji-luke",
+      "sequenceOrder": 3,
+      "sequenceLength": 3
     },
     {
       "id": "route16-ruben",
@@ -6278,7 +6287,10 @@
           },
           "speedStat": 126
         }
-      ]
+      ],
+      "sequenceGroup": "cerulean-cave-archer-ariana",
+      "sequenceOrder": 1,
+      "sequenceLength": 2
     },
     {
       "id": "cerulean-ariana",
@@ -6451,7 +6463,10 @@
           },
           "speedStat": 249
         }
-      ]
+      ],
+      "sequenceGroup": "cerulean-cave-archer-ariana",
+      "sequenceOrder": 2,
+      "sequenceLength": 2
     },
     {
       "id": "cerulean-giovanni",
@@ -11975,7 +11990,10 @@
             "Sludge Wave"
           ]
         }
-      ]
+      ],
+      "sequenceGroup": "route12-justin-andrew",
+      "sequenceOrder": 1,
+      "sequenceLength": 2
     },
     {
       "id": "rr41-056",
@@ -12028,7 +12046,10 @@
             "Earthquake"
           ]
         }
-      ]
+      ],
+      "sequenceGroup": "route12-justin-andrew",
+      "sequenceOrder": 2,
+      "sequenceLength": 2
     },
     {
       "id": "rr41-057",
