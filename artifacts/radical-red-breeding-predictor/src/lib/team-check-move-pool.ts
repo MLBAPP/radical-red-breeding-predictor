@@ -16,7 +16,7 @@ type TmItem = { num: string; move: string; location: string; notes: string[] };
 const learnsets = learnsetData as unknown as LearnsetData;
 const tmItems = (itemData as { tms: TmItem[] }).tms;
 
-type UnlockRule = { order: number; afterDefeat?: boolean; route?: CampaignRouteChoice };
+export type TeamCheckTmUnlockRule = { order: number; afterDefeat?: boolean; route?: CampaignRouteChoice };
 
 const REWARD_UNLOCKS: Record<string, number> = {
   '003': 19, // Misty
@@ -35,12 +35,13 @@ const REWARD_UNLOCKS: Record<string, number> = {
 
 const OPTIONAL_REWARD_TMS = new Set(['011', '026', '030', '060', '086', '089', '117']);
 
-function getTmUnlockRule(tm: TmItem): UnlockRule | null {
+export export function getTmUnlockRule(tm: TmItem): TeamCheckTmUnlockRule | null {
   const id = tm.num.padStart(3, '0');
   const location = tm.location.toLowerCase();
   const notes = (tm.notes ?? []).join(' ').toLowerCase();
-  if (location.includes('post-game') || location.includes('cannot be found') ||
-      notes.includes('hardcore') && notes.includes('unavailable') ||
+  const allSourceText = location + ' ' + notes;
+  if (/post[- ]?game/.test(allSourceText) || allSourceText.includes('cannot be found') ||
+      (allSourceText.includes('hardcore') && allSourceText.includes('unavailable')) ||
       OPTIONAL_REWARD_TMS.has(id)) return null;
 
   if (REWARD_UNLOCKS[id] !== undefined) return { order: REWARD_UNLOCKS[id], afterDefeat: true };
