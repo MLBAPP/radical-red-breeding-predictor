@@ -113,7 +113,7 @@ export async function evaluateCampaignProgress(
   const outcomesByTrainer = campaign.map((battle) => ({
     trainerId: battle.trainer.id,
     wins: 0,
-    attempts: trials,
+    attempts: 0,
     qualifies: false,
   }));
 
@@ -132,6 +132,7 @@ export async function evaluateCampaignProgress(
 
     for (let index = 0; index < campaign.length; index += 1) {
       onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length });
+      outcomesByTrainer[index].attempts += 1;
       const result = await simulateBattle({ ...campaign[index], routeChoice: routeChoice ?? campaign[index].routeChoice }, state, trial);
       state = result.nextState;
       battleEntries.push({
