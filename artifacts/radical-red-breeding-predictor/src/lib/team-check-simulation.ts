@@ -776,6 +776,16 @@ export function createCampaignTrialRunner(
 
     const playerParty = outcome.playerParty.filter((member) => !member.id.startsWith('partner-'));
     const nextState = applyBattlePartyState(battleState, playerParty);
+    const snapshotState = (state: TeamCheckBattleState) => state.pokemon.map((member) => ({
+      id: member.id,
+      species: profiles[member.id]?.form?.trim() || speciesNames[member.id] || 'N/A',
+      hp: member.hp,
+      maxHp: member.maxHp,
+      status: member.status,
+      fainted: member.fainted,
+      heldItem: member.heldItem,
+      pp: { ...member.pp },
+    }));
     if (groupKey) {
       partnerStates.set(groupKey, outcome.playerParty.filter((member) => member.id.startsWith('partner-')));
     }
@@ -795,6 +805,10 @@ export function createCampaignTrialRunner(
         opponentTeam: opponentTeam.map(({ species, level, nature, ability, item, moves }) => ({
           species, level, nature, ability, item, moves,
         })),
+        carryoverState: {
+          before: snapshotState(battleState),
+          after: snapshotState(nextState),
+        },
       },
     };
   };
