@@ -211,7 +211,7 @@ export async function simulateRadicalRedBattle(
 
   const resultTask = (async () => {
     for await (const chunk of stream) {
-      const firstLineEnd = chunk.indexOf('\\n');
+      const firstLineEnd = chunk.indexOf('\n');
       if (firstLineEnd < 0) continue;
       const type = chunk.slice(0, firstLineEnd);
       const data = chunk.slice(firstLineEnd + 1);
@@ -219,11 +219,11 @@ export async function simulateRadicalRedBattle(
       if (type === 'end') return JSON.parse(data) as RadicalRedBattleOutcome;
       if (type !== 'sideupdate') continue;
 
-      const sideLineEnd = data.indexOf('\\n');
+      const sideLineEnd = data.indexOf('\n');
       if (sideLineEnd < 0) continue;
       const side = data.slice(0, sideLineEnd) as RadicalRedBattleSide;
       if (side !== 'p1' && side !== 'p2') continue;
-      const requestLine = data.slice(sideLineEnd + 1).split('\\n').find((line) => line.startsWith('|request|'));
+      const requestLine = data.slice(sideLineEnd + 1).split('\n').find((line) => line.startsWith('|request|'));
       if (!requestLine) continue;
 
       requestCount += 1;
