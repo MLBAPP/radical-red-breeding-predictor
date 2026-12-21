@@ -18,7 +18,7 @@ export type CampaignTrialRunner = (
   battle: CampaignBattle,
   state: TeamCheckBattleState,
   trialNumber: number,
-) => BattleTrialResult;
+ ) => BattleTrialResult | Promise<BattleTrialResult>;
 
 export type CampaignTrialSummary = {
   trials: number;
@@ -50,13 +50,14 @@ export type CampaignTrialSummary = {
  * responsible for applying the correct checkpoint recovery before the next
  * non-B2B fight and no recovery before a B2B fight.
  */
-export function evaluateCampaignProgress(
+export async function evaluateCampaignProgress(
   campaign: CampaignBattle[],
   initialState: TeamCheckBattleState,
   simulateBattle: CampaignTrialRunner,
   trials = 10,
   routeChoice?: CampaignRouteChoice,
-): CampaignTrialSummary {
+  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => void,
+): Promise<CampaignTrialSummary> {
   if (!Number.isInteger(trials) || trials !== 10) {
     throw new RangeError('Team Check reliability is defined as exactly 10 trials');
   }
@@ -93,7 +94,8 @@ export function evaluateCampaignProgress(
     };
 
     for (let index = 0; index < campaign.length; index += 1) {
-      const result = simulateBattle(campaign[index], state, trial);
+      onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length });
+      const result = await simulateBattle(campaign[index], state, trial);
       state = result.nextState;
       if (!result.won) break;
       outcomesByTrainer[index].wins += 1;
@@ -145,14 +147,15 @@ export type AutomaticRouteComparison = {
  * compare the proportion of required battles cleared, then average battle win
  * rate. The returned summary carries the route label for the results UI.
  */
-export function evaluateBothCampaignRoutes(
+export async function evaluateBothCampaignRoutes(
   westCampaign: CampaignBattle[],
   eastCampaign: CampaignBattle[],
   initialState: TeamCheckBattleState,
   simulateBattle: CampaignTrialRunner,
-): AutomaticRouteComparison {
-  const west = evaluateCampaignProgress(westCampaign, initialState, simulateBattle, 10, 'west');
-  const east = evaluateCampaignProgress(eastCampaign, initialState, simulateBattle, 10, 'east');
+  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => void,
+): Promise<AutomaticRouteComparison> {
+  const west = await evaluateCampaignProgress(westCampaign, initialState, simulateBattle, 10, 'west', onProgress);
+  const east = await evaluateCampaignProgress(eastCampaign, initialState, simulateBattle, 10, 'east', onProgress);
   const score = (result: CampaignTrialSummary) => {
     const completion = result.outcomesByTrainer.length
       ? result.clearedBattleCount / result.outcomesByTrainer.length
@@ -197,11 +200,12 @@ export type ResolvedAutomaticCampaignEvaluation =
  * required trainer records. Partner-team metadata outside the required battle
  * roster is not treated as a campaign blocker.
  */
-export function evaluateResolvedCampaignRoutes(
+export async function evaluateResolvedCampaignRoutes(
   starterBranch: string,
   initialState: TeamCheckBattleState,
   simulateBattle: CampaignTrialRunner,
-): ResolvedAutomaticCampaignEvaluation {
+  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => void,
+): Promise<ResolvedAutomaticCampaignEvaluation> {
   const west = resolveCampaignOpponentRecords(starterBranch, 'west');
   const east = resolveCampaignOpponentRecords(starterBranch, 'east');
   const routeIssues = {
@@ -229,11 +233,12 @@ export function evaluateResolvedCampaignRoutes(
   }));
   return {
     ready: true,
-    comparison: evaluateBothCampaignRoutes(
+    comparison: await evaluateBothCampaignRoutes(
       toCampaign(west),
       toCampaign(east),
       initialState,
       simulateBattle,
+      onProgress,
     ),
   };
 }
