@@ -1,9 +1,10 @@
 /**
  * Explicit player Pokémon battle profiles for Team Check.
  *
- * Verified save-decoder profiles are built from encrypted party/box records.
- * Manual profiles remain available for captures that cannot be matched
- * unambiguously. The store never fabricates IVs, EVs, nature or moves.
+ * Simulation-default profiles are built from the app's Radical Red data and
+ * active run randomizer mapping. They do not claim to represent a captured
+ * Pokémon's exact in-game IVs, EVs, nature, moves or PP. Manual profiles remain
+ * available as optional overrides.
  */
 export const TEAM_CHECK_PLAYER_PROFILE_VERSION = 1 as const;
 export const TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY = 'rr-team-check-player-profiles-v1';
@@ -15,7 +16,7 @@ export type TeamCheckPlayerMove = {
   id: string;
   /** Maximum PP after the saved PP-Up count is applied. */
   maxPp: number;
-  /** Remaining PP decoded from the active save; omitted for manual profiles. */
+  /** Optional remaining PP; simulation defaults start with fresh PP. */
   currentPp?: number;
 };
 
@@ -146,7 +147,11 @@ export function getPlayerProfileReadiness(profile: TeamCheckPlayerProfile | unde
     return { ready: false, missing: ['species/form', 'level', 'nature', 'randomized ability', 'IVs', 'EVs'] };
   }
   const missing: string[] = [];
-  if (!Array.isArray(profile.moves) || profile.moves.length < 1 || profile.moves.length > 4) {
+  // Automatic profiles deliberately leave moves empty: the campaign runner
+  // builds the legal randomized move pool from the active run mapping at each
+  // checkpoint and optimizes the four equipped moves itself.
+  if (profile.verifiedFrom !== 'simulation-default' &&
+      (!Array.isArray(profile.moves) || profile.moves.length < 1 || profile.moves.length > 4)) {
     missing.push('1–4 legal moves available by the opening battle cap');
   }
   return { ready: missing.length === 0, missing };
