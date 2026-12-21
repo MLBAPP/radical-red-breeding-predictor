@@ -98,7 +98,7 @@ export default function TeamCheckPage() {
               </div>
             )}
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
-              The required Lavender Town Pokémon Tower story battles are included, including the 7F Double Battle against Rocket Grunt 3 and Brendan after Grunts 1 and 2. Brendan's team for this specific fight is not supplied by the verified source, so the simulator will not invent it or reuse his team from another battle.
+              Team Check covers the standard main-story campaign through the Elite Four and Champion. Pokémon Tower and the Mr. Fuji rescue encounters are excluded from this campaign scope.
             </p>
           </section>
 
