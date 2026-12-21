@@ -247,7 +247,7 @@ export default function TeamCheckPage() {
               <div style={{ marginTop: 16, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 12 }}>
                 <strong>Automatic route comparison</strong>
                 <p style={{ margin: '6px 0', lineHeight: 1.5 }}>
-                  {CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.selectedRoute].label} is the stronger simulated route. {simulationResult.comparison.reason}
+                  {CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.selectedRoute as CampaignRouteChoice].label} is the stronger simulated route. {simulationResult.comparison.reason}
                 </p>
                 {([
                   { route: simulationResult.comparison.selectedRoute as CampaignRouteChoice, summary: simulationResult.comparison.selected, selected: true },
@@ -268,7 +268,7 @@ export default function TeamCheckPage() {
             )}
             {simulationResult?.mode === 'manual' && (
               <div style={{ marginTop: 16, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 12 }}>
-                <strong>{CAMPAIGN_ROUTE_CHOICES[simulationResult.route].label}: {simulationResult.summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</strong>
+                <strong>{CAMPAIGN_ROUTE_CHOICES[simulationResult.route as CampaignRouteChoice].label}: {simulationResult.summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</strong>
                 <div style={{ fontSize: 13, marginTop: 5 }}>{simulationResult.summary.trials} trials · {simulationResult.summary.clearedBattleCount}/{simulationResult.summary.outcomesByTrainer.length} required fights met the 8/10 threshold</div>
                 <div style={{ fontSize: 13, marginTop: 3 }}>Furthest clear: {getMainStoryTrainerIndex(simulationResult.route).find((trainer) => trainer.order === simulationResult.summary.furthestClearedOrder)?.name ?? 'None recorded'}</div>
                 {simulationResult.summary.firstUnclearedTrainerId && (
