@@ -26,7 +26,6 @@ export type BattleRecovery = {
   restoreHp: boolean;
   restorePp: boolean;
   clearStatus: boolean;
-  revive: boolean;
 };
 
 function validateMember(member: TeamCheckPokemonState): void {
@@ -83,11 +82,8 @@ export function recoverBattleState(
 ): TeamCheckBattleState {
   const validated = createBattleState(state);
   const pokemon = validated.pokemon.map((member) => {
-    const hp = recovery.revive && member.fainted
-      ? member.maxHp
-      : recovery.restoreHp && !member.fainted
-        ? member.maxHp
-        : member.hp;
+    // A fainted member is never revived by between-battle recovery.
+    const hp = recovery.restoreHp && !member.fainted ? member.maxHp : member.hp;
     return {
       ...member,
       hp,
