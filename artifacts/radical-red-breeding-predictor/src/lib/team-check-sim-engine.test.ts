@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
+import { getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
@@ -53,6 +54,16 @@ async function main() {
         assert.equal(e4?.opponentVariants?.length, 2, `${e4Id} should retain both documented teams`);
         assert.equal(e4?.opponentVariants?.[0]?.teamVariant, 'Team One');
         assert.equal(e4?.opponentVariants?.[1]?.teamVariant, 'Team Two');
+        const trialVariants = Array.from({ length: 10 }, (_, trial) =>
+          getCampaignOpponentForTrial({
+            trainer: e4!.trainer,
+            opponent: e4!.opponent,
+            opponentVariants: e4!.opponentVariants,
+            sequenceGroup: null,
+          }, trial).teamVariant,
+        );
+        assert.equal(trialVariants.filter((variant) => variant === 'Team One').length, 5);
+        assert.equal(trialVariants.filter((variant) => variant === 'Team Two').length, 5);
       }
     }
   }
