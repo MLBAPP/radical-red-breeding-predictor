@@ -1,4 +1,5 @@
 import { Generations, TYPE_CHART, toID } from '@/vendor/rrcalc';
+import { enumerateDamageRolls, getDamageStatPair, type BattleDamageInput, type DamageRoll } from './team-check-battle-math';
 
 /**
  * Metadata adapter for the vendored Radical Red calculator dataset.
@@ -89,4 +90,55 @@ export function auditTeamCheckMoveNames(names: string[]): {
     else unresolved.push(name);
   }
   return { resolved, unresolved };
+}
+
+export type TeamCheckDamageContext = {
+  level: number;
+  attackerTypes: string[];
+  defenderTypes: string[];
+  attackerStats: { attack: number; specialAttack: number };
+  defenderStats: { defense: number; specialDefense: number };
+  burnPenalty?: number;
+  weatherMultiplier?: number;
+  screenMultiplier?: number;
+  itemMultiplier?: number;
+  abilityMultiplier?: number;
+  otherMultiplier?: number;
+};
+
+/**
+ * Connect verified move metadata to the shared damage-roll calculator.
+ * Returns null for status/variable-power moves or incomplete type data;
+ * those cases need dedicated mechanics instead of an invented base power.
+ */
+export function calculateTeamCheckMoveDamage(
+  moveName: string,
+  context: TeamCheckDamageContext,
+): { normal: DamageRoll[]; critical: DamageRoll[]; accuracy: number | null; typeEffectiveness: number } | null {
+  const move = getTeamCheckMoveMetadata(moveName);
+  if (!move || move.category === 'status' || move.power <= 0) return null;
+  const typeEffectiveness = getTeamCheckTypeEffectiveness(move.type, context.defenderTypes);
+  if (typeEffectiveness === null) return null;
+  const stats = getDamageStatPair(move.category, context.attackerStats, context.defenderStats);
+  const stab = context.attackerTypes.includes(move.type) ? 1.5 : 1;
+  const input: BattleDamageInput = {
+    level: context.level,
+    power: move.power,
+    attack: stats.attack,
+    defense: stats.defense,
+    stab,
+    typeEffectiveness,
+    burnPenalty: context.burnPenalty,
+    weatherMultiplier: context.weatherMultiplier,
+    screenMultiplier: context.screenMultiplier,
+    itemMultiplier: context.itemMultiplier,
+    abilityMultiplier: context.abilityMultiplier,
+    otherMultiplier: context.otherMultiplier,
+  };
+  return {
+    normal: enumerateDamageRolls(input, false),
+    critical: enumerateDamageRolls(input, true),
+    accuracy: move.accuracy,
+    typeEffectiveness,
+  };
 }
