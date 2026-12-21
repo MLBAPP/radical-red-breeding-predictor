@@ -74,6 +74,7 @@ export type HardcoreOpponentRecord = {
   team: HardcoreOpponentPokemon[];
   partnerName?: string;
   partnerTeam?: HardcoreOpponentPokemon[];
+  partnerTeamStatus?: 'encoded' | 'not-provided-in-source';
   requiresPartnerTeam?: boolean;
   sequenceGroup?: string;
   sequenceOrder?: number;
@@ -137,7 +138,6 @@ export function getTrainerTeamDataCoverage(): {
 }
 
 
-/** Full-route simulation stays disabled until every required trainer is backed by encoded data. */
 /** Return consecutive battles in their encoded order; simulate without recovery. */
 export function getBackToBackSequence(sequenceGroup: string): HardcoreOpponentRecord[] {
   return rr41HardcoreOpponentData.trainers
@@ -146,7 +146,7 @@ export function getBackToBackSequence(sequenceGroup: string): HardcoreOpponentRe
     .sort((a, b) => (a.sequenceOrder ?? 0) - (b.sequenceOrder ?? 0));
 }
 
-/** Required partner-team records must include the partner's complete team. */
+/** Required partner-team records must include the partner's complete team or an explicit source limitation. */
 export function getMissingPartnerTeamTrainerIds(): string[] {
   return rr41HardcoreOpponentData.trainers
     .filter((trainer) => trainer.requiresPartnerTeam && (!trainer.partnerTeam || trainer.partnerTeam.length === 0))
