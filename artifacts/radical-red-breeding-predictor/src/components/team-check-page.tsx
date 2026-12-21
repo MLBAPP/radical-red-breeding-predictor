@@ -279,15 +279,26 @@ export default function TeamCheckPage() {
   const living = activeRoster.filter((entry) => !entry.dead);
   const dead = activeRoster.filter((entry) => entry.dead);
   const playerProfiles = useMemo(() => {
-    // Nuzlocke captures are the roster authority. The save supplies the run's
-    // randomizer seed/settings, not a requirement that a captured Pokémon still
-    // be present in the current party or PC.
+    // The decoded save is the authority for an individual Pokémon's battle
+    // stats, current ability slot, move slots and PP. Nuzlocke captures remain
+    // the roster authority; no default IVs, EVs or natures are fabricated.
     const savedOverrides = readTeamCheckPlayerProfiles(
       window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId,
     );
     if (!save) return {};
-    const firstBattle = getMainStoryTrainerIndex('west')[0];
-    const firstLevelCap = Math.max(1, Number.parseInt(firstBattle?.levelCapLabel ?? '5', 10) || 5);
+    const savedPokemon = [
+      ...(save.analysis.partyPokemon ?? []),
+      ...(save.analysis.pcPokemon ?? []),
+    ];
+    const usedSavedPokemon = new Set<number>();
+    const natureNames = [
+      'Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty',
+      'Bold', 'Docile', 'Relaxed', 'Impish', 'Lax',
+      'Timid', 'Hasty', 'Serious', 'Jolly', 'Naive',
+      'Modest', 'Mild', 'Quiet', 'Bashful', 'Rash',
+      'Calm', 'Gentle', 'Sassy', 'Careful', 'Quirky',
+    ];
+    const moveNames = (learnsetData as { moves: Record<string, string> }).moves;
     const profiles: Record<string, TeamCheckPlayerProfile> = {};
 
     for (const entry of living) {
@@ -299,47 +310,51 @@ export default function TeamCheckPage() {
         continue;
       }
 
+      // The save stores the game's species dex number, not the app's internal
+      // species ID. Only use an exact, unambiguous species match.
+      const sameDexSpecies = [...speciesById.values()].filter(
+        (candidate) => candidate.dexNumber === entry.species!.dexNumber,
+      );
+      if (sameDexSpecies.length !== 1 || sameDexSpecies[0]?.id !== entry.species.id) continue;
+      const savedIndex = savedPokemon.findIndex((pokemon, index) =>
+        !usedSavedPokemon.has(index) && pokemon.speciesDexNumber === entry.species!.dexNumber,
+      );
+      if (savedIndex < 0) continue;
+      usedSavedPokemon.add(savedIndex);
+      const saved = savedPokemon[savedIndex];
+
       const prediction = getAbilityPrediction(entry.species, save);
-      const selectedAbility = prediction.slots.find((slot) => slot.randomizedName)?.randomizedName
-        ?? prediction.slots.find((slot) => slot.originalName)?.originalName;
-      if (!selectedAbility) continue;
+      const abilitySlot = saved.hiddenAbility
+        ? 'Hidden' as const
+        : saved.abilitySlot === 0 ? 'Primary' as const : 'Secondary' as const;
+      const predictedSlot = prediction.slots.find((slot) => slot.slot === abilitySlot);
+      const ability = predictedSlot?.randomizedName ?? predictedSlot?.originalName;
+      if (!ability) continue;
 
-      let legalMoves: Array<{ id: string; maxPp: number }> = [];
-      try {
-        const availability = getTeamCheckMoveAvailability({
-          speciesName: entry.species.name,
-          speciesId: entry.species.id,
-          trainerId: save.analysis.trainerId,
-          restricted: save.analysis.flags.restricted,
-          learnsetRandomizer: save.analysis.flags.learnsetRandomizer,
-          levelCap: firstLevelCap,
-          trainerOrder: firstBattle?.order ?? 1,
-          routeChoice: 'west',
-        });
-        // The simulator re-optimizes from the complete legal pool at each
-        // checkpoint. These four legal early moves seed PP state for Trial 1.
-        legalMoves = [...availability.levelUpMoves, ...availability.relearnerMoves]
-          .filter((move, index, all) => all.findIndex((candidate) => candidate.moveId === move.moveId) === index)
-          .slice(0, 4)
-          .map((move) => ({ id: move.moveId, maxPp: move.maxPp }));
-      } catch {
-        legalMoves = [];
-      }
+      const moves = saved.moveIds.flatMap((moveId, slot) => {
+        if (!moveId) return [];
+        const name = moveNames[String(moveId)];
+        const move = name ? rrDex.moves.get(name) : null;
+        if (!move?.exists || !Number.isInteger(move.pp) || move.pp <= 0) return [];
+        const ppUps = saved.ppBonuses[slot] ?? 0;
+        const maxPp = Math.floor(move.pp * (5 + ppUps) / 5);
+        const currentPp = Math.max(0, Math.min(maxPp, saved.movePp[slot] ?? maxPp));
+        return [{ id: move.name, maxPp, currentPp }];
+      });
 
-      // Hardcore Minimal Grinding: max IVs and no EV investment. Level is
-      // simulated at each battle's cap, so the actual caught level is irrelevant.
       profiles[id] = {
         rosterEntryId: id,
         speciesId: entry.species.id,
-        level: firstLevelCap,
-        nature: 'Hardy',
-        ability: selectedAbility,
-        abilitySlot: prediction.slots.find((slot) => slot.randomizedName === selectedAbility)?.slot ?? 'Primary',
+        form: entry.species.name,
+        level: saved.level,
+        nature: natureNames[saved.natureIndex] ?? '',
+        ability,
+        abilitySlot,
         heldItem: null,
-        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
-        evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-        moves: legalMoves,
-        verifiedFrom: 'simulation-default',
+        ivs: { ...saved.ivs },
+        evs: { ...saved.evs },
+        moves,
+        verifiedFrom: 'verified-save-decoder',
         updatedAt: 0,
       };
     }
