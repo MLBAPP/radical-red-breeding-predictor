@@ -535,12 +535,16 @@ export default function NuzlockePage() {
     // the user can continue recording nearby encounters without reopening it.
     setSelectedSpeciesId(null);
     setSelectedRouteId(null);
+    window.dispatchEvent(new Event('rr-nuzlocke-log-updated'));
   };
-  const clearEntry = (routeId: number) => setLog((current) => {
-    const next = { ...current };
-    delete next[String(routeId)];
-    return next;
-  });
+  const clearEntry = (routeId: number) => {
+    setLog((current) => {
+      const next = { ...current };
+      delete next[String(routeId)];
+      return next;
+    });
+    window.dispatchEvent(new Event('rr-nuzlocke-log-updated'));
+  };
   const toggleDead = (routeId: number) => {
     setLog((current) => {
       const key = String(routeId), entry = current[key];
@@ -549,6 +553,7 @@ export default function NuzlockePage() {
     });
     setSelectedSpeciesId(null);
     setSelectedRouteId(null);
+    window.dispatchEvent(new Event('rr-nuzlocke-log-updated'));
   };
 
   const allExpanded = routes.length > 0 && routes.every((route) => expanded[route.id] !== false);
