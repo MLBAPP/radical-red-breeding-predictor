@@ -9561,6 +9561,446 @@
           "speedStat": 310
         }
       ]
+    },
+    {
+      "id": "rival-route22-squirtle",
+      "name": "Rival",
+      "location": "Route 22",
+      "levelCap": 82,
+      "sourcePage": 33,
+      "trainerIndexId": "rr41-101",
+      "teamVariant": "Rival has Squirtle",
+      "battleEffects": [
+        "Permanent Rain + rival has Serene Grace effect"
+      ],
+      "team": [
+        {
+          "species": "Zapdos",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Static",
+          "item": "Flyinium Z",
+          "moves": [
+            "Hurricane",
+            "Thunder",
+            "Weather Ball",
+            "Roost"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 90,
+            "def": 85,
+            "spa": 125,
+            "spd": 90,
+            "spe": 100
+          },
+          "speedStat": 213
+        },
+        {
+          "species": "Ferrothorn",
+          "levelRule": "Highest Lv",
+          "nature": "Relaxed",
+          "ability": "Iron Barbs",
+          "item": "Rocky Helmet",
+          "moves": [
+            "Leech Seed",
+            "Power Whip",
+            "Gyro Ball",
+            "Thunder"
+          ],
+          "baseStats": {
+            "hp": 74,
+            "atk": 94,
+            "def": 131,
+            "spa": 54,
+            "spd": 116,
+            "spe": 20
+          },
+          "speedStat": 33
+        },
+        {
+          "species": "Celesteela",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Beast Boost",
+          "item": "Weakness Policy",
+          "moves": [
+            "Autotomize",
+            "Iron Head",
+            "Air Slash",
+            "Giga Drain"
+          ],
+          "baseStats": {
+            "hp": 97,
+            "atk": 101,
+            "def": 103,
+            "spa": 107,
+            "spd": 101,
+            "spe": 61
+          },
+          "speedStat": 143
+        },
+        {
+          "species": "Basculegion",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Swift Swim",
+          "item": "Mystic Water",
+          "moves": [
+            "Wave Crash",
+            "Last Respects",
+            "Flip Turn",
+            "Zen Headbutt"
+          ],
+          "baseStats": {
+            "hp": 120,
+            "atk": 112,
+            "def": 65,
+            "spa": 80,
+            "spd": 75,
+            "spe": 78
+          },
+          "speedStat": 173,
+          "speedWithSwiftSwim": 346
+        },
+        {
+          "species": "Goodra",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Hydration",
+          "item": "Leftovers",
+          "moves": [
+            "Thunder",
+            "Hydro Pump",
+            "Ice Beam",
+            "Rest"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 100,
+            "def": 70,
+            "spa": 110,
+            "spd": 150,
+            "spe": 80
+          },
+          "speedStat": 161
+        },
+        {
+          "species": "Blastoise-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Rain Dish; Mega Launcher (Mega)",
+          "item": "Blastoisinite",
+          "moves": [
+            "Shell Smash",
+            "Dark Pulse",
+            "Hydro Pump",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 79,
+            "atk": 103,
+            "def": 120,
+            "spa": 135,
+            "spd": 115,
+            "spe": 78
+          },
+          "speedStat": 173
+        }
+      ]
+    },
+    {
+      "id": "rival-route22-charmander",
+      "name": "Rival",
+      "location": "Route 22",
+      "levelCap": 82,
+      "sourcePage": 34,
+      "trainerIndexId": "rr41-101",
+      "teamVariant": "Rival has Charmander",
+      "battleEffects": [
+        "Permanent Magma Storm (Fire types are immune)"
+      ],
+      "team": [
+        {
+          "species": "Charizard-Mega-Y",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Blaze; Drought (Mega)",
+          "item": "Charizardite Y",
+          "moves": [
+            "Weather Ball",
+            "Solar Beam",
+            "Focus Blast",
+            "Protect"
+          ],
+          "baseStats": {
+            "hp": 78,
+            "atk": 104,
+            "def": 78,
+            "spa": 159,
+            "spd": 115,
+            "spe": 100
+          },
+          "speedStat": 213
+        },
+        {
+          "species": "Garchomp",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Rough Skin",
+          "item": "Yache Berry",
+          "moves": [
+            "Swords Dance",
+            "Scale Shot",
+            "Earthquake",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 108,
+            "atk": 130,
+            "def": 95,
+            "spa": 80,
+            "spd": 85,
+            "spe": 102
+          },
+          "speedStat": 216
+        },
+        {
+          "species": "Sunflora",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Chlorophyll",
+          "item": "Focus Sash",
+          "moves": [
+            "Growth",
+            "Solar Beam",
+            "Fiery Dance",
+            "HP Rock"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 75,
+            "def": 55,
+            "spa": 135,
+            "spd": 85,
+            "spe": 55
+          },
+          "speedStat": 130,
+          "speedInSun": 260
+        },
+        {
+          "species": "Zamazenta-Crowned",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Dauntless Shield",
+          "item": "Rusted Shield",
+          "moves": [
+            "Body Press",
+            "Bulk Up",
+            "Wild Charge",
+            "Behemoth Bash"
+          ],
+          "baseStats": {
+            "hp": 92,
+            "atk": 120,
+            "def": 140,
+            "spa": 80,
+            "spd": 140,
+            "spe": 128
+          },
+          "speedStat": 264
+        },
+        {
+          "species": "Gliscor",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Poison Heal",
+          "item": "Toxic Orb",
+          "moves": [
+            "Swords Dance",
+            "Protect",
+            "Earthquake",
+            "Facade"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 95,
+            "def": 125,
+            "spa": 45,
+            "spd": 75,
+            "spe": 95
+          },
+          "speedStat": 204
+        },
+        {
+          "species": "Latias",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Leftovers",
+          "moves": [
+            "Calm Mind",
+            "Roost",
+            "Mist Ball",
+            "Mystical Fire"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 80,
+            "def": 90,
+            "spa": 110,
+            "spd": 130,
+            "spe": 110
+          },
+          "speedStat": 231
+        }
+      ]
+    },
+    {
+      "id": "rival-route22-bulbasaur",
+      "name": "Rival",
+      "location": "Route 22",
+      "levelCap": 82,
+      "sourcePage": 34,
+      "trainerIndexId": "rr41-101",
+      "teamVariant": "Rival has Bulbasaur",
+      "battleEffects": [
+        "Permanent Swamp (player Pokémon Speed is quartered)"
+      ],
+      "team": [
+        {
+          "species": "Iron Hands",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Quark Drive",
+          "item": "Assault Vest",
+          "moves": [
+            "Drain Punch",
+            "Plasma Fists",
+            "Knock Off",
+            "Ice Punch"
+          ],
+          "baseStats": {
+            "hp": 154,
+            "atk": 140,
+            "def": 108,
+            "spa": 50,
+            "spd": 68,
+            "spe": 50
+          },
+          "speedStat": 123
+        },
+        {
+          "species": "Kingambit",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Supreme Overlord",
+          "item": "Chople Berry",
+          "moves": [
+            "Swords Dance",
+            "Iron Head",
+            "Knock Off",
+            "Brick Break"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 135,
+            "def": 120,
+            "spa": 60,
+            "spd": 85,
+            "spe": 50
+          },
+          "speedStat": 112
+        },
+        {
+          "species": "Primarina",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Liquid Voice",
+          "item": "Leftovers",
+          "moves": [
+            "Calm Mind",
+            "Draining Kiss",
+            "Hyper Voice",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 74,
+            "def": 74,
+            "spa": 126,
+            "spd": 116,
+            "spe": 60
+          },
+          "speedStat": 128
+        },
+        {
+          "species": "Chandelure",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Shadow Tag",
+          "item": "Life Orb",
+          "moves": [
+            "Flamethrower",
+            "Shadow Ball",
+            "Energy Ball",
+            "Calm Mind"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 55,
+            "def": 90,
+            "spa": 145,
+            "spd": 90,
+            "spe": 80
+          },
+          "speedStat": 177
+        },
+        {
+          "species": "Hydreigon",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Darkinium Z",
+          "moves": [
+            "Nasty Plot",
+            "Dark Pulse",
+            "Flash Cannon",
+            "Flamethrower"
+          ],
+          "baseStats": {
+            "hp": 92,
+            "atk": 105,
+            "def": 90,
+            "spa": 125,
+            "spd": 90,
+            "spe": 98
+          },
+          "speedStat": 210
+        },
+        {
+          "species": "Venusaur-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Overgrow; Thick Fat (Mega)",
+          "item": "Venusaurite",
+          "moves": [
+            "Chloroblast",
+            "Sludge Bomb",
+            "Earth Power",
+            "Sleep Powder"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 100,
+            "def": 123,
+            "spa": 122,
+            "spd": 120,
+            "spe": 80
+          },
+          "speedStat": 177
+        }
+      ]
     }
   ]
 }
