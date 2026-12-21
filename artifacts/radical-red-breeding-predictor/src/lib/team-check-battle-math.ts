@@ -74,18 +74,7 @@ export function oneHitKoProbability(input: BattleDamageInput, targetHp: number, 
   return accuracy * ((1 - criticalChance) * normalWins + criticalChance * criticalWins);
 }
 
-/** Combine independent trial outcomes into the user's 8/10 reliability rule. */
-export function qualifiesAtEightOfTen(winProbabilities: number[]): boolean {
-  if (winProbabilities.length !== 10 || winProbabilities.some((p) => !Number.isFinite(p) || p < 0 || p > 1)) return false;
-  let distribution = Array(11).fill(0) as number[];
-  distribution[0] = 1;
-  for (const probability of winProbabilities) {
-    const next = Array(11).fill(0) as number[];
-    for (let wins = 0; wins <= 10; wins += 1) {
-      next[wins] += distribution[wins] * (1 - probability);
-      if (wins < 10) next[wins + 1] += distribution[wins] * probability;
-    }
-    distribution = next;
-  }
-  return distribution.slice(8).reduce((sum, probability) => sum + probability, 0) >= 0.5;
+/** Apply the agreed acceptance rule to ten completed battle simulations. */
+export function qualifiesAtEightOfTen(outcomes: boolean[]): boolean {
+  return outcomes.length === 10 && outcomes.filter(Boolean).length >= 8;
 }
