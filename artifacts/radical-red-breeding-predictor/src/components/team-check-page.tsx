@@ -3,6 +3,7 @@ import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import { speciesById } from '@/lib/run-data';
+import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY } from '@/lib/team-check-player-data';
 import {
   canRunCampaignTeamCheck,
   CAMPAIGN_ROUTE_CHOICES,
@@ -40,6 +41,9 @@ export default function TeamCheckPage() {
       .sort((a, b) => a.recordedAt - b.recordedAt);
   }, [save, saveId, revision]);
 
+  const playerProfiles = useMemo(() => readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId), [saveId, revision]);
+  const profileReadiness = living.map((entry) => ({ entry, readiness: getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]) }));
+  const readyProfiles = profileReadiness.filter((item) => item.readiness.ready).length;
   const coverage = getTrainerTeamDataCoverage();
   const missingPartners = getMissingPartnerTeamTrainerIds();
   const westCampaign = getMainStoryTrainerIndex('west');
@@ -126,6 +130,7 @@ export default function TeamCheckPage() {
               <span>{requiredBattles} {routeChoice === 'auto' ? 'shared campaign' : 'required campaign'} entries indexed</span>
               <span>{coverage.encoded}/{coverage.required} trainer records covered</span>
               <span>{campaignPartnerGaps.length} campaign partner-team gaps</span>
+              <span>{readyProfiles}/{living.length} living Pokémon have complete battle profiles</span>
             </div>
             {campaignPartnerGaps.length > 0 && (
               <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: 'rgba(220,150,40,.09)', border: '1px solid rgba(220,150,40,.28)' }}>
@@ -171,6 +176,9 @@ export default function TeamCheckPage() {
             <strong>Battle-data requirements</strong>
             <p style={{ margin: '8px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
               The uploaded save parser currently verifies run settings, not individual Pokémon IVs, EVs, natures, randomized abilities, or moves. Since Minimal Grinding Mode is off, Team Check cannot assume perfect IVs or EVs. These values must be read reliably from the save before damage simulations can be trusted.
+            </p>
+            <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
+              Player battle profiles are stored locally and separately for each loaded save. A profile is considered complete only when level, nature, randomized ability, IVs, EVs, and at least one move with its exact PP are supplied. No values are defaulted.
             </p>
             <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
               No qualifying strategy or “unwinnable” result will be reported until both the trainer campaign data and player battle data are verified.
