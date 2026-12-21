@@ -203,9 +203,51 @@ export function getCampaignTrainerTeamDataCoverage(routeChoice?: CampaignRouteCh
   };
 }
 
+export type CampaignOpponentIvCoverage = {
+  requiredPokemon: number;
+  verifiedPokemon: number;
+  missingPokemon: Array<{ trainerId: string; trainerName: string; species: string; variant?: string }>;
+};
+
+/** Count only source-verified IV spreads for required campaign opponent Pokémon. */
+export function getCampaignOpponentIvCoverage(routeChoice?: CampaignRouteChoice): CampaignOpponentIvCoverage {
+  const campaign = routeChoice
+    ? getMainStoryTrainerIndex(routeChoice)
+    : [...new Map<string, TrainerIndexEntry>(
+        [...getMainStoryTrainerIndex('west'), ...getMainStoryTrainerIndex('east')]
+          .map((trainer) => [trainer.id, trainer] as const),
+      ).values()];
+  const missingPokemon: CampaignOpponentIvCoverage['missingPokemon'] = [];
+  let requiredPokemon = 0;
+  let verifiedPokemon = 0;
+  for (const trainer of campaign) {
+    for (const record of getVerifiedOpponentRecords(trainer.id)) {
+      for (const pokemon of record.team) {
+        requiredPokemon += 1;
+        const ivs = pokemon.ivs;
+        const verified = !!ivs && ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].every((stat) =>
+          Number.isInteger(ivs[stat as keyof typeof ivs]) &&
+          ivs[stat as keyof typeof ivs] >= 0 &&
+          ivs[stat as keyof typeof ivs] <= 31,
+        );
+        if (verified) verifiedPokemon += 1;
+        else missingPokemon.push({
+          trainerId: trainer.id,
+          trainerName: trainer.name,
+          species: pokemon.species,
+          variant: record.starterBranch ?? record.teamVariant,
+        });
+      }
+    }
+  }
+  return { requiredPokemon, verifiedPokemon, missingPokemon };
+}
+
 /** Campaign simulation is limited to required main-story battles through the Champion. */
 export function canRunCampaignTeamCheck(routeChoice: CampaignRouteChoice): boolean {
-  return getCampaignTrainerTeamDataCoverage(routeChoice).missingTrainerIds.length === 0;
+  const trainerCoverage = getCampaignTrainerTeamDataCoverage(routeChoice);
+  const opponentIvCoverage = getCampaignOpponentIvCoverage(routeChoice);
+  return trainerCoverage.missingTrainerIds.length === 0 && opponentIvCoverage.missingPokemon.length === 0;
 }
 
 /**
