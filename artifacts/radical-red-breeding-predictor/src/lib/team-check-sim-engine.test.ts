@@ -2,7 +2,8 @@ import { strict as assert } from 'node:assert';
 import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
-import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
+import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable } from './team-check-data';
+import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
   const campaignIndex = new Map(
@@ -147,7 +148,41 @@ async function main() {
   }, doubleState, 0);
   assert.equal(doubleResult.nextState.pokemon.length, 3, 'Doubles campaign battle should preserve the three user Pokémon');
 
-  process.stdout.write('Radical Red Showdown engine smoke test passed.\\n');
+  // Persistent-state regression checks: normal recovery, B2B carryover, vials and consumed items.
+  const persistentState = {
+    pokemon: [
+      { id: 'alive', hp: 42, maxHp: 100, status: 'par', statusState: { turns: 2 }, fainted: false, pp: { tackle: 3 }, maxPp: { tackle: 35 }, heldItem: 'Sitrus Berry' },
+      { id: 'dead', hp: 0, maxHp: 90, status: null, fainted: true, pp: { tackle: 0 }, maxPp: { tackle: 35 }, heldItem: 'Leftovers' },
+    ],
+    activePokemonId: null,
+    usedVials: 2,
+  };
+  const b2bState = transitionToBackToBattle(persistentState);
+  assert.equal(b2bState.pokemon[0].hp, 42, 'B2B must preserve HP');
+  assert.equal(b2bState.pokemon[0].pp.tackle, 3, 'B2B must preserve PP');
+  assert.equal(b2bState.pokemon[0].status, 'par', 'B2B must preserve status');
+  assert.equal(b2bState.pokemon[0].heldItem, 'Sitrus Berry', 'B2B must preserve unconsumed items');
+  assert.equal(b2bState.pokemon[1].fainted, true, 'B2B must preserve fainted Pokémon');
+
+  const normalRecovery = recoverBattleState(persistentState, { restoreHp: true, restorePp: true, clearStatus: true });
+  assert.equal(normalRecovery.pokemon[0].hp, 100, 'Normal battle recovery should restore living HP');
+  assert.equal(normalRecovery.pokemon[0].pp.tackle, 35, 'Normal battle recovery should restore PP');
+  assert.equal(normalRecovery.pokemon[0].status, null, 'Normal battle recovery should clear status');
+  assert.equal(normalRecovery.pokemon[1].hp, 0, 'Normal recovery must not revive a fainted Pokémon');
+
+  const vialState = usePokeVial(persistentState);
+  assert.equal(vialState.usedVials, 3, 'Poké Vial use should consume one charge');
+  assert.equal(vialState.pokemon[0].hp, 100, 'Poké Vial should heal living Pokémon');
+  assert.equal(vialState.pokemon[1].hp, 0, 'Poké Vial must not revive fainted Pokémon');
+  assert.equal(refillPokeVialsAtPokemonCenter(vialState).usedVials, 0, 'Pokémon Center should refill vial charges');
+
+  const consumedState = consumeHeldItem(persistentState, 'alive');
+  assert.equal(consumedState.pokemon[0].heldItem, null, 'Consumed held items must remain absent');
+  assert.equal(consumedState.pokemon[1].heldItem, 'Leftovers', 'Other held items must remain equipped');
+  assert.equal(qualifiesAsReliable(8), true, 'Exactly 8/10 wins should qualify');
+  assert.equal(qualifiesAsReliable(7), false, '7/10 wins must not qualify');
+
+  process.stdout.write('Radical Red Showdown engine and persistent-state regression tests passed.\\n');
 }
 
 main().catch((error) => {
