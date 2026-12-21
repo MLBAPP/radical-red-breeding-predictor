@@ -10,9 +10,7 @@ import {
   CAMPAIGN_ROUTE_CHOICES,
   type CampaignRouteChoice,
   getMainStoryTrainerIndex,
-  getMissingPartnerTeamTrainerIds,
   getCampaignTrainerTeamDataCoverage,
-  getVerifiedOpponentRecords,
   readNuzlockeRoster,
 } from '@/lib/team-check-data';
 
@@ -45,20 +43,12 @@ export default function TeamCheckPage() {
   }, [save, saveId, revision]);
 
   const coverage = getCampaignTrainerTeamDataCoverage(routeChoice === 'auto' ? undefined : routeChoice);
-  const missingPartners = getMissingPartnerTeamTrainerIds();
   const westCampaign = getMainStoryTrainerIndex('west');
   const eastCampaign = getMainStoryTrainerIndex('east');
   const campaignIndex = routeChoice === 'auto'
     ? westCampaign.filter((trainer) => eastCampaign.some((candidate) => candidate.id === trainer.id))
     : getMainStoryTrainerIndex(routeChoice);
   const selectedRoute = routeChoice === 'auto' ? null : CAMPAIGN_ROUTE_CHOICES[routeChoice];
-  const campaignPartnerGaps = missingPartners
-    .filter((id) => campaignIndex.some((trainer) => trainer.id === id))
-    .map((id) => {
-      const trainer = campaignIndex.find((entry) => entry.id === id);
-      const opponent = getVerifiedOpponentRecords(id)[0];
-      return { id, trainerName: trainer?.name ?? id, location: trainer?.location ?? 'Unknown location', partnerName: opponent?.partnerName ?? 'partner' };
-    });
   const campaignMissingTrainerIds = coverage.missingTrainerIds;
   const requiredBattles = campaignIndex.length;
   const ready = routeChoice === 'auto'
@@ -128,26 +118,13 @@ export default function TeamCheckPage() {
             <p style={{ margin: '0 0 10px', lineHeight: 1.5 }}>
               {ready
                 ? 'Required trainer records are complete. Battle simulation still requires verified player Pokémon battle data.'
-                : campaignMissingTrainerIds.length === 0 && campaignPartnerGaps.length > 0
-                  ? 'All required campaign trainer teams and documented variants are encoded. At least one required doubles partner team is not supplied by the source, so the campaign cannot be simulated accurately yet.'
-                  : 'The required-trainer reference still has missing or ambiguous campaign data. Team Check will not guess missing battles, team variants, or partner teams.'}
+                : 'The required-trainer reference still has missing or ambiguous campaign data. Team Check will not guess missing battles or team variants.'}
             </p>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, opacity: 0.85 }}>
               <span>{requiredBattles} {routeChoice === 'auto' ? 'shared campaign' : 'required campaign'} entries indexed</span>
               <span>{coverage.encoded}/{coverage.required} trainer records covered</span>
-              <span>{campaignPartnerGaps.length} campaign partner-team gaps</span>
               <span>{readyProfiles}/{living.length} living Pokémon have complete battle profiles</span>
             </div>
-            {campaignPartnerGaps.length > 0 && (
-              <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: 'rgba(220,150,40,.09)', border: '1px solid rgba(220,150,40,.28)' }}>
-                <strong style={{ fontSize: 13 }}>Unresolved required battle data</strong>
-                {campaignPartnerGaps.map((gap) => (
-                  <p key={gap.id} style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45 }}>
-                    {gap.location} — {gap.trainerName}: doubles battle with {gap.partnerName}. The source does not provide {gap.partnerName}'s team for this specific fight, so it is not being guessed or copied from another battle.
-                  </p>
-                ))}
-              </div>
-            )}
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
               Team Check covers the standard main-story campaign, including the required Pokémon Tower progression battles, through the Elite Four and Champion. Postgame content after the Champion is excluded.
             </p>
