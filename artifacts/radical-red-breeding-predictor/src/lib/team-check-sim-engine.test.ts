@@ -8,24 +8,31 @@ async function main() {
       .map((trainer) => [trainer.id, trainer] as const),
   );
   let convertedTrainerPokemon = 0;
+  let trainerPokemonMissingIvs = 0;
   for (const trainer of campaignIndex.values()) {
     for (const record of getVerifiedOpponentRecords(trainer.id)) {
       for (const pokemon of record.team) {
+        if (!pokemon.ivs) {
+          trainerPokemonMissingIvs += 1;
+          continue;
+        }
         toRadicalRedOpponentSet(pokemon, record.levelCap, record.trainerIndexId);
         convertedTrainerPokemon += 1;
       }
     }
   }
-  assert.ok(convertedTrainerPokemon > 0, 'Main-story trainer teams should resolve into Radical Red battle sets');
+  assert.ok(convertedTrainerPokemon > 0, 'Trainer Pokémon with verified IV spreads should resolve into Radical Red battle sets');
+  assert.ok(trainerPokemonMissingIvs > 0, 'Unverified trainer IV spreads must remain explicitly unavailable');
 
-  const ghostMarowak = toRadicalRedOpponentSet({
+  const ghostRecord = getVerifiedOpponentRecords('rr41-041')[0];
+  assert.equal(ghostRecord?.team[0]?.evs?.hp, 252, 'Ghost Marowak should retain its documented HP EV exception');
+  assert.throws(() => toRadicalRedOpponentSet({
     species: 'Marowak-A',
     nature: 'Jolly',
     ability: 'Bone Zone',
     item: 'Thick Club',
     moves: ['Bonemerang', 'Shadow Bone', 'Fire Punch', 'Thunder Punch'],
-  }, 56, 'rr41-041');
-  assert.equal(ghostMarowak.evs.hp, 252, 'Ghost Marowak should retain its documented HP EV exception');
+  }, 56, 'rr41-041'), /Verified trainer IV spread is unavailable/);
 
   const testStats = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
   const zeroEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
