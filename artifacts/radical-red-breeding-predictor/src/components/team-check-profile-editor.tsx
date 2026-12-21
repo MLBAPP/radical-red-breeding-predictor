@@ -71,8 +71,8 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
         {existing ? 'Edit battle profile' : 'Enter battle profile'}
       </summary>
       <div style={{ display: 'grid', gap: 8, paddingTop: 10 }}>
-        <div style={{ fontSize: 12, opacity: .72 }}>{speciesName} · exact in-game values required. Nothing is pre-filled with assumed stats.</div>
-        <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Level
+        <div style={{ fontSize: 12, opacity: .72 }}>{speciesName} · enter exact in-game values. Nothing is pre-filled with assumed stats. Simulation uses the current trainer level cap, not this recorded level.</div>
+        <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Current level (reference only)
           <input type="number" min="1" max="100" value={level} onChange={(event) => setLevel(event.target.value)} />
         </label>
         <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Nature
