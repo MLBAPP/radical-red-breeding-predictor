@@ -516,7 +516,6 @@ export default function NuzlockePage() {
   const campaignCoverage = getTrainerTeamDataCoverage();
   const campaignPartnerGaps = getMissingPartnerTeamTrainerIds();
   const campaignResolution = resolveCampaignOpponentRecords(rivalStarterBranch ?? undefined);
-  const teamCheckStarter = selectedStarterSpeciesId ? speciesById.get(selectedStarterSpeciesId) : undefined;
 
 
   const updateStatus = (speciesId: number, routeId: number, status: EncounterStatus) => {
@@ -590,7 +589,7 @@ export default function NuzlockePage() {
             return <option key={speciesId} value={String(index)}>{species?.name ?? `Starter ${index + 1}`}</option>;
           })}
         </select>
-        <small>{rivalStarterBranch ? `Selected ${teamCheckStarter?.name ?? 'starter'} · Rival branch: ${rivalStarterBranch.replace('rival-has-', '').replace(/^./, (letter) => letter.toUpperCase())}` : 'Choose the exact starter to identify the correct Rival teams.'}</small>
+        <small>{rivalStarterBranch ? `Selected ${['Grass', 'Water', 'Fire'][Number(selectedStarterPosition)]} starter slot · Rival branch: ${rivalStarterBranch.replace('rival-has-', '').replace(/^./, (letter) => letter.toUpperCase())}` : 'Choose the exact starter slot to identify the correct Rival teams.'}</small>
       </label>
       <button type="button" className="rr-nuzlocke-clear" onClick={() => {
         if (window.confirm('Clear every caught, failed, and dead entry for this uploaded save?')) {
