@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { createRadicalRedBattleStream, simulateRadicalRedBattle, toRadicalRedOpponentSet } from './team-check-sim-engine';
+import { createRadicalRedBattleStream, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet } from './team-check-sim-engine';
 import { getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
 
 async function main() {
@@ -12,6 +12,7 @@ async function main() {
   for (const trainer of campaignIndex.values()) {
     for (const record of getVerifiedOpponentRecords(trainer.id)) {
       for (const pokemon of record.team) {
+        resolveRadicalRedOpponentLevel(pokemon.levelRule, record.levelCap, pokemon.level);
         if (!pokemon.ivs) {
           trainerPokemonMissingIvs += 1;
           continue;
