@@ -12,7 +12,7 @@ const STAT_KEYS: TeamCheckStatKey[] = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 const STAT_LABELS: Record<TeamCheckStatKey, string> = {
   hp: 'HP', atk: 'Attack', def: 'Defense', spa: 'Sp. Atk', spd: 'Sp. Def', spe: 'Speed',
 };
-const EMPTY_STATS: TeamCheckStatValues = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+const EMPTY_STATS: Record<TeamCheckStatKey, string> = { hp: '', atk: '', def: '', spa: '', spd: '', spe: '' };
 
 type Props = {
   saveId: string;
@@ -28,8 +28,8 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
   const [level, setLevel] = useState(String(existing?.level ?? ''));
   const [nature, setNature] = useState(existing?.nature ?? '');
   const [ability, setAbility] = useState(existing?.ability ?? '');
-  const [ivs, setIvs] = useState<TeamCheckStatValues>(existing?.ivs ?? { ...EMPTY_STATS });
-  const [evs, setEvs] = useState<TeamCheckStatValues>(existing?.evs ?? { ...EMPTY_STATS });
+  const [ivs, setIvs] = useState<Record<TeamCheckStatKey, string>>(existing ? Object.fromEntries(STAT_KEYS.map((key) => [key, String(existing.ivs[key])])) as Record<TeamCheckStatKey, string> : { ...EMPTY_STATS });
+  const [evs, setEvs] = useState<Record<TeamCheckStatKey, string>>(existing ? Object.fromEntries(STAT_KEYS.map((key) => [key, String(existing.evs[key])])) as Record<TeamCheckStatKey, string> : { ...EMPTY_STATS });
   const [moves, setMoves] = useState(Array.from({ length: 4 }, (_, index) => ({
     id: existing?.moves[index]?.id ?? '',
     maxPp: String(existing?.moves[index]?.maxPp ?? ''),
@@ -38,13 +38,19 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
 
   const saveProfile = () => {
     const parsedLevel = Number(level);
+    if (STAT_KEYS.some((key) => ivs[key].trim() === '' || evs[key].trim() === '')) {
+      setMessage('Enter every IV and EV from the in-game summary. Blank values are not treated as zero.');
+      return;
+    }
     const cleanMoves = moves.filter((move) => move.id.trim()).map((move) => ({
       id: move.id.trim(),
       maxPp: Number(move.maxPp),
     }));
     const profile: TeamCheckPlayerProfile = {
       rosterEntryId, speciesId, level: parsedLevel, nature: nature.trim(), ability: ability.trim(),
-      ivs, evs, moves: cleanMoves, verifiedFrom: 'manual-entry', updatedAt: Date.now(),
+      ivs: Object.fromEntries(STAT_KEYS.map((key) => [key, Number(ivs[key])])) as TeamCheckStatValues,
+      evs: Object.fromEntries(STAT_KEYS.map((key) => [key, Number(evs[key])])) as TeamCheckStatValues,
+      moves: cleanMoves, verifiedFrom: 'manual-entry', updatedAt: Date.now(),
     };
     try {
       const all = readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId);
@@ -76,12 +82,12 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
           {STAT_KEYS.map((stat) => (
             <label key={'iv-' + stat} style={{ display: 'grid', gap: 2, fontSize: 11 }}>{STAT_LABELS[stat]} IV
-              <input type="number" min="0" max="31" value={ivs[stat]} onChange={(event) => setIvs((current) => ({ ...current, [stat]: Number(event.target.value) }))} />
+              <input type="number" min="0" max="31" value={ivs[stat]} onChange={(event) => setIvs((current) => ({ ...current, [stat]: event.target.value }))} />
             </label>
           ))}
           {STAT_KEYS.map((stat) => (
             <label key={'ev-' + stat} style={{ display: 'grid', gap: 2, fontSize: 11 }}>{STAT_LABELS[stat]} EV
-              <input type="number" min="0" max="252" value={evs[stat]} onChange={(event) => setEvs((current) => ({ ...current, [stat]: Number(event.target.value) }))} />
+              <input type="number" min="0" max="252" value={evs[stat]} onChange={(event) => setEvs((current) => ({ ...current, [stat]: event.target.value }))} />
             </label>
           ))}
         </div>
