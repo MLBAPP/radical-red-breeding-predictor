@@ -264,7 +264,7 @@ export function createCampaignTrialRunner(
     );
     const partnerEntries = battle.opponent.partnerTeam ?? [];
     const hasPartner = partnerEntries.length > 0;
-    const partnerDouble = battle.opponent.battleEffects.some((effect) => /doubles battle with partner/i.test(effect));
+    const partnerDouble = hasPartner || battle.opponent.battleEffects.some((effect) => /doubles battle with partner/i.test(effect));
     const gameType = hasPartner || battle.opponent.battleEffects.some((effect) => /doubles/i.test(effect))
       ? 'doubles'
       : 'singles';
