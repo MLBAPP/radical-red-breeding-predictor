@@ -152,6 +152,7 @@ export type RrCalcDamageRequest = {
     nature: string;
     ivs: Required<StatsTable>;
     evs: Required<StatsTable>;
+    boosts?: Partial<StatsTable>;
     status?: string;
   };
   defender: {
@@ -212,6 +213,7 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
     nature: attacker.nature,
     ivs: attacker.ivs,
     evs: attacker.evs,
+    boosts: attacker.boosts,
     status: attacker.status,
   });
   const defendingPokemon = new Pokemon(generation, defender.species, {
@@ -221,6 +223,7 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
     nature: defender.nature,
     ivs: defender.ivs,
     evs: defender.evs,
+    boosts: defender.boosts,
     status: defender.status,
   });
   const move = new Move(generation, request.moveName, {
