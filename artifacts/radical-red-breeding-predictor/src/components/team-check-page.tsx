@@ -282,7 +282,10 @@ export default function TeamCheckPage() {
           if (!moveId) return [];
           const name = moveNames[String(moveId)];
           const move = name ? rrDex.moves.get(name) : null;
-          return move?.exists ? [{ id: move.name, maxPp: Math.max(1, move.pp ?? saved.movePp[index] ?? 1) }] : [];
+          const basePp = move?.pp ?? saved.movePp[index] ?? 1;
+          const ppUps = saved.ppBonuses[index] ?? 0;
+          const maxPp = Math.max(1, Math.floor(basePp * (5 + ppUps) / 5));
+          return move?.exists ? [{ id: move.name, maxPp }] : [];
         });
         profiles[id] = {
           rosterEntryId: id,
