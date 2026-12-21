@@ -1,4 +1,4 @@
-import { Generations, TYPE_CHART, toID } from '@/vendor/rrcalc';
+import { calculate, Field, Generations, Move, Pokemon, TYPE_CHART, toID, type FieldOptions, type StatsTable } from '@/vendor/rrcalc';
 import { enumerateDamageRolls, getDamageStatPair, type BattleDamageInput, type DamageRoll } from './team-check-battle-math';
 
 /**
@@ -140,5 +140,101 @@ export function calculateTeamCheckMoveDamage(
     critical: enumerateDamageRolls(input, true),
     accuracy: move.accuracy,
     typeEffectiveness,
+  };
+}
+
+export type RrCalcDamageRequest = {
+  attacker: {
+    species: string;
+    level: number;
+    ability: string;
+    item?: string;
+    nature: string;
+    ivs: Required<StatsTable>;
+    evs: Required<StatsTable>;
+    status?: string;
+  };
+  defender: {
+    species: string;
+    level: number;
+    ability: string;
+    item?: string;
+    nature: string;
+    ivs: Required<StatsTable>;
+    evs: Required<StatsTable>;
+    status?: string;
+  };
+  moveName: string;
+  field?: FieldOptions;
+};
+
+export type RrCalcDamageResult = {
+  minDamage: number;
+  maxDamage: number;
+  minPercent: number;
+  maxPercent: number;
+  description: string;
+};
+
+/**
+ * Run one damage matchup through the vendored Radical Red calculator engine.
+ * IVs and EVs are mandatory because this run has Minimal Grinding Mode OFF.
+ * This is a single-action damage resolver, not an opponent-AI battle simulator.
+ */
+export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcDamageResult {
+  const { attacker, defender } = request;
+  const requiredStats: Array<keyof Required<StatsTable>> = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+  for (const [label, member] of [['attacker', attacker], ['defender', defender]] as const) {
+    if (!member.species.trim() || !member.ability.trim() || !member.nature.trim() ||
+        !Number.isInteger(member.level) || member.level < 1 || member.level > 100) {
+      throw new Error('Incomplete ' + label + ' battle identity or level');
+    }
+    for (const stat of requiredStats) {
+      if (!Number.isInteger(member.ivs[stat]) || member.ivs[stat] < 0 || member.ivs[stat] > 31 ||
+          !Number.isInteger(member.evs[stat]) || member.evs[stat] < 0 || member.evs[stat] > 252) {
+        throw new RangeError('Explicit valid ' + label + ' IVs and EVs are required');
+      }
+    }
+    if (requiredStats.slice(1).reduce((sum, stat) => sum + member.evs[stat], 0) > 510) {
+      throw new RangeError('Total EVs cannot exceed 510');
+    }
+  }
+
+  const moveData = getTeamCheckMoveMetadata(request.moveName);
+  if (!moveData) throw new Error('Move metadata is unavailable: ' + request.moveName);
+  if (moveData.category === 'status') throw new Error('Status moves do not have direct damage rolls');
+
+  const generation = Generations.get(DATA_GENERATION);
+  const attackingPokemon = new Pokemon(generation, attacker.species, {
+    level: attacker.level,
+    ability: attacker.ability,
+    item: attacker.item,
+    nature: attacker.nature,
+    ivs: attacker.ivs,
+    evs: attacker.evs,
+    status: attacker.status,
+  });
+  const defendingPokemon = new Pokemon(generation, defender.species, {
+    level: defender.level,
+    ability: defender.ability,
+    item: defender.item,
+    nature: defender.nature,
+    ivs: defender.ivs,
+    evs: defender.evs,
+    status: defender.status,
+  });
+  const move = new Move(generation, request.moveName, {
+    ability: attacker.ability,
+    item: attacker.item,
+  });
+  const result = calculate(generation, attackingPokemon, defendingPokemon, move, new Field(request.field));
+  const [minDamage, maxDamage] = result.range();
+  const defenderHp = defendingPokemon.maxHP();
+  return {
+    minDamage,
+    maxDamage,
+    minPercent: defenderHp > 0 ? minDamage / defenderHp * 100 : 0,
+    maxPercent: defenderHp > 0 ? maxDamage / defenderHp * 100 : 0,
+    description: result.desc(),
   };
 }
