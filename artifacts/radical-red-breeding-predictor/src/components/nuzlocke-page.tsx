@@ -369,12 +369,14 @@ export default function NuzlockePage() {
   const [abilitySpeciesId, setAbilitySpeciesId] = useState<number | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
   const [openAbilityName, setOpenAbilityName] = useState<string | null>(null);
-  const [manualStarterRegion, setManualStarterRegion] = useState<string>('');
   const [selectedStarterPosition, setSelectedStarterPosition] = useState<string>('');
+  const [trackerFabOpen, setTrackerFabOpen] = useState(false);
+  const [trackerFabPoint, setTrackerFabPoint] = useState<{ x: number; y: number } | null>(null);
+  const trackerFabDrag = useMemo(() => ({ active: false, moved: false, offsetX: 0, offsetY: 0 }), []);
   const detectedStarterRegion = save && typeof save.analysis.starterRegionValue === 'number'
     ? STARTER_REGION_BY_VALUE[save.analysis.starterRegionValue] ?? ''
     : '';
-  const selectedStarterRegion = detectedStarterRegion || manualStarterRegion;
+  const selectedStarterRegion = detectedStarterRegion;
   const [routeTimeTabs, setRouteTimeTabs] = useState<Record<number, string>>({});
   const [deviceEncounterTime, setDeviceEncounterTime] = useState<'Day' | 'Night'>(() => getDeviceEncounterTime());
   const [dexNavEnabled, setDexNavEnabled] = useState<Record<number, boolean>>({});
@@ -403,10 +405,9 @@ export default function NuzlockePage() {
   }, [save, supported, activePool]);
   const routes = useMemo(() => locations ? groupLocations(locations, selectedStarterRegion) : [], [locations, selectedStarterRegion]);
 
-  // A newly uploaded save always starts from its own detected region.
-  // Manual selection is only a fallback when detection is unavailable.
+  // Starter region and starter slot are derived from the uploaded save and
+  // the confirmed Oak's Lab encounter; no manual selector is needed.
   useEffect(() => {
-    setManualStarterRegion('');
     try {
       const savedPosition = window.localStorage.getItem(`rr-team-check-starter-${saveId}`);
       setSelectedStarterPosition(savedPosition === '0' || savedPosition === '1' || savedPosition === '2' ? savedPosition : '');
@@ -513,6 +514,15 @@ export default function NuzlockePage() {
 
   const updateStatus = (speciesId: number, routeId: number, status: EncounterStatus) => {
     const key = String(routeId);
+    const oakRoute = routes.find((route) => route.id === routeId && route.name === "Pallet Town Oak's Lab");
+    if (status === 'caught' && oakRoute) {
+      const starterIndex = oakRoute.otherSpecies.findIndex((species) => species.id === speciesId);
+      if (starterIndex >= 0 && starterIndex <= 2) {
+        const nextPosition = String(starterIndex);
+        setSelectedStarterPosition(nextPosition);
+        try { window.localStorage.setItem(`rr-team-check-starter-${saveId}`, nextPosition); } catch { /* session state remains active */ }
+      }
+    }
     setLog((current) => {
       // Standard Nuzlocke rules allow duplicate species; each named location is used once.
       if (current[key]) return current;
@@ -546,10 +556,6 @@ export default function NuzlockePage() {
       <div>
         <span className="rr-eyebrow">RUN TRACKER</span>
         <h1>Nuzlocke Tracker</h1>
-        <p>Track one encounter per Pokémon across the run. Your log is stored in this browser and is separate from the uploaded save.</p>
-      </div>
-      <div className="rr-nuzlocke-counts">
-        <strong>{caught} caught</strong><span>·</span><strong>{failed} failed</strong><span>·</span><strong>{dead} dead</strong>
       </div>
     </header>
     <div className="rr-nuzlocke-toolbar">
@@ -557,44 +563,7 @@ export default function NuzlockePage() {
       {save?.analysis.flags.scaledSpeciesRandomizer && scaledState.status === 'deterministic-pool' && (
         <span className="rr-scaled-status" title={scaledState.note}>Scaled Species · {scaledState.checkpoint} · {scaledState.pool?.count.toLocaleString()} slots</span>
       )}
-      <label className="rr-starter-region-control">
-        <span>Starter region</span>
-        <select value={selectedStarterRegion} onChange={(event) => setManualStarterRegion(event.currentTarget.value)}>
-          <option value="">Use detected region</option>
-          {STARTER_REGIONS.map((region) => <option key={region.id} value={region.id}>{region.label}</option>)}
-        </select>
-        <small>{!save
-            ? 'Upload a save to detect automatically'
-            : typeof save.analysis.starterRegionValue !== 'number'
-              ? 'Region not present in this saved configuration — re-upload the save or choose manually'
-              : detectedStarterRegion
-                ? save.analysis.starterRegionValue === 0
-                  ? 'Automatically detected: Kanto (default or declined)'
-                  : `Automatically detected: ${STARTER_REGIONS.find((region) => region.id === detectedStarterRegion)?.label ?? detectedStarterRegion}`
-                : `Unknown save value (${save.analysis.starterRegionValue}) — choose a region manually`}</small>
-      </label>
-      <label className="rr-starter-region-control">
-        <span>Chosen starter</span>
-        <select value={selectedStarterPosition} onChange={(event) => {
-          const nextPosition = event.currentTarget.value;
-          setSelectedStarterPosition(nextPosition);
-          try {
-            const key = `rr-team-check-starter-${saveId}`;
-            if (nextPosition === '0' || nextPosition === '1' || nextPosition === '2') window.localStorage.setItem(key, nextPosition);
-            else window.localStorage.removeItem(key);
-          } catch {
-            // Selection remains active for this session if browser storage is unavailable.
-          }
-        }} disabled={!starterChoices.length}>
-          <option value="">Select your starter</option>
-          {starterChoices.map((speciesId, index) => {
-            const species = speciesById.get(speciesId);
-            return <option key={speciesId} value={String(index)}>{species?.name ?? `Starter ${index + 1}`}</option>;
-          })}
-        </select>
-        <small>{rivalStarterBranch ? `Selected ${['Grass', 'Water', 'Fire'][Number(selectedStarterPosition)]} starter slot · Rival branch: ${rivalStarterBranch.replace('rival-has-', '').replace(/^./, (letter) => letter.toUpperCase())}` : 'Choose the exact starter slot to identify the correct Rival teams.'}</small>
-      </label>
-      <button type="button" className="rr-nuzlocke-clear" onClick={() => {
+undefined      <button type="button" className="rr-nuzlocke-clear" onClick={() => {
         if (window.confirm('Clear every caught, failed, and dead entry for this uploaded save?')) {
           setLog({});
           setExpanded({});
