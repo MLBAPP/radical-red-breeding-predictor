@@ -12391,7 +12391,9 @@
       "location": "Fuchsia City Gym",
       "levelCap": 68,
       "sourcePage": 67,
-      "battleEffects": [],
+      "battleEffects": [
+        "Explosion-focused team"
+      ],
       "team": [
         {
           "species": "Mr. Mime",
