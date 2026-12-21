@@ -14,6 +14,7 @@ export type RadicalRedOpponentPokemonInput = {
 };
 
 export type RadicalRedShowdownPokemonSet = {
+  name?: string;
   species: string;
   level: number;
   nature: string;
@@ -22,6 +23,8 @@ export type RadicalRedShowdownPokemonSet = {
   moves: string[];
   ivs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   evs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  /** Team Check-only metadata; stripped before the set is sent to Showdown. */
+  movePp?: Array<{ move: string; maxPp: number; currentPp?: number }>;
 };
 
 const ZERO_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
@@ -198,13 +201,75 @@ export function getRadicalRedBattleFormat(gameType: 'singles' | 'doubles' = 'sin
  * search are deliberately separate; do not report a campaign result until
  * those layers are connected and validated.
  */
+export type RadicalRedBattlePokemonState = {
+  id: string;
+  species: string;
+  level: number;
+  hp: number;
+  maxHp: number;
+  status: string | null;
+  fainted: boolean;
+  heldItem: string | null;
+  moves: Array<{ id: string; pp: number; maxPp: number }>;
+};
+
 export type RadicalRedBattleOutcome = {
   winner: string | null;
   turns: number;
   score: number[];
   p1: string;
   p2: string;
+  playerParty: RadicalRedBattlePokemonState[];
+  opponentParty: RadicalRedBattlePokemonState[];
 };
+
+function readBattlePartyState(battle: any, sideIndex: number): RadicalRedBattlePokemonState[] {
+  const party = battle?.sides?.[sideIndex]?.pokemon;
+  if (!Array.isArray(party)) return [];
+  return party.map((pokemon: any, index: number) => {
+    const setName = pokemon?.set?.name || pokemon?.name || '';
+    const species = pokemon?.set?.species || pokemon?.species?.name || 'N/A';
+    const heldItemId = pokemon?.item || '';
+    const heldItem = heldItemId
+      ? (rrDex.items.get(heldItemId)?.name || heldItemId)
+      : null;
+    return {
+      id: String(setName || `${species}-${index + 1}`),
+      species,
+      level: Number(pokemon?.level ?? pokemon?.set?.level ?? 1),
+      hp: Number(pokemon?.hp ?? 0),
+      maxHp: Number(pokemon?.maxhp ?? 0),
+      status: pokemon?.status ? String(pokemon.status) : null,
+      fainted: Boolean(pokemon?.fainted || pokemon?.hp <= 0),
+      heldItem,
+      moves: (pokemon?.moveSlots ?? []).map((slot: any) => ({
+        id: String(slot.id),
+        pp: Number(slot.pp ?? 0),
+        maxPp: Number(slot.maxpp ?? 0),
+      })),
+    };
+  });
+}
+
+function applyPlayerMovePp(battle: any, playerTeam: RadicalRedShowdownPokemonSet[]): void {
+  const party = battle?.sides?.[0]?.pokemon;
+  if (!Array.isArray(party)) return;
+  for (let index = 0; index < playerTeam.length; index += 1) {
+    const set = playerTeam[index];
+    if (!set.movePp?.length) continue;
+    const pokemon = party.find((entry: any) =>
+      set.name && (entry?.set?.name === set.name || entry?.name === set.name),
+    ) ?? party[index];
+    if (!pokemon?.moveSlots) continue;
+    for (const movePp of set.movePp) {
+      const moveId = movePp.move.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const slot = pokemon.moveSlots.find((entry: any) => entry.id === moveId);
+      if (!slot) continue;
+      slot.maxpp = movePp.maxPp;
+      slot.pp = Math.max(0, Math.min(movePp.currentPp ?? movePp.maxPp, movePp.maxPp));
+    }
+  }
+}
 
 export type RadicalRedBattleSide = 'p1' | 'p2';
 export type RadicalRedChoicePolicy = (request: any, side: RadicalRedBattleSide, battle: any) => string | null;
@@ -273,6 +338,7 @@ export async function simulateRadicalRedBattle(
   let requestCount = 0;
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
+  let playerPpApplied = false;
   const resultTask = (async () => {
     for await (const chunk of stream) {
       const firstLineEnd = chunk.indexOf('\n');
@@ -280,7 +346,14 @@ export async function simulateRadicalRedBattle(
       const type = chunk.slice(0, firstLineEnd);
       const data = chunk.slice(firstLineEnd + 1);
 
-      if (type === 'end') return JSON.parse(data) as RadicalRedBattleOutcome;
+      if (type === 'end') {
+        const result = JSON.parse(data) as Omit<RadicalRedBattleOutcome, 'playerParty' | 'opponentParty'>;
+        return {
+          ...result,
+          playerParty: readBattlePartyState(stream.battle, 0),
+          opponentParty: readBattlePartyState(stream.battle, 1),
+        };
+      }
       if (type !== 'sideupdate') continue;
 
       const sideLineEnd = data.indexOf('\n');
@@ -290,6 +363,10 @@ export async function simulateRadicalRedBattle(
       const requestLine = data.slice(sideLineEnd + 1).split('\n').find((line) => line.startsWith('|request|'));
       if (!requestLine) continue;
 
+      if (!playerPpApplied) {
+        applyPlayerMovePp(stream.battle, playerTeam);
+        playerPpApplied = true;
+      }
       requestCount += 1;
       if (requestCount > maxRequests) {
         await stream.write('>forcetie\n');
@@ -311,8 +388,10 @@ export async function simulateRadicalRedBattle(
   });
   try {
     await stream.write('>start ' + JSON.stringify({ format, seed: options.seed }) + '\n');
-    await stream.write('>player p1 ' + JSON.stringify({ name: 'Team Check Player', team: playerTeam }) + '\n');
-    await stream.write('>player p2 ' + JSON.stringify({ name: 'Team Check Opponent', team: opponentTeam }) + '\n');
+    const playerSets = playerTeam.map(({ movePp: _movePp, ...set }) => set);
+    const opponentSets = opponentTeam.map(({ movePp: _movePp, ...set }) => set);
+    await stream.write('>player p1 ' + JSON.stringify({ name: 'Team Check Player', team: playerSets }) + '\n');
+    await stream.write('>player p2 ' + JSON.stringify({ name: 'Team Check Opponent', team: opponentSets }) + '\n');
     return await Promise.race([resultTask, timeoutTask]);
   } finally {
     if (timeout) clearTimeout(timeout);
