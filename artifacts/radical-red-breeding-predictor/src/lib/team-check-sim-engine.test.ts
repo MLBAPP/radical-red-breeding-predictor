@@ -8,10 +8,44 @@ import { randomizeLearnsetMove } from './move-randomizer';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
-import { matchTeamCheckSavedPokemon } from './team-check-player-data';
+import { getPlayerProfileReadiness, matchTeamCheckSavedPokemon } from './team-check-player-data';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  const automaticProfileReadiness = getPlayerProfileReadiness({
+    rosterEntryId: 'automatic-capture',
+    speciesId: 25,
+    form: 'Pikachu',
+    level: 5,
+    nature: 'Hardy',
+    ability: 'Static',
+    abilitySlot: 'Primary',
+    heldItem: null,
+    ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    evs: { hp: 4, atk: 0, def: 0, spa: 0, spd: 0, spe: 252 },
+    moves: [],
+    verifiedFrom: 'simulation-default',
+    updatedAt: 0,
+  });
+  assert.equal(automaticProfileReadiness.ready, true,
+    'Automatic Team Check profiles must be ready without a saved party/PC record or pre-entered moves');
+  const incompleteManualReadiness = getPlayerProfileReadiness({
+    rosterEntryId: 'manual-capture',
+    speciesId: 25,
+    form: 'Pikachu',
+    level: 5,
+    nature: 'Hardy',
+    ability: 'Static',
+    abilitySlot: 'Primary',
+    heldItem: null,
+    ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    evs: { hp: 4, atk: 0, def: 0, spa: 0, spd: 0, spe: 252 },
+    moves: [],
+    verifiedFrom: 'manual-entry',
+    updatedAt: 0,
+  });
+  assert.equal(incompleteManualReadiness.ready, false,
+    'Manual profiles must still provide explicit moves rather than receiving an automatic-moves exemption');
   const seviiClauncher = toRadicalRedPlayerSet({
     id: 'sevii-clauncher-test',
     species: 'Clauncher',
