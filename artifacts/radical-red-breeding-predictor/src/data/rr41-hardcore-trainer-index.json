@@ -862,10 +862,11 @@
       "name": "Brendan",
       "location": "Safari Zone",
       "levelCapLabel": "68",
-      "optional": false,
+      "optional": true,
       "pdfIndexPage": 9,
       "sequenceGroup": null,
-      "teamDataStatus": "verified"
+      "teamDataStatus": "verified",
+      "campaignPhase": "postgame"
     },
     {
       "id": "rr41-076",
