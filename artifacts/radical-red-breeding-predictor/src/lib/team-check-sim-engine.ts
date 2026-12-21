@@ -56,8 +56,9 @@ export function resolveRadicalRedOpponentLevel(
 
 /**
  * Convert one verified Hardcore trainer entry into a Showdown set.
- * Hardcore trainer documentation uses perfect IVs and no EVs; Ghost Marowak
- * is the documented exception with 252 HP EVs. Player EVs remain explicit.
+ * Trainer IVs must come from the verified source record; they are not
+ * defaulted. Hardcore trainer EVs default to zero, except Ghost Marowak's
+ * documented 252 HP EVs. Player EVs remain explicit.
  */
 export function toRadicalRedOpponentSet(
   input: RadicalRedOpponentPokemonInput,
