@@ -509,13 +509,16 @@ export async function simulateRadicalRedBattle(
       reject(new Error('Radical Red battle exceeded the ' + timeoutMs + 'ms simulation timeout'));
     }, timeoutMs);
   });
-  try {
+  const executionTask = (async () => {
     await stream.write('>start ' + JSON.stringify({ format, seed: options.seed }) + '\n');
     const playerSets = playerTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
     const opponentSets = opponentTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
     await stream.write('>player p1 ' + JSON.stringify({ name: 'Team Check Player', team: playerSets }) + '\n');
     await stream.write('>player p2 ' + JSON.stringify({ name: 'Team Check Opponent', team: opponentSets }) + '\n');
-    return await Promise.race([resultTask, timeoutTask]);
+    return await resultTask;
+  })();
+  try {
+    return await Promise.race([executionTask, timeoutTask]);
   } finally {
     if (timeout) clearTimeout(timeout);
   }
