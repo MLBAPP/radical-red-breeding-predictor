@@ -33,5 +33,9 @@ jobs:
         run: pnpm run typecheck
       - name: Build Radical Red app only
         run: pnpm --filter @workspace/radical-red-breeding-predictor run build
+      - name: Test Radical Red ability randomizer
+        run: pnpm --filter @workspace/radical-red-breeding-predictor run test:abilities
+      - name: Test Radical Red shard randomizer
+        run: pnpm --filter @workspace/radical-red-breeding-predictor run test:shards
       - name: Smoke-test Radical Red battle engine
         run: pnpm --filter @workspace/radical-red-breeding-predictor run test:team-check-engine
