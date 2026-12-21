@@ -228,7 +228,7 @@ export default function TeamCheckPage() {
           <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
             <strong>Run campaign simulation</strong>
             <p style={{ margin: '7px 0 12px', lineHeight: 1.5, opacity: 0.8 }}>
-              Select the original starter slot so Rival teams resolve correctly. Your currently recorded living roster is treated as available for each simulated fight and trained to that fight's level cap. HP, PP, status, fainting, and consumed held items carry through back-to-back fights. Each Pokémon's entered four moves, ability, and nature remain fixed; randomized learnset/TM/relearner optimization and post-unlock nature/ability changes are not modeled.
+              Select the original starter slot so Rival teams resolve correctly. Your currently recorded living roster is treated as available for each simulated fight and trained to that fight's level cap. HP, PP, status, fainting, and consumed held items carry through back-to-back fights. Both documented Elite Four team variants are exercised evenly across the ten trials. Each Pokémon's entered four moves, ability, and nature remain fixed; randomized learnset/TM/relearner optimization and post-unlock nature/ability changes are not modeled.
             </p>
             <label style={{ display: 'grid', gap: 5, maxWidth: 420, fontSize: 13 }}>
               Original starter slot
