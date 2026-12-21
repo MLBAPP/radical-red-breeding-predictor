@@ -1889,6 +1889,663 @@
       ]
     },
     {
+      "id": "cerulean-grunt1",
+      "name": "Cerulean Cave Grunt 1",
+      "location": "Cerulean Cave",
+      "levelCap": 79,
+      "sourcePage": 42,
+      "trainerIndexId": "rr41-092",
+      "battleEffects": [
+        "Ursaring is pre-burned"
+      ],
+      "team": [
+        {
+          "species": "Glimmora",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Toxic Debris",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Spikes",
+            "Earth Power",
+            "Sludge Wave"
+          ],
+          "baseStats": {
+            "hp": 83,
+            "atk": 55,
+            "def": 90,
+            "spa": 130,
+            "spd": 81,
+            "spe": 86
+          },
+          "speedStat": 177
+        },
+        {
+          "species": "Mandibuzz",
+          "levelRule": "Highest Lv",
+          "nature": "Careful",
+          "ability": "Overcoat",
+          "item": "Leftovers",
+          "moves": [
+            "Foul Play",
+            "Roost",
+            "Toxic",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 110,
+            "atk": 65,
+            "def": 105,
+            "spa": 55,
+            "spd": 95,
+            "spe": 80
+          },
+          "speedStat": 155
+        },
+        {
+          "species": "Blissey",
+          "levelRule": "Highest Lv",
+          "nature": "Bold",
+          "ability": "Natural Cure",
+          "item": "Leftovers",
+          "moves": [
+            "Seismic Toss",
+            "Soft-Boiled",
+            "Teleport",
+            "Toxic"
+          ],
+          "baseStats": {
+            "hp": 255,
+            "atk": 10,
+            "def": 10,
+            "spa": 75,
+            "spd": 135,
+            "spe": 55
+          },
+          "speedStat": 116
+        },
+        {
+          "species": "Tangrowth",
+          "levelRule": "Highest Lv",
+          "nature": "Sassy",
+          "ability": "Regenerator",
+          "item": "Assault Vest",
+          "moves": [
+            "Giga Drain",
+            "Knock Off",
+            "Earthquake",
+            "HP Fire"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 100,
+            "def": 125,
+            "spa": 110,
+            "spd": 50,
+            "spe": 50
+          },
+          "speedStat": 96
+        },
+        {
+          "species": "Slowbro",
+          "levelRule": "Highest Lv",
+          "nature": "Bold",
+          "ability": "Regenerator",
+          "item": "Leftovers",
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Future Sight",
+            "Teleport"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 75,
+            "def": 110,
+            "spa": 100,
+            "spd": 80,
+            "spe": 30
+          },
+          "speedStat": 76
+        },
+        {
+          "species": "Garbodor-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Gooey / Parasitic Waste (Mega)",
+          "item": "Garbodorite",
+          "moves": [
+            "Poison Jab",
+            "Drain Punch",
+            "Fire Punch",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 135,
+            "def": 105,
+            "spa": 105,
+            "spd": 105,
+            "spe": 75
+          },
+          "speedStat": 147
+        }
+      ]
+    },
+    {
+      "id": "cerulean-grunt2",
+      "name": "Cerulean Cave Grunt 2",
+      "location": "Cerulean Cave",
+      "levelCap": 79,
+      "sourcePage": 43,
+      "trainerIndexId": "rr41-093",
+      "team": [
+        {
+          "species": "Grimmsnarl",
+          "levelRule": "Highest Lv",
+          "nature": "Careful",
+          "ability": "Prankster",
+          "item": "Light Clay",
+          "moves": [
+            "Reflect",
+            "Light Screen",
+            "Spirit Break",
+            "Darkest Lariat"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 120,
+            "def": 65,
+            "spa": 95,
+            "spd": 75,
+            "spe": 60
+          },
+          "speedStat": 124
+        },
+        {
+          "species": "Ursaring",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Guts",
+          "item": "Eviolite",
+          "moves": [
+            "Crunch",
+            "Facade",
+            "Close Combat",
+            "Play Rough"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 130,
+            "def": 75,
+            "spa": 75,
+            "spd": 75,
+            "spe": 55
+          },
+          "speedStat": 116,
+          "status": "pre-burned"
+        },
+        {
+          "species": "Kingambit",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Supreme Overlord",
+          "item": "Life Orb",
+          "moves": [
+            "Swords Dance",
+            "Sucker Punch",
+            "Knock Off",
+            "Iron Head"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 135,
+            "def": 120,
+            "spa": 60,
+            "spd": 85,
+            "spe": 50
+          },
+          "speedStat": 118
+        },
+        {
+          "species": "Annihilape",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Defiant",
+          "item": "Leftovers",
+          "moves": [
+            "Bulk Up",
+            "Drain Punch",
+            "Rage Fist",
+            "Ice Punch"
+          ],
+          "baseStats": {
+            "hp": 110,
+            "atk": 115,
+            "def": 80,
+            "spa": 50,
+            "spd": 90,
+            "spe": 90
+          },
+          "speedStat": 188
+        },
+        {
+          "species": "Espathra",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Speed Boost",
+          "item": "Focus Sash",
+          "moves": [
+            "Protect",
+            "Psychic",
+            "Calm Mind",
+            "Dazzling Gleam"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 60,
+            "def": 60,
+            "spa": 101,
+            "spd": 60,
+            "spe": 105
+          },
+          "speedStat": 195
+        },
+        {
+          "species": "Sharpedo-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Speed Boost / Strong Jaw (Mega)",
+          "item": "Sharpedonite",
+          "moves": [
+            "Aqua Fang",
+            "Crunch",
+            "Close Combat",
+            "Aqua Jet"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 140,
+            "def": 70,
+            "spa": 110,
+            "spd": 65,
+            "spe": 105
+          },
+          "speedStat": 214
+        }
+      ]
+    },
+    {
+      "id": "cerulean-archer",
+      "name": "Archer",
+      "location": "Cerulean Cave",
+      "levelCap": 79,
+      "sourcePage": 43,
+      "battleEffects": [
+        "Back-to-back battle: followed immediately by Ariana"
+      ],
+      "trainerIndexId": "rr41-094",
+      "team": [
+        {
+          "species": "Ninetales",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Drought",
+          "item": "Charcoal",
+          "moves": [
+            "Weather Ball",
+            "Solar Beam",
+            "Scorching Sands",
+            "Hypnosis"
+          ],
+          "baseStats": {
+            "hp": 73,
+            "atk": 76,
+            "def": 75,
+            "spa": 81,
+            "spd": 100,
+            "spe": 100
+          },
+          "speedStat": 205
+        },
+        {
+          "species": "Exeggutor",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Chlorophyll",
+          "item": "Life Orb",
+          "moves": [
+            "Solar Beam",
+            "Psyshock",
+            "Weather Ball",
+            "Earth Power"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 95,
+            "def": 85,
+            "spa": 125,
+            "spd": 75,
+            "spe": 55
+          },
+          "speedStat": 127
+        },
+        {
+          "species": "Landorus-T",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Flyinium Z",
+          "moves": [
+            "Earthquake",
+            "Fly",
+            "Stone Edge",
+            "Swords Dance"
+          ],
+          "baseStats": {
+            "hp": 89,
+            "atk": 145,
+            "def": 90,
+            "spa": 105,
+            "spd": 80,
+            "spe": 91
+          },
+          "speedStat": 190
+        },
+        {
+          "species": "Houndoom-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Flash Fire / Solar Power (Mega)",
+          "item": "Houndoominite",
+          "moves": [
+            "Dark Hole",
+            "Flamethrower",
+            "Sucker Punch",
+            "Solar Beam"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 110,
+            "def": 90,
+            "spa": 140,
+            "spd": 90,
+            "spe": 115
+          },
+          "speedStat": 232
+        },
+        {
+          "species": "Sunflora",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Chlorophyll",
+          "item": "Focus Sash",
+          "moves": [
+            "Growth",
+            "Solar Beam",
+            "Weather Ball",
+            "HP Rock"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 75,
+            "def": 55,
+            "spa": 135,
+            "spd": 85,
+            "spe": 55
+          },
+          "speedStat": 126
+        }
+      ]
+    },
+    {
+      "id": "cerulean-ariana",
+      "name": "Ariana",
+      "location": "Cerulean Cave",
+      "levelCap": 79,
+      "sourcePage": 44,
+      "battleEffects": [
+        "Back-to-back battle: follows Archer immediately",
+        "Doubles with partner Lance",
+        "Permanent Psychic Terrain",
+        "Mewtwo Mega Evolves after fainting for first time"
+      ],
+      "trainerIndexId": "rr41-095",
+      "team": [
+        {
+          "species": "Wailord",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Blubber Defense",
+          "item": "Mystic Water",
+          "moves": [
+            "Bouncy Bubble",
+            "Ice Beam",
+            "HP Grass"
+          ],
+          "baseStats": {
+            "hp": 150,
+            "atk": 50,
+            "def": 80,
+            "spa": 105,
+            "spd": 80,
+            "spe": 50
+          },
+          "speedStat": 108
+        },
+        {
+          "species": "Espeon",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Magic Bounce",
+          "item": "Eevium Z",
+          "moves": [
+            "Last Resort",
+            "Psychic",
+            "Mystical Fire",
+            "Shadow Ball"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 65,
+            "def": 60,
+            "spa": 130,
+            "spd": 95,
+            "spe": 110
+          },
+          "speedStat": 223,
+          "speedWithEvoBoost": 446
+        },
+        {
+          "species": "Buzzwole",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Beast Boost",
+          "item": "Coba Berry",
+          "moves": [
+            "Victory Dance",
+            "Drain Punch",
+            "Leech Life",
+            "Ice Punch"
+          ],
+          "baseStats": {
+            "hp": 107,
+            "atk": 139,
+            "def": 139,
+            "spa": 53,
+            "spd": 53,
+            "spe": 79
+          },
+          "speedStat": 169
+        },
+        {
+          "species": "Mawile-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Intimidate / Huge Power (Mega)",
+          "item": "Mawilite",
+          "moves": [
+            "Sucker Punch",
+            "Double Iron Bash",
+            "Play Rough",
+            "Fire Fang"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 105,
+            "def": 125,
+            "spa": 55,
+            "spd": 95,
+            "spe": 50
+          },
+          "speedStat": 108
+        }
+      ]
+    },
+    {
+      "id": "cerulean-giovanni",
+      "name": "Giovanni",
+      "location": "Cerulean Cave",
+      "levelCap": 80,
+      "sourcePage": 44,
+      "trainerIndexId": "rr41-096",
+      "team": [
+        {
+          "species": "Spiritomb",
+          "level": 80,
+          "nature": "Sassy",
+          "ability": "Intimidate",
+          "item": "Figy Berry",
+          "moves": [
+            "Will-O-Wisp",
+            "Parting Shot",
+            "Shadow Ball",
+            "Sucker Punch"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 92,
+            "def": 108,
+            "spa": 92,
+            "spd": 108,
+            "spe": 35
+          },
+          "speedStat": 76
+        },
+        {
+          "species": "Delphox",
+          "level": 80,
+          "nature": "Timid",
+          "ability": "Magic Guard",
+          "item": "Focus Sash",
+          "moves": [
+            "Heat Wave",
+            "Expanding Force",
+            "Grass Knot",
+            "Shadow Ball"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 69,
+            "def": 72,
+            "spa": 114,
+            "spd": 100,
+            "spe": 104
+          },
+          "speedStat": 215
+        },
+        {
+          "species": "Silvally-Fairy",
+          "level": 80,
+          "nature": "Jolly",
+          "ability": "Battle Armor",
+          "item": "Leftovers",
+          "moves": [
+            "Multi-Attack",
+            "Flamethrower",
+            "Parting Shot",
+            "Thunder Wave"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 100,
+            "def": 100,
+            "spa": 100,
+            "spd": 100,
+            "spe": 100
+          },
+          "speedStat": 207
+        },
+        {
+          "species": "Moltres-G",
+          "level": 80,
+          "nature": "Timid",
+          "ability": "Berserk",
+          "item": "Flyinium Z",
+          "moves": [
+            "Nasty Plot",
+            "Fiery Wrath",
+            "Hurricane",
+            "Roost"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 85,
+            "def": 90,
+            "spa": 100,
+            "spd": 125,
+            "spe": 90
+          },
+          "speedStat": 190
+        },
+        {
+          "species": "Genesect",
+          "level": 80,
+          "nature": "Hasty",
+          "ability": "Download",
+          "item": "Assault Vest",
+          "moves": [
+            "U-Turn",
+            "Iron Head",
+            "Ice Beam",
+            "Flamethrower"
+          ],
+          "baseStats": {
+            "hp": 71,
+            "atk": 120,
+            "def": 95,
+            "spa": 120,
+            "spd": 95,
+            "spe": 99
+          },
+          "speedStat": 206
+        },
+        {
+          "species": "Mewtwo-MegaY",
+          "level": 80,
+          "nature": "Timid",
+          "ability": "Unnerve / Insomnia (Mega)",
+          "item": "None",
+          "moves": [
+            "Expanding Force",
+            "Soul Robbery",
+            "Flamethrower",
+            "Aura Sphere"
+          ],
+          "baseStats": {
+            "hp": 106,
+            "atk": 150,
+            "def": 70,
+            "spa": 194,
+            "spd": 120,
+            "spe": 140
+          },
+          "speedStat": 278
+        }
+      ]
+    },
+    {
       "id": "clair-viridian",
       "name": "Clair",
       "location": "Viridian City",
