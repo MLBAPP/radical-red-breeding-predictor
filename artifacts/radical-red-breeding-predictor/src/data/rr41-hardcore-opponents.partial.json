@@ -12854,7 +12854,15 @@
             "Shadow Bone",
             "Fire Punch",
             "Thunder Punch"
-          ]
+          ],
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          }
         }
       ]
     },
