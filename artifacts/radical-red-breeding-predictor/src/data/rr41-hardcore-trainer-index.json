@@ -1188,6 +1188,105 @@
       "pdfIndexPage": 11,
       "sequenceGroup": null,
       "teamDataStatus": "verified"
+    },
+    {
+      "id": "rr41-107",
+      "order": 107,
+      "name": "Ace Colby",
+      "location": "Victory Road",
+      "levelCapLabel": "85",
+      "optional": false,
+      "pdfIndexPage": 12,
+      "sequenceGroup": null,
+      "teamDataStatus": "verified"
+    },
+    {
+      "id": "rr41-108",
+      "order": 108,
+      "name": "Ace Alexa",
+      "location": "Victory Road",
+      "levelCapLabel": "85",
+      "optional": false,
+      "pdfIndexPage": 12,
+      "sequenceGroup": null,
+      "teamDataStatus": "verified"
+    },
+    {
+      "id": "rr41-109",
+      "order": 109,
+      "name": "Ray & Tyra",
+      "location": "Victory Road",
+      "levelCapLabel": "85",
+      "optional": false,
+      "pdfIndexPage": 12,
+      "sequenceGroup": null,
+      "teamDataStatus": "verified"
+    },
+    {
+      "id": "rr41-110",
+      "order": 110,
+      "name": "Dumass Creator",
+      "location": "Indigo Plateau",
+      "levelCapLabel": "85",
+      "optional": false,
+      "pdfIndexPage": 12,
+      "sequenceGroup": null,
+      "teamDataStatus": "not-yet-encoded"
+    },
+    {
+      "id": "rr41-111",
+      "order": 111,
+      "name": "Lorelei",
+      "location": "Elite Four",
+      "levelCapLabel": "85",
+      "optional": false,
+      "pdfIndexPage": 12,
+      "sequenceGroup": null,
+      "teamDataStatus": "not-yet-encoded"
+    },
+    {
+      "id": "rr41-112",
+      "order": 112,
+      "name": "Bruno",
+      "location": "Elite Four",
+      "levelCapLabel": "85",
+      "optional": false,
+      "pdfIndexPage": 12,
+      "sequenceGroup": null,
+      "teamDataStatus": "not-yet-encoded"
+    },
+    {
+      "id": "rr41-113",
+      "order": 113,
+      "name": "Agatha",
+      "location": "Elite Four",
+      "levelCapLabel": "85",
+      "optional": false,
+      "pdfIndexPage": 12,
+      "sequenceGroup": null,
+      "teamDataStatus": "not-yet-encoded"
+    },
+    {
+      "id": "rr41-114",
+      "order": 114,
+      "name": "Lance",
+      "location": "Elite Four",
+      "levelCapLabel": "85",
+      "optional": false,
+      "pdfIndexPage": 12,
+      "sequenceGroup": null,
+      "teamDataStatus": "not-yet-encoded"
+    },
+    {
+      "id": "rr41-115",
+      "order": 115,
+      "name": "Rival",
+      "location": "Champion",
+      "levelCapLabel": "85",
+      "optional": false,
+      "pdfIndexPage": 12,
+      "sequenceGroup": null,
+      "teamDataStatus": "not-yet-encoded"
     }
   ]
 }
