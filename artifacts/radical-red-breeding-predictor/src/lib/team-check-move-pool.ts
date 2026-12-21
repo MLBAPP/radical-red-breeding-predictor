@@ -13,7 +13,7 @@ type LearnsetData = {
 };
 
 type TmItem = { num: string; move: string; location: string; notes: string[] };
-const learnsets = learnsetData as LearnsetData;
+const learnsets = learnsetData as unknown as LearnsetData;
 const tmItems = (itemData as { tms: TmItem[] }).tms;
 
 type UnlockRule = { order: number; afterDefeat?: boolean; route?: CampaignRouteChoice };
