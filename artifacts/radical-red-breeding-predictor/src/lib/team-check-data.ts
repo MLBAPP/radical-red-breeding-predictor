@@ -73,7 +73,7 @@ export type HardcoreOpponentPokemon = {
   levelRule?: string;
   nature: string;
   ability: string;
-  item: string;
+  item: string | null;
   moves: string[];
   baseStats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
