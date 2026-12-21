@@ -23,6 +23,7 @@ export type RadicalRedSavedPokemon = {
   maxHp: number;
   natureIndex: number;
   abilitySlot: 0 | 1;
+  hiddenAbility: boolean;
 };
 
 export type RadicalRedSavedItem = { itemId: number; quantity: number };
@@ -111,7 +112,8 @@ function decodePartyPokemon(view: DataView, offset: number, inParty = true): Rad
     currentHp: inParty ? view.getUint16(offset + 0x56, true) : 0,
     maxHp: inParty ? view.getUint16(offset + 0x58, true) : 0,
     natureIndex: personality % 25,
-    abilitySlot: ((packedIvs >>> 31) & 1) as 0 | 1,
+    abilitySlot: (personality & 1) as 0 | 1,
+    hiddenAbility: ((packedIvs >>> 31) & 1) === 1,
   };
 }
 
