@@ -72,6 +72,8 @@ export type HardcoreOpponentRecord = {
   sourcePage: number;
   battleEffects: string[];
   team: HardcoreOpponentPokemon[];
+  teamVariant?: string;
+  starterBranch?: string;
 };
 
 const rr41HardcoreOpponentData = opponentData as {
@@ -81,20 +83,47 @@ const rr41HardcoreOpponentData = opponentData as {
   trainers: HardcoreOpponentRecord[];
 };
 
-/** Only explicitly encoded source-backed trainer records are returned. */
-export function getVerifiedOpponentRecord(trainerIndexId: string): HardcoreOpponentRecord | undefined {
-  return rr41HardcoreOpponentData.trainers.find((trainer) => trainer.trainerIndexId === trainerIndexId);
+/** Return all source-backed variants for a trainer, in source insertion order. */
+export function getVerifiedOpponentRecords(trainerIndexId: string): HardcoreOpponentRecord[] {
+  return rr41HardcoreOpponentData.trainers.filter((trainer) => trainer.trainerIndexId === trainerIndexId);
 }
 
-/** A conservative coverage report; missing records are never treated as empty teams. */
+/**
+ * Resolve a single variant safely. When a trainer has multiple teams, callers
+ * must name the variant; silently selecting the first team would be incorrect.
+ */
+export function getVerifiedOpponentRecord(
+  trainerIndexId: string,
+  teamVariant?: string,
+): HardcoreOpponentRecord | undefined {
+  const records = getVerifiedOpponentRecords(trainerIndexId);
+  if (teamVariant) return records.find((trainer) => trainer.teamVariant === teamVariant || trainer.starterBranch === teamVariant);
+  return records.length === 1 ? records[0] : undefined;
+}
+
+const REQUIRED_VARIANT_LABELS: Record<string, string[]> = {
+  'rr41-111': ['Team One', 'Team Two'],
+  'rr41-112': ['Team One', 'Team Two'],
+  'rr41-113': ['Team One', 'Team Two'],
+  'rr41-114': ['Team One', 'Team Two'],
+  'rr41-115': ['rival-has-squirtle', 'rival-has-charmander', 'rival-has-bulbasaur'],
+};
+
+/** Coverage counts trainers only when every documented variant is present. */
 export function getTrainerTeamDataCoverage(): {
   required: number;
   encoded: number;
   missingTrainerIds: string[];
 } {
   const required = getRequiredTrainerIndex();
-  const encodedIds = new Set(rr41HardcoreOpponentData.trainers.map((trainer) => trainer.trainerIndexId));
-  const missingTrainerIds = required.filter((trainer) => !encodedIds.has(trainer.id)).map((trainer) => trainer.id);
+  const missingTrainerIds = required.filter((entry) => {
+    const records = getVerifiedOpponentRecords(entry.id);
+    if (!records.length) return true;
+    const expected = REQUIRED_VARIANT_LABELS[entry.id];
+    if (!expected) return records.length !== 1;
+    const actual = new Set(records.map((record) => record.starterBranch ?? record.teamVariant));
+    return expected.some((variant) => !actual.has(variant));
+  }).map((entry) => entry.id);
   return { required: required.length, encoded: required.length - missingTrainerIds.length, missingTrainerIds };
 }
 
