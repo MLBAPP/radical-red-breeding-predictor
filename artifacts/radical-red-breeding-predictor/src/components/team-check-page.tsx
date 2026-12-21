@@ -103,6 +103,35 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                   </div>
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Opponent team</div>
                   <div style={{ fontSize: 12, opacity: .82 }}>{battle.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</div>
+                  <details style={{ marginTop: 12, fontSize: 12 }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Persistent team state: before and after this battle</summary>
+                    <div style={{ overflowX: 'auto', marginTop: 8 }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                        <thead><tr>
+                          <th style={{ padding: '6px 5px' }}>Pokémon</th>
+                          <th style={{ padding: '6px 5px' }}>Before</th>
+                          <th style={{ padding: '6px 5px' }}>After</th>
+                        </tr></thead>
+                        <tbody>
+                          {battle.replay.carryoverState.before.map((member) => {
+                            const after = battle.replay!.carryoverState.after.find((entry) => entry.id === member.id);
+                            const stateText = (entry: typeof member | undefined) => entry
+                              ? (entry.fainted ? 'Fainted' : entry.hp + '/' + entry.maxHp + ' HP') +
+                                (entry.status ? ' · ' + entry.status : '') +
+                                ' · Item: ' + (entry.heldItem || 'None') +
+                                ' · PP: ' + Object.entries(entry.pp).map(([move, pp]) => move + ' ' + pp).join(', ')
+                              : 'N/A';
+                            return <tr key={member.id} style={{ borderTop: '1px solid var(--rr-border, #555)' }}>
+                              <td style={{ padding: '7px 5px', fontWeight: 600 }}>{member.species}</td>
+                              <td style={{ padding: '7px 5px', minWidth: 150 }}>{stateText(member)}</td>
+                              <td style={{ padding: '7px 5px', minWidth: 150 }}>{stateText(after)}</td>
+                            </tr>;
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div style={{ opacity: .7, marginTop: 6 }}>These are the recorded persistent values at the battle boundary. Any healing or item restoration applied before the next battle appears in that next battle's “Before” state.</div>
+                  </details>
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Turn-by-turn battle events</div>
                   <ol style={{ margin: 0, paddingLeft: 22, fontSize: 12, lineHeight: 1.55 }}>
                     {battle.replay.battleLog.map((line, eventIndex) => {
