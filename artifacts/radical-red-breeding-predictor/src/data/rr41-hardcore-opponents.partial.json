@@ -9436,6 +9436,131 @@
           "speedStat": 258
         }
       ]
+    },
+    {
+      "id": "indigo-plateau-creator-soupercell",
+      "name": "Dumass Creator (Soupercell)",
+      "location": "Indigo Plateau",
+      "levelCap": 85,
+      "sourcePage": 74,
+      "trainerIndexId": "rr41-110",
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Gigalith",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Sand Stream",
+          "item": "Smooth Rock",
+          "moves": [
+            "Explosion"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 135,
+            "def": 130,
+            "spa": 60,
+            "spd": 80,
+            "spe": 25
+          },
+          "speedStat": 207
+        },
+        {
+          "species": "Shedinja",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Wonder Guard",
+          "item": "Focus Sash",
+          "moves": [
+            "Supercell Slam"
+          ],
+          "baseStats": {
+            "hp": 1,
+            "atk": 90,
+            "def": 45,
+            "spa": 30,
+            "spd": 30,
+            "spe": 40
+          },
+          "speedStat": 310
+        },
+        {
+          "species": "Shedinja",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Wonder Guard",
+          "item": "Focus Sash",
+          "moves": [
+            "Supercell Slam"
+          ],
+          "baseStats": {
+            "hp": 1,
+            "atk": 90,
+            "def": 45,
+            "spa": 30,
+            "spd": 30,
+            "spe": 40
+          },
+          "speedStat": 310
+        },
+        {
+          "species": "Shedinja",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Wonder Guard",
+          "item": "Focus Sash",
+          "moves": [
+            "Supercell Slam"
+          ],
+          "baseStats": {
+            "hp": 1,
+            "atk": 90,
+            "def": 45,
+            "spa": 30,
+            "spd": 30,
+            "spe": 40
+          },
+          "speedStat": 310
+        },
+        {
+          "species": "Shedinja",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Wonder Guard",
+          "item": "Focus Sash",
+          "moves": [
+            "Supercell Slam"
+          ],
+          "baseStats": {
+            "hp": 1,
+            "atk": 90,
+            "def": 45,
+            "spa": 30,
+            "spd": 30,
+            "spe": 40
+          },
+          "speedStat": 310
+        },
+        {
+          "species": "Shedinja",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Wonder Guard",
+          "item": "Focus Sash",
+          "moves": [
+            "Supercell Slam"
+          ],
+          "baseStats": {
+            "hp": 1,
+            "atk": 90,
+            "def": 45,
+            "spa": 30,
+            "spd": 30,
+            "spe": 40
+          },
+          "speedStat": 310
+        }
+      ]
     }
   ]
 }
