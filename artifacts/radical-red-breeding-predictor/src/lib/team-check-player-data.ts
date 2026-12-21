@@ -144,5 +144,8 @@ export function getPlayerProfileReadiness(profile: TeamCheckPlayerProfile | unde
     return { ready: false, missing: ['species/form', 'level', 'nature', 'randomized ability', 'IVs', 'EVs'] };
   }
   const missing: string[] = [];
+  if (!Array.isArray(profile.moves) || profile.moves.length < 1 || profile.moves.length > 4) {
+    missing.push('1–4 legal moves available by the opening battle cap');
+  }
   return { ready: missing.length === 0, missing };
 }
