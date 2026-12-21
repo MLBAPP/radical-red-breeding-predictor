@@ -27,6 +27,7 @@ export type TeamCheckPlayerProfile = {
   nature: string;
   /** Current randomized ability shown in-game. */
   ability: string;
+  abilitySlot?: 'Primary' | 'Secondary' | 'Hidden';
   /** Optional held item currently equipped in-game. */
   heldItem?: string | null;
   ivs: TeamCheckStatValues;
@@ -63,6 +64,7 @@ export function validateTeamCheckPlayerProfile(value: unknown): value is TeamChe
   if (!Number.isInteger(value.level) || Number(value.level) < 1 || Number(value.level) > 100) return false;
   if (typeof value.nature !== 'string' || !value.nature.trim()) return false;
   if (typeof value.ability !== 'string' || !value.ability.trim()) return false;
+  if (value.abilitySlot !== undefined && value.abilitySlot !== 'Primary' && value.abilitySlot !== 'Secondary' && value.abilitySlot !== 'Hidden') return false;
   if (!isStatValues(value.ivs, 31) || !isStatValues(value.evs, 252)) return false;
   const evs = value.evs as TeamCheckStatValues;
   if (STAT_KEYS.reduce((sum, key) => sum + evs[key], 0) > 510) return false;
