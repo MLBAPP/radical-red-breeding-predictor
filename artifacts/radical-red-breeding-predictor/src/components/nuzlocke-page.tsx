@@ -612,18 +612,13 @@ undefined      <button type="button" className="rr-nuzlocke-clear" onClick={() =
     </div>
     <section className="rr-team-check-roster" aria-labelledby="rr-team-check-title" style={{margin:"14px 0",padding:"14px",border:"1px solid var(--rr-border, #444)",borderRadius:"14px",background:"var(--rr-panel, rgba(127,127,127,.06))"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",flexWrap:"wrap"}}>
-        <div><span className="rr-eyebrow">BATTLE PLANNER</span><h2 id="rr-team-check-title" style={{margin:"3px 0"}}>Team Check</h2><p style={{margin:"3px 0",fontSize:"12px",opacity:.75}}>Campaign scope: required main-story battles through the Champion.</p></div>
-        <div style={{textAlign:"right",fontSize:"12px"}}><strong>{livingTeamCheckRoster.length} eligible</strong><div>{deadTeamCheckRoster.length} dead · {sharedCampaignCount} shared fights + {westCampaignCount} west / {eastCampaignCount} east route fights</div></div>
+        <h2 id="rr-team-check-title" style={{margin:0}}>Team Check</h2>
+        <a className="rr-team-run-button" href="/team-check" style={{width:"auto",margin:0,padding:"9px 14px",textDecoration:"none"}}>Send team to Team Check</a>
       </div>
       <div style={{display:"flex",gap:"7px",flexWrap:"wrap",marginTop:"12px"}}>
-        {livingTeamCheckRoster.map((entry) => <div key={entry.routeId} title={entry.species.name} style={{display:"flex",alignItems:"center",gap:"5px",padding:"5px 8px",border:"1px solid var(--rr-border, #555)",borderRadius:"10px",fontSize:"11px"}}><SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small"/><strong>{entry.species.name}</strong></div>)}
-        {livingTeamCheckRoster.length === 0 && <span style={{fontSize:"12px",opacity:.7}}>No living captured Pokémon recorded yet.</span>}
+        {livingTeamCheckRoster.map((entry) => <span key={entry.routeId} title={entry.species.name} style={{display:"inline-flex",alignItems:"center",gap:"5px",padding:"5px 8px",border:"1px solid var(--rr-border, #555)",borderRadius:"10px",fontSize:"11px"}}><SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small"/><strong>{entry.species.name}</strong></span>)}
+        {livingTeamCheckRoster.length === 0 && <span style={{fontSize:"12px",opacity:.7}}>No living captured Pokémon.</span>}
       </div>
-      {deadTeamCheckRoster.length > 0 && <details style={{marginTop:"10px"}}><summary style={{cursor:"pointer",fontSize:"12px"}}>Dead Pokémon ({deadTeamCheckRoster.length}) — excluded from battle planning</summary><div style={{display:"flex",gap:"7px",flexWrap:"wrap",marginTop:"8px"}}>{deadTeamCheckRoster.map((entry) => <span key={entry.routeId} style={{display:"inline-flex",alignItems:"center",gap:"4px",fontSize:"11px",opacity:.65,textDecoration:"line-through"}}><SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small"/>{entry.species.name}</span>)}</div></details>}
-      <p style={{fontSize:"11px",margin:"10px 0 0",opacity:.72}}>Roster is read directly from this save's caught entries. Failed encounters and duplicate manual entries are not added; dead Pokémon remain visible but are excluded.</p>
-      <p style={{fontSize:"11px",margin:"5px 0 0",opacity:.72}}>Trainer data audit: {campaignCoverage.encoded}/{campaignCoverage.required} required index entries have encoded team data. {campaignPartnerGaps.length ? campaignPartnerGaps.length + " doubles partner record still needs source resolution." : "Partner data check passed."}</p>
-      <p style={{fontSize:"11px",margin:"5px 0 0",opacity:.72}}>Shared campaign records: {campaignResolution.records.length} resolved · {campaignResolution.missingTrainerIds.length} missing · {campaignResolution.ambiguousTrainerIds.length} need a branch or source clarification. {campaignResolution.partnerSourceLimitations.length ? `Partner-team source limitation: ${campaignResolution.partnerSourceLimitations.join(', ')}.` : ''}</p>
-      {campaignResolution.missingTrainerIds.length > 0 && <p style={{fontSize:"11px",margin:"5px 0 0",color:"var(--rr-warning, #d69b35)"}}>First missing shared campaign battle: {getMainStoryTrainerIndex().find((trainer) => trainer.id === campaignResolution.missingTrainerIds[0])?.name ?? campaignResolution.missingTrainerIds[0]}.</p>}
     </section>
     {!supported ? (
       <section className="rr-nuzlocke-notice">
