@@ -74,6 +74,10 @@ export type HardcoreOpponentRecord = {
   team: HardcoreOpponentPokemon[];
   partnerName?: string;
   partnerTeam?: HardcoreOpponentPokemon[];
+  requiresPartnerTeam?: boolean;
+  sequenceGroup?: string;
+  sequenceOrder?: number;
+  sequenceLength?: number;
   teamVariant?: string;
   starterBranch?: string;
 };
@@ -134,9 +138,26 @@ export function getTrainerTeamDataCoverage(): {
 
 
 /** Full-route simulation stays disabled until every required trainer is backed by encoded data. */
+/** Return consecutive battles in their encoded order; simulate without recovery. */
+export function getBackToBackSequence(sequenceGroup: string): HardcoreOpponentRecord[] {
+  return rr41HardcoreOpponentData.trainers
+    .filter((trainer) => trainer.sequenceGroup === sequenceGroup)
+    .slice()
+    .sort((a, b) => (a.sequenceOrder ?? 0) - (b.sequenceOrder ?? 0));
+}
+
+/** Required partner-team records must include the partner's complete team. */
+export function getMissingPartnerTeamTrainerIds(): string[] {
+  return rr41HardcoreOpponentData.trainers
+    .filter((trainer) => trainer.requiresPartnerTeam && (!trainer.partnerTeam || trainer.partnerTeam.length === 0))
+    .map((trainer) => trainer.trainerIndexId);
+}
+
+/** Full-route simulation stays disabled until required trainer and partner data are complete. */
 export function canRunFullRouteTeamCheck(): boolean {
   return rr41HardcoreOpponentData.status === 'complete-verified' &&
-    getTrainerTeamDataCoverage().missingTrainerIds.length === 0;
+    getTrainerTeamDataCoverage().missingTrainerIds.length === 0 &&
+    getMissingPartnerTeamTrainerIds().length === 0;
 }
 
 export type NuzlockeRosterEntry = {
