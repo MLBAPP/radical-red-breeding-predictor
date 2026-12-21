@@ -1,5 +1,5 @@
 import { useLocation, Link } from 'wouter';
-import { AlertCircle, Check, ClipboardList, Egg, FileUp, Gem, LoaderCircle, ShoppingBag, Settings } from 'lucide-react';
+import { AlertCircle, Check, ClipboardList, Egg, FileUp, Gem, LoaderCircle, ShoppingBag, Settings, ShieldCheck } from 'lucide-react';
 import { isSupportedSave, useLoadedSave } from '@/contexts/save-context';
 import { detectScaledSpeciesState } from '@/lib/scaled-species';
 
@@ -7,7 +7,7 @@ const tabs = [
   { href: '/', label: 'Breeding', Icon: Egg },
   { href: '/held-items', label: 'Items', Icon: ShoppingBag },
   { href: '/mansion-shards', label: 'Mansion Shards', Icon: Gem },
-  { href: '/nuzlocke', label: 'Nuzlocke', Icon: ClipboardList },
+  { href: '/nuzlocke', label: 'Nuzlocke', Icon: ClipboardList },\n  { href: '/team-check', label: 'Team Check', Icon: ShieldCheck },
 ];
 
 function getRunLabel(
