@@ -18,6 +18,8 @@ export const RR_TRAINER_AI_MODEL = {
   source: 'https://github.com/senorale/radical-red-battle-ai',
 } as const;
 
+const voluntarySwitchCooldown = new WeakMap<object, Map<string, number>>();
+
 type CandidateMove = {
   choice: string;
   score: number;
@@ -371,6 +373,8 @@ function chooseSwitch(
   const active = sideObject?.active?.[activeIndex];
   const foe = foeSide?.active?.[0];
   if (!active || !foe || request.active?.[activeIndex]?.trapped) return null;
+  const sideCooldown = voluntarySwitchCooldown.get(battle)?.get(side) ?? -Infinity;
+  if (Number(battle?.turn ?? 0) - sideCooldown === 1) return null;
   const bench = (sideObject?.pokemon ?? []).filter((pokemon: any, index: number) =>
     !pokemon.active && !pokemon.fainted && pokemon.hp > 0 && !usedSwitches.has(index),
   );
@@ -386,10 +390,16 @@ function chooseSwitch(
     : ((Number(battle?.turn ?? 0) + activeIndex + sideIndex(side)) % 4 === 0));
   if (skipChance) return null;
   const hpRatio = active.hp / Math.max(1, active.maxhp);
-  if (best.score > currentMoveScore + 5 || (hpRatio <= 0.25 && best.score > currentMoveScore - 5)) {
+  const activeInDanger = hpRatio <= 0.35;
+  const noUsefulMove = currentMoveScore < 90;
+  if ((best.score > currentMoveScore + 15 && (activeInDanger || noUsefulMove)) ||
+      (hpRatio <= 0.25 && best.score > currentMoveScore - 5)) {
     const index = (sideObject.pokemon as any[]).indexOf(best.pokemon);
     if (index < 0) return null;
     usedSwitches.add(index);
+    const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
+    history.set(side, Number(battle?.turn ?? 0));
+    voluntarySwitchCooldown.set(battle, history);
     return 'switch ' + (index + 1);
   }
   return null;
