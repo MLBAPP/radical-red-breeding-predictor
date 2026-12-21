@@ -7,7 +7,7 @@ export type RadicalRedOpponentPokemonInput = {
   levelRule?: string;
   nature: string;
   ability: string;
-  item: string;
+  item: string | null;
   moves: string[];
 };
 
@@ -76,7 +76,7 @@ export function toRadicalRedOpponentSet(
   const ability = rrDex.abilities.get(abilityName);
   if (!abilityName || !ability?.exists) throw new Error('Radical Red ability data is unavailable: ' + input.ability);
 
-  const rawItem = input.item.trim();
+  const rawItem = input.item?.trim() ?? '';
   const itemName = !rawItem || /^(?:none|no item)$/i.test(rawItem) ? '' : rawItem;
   const item = itemName ? rrDex.items.get(itemName) : null;
   if (itemName && !item?.exists) throw new Error('Radical Red item data is unavailable: ' + itemName);
