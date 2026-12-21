@@ -1,10 +1,9 @@
 /**
  * Explicit player Pokémon battle profiles for Team Check.
  *
- * The save parser currently cannot extract party/box battle details. This
- * store therefore accepts only values explicitly entered or supplied by a
- * future verified save decoder; it never fills in default IVs, EVs, ability,
- * nature, or randomized moves.
+ * Verified save-decoder profiles are built from encrypted party/box records.
+ * Manual profiles remain available for captures that cannot be matched
+ * unambiguously. The store never fabricates IVs, EVs, nature or moves.
  */
 export const TEAM_CHECK_PLAYER_PROFILE_VERSION = 1 as const;
 export const TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY = 'rr-team-check-player-profiles-v1';
@@ -14,7 +13,7 @@ export type TeamCheckStatValues = Record<TeamCheckStatKey, number>;
 
 export type TeamCheckPlayerMove = {
   id: string;
-  /** Exact in-game PP after PP Ups/Max, not a guessed base value. */
+  /** Maximum PP after the saved PP-Up count is applied. */
   maxPp: number;
   /** Remaining PP decoded from the active save; omitted for manual profiles. */
   currentPp?: number;
