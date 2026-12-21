@@ -372,7 +372,7 @@ export default function TeamCheckPage() {
     setSimulationError(null);
     setSimulationProgress(null);
     try {
-      const simulationRoster = roster.map((entry) => ({
+      const simulationRoster = activeRoster.map((entry) => ({
         id: String(entry.routeId),
         speciesName: entry.species?.name ?? 'N/A',
         dead: entry.dead,
