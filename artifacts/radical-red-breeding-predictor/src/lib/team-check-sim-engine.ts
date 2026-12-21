@@ -146,7 +146,7 @@ export type RadicalRedBattleOutcome = {
 };
 
 export type RadicalRedBattleSide = 'p1' | 'p2';
-export type RadicalRedChoicePolicy = (request: any, side: RadicalRedBattleSide) => string | null;
+export type RadicalRedChoicePolicy = (request: any, side: RadicalRedBattleSide, battle: any) => string | null;
 
 /** Conservative legal-action fallback used only for engine smoke tests. */
 function chooseFirstLegalBattleAction(request: any): string | null {
@@ -233,7 +233,7 @@ export async function simulateRadicalRedBattle(
       }
       const request = JSON.parse(requestLine.slice('|request|'.length));
       const policy = side === 'p1' ? options.choosePlayerAction : options.chooseOpponentAction;
-      const choice = policy ? policy(request, side) : chooseFirstLegalBattleAction(request);
+      const choice = policy ? policy(request, side, stream.battle) : chooseFirstLegalBattleAction(request);
       if (choice) await stream.write(`>${side} ${choice}`);
     }
     throw new Error('Radical Red battle stream ended without a result');
