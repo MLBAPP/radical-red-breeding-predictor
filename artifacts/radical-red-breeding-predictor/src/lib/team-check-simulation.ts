@@ -491,14 +491,14 @@ function getMoveCandidatesForBattle(
         return { ...candidate, maxPp: manual?.maxPp ?? candidate.maxPp };
       });
     }
-    if (profile.moves.length) {
+    if (profile.verifiedFrom === 'manual-entry' && profile.moves.length) {
       return profile.moves.map((move) => ({ moveId: move.id, source: 'level-up' as const, maxPp: move.maxPp }));
     }
     throw new Error('No source-backed legal moves are available for ' + speciesName + ' at level cap ' + levelCapForBattle(battle));
   } catch (error) {
     // A missing species/form learnset is not silently fabricated. Explicitly
     // entered moves are the only fallback when the source has no learnset row.
-    if (profile.moves.length) {
+    if (profile.verifiedFrom === 'manual-entry' && profile.moves.length) {
       return profile.moves.map((move) => ({
         moveId: move.id,
         source: 'level-up' as const,
