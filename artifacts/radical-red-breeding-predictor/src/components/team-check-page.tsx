@@ -9,7 +9,7 @@ import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import learnsetData from '@/data/radical-red-learnsets.json';
 import itemIdData from '@/data/radical-red-item-id-map.json';
 import { speciesById } from '@/lib/run-data';
-import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
+import { getPlayerProfileReadiness, matchTeamCheckSavedPokemon, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle, type CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from '@/lib/team-check-simulation';
 import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-policy';
@@ -290,7 +290,13 @@ export default function TeamCheckPage() {
       ...(save.analysis.partyPokemon ?? []),
       ...(save.analysis.pcPokemon ?? []),
     ];
-    const usedSavedPokemon = new Set<number>();
+    const savedMatches = matchTeamCheckSavedPokemon(
+      living.flatMap((entry) => entry.species
+        ? [{ id: String(entry.routeId), speciesId: entry.species.id, ancestorId: entry.species.ancestorId }]
+        : []),
+      savedPokemon,
+      speciesById,
+    );
     const natureNames = [
       'Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty',
       'Bold', 'Docile', 'Relaxed', 'Impish', 'Lax',
@@ -310,19 +316,14 @@ export default function TeamCheckPage() {
         continue;
       }
 
-      // Gen III save records store the game's internal species number. This
-      // corresponds to the app species ID, not the national dex number: forms,
-      // regional variants and special species can share a national dex number.
-      // Match the exact internal ID so those valid captures are not rejected
-      // merely because another form shares their national dex entry.
-      const savedIndex = savedPokemon.findIndex((pokemon, index) =>
-        !usedSavedPokemon.has(index) && pokemon.speciesDexNumber === entry.species!.id,
-      );
-      if (savedIndex < 0) continue;
-      usedSavedPokemon.add(savedIndex);
+      const savedIndex = savedMatches.get(id);
+      if (savedIndex === undefined) continue;
       const saved = savedPokemon[savedIndex];
-
-      const prediction = getAbilityPrediction(entry.species, save);
+      // The save can contain the evolved species while the Nuzlocke log keeps
+      // the originally captured species. Use the current decoded save species
+      // for battle stats, ability mapping and the simulation form.
+      const savedSpecies = speciesById.get(saved.speciesDexNumber) ?? entry.species;
+      const prediction = getAbilityPrediction(savedSpecies, save);
       const requestedAbilitySlot = saved.hiddenAbility
         ? 'Hidden' as const
         : saved.abilitySlot === 0 ? 'Primary' as const : 'Secondary' as const;
@@ -349,8 +350,8 @@ export default function TeamCheckPage() {
 
       profiles[id] = {
         rosterEntryId: id,
-        speciesId: entry.species.id,
-        form: entry.species.name,
+        speciesId: savedSpecies.id,
+        form: savedSpecies.name,
         level: saved.level,
         nature: natureNames[saved.natureIndex] ?? '',
         ability,
