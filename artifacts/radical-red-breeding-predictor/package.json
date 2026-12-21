@@ -75,7 +75,8 @@
     "vaul": "^1.1.2",
     "vite": "catalog:",
     "wouter": "^3.3.5",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "tsx": "^4.21.0"
   },
   "packageManager": "pnpm@10.12.1",
   "dependencies": {
