@@ -4,6 +4,8 @@ import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './t
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
 import { getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
+import { randomizeLearnsetMove } from './move-randomizer';
+import learnsetData from '../data/radical-red-learnsets.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
@@ -19,6 +21,17 @@ async function main() {
     routeChoice: 'east',
   });
   assert.ok(earlyMovePool.levelUpMoves.length > 0, 'Randomized species should receive a source-backed level-up move pool');
+  const baseLearnsetMoveId = learnsetData.species.Abomasnow.l[0][0];
+  const randomizedLearnsetMoveId = randomizeLearnsetMove(baseLearnsetMoveId, 460, 0xDB5ADFDE, true);
+  const expectedRandomizedMove = learnsetData.moves[String(randomizedLearnsetMoveId)];
+  const randomizedMovePool = getTeamCheckMoveAvailability({
+    speciesName: 'Abomasnow', speciesId: 460, trainerId: 0xDB5ADFDE, restricted: true,
+    learnsetRandomizer: true, levelCap: 34, trainerOrder: 34, routeChoice: 'east',
+  });
+  assert.ok(randomizedMovePool.levelUpMoves.some((move) => move.moveId === expectedRandomizedMove),
+    'Team Check must use the save Trainer ID and species ID to map randomized learnset moves');
+  assert.equal(randomizedMovePool.relearnerMoves.length, randomizedMovePool.levelUpMoves.length,
+    'The unlocked relearner should expose the same level-eligible randomized level-up moves');
   assert.ok(earlyMovePool.availableTmMoves.some((move) => move.tmId === '013' && move.moveId === 'Ice Beam'),
     'Unlocked Celadon Game Corner TMs should be available to every eligible species');
   assert.ok(!earlyMovePool.availableTmMoves.some((move) => move.tmId === '012' || move.tmId === '017' || move.tmId === '116'),
