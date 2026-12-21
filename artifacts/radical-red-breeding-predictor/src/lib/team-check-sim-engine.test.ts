@@ -3,13 +3,27 @@ import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedO
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
 import { getCampaignOpponentForTrial } from './team-check-campaign-runner';
-import { getTeamCheckMoveAvailability } from './team-check-move-pool';
+import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
 import { randomizeLearnsetMove } from './move-randomizer';
 import learnsetData from '../data/radical-red-learnsets.json';
+import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  for (const tmId of ['012', '017', '066', '072', '094', '095', '097', '103', '107', '112', '116', '118']) {
+    const tm = itemData.tms.find((entry) => entry.num === tmId);
+    assert.ok(tm, `TM ${tmId} should exist in the source item list`);
+    assert.equal(getTmUnlockRule(tm), null, `TM ${tmId} must remain unavailable in the main Hardcore campaign`);
+  }
+  const digReward = itemData.tms.find((entry) => entry.num === '028');
+  assert.equal(getTmUnlockRule(digReward!)?.order, 20, 'Required Dig House reward unlocks after its Grunt battle');
+  assert.equal(getTmUnlockRule(digReward!)?.afterDefeat, true);
+  const eastSurfTm = itemData.tms.find((entry) => entry.num === '048');
+  assert.deepEqual(getTmUnlockRule(eastSurfTm!), { order: 81, route: 'east' });
+  const westRouteTm = itemData.tms.find((entry) => entry.num === '100');
+  assert.deepEqual(getTmUnlockRule(westRouteTm!), { order: 65, route: 'west' });
+
   const earlyMovePool = getTeamCheckMoveAvailability({
     speciesName: 'Abomasnow',
     speciesId: 460,
