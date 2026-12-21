@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
-import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable } from './team-check-data';
+import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
@@ -36,6 +36,17 @@ async function main() {
   const westIvCoverage = getCampaignOpponentIvCoverage('west');
   assert.equal(westIvCoverage.missingPokemon.length, 0, 'West campaign opponent IV coverage should be complete');
   assert.equal(canRunCampaignTeamCheck('west'), true, 'West campaign data should be ready once trainer teams and IV spreads are verified');
+  const eastIvCoverage = getCampaignOpponentIvCoverage('east');
+  assert.equal(eastIvCoverage.missingPokemon.length, 0, 'East campaign opponent IV coverage should be complete');
+  assert.equal(canRunCampaignTeamCheck('east'), true, 'East campaign data should be ready once trainer teams and IV spreads are verified');
+  for (const starterBranch of ['rival-has-squirtle', 'rival-has-charmander', 'rival-has-bulbasaur']) {
+    for (const route of ['west', 'east'] as const) {
+      const resolved = resolveCampaignOpponentRecords(starterBranch, route);
+      assert.equal(resolved.missingTrainerIds.length, 0, `${route} campaign should have no missing trainer records for ${starterBranch}`);
+      assert.equal(resolved.ambiguousTrainerIds.length, 0, `${route} campaign should resolve every starter-dependent Rival for ${starterBranch}`);
+      assert.ok(resolved.records.length > 0, `${route} campaign should resolve a non-empty ordered campaign`);
+    }
+  }
 
   const ghostRecord = getVerifiedOpponentRecords('rr41-041')[0];
   assert.equal(ghostRecord?.team[0]?.evs?.hp, 252, 'Ghost Marowak should retain its documented HP EV exception');
