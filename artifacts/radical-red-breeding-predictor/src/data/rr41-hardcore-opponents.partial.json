@@ -11851,7 +11851,7 @@
       "team": [
         {
           "species": "Rotom-F",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Levitate",
           "item": "Icium Z",
@@ -11860,11 +11860,19 @@
             "Volt Switch",
             "Thunder Wave",
             "Thunderbolt"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Tornadus-I",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Defiant",
           "item": "Flying Gem",
@@ -11873,11 +11881,19 @@
             "Acrobatics",
             "Knock Off",
             "Superpower"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Nidoqueen",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Sheer Force",
           "item": "Life Orb",
@@ -11886,11 +11902,19 @@
             "Blizzard",
             "Fire Blast",
             "Thunderbolt"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Yanmega",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Tinted Lens",
           "item": "Choice Specs",
@@ -11899,11 +11923,19 @@
             "Air Slash",
             "U-Turn",
             "Giga Drain"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Blastoise-Mega",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Rain Dish / Mega Launcher (Mega)",
           "item": "Blastoisinite",
@@ -11912,11 +11944,19 @@
             "Blizzard",
             "Aura Sphere",
             "Dark Pulse"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Walrein",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Bold",
           "ability": "Ice Body",
           "item": "Leftovers",
@@ -11925,7 +11965,15 @@
             "Substitute",
             "Protect",
             "Toxic"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -11943,7 +11991,7 @@
       "team": [
         {
           "species": "Darmanitan-GZ",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Zen Mode",
           "item": "Charti Berry",
@@ -11952,11 +12000,19 @@
             "Flare Blitz",
             "Icicle Crash",
             "Earthquake"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Cetitan",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Slush Rush",
           "item": "Sitrus Berry",
@@ -11965,11 +12021,19 @@
             "Icicle Crash",
             "Earthquake",
             "Play Rough"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Conkeldurr",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Careful",
           "ability": "Iron Fist",
           "item": "Assault Vest",
@@ -11978,11 +12042,19 @@
             "Mach Punch",
             "Knock Off",
             "Thunder Punch"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Gengar",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Levitate",
           "item": "Ghostium Z",
@@ -11991,7 +12063,15 @@
             "Shadow Ball",
             "Focus Blast",
             "Sludge Wave"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ],
       "sequenceGroup": "route12-justin-andrew",
@@ -12012,7 +12092,7 @@
       "team": [
         {
           "species": "Froslass",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Ice Body",
           "item": "Light Clay",
@@ -12021,11 +12101,19 @@
             "Blizzard",
             "Shadow Ball",
             "Destiny Bond"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Barbaracle",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Tough Claws",
           "item": "White Herb",
@@ -12034,11 +12122,19 @@
             "Liquidation",
             "Close Combat",
             "Stone Edge"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Baxcalibur",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Thermal Exchange",
           "item": "Dragonium Z",
@@ -12047,7 +12143,15 @@
             "Icicle Crash",
             "Glaive Rush",
             "Earthquake"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ],
       "sequenceGroup": "route12-justin-andrew",
@@ -12067,7 +12171,7 @@
       "team": [
         {
           "species": "Landorus-T",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Intimidate",
           "item": "Yache Berry",
@@ -12076,11 +12180,19 @@
             "Earthquake",
             "Stealth Rock",
             "Stone Edge"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Charizard-Mega-X",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Blaze / Tough Claws (Mega)",
           "item": "Charizardite X",
@@ -12089,11 +12201,19 @@
             "Flare Blitz",
             "Draco Barrage",
             "Earthquake"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Togekiss",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Super Luck",
           "item": "Scope Lens",
@@ -12102,11 +12222,19 @@
             "Fire Blast",
             "Moonblast",
             "Roost"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Blaziken",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Adamant",
           "ability": "Speed Boost",
           "item": "Fighting Gem",
@@ -12115,11 +12243,19 @@
             "Flare Blitz",
             "Close Combat",
             "Thunder Punch"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Tropius",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Adamant",
           "ability": "Chlorophyll",
           "item": "Focus Sash",
@@ -12128,7 +12264,15 @@
             "Giga Drain",
             "Weather Ball",
             "Dragon Pulse"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -12145,7 +12289,7 @@
       "team": [
         {
           "species": "Shiftry",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Adamant",
           "ability": "Chlorophyll",
           "item": "Life Orb",
@@ -12154,11 +12298,19 @@
             "Solar Blade",
             "Knock Off",
             "Parting Shot"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Goodra",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Modest",
           "ability": "Sap Sipper",
           "item": "Assault Vest",
@@ -12167,11 +12319,19 @@
             "Draco Barrage",
             "Sludge Bomb",
             "Thunderbolt"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Sylveon",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Pixilate",
           "item": "Eevium Z",
@@ -12180,11 +12340,19 @@
             "Hyper Voice",
             "Weather Ball",
             "Stored Power"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Heatran",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Flash Fire",
           "item": "Air Balloon",
@@ -12193,11 +12361,19 @@
             "Solar Beam",
             "Earth Power",
             "Protect"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Alcremie-Mega",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Bold",
           "ability": "Sweet Veil / Self Sufficient (Mega)",
           "item": "Alcremite",
@@ -12206,7 +12382,15 @@
             "Mystical Fire",
             "Misty Explosion",
             "Recover"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -12224,7 +12408,7 @@
       "team": [
         {
           "species": "Krookodile",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Intimidate",
           "item": "Focus Sash",
@@ -12233,11 +12417,19 @@
             "Wicked Blow",
             "Earthquake",
             "Rock Slide"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Tangrowth",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Chlorophyll",
           "item": "Assault Vest",
@@ -12246,11 +12438,19 @@
             "HP Fire",
             "Sludge Bomb",
             "Knock Off"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Chansey",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Bold",
           "ability": "Natural Cure",
           "item": "Eviolite",
@@ -12259,11 +12459,19 @@
             "Seismic Toss",
             "Teleport",
             "Soft-Boiled"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Chandelure",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Shadow Tag",
           "item": "Choice Scarf",
@@ -12272,11 +12480,19 @@
             "Solar Beam",
             "Shadow Ball",
             "Trick"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Altaria-Mega",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Bold",
           "ability": "Natural Cure / Pixilate (Mega)",
           "item": "Altarianite",
@@ -12285,7 +12501,15 @@
             "Hyper Voice",
             "Roost",
             "Earthquake"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -12303,7 +12527,7 @@
       "team": [
         {
           "species": "Cherrim",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Flower Gift",
           "item": "Focus Sash",
@@ -12312,11 +12536,19 @@
             "Safeguard",
             "X-Scissor",
             "Return"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Venusaur",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Naive",
           "ability": "Chlorophyll",
           "item": "Sitrus Berry",
@@ -12325,11 +12557,19 @@
             "Safeguard",
             "Earth Power",
             "Weather Ball"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Florges",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Calm",
           "ability": "Natural Cure",
           "item": "Assault Vest",
@@ -12338,11 +12578,19 @@
             "Moonblast",
             "Safeguard",
             "HP Fire"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Goodra",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Adamant",
           "ability": "Sap Sipper",
           "item": "Assault Vest",
@@ -12351,11 +12599,19 @@
             "Fire Punch",
             "Drain Punch",
             "Power Whip"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Bouffalant",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Adamant",
           "ability": "Sap Sipper",
           "item": "Normal Gem",
@@ -12364,11 +12620,19 @@
             "High Horsepower",
             "Zen Headbutt",
             "Close Combat"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Zebstrika",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -1",
           "nature": "Jolly",
           "ability": "Sap Sipper",
           "item": "Electrium Z",
@@ -12377,7 +12641,15 @@
             "Flare Blitz",
             "Low Kick",
             "Return"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -12394,7 +12666,7 @@
       "team": [
         {
           "species": "Rhyperior",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Careful",
           "ability": "Solid Rock",
           "item": "Rindo Berry",
@@ -12402,11 +12674,19 @@
             "Stealth Rock",
             "Stone Edge",
             "Earthquake"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Sunflora",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Calm",
           "ability": "Solar Power",
           "item": "Assault Vest",
@@ -12414,11 +12694,19 @@
             "Solar Beam",
             "Fiery Dance",
             "Earth Power"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ogerpon-H",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Mold Breaker",
           "item": "Hearthflame Mask",
@@ -12426,11 +12714,19 @@
             "Ivy Cudgel",
             "Power Whip",
             "U-Turn"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Rapidash",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Jolly",
           "ability": "Blazing Soul",
           "item": "Fire Gem",
@@ -12438,11 +12734,19 @@
             "Fire Lash",
             "Solar Blade",
             "Jump Kick"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Dragapult",
-          "levelRule": "Highest Lv (see source level offset)",
+          "levelRule": "Highest Lv -2",
           "nature": "Timid",
           "ability": "Stalwart",
           "item": "Ghostium Z",
@@ -12450,7 +12754,15 @@
             "Shadow Ball",
             "Draco Barrage",
             "Fire Blast"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
