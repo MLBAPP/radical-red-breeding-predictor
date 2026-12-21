@@ -24,7 +24,7 @@ import {
 function replayEventText(line: string): string | null {
   const parts = line.split('|');
   const tag = parts[1];
-  const actor = (value: string) => value?.replace(/^p[12][a-z]:\\s*/, '') || 'Pokémon';
+  const actor = (value: string) => value?.replace(/^p[12][a-z]:\s*/, '') || 'Pokémon';
   switch (tag) {
     case 'turn': return 'Turn ' + parts[2];
     case 'move': return actor(parts[2]) + ' used ' + parts[3] + (parts[4] ? ' on ' + actor(parts[4]) : '');
