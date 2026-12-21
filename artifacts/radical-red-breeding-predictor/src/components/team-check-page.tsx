@@ -5,7 +5,7 @@ import SpeciesSprite from '@/components/species-sprite';
 import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
 import { speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY } from '@/lib/team-check-player-data';
-import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle } from '@/lib/team-check-campaign-runner';
+import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle, type CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from '@/lib/team-check-simulation';
 import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-policy';
 import {
@@ -19,6 +19,117 @@ import {
   resolveCampaignOpponentRecords,
   getMissingPartnerTeamTrainerIds,
 } from '@/lib/team-check-data';
+
+
+function replayEventText(line: string): string | null {
+  const parts = line.split('|');
+  const tag = parts[1];
+  const actor = (value: string) => value?.replace(/^p[12][a-z]:\\s*/, '') || 'Pokémon';
+  switch (tag) {
+    case 'turn': return 'Turn ' + parts[2];
+    case 'move': return actor(parts[2]) + ' used ' + parts[3] + (parts[4] ? ' on ' + actor(parts[4]) : '');
+    case 'switch':
+    case 'drag': return actor(parts[2]) + ' entered the battle (' + parts[3] + ')';
+    case '-damage': return actor(parts[2]) + ' took damage · ' + parts[3];
+    case '-heal': return actor(parts[2]) + ' recovered HP · ' + parts[3];
+    case 'faint': return actor(parts[2]) + ' fainted';
+    case '-status': return actor(parts[2]) + ' was afflicted with ' + parts[3];
+    case '-curestatus': return actor(parts[2]) + ' recovered from ' + parts[3];
+    case 'cant': return actor(parts[2]) + ' could not move (' + parts[3] + ')';
+    case '-boost': return actor(parts[2]) + "'s " + parts[3] + ' rose';
+    case '-unboost': return actor(parts[2]) + "'s " + parts[3] + ' fell';
+    case '-weather': return 'Weather: ' + parts[2];
+    case '-ability': return actor(parts[2]) + ' activated ' + parts[3];
+    case '-item': return actor(parts[2]) + ' obtained/activated ' + parts[3];
+    case '-enditem': return actor(parts[2]) + ' consumed/lost ' + parts[3];
+    case '-supereffective': return 'It was super effective!';
+    case '-resisted': return 'It was not very effective.';
+    case '-immune': return actor(parts[2]) + ' was immune';
+    case '-crit': return 'Critical hit!';
+    case '-miss': return actor(parts[2]) + ' missed';
+    case '-fail': return 'The move failed';
+    case 'win': return parts[2] + ' won the battle';
+    case 'tie': return 'The battle ended in a tie';
+    default: return null;
+  }
+}
+
+function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary; label: string }) {
+  const [open, setOpen] = useState(false);
+  const [trialNumber, setTrialNumber] = useState(1);
+  const trial = summary.trialLogs.find((entry) => entry.trialNumber === trialNumber) ?? summary.trialLogs[0];
+  if (!summary.trialLogs.length) return null;
+
+  return (
+    <div style={{ marginTop: 12, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 10 }}>
+      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}
+        style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '9px 11px', borderRadius: 8, border: '1px solid var(--rr-border, #555)', background: 'rgba(127,127,127,.08)', color: 'inherit', fontWeight: 700, cursor: 'pointer' }}>
+        <span>{open ? 'Hide simulation breakdown' : 'View simulation breakdown'}</span>
+        <span aria-hidden="true">{open ? '−' : '+'}</span>
+      </button>
+      {open && (
+        <div style={{ marginTop: 10 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 13 }}>
+            Trial replay
+            <select value={trialNumber} onChange={(event) => setTrialNumber(Number(event.target.value))}
+              style={{ padding: '7px 9px', borderRadius: 7, background: 'var(--rr-panel, #171717)', color: 'inherit', border: '1px solid var(--rr-border, #555)' }}>
+              {summary.trialLogs.map((entry) => <option key={entry.trialNumber} value={entry.trialNumber}>Trial {entry.trialNumber}</option>)}
+            </select>
+            <span style={{ opacity: .7 }}>{label}</span>
+          </label>
+          <div style={{ fontSize: 12, opacity: .72, margin: '8px 0 10px' }}>
+            This replay is the recorded sequence from the selected simulation trial. Battles after the first loss are not run in that trial.
+          </div>
+          {trial?.battles.map((battle, index) => (
+            <details key={battle.trainerId + '-' + index} style={{ border: '1px solid var(--rr-border, #555)', borderRadius: 8, marginTop: 8, overflow: 'hidden' }}>
+              <summary style={{ padding: '10px 11px', cursor: 'pointer', fontWeight: 700 }}>
+                {index + 1}. {battle.trainerName}
+                <span style={{ marginLeft: 8, color: battle.won ? 'var(--rr-success, #64b879)' : 'var(--rr-danger, #e57373)' }}>{battle.won ? '· Victory' : '· Defeat'}</span>
+                {battle.replay && <span style={{ marginLeft: 8, fontSize: 12, opacity: .7 }}>· {battle.replay.turns} turns</span>}
+              </summary>
+              {battle.replay ? (
+                <div style={{ padding: '0 11px 12px' }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, margin: '5px 0 7px' }}>Your selected battle team</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 7 }}>
+                    {battle.replay.playerTeam.map((member, memberIndex) => (
+                      <div key={member.name ?? member.species + memberIndex} style={{ padding: 8, borderRadius: 7, background: 'rgba(127,127,127,.09)', fontSize: 12 }}>
+                        <strong>{member.species} · Lv. {member.level}</strong>
+                        <div>Nature: {member.nature}</div>
+                        <div>Ability: {member.ability}</div>
+                        <div>Item: {member.item || 'None'}</div>
+                        <div>Moves: {member.moves.join(', ')}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Opponent team</div>
+                  <div style={{ fontSize: 12, opacity: .82 }}>{battle.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Turn-by-turn battle events</div>
+                  <ol style={{ margin: 0, paddingLeft: 22, fontSize: 12, lineHeight: 1.55 }}>
+                    {battle.replay.battleLog.map((line, eventIndex) => {
+                      const text = replayEventText(line);
+                      return text ? <li key={eventIndex}>{text}</li> : null;
+                    })}
+                  </ol>
+                  {battle.replay.choiceLog.length > 0 && (
+                    <details style={{ marginTop: 10, fontSize: 12 }}>
+                      <summary style={{ cursor: 'pointer' }}>Decision-policy commands ({battle.replay.choiceLog.length})</summary>
+                      <ol style={{ paddingLeft: 20, lineHeight: 1.5 }}>
+                        {battle.replay.choiceLog.map((choice, choiceIndex) => <li key={choiceIndex}>{choice}</li>)}
+                      </ol>
+                    </details>
+                  )}
+                </div>
+              ) : (
+                <p style={{ padding: '0 11px 10px', fontSize: 12, opacity: .72 }}>Detailed replay data is not available for this battle.</p>
+              )}
+            </details>
+          ))}
+          {!trial?.battles.length && <p style={{ fontSize: 12, opacity: .72 }}>No battle replay was recorded for this trial.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 
@@ -291,6 +402,7 @@ export default function TeamCheckPage() {
                       <div style={{ fontSize: 13, marginTop: 4 }}>{summary.trials} trials · {summary.clearedBattleCount}/{summary.outcomesByTrainer.length} required fights met the 8/10 threshold</div>
                       <div style={{ fontSize: 13, marginTop: 3 }}>Furthest clear: {furthest?.name ?? 'None recorded'}</div>
                       {firstUncleared && <div style={{ fontSize: 13, marginTop: 3 }}>First uncleared: {firstUncleared.name}</div>}
+                      <CampaignReplayPanel summary={summary} label={selected ? 'Selected route' : 'Alternative route'} />
                     </div>
                   );
                 })}
@@ -304,6 +416,7 @@ export default function TeamCheckPage() {
                 {simulationResult.summary.firstUnclearedTrainerId && (
                   <div style={{ fontSize: 13, marginTop: 3 }}>First uncleared: {getMainStoryTrainerIndex(simulationResult.route).find((trainer) => trainer.id === simulationResult.summary.firstUnclearedTrainerId)?.name ?? 'Not available'}</div>
                 )}
+                <CampaignReplayPanel summary={simulationResult.summary} label={CAMPAIGN_ROUTE_CHOICES[simulationResult.route as CampaignRouteChoice].label} />
               </div>
             )}
           </section>
