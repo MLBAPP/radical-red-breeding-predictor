@@ -71,7 +71,7 @@ function getDeviceEncounterTime(date = new Date()): 'Day' | 'Night' {
 
 
 const STARTER_REGIONS = [
-  { id: 'kanto', label: 'Kanto', speciesIds: [1, 7, 4] },
+  { id: 'kanto', label: 'Kanto', speciesIds: [4, 7, 1] },
   { id: 'johto', label: 'Johto', speciesIds: [152, 158, 155] },
   { id: 'hoenn', label: 'Hoenn', speciesIds: [277, 283, 280] },
   { id: 'sinnoh', label: 'Sinnoh', speciesIds: [440, 446, 443] },
@@ -646,7 +646,7 @@ undefined      <button type="button" className="rr-nuzlocke-clear" onClick={() =
           </span>
           <span className="rr-route-summary">
             {statuses.length ? statuses.map(([key, entry]) => {
-              const name = speciesById.get(Number(key))?.name ?? 'Pokémon';
+              const name = speciesById.get(entry.speciesId)?.name ?? 'Pokémon';
               return <span className={'rr-route-status rr-route-status-' + (entry.dead ? 'dead' : entry.status)} key={key}>
                 {entry.dead ? <Skull size={12}/> : entry.status === 'caught' ? <Check size={12}/> : <X size={12}/>}
                 {name}
