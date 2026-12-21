@@ -8997,6 +8997,445 @@
           "speedStat": 248
         }
       ]
+    },
+    {
+      "id": "champion-rival-rival-has-squirtle",
+      "name": "Rival",
+      "location": "Champion",
+      "levelCap": 85,
+      "sourcePage": 85,
+      "trainerIndexId": "rr41-115",
+      "teamVariant": "Rival has Squirtle",
+      "starterBranch": "rival-has-squirtle",
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Kyogre-Primal",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Primordial Sea",
+          "item": "Blue Orb",
+          "moves": [
+            "Origin Pulse",
+            "Ice Beam",
+            "Thunder",
+            "Liquidation"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 150,
+            "def": 90,
+            "spa": 180,
+            "spd": 160,
+            "spe": 90
+          },
+          "speedStat": 202
+        },
+        {
+          "species": "Swampert-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Damp; Swift Swim (Mega)",
+          "item": "Swampertite",
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Ice Punch",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 150,
+            "def": 110,
+            "spa": 95,
+            "spd": 110,
+            "spe": 70
+          },
+          "speedStat": 150,
+          "speedWithSwiftSwim": 300
+        },
+        {
+          "species": "Eternatus-Eternamax",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Pressure",
+          "item": "Eternamax Orb",
+          "moves": [
+            "Draco Barrage",
+            "Sludge Wave",
+            "Thunder",
+            "Recover"
+          ],
+          "baseStats": {
+            "hp": 140,
+            "atk": 105,
+            "def": 110,
+            "spa": 185,
+            "spd": 110,
+            "spe": 140
+          },
+          "speedStat": 295
+        },
+        {
+          "species": "Necrozma-Ultra",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Prism Armor (Wings); Neuroforce (Ultra)",
+          "item": "Ultranecrozium Z",
+          "moves": [
+            "Dragon Dance",
+            "Photon Geyser",
+            "Earthquake",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 97,
+            "atk": 167,
+            "def": 97,
+            "spa": 167,
+            "spd": 97,
+            "spe": 129
+          },
+          "speedStat": 275
+        },
+        {
+          "species": "Arceus",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Multitype",
+          "item": "Normalium Z",
+          "moves": [
+            "Swords Dance",
+            "Extreme Speed",
+            "Shadow Claw",
+            "Recover"
+          ],
+          "baseStats": {
+            "hp": 120,
+            "atk": 120,
+            "def": 120,
+            "spa": 120,
+            "spd": 120,
+            "spe": 120
+          },
+          "speedStat": 258
+        },
+        {
+          "species": "Walking Wake",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Protosynthesis",
+          "item": "Booster Energy",
+          "moves": [
+            "Hydro Pump",
+            "Draco Barrage",
+            "Flamethrower",
+            "Hurricane"
+          ],
+          "baseStats": {
+            "hp": 99,
+            "atk": 83,
+            "def": 91,
+            "spa": 125,
+            "spd": 83,
+            "spe": 109
+          },
+          "speedStat": 237
+        }
+      ]
+    },
+    {
+      "id": "champion-rival-rival-has-charmander",
+      "name": "Rival",
+      "location": "Champion",
+      "levelCap": 85,
+      "sourcePage": 86,
+      "trainerIndexId": "rr41-115",
+      "teamVariant": "Rival has Charmander",
+      "starterBranch": "rival-has-charmander",
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Groudon-Primal",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Desolate Land",
+          "item": "Red Orb",
+          "moves": [
+            "Stealth Rock",
+            "Precipice Blades",
+            "Heat Crash",
+            "Rock Tomb"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 180,
+            "def": 160,
+            "spa": 150,
+            "spd": 90,
+            "spe": 90
+          },
+          "speedStat": 202
+        },
+        {
+          "species": "Gouging Fire",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Protosynthesis",
+          "item": "Leftovers",
+          "moves": [
+            "Dragon Dance",
+            "Flare Blitz",
+            "Draco Barrage",
+            "Morning Sun"
+          ],
+          "baseStats": {
+            "hp": 105,
+            "atk": 115,
+            "def": 121,
+            "spa": 65,
+            "spd": 93,
+            "spe": 91
+          },
+          "speedStat": 204
+        },
+        {
+          "species": "Koraidon",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Orichalcum Pulse",
+          "item": "Roseli Berry",
+          "moves": [
+            "Swords Dance",
+            "Flare Blitz",
+            "Collision Course",
+            "Draco Barrage"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 135,
+            "def": 115,
+            "spa": 85,
+            "spd": 100,
+            "spe": 135
+          },
+          "speedStat": 286
+        },
+        {
+          "species": "Arceus-Ground",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Multitype",
+          "item": "Groundium Z",
+          "moves": [
+            "Calm Mind",
+            "Earth Power",
+            "Ice Beam",
+            "Recover"
+          ],
+          "baseStats": {
+            "hp": 120,
+            "atk": 120,
+            "def": 120,
+            "spa": 120,
+            "spd": 120,
+            "spe": 120
+          },
+          "speedStat": 258
+        },
+        {
+          "species": "Xerneas",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Fairy Aura",
+          "item": "Power Herb",
+          "moves": [
+            "Geomancy",
+            "Moonblast",
+            "Thunderbolt",
+            "Focus Blast"
+          ],
+          "baseStats": {
+            "hp": 126,
+            "atk": 131,
+            "def": 95,
+            "spa": 131,
+            "spd": 98,
+            "spe": 99
+          },
+          "speedStat": 218,
+          "speedAfterGeomancy": 436
+        },
+        {
+          "species": "Eternatus-Eternamax",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Eternamax Orb",
+          "moves": [
+            "Draco Barrage",
+            "Sludge Wave",
+            "Flamethrower",
+            "Recover"
+          ],
+          "baseStats": {
+            "hp": 140,
+            "atk": 105,
+            "def": 110,
+            "spa": 185,
+            "spd": 110,
+            "spe": 140
+          },
+          "speedStat": 295
+        }
+      ]
+    },
+    {
+      "id": "champion-rival-rival-has-bulbasaur",
+      "name": "Rival",
+      "location": "Champion",
+      "levelCap": 85,
+      "sourcePage": 86,
+      "trainerIndexId": "rr41-115",
+      "teamVariant": "Rival has Bulbasaur",
+      "starterBranch": "rival-has-bulbasaur",
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Kyogre-Primal",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Primordial Sea",
+          "item": "Blue Orb",
+          "moves": [
+            "Origin Pulse",
+            "Ice Beam",
+            "Thunder",
+            "Liquidation"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 150,
+            "def": 90,
+            "spa": 180,
+            "spd": 160,
+            "spe": 90
+          },
+          "speedStat": 202
+        },
+        {
+          "species": "Swampert-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Damp; Swift Swim (Mega)",
+          "item": "Swampertite",
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Ice Punch",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 150,
+            "def": 110,
+            "spa": 95,
+            "spd": 110,
+            "spe": 70
+          },
+          "speedStat": 150,
+          "speedWithSwiftSwim": 300
+        },
+        {
+          "species": "Walking Wake",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Protosynthesis",
+          "item": "Booster Energy",
+          "moves": [
+            "Hydro Pump",
+            "Draco Barrage",
+            "Scald",
+            "Hurricane"
+          ],
+          "baseStats": {
+            "hp": 99,
+            "atk": 83,
+            "def": 91,
+            "spa": 125,
+            "spd": 83,
+            "spe": 109
+          },
+          "speedStat": 237
+        },
+        {
+          "species": "Eternatus-Eternamax",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Eternamax Orb",
+          "moves": [
+            "Draco Barrage",
+            "Sludge Wave",
+            "Thunder",
+            "Recover"
+          ],
+          "baseStats": {
+            "hp": 140,
+            "atk": 105,
+            "def": 110,
+            "spa": 185,
+            "spd": 110,
+            "spe": 140
+          },
+          "speedStat": 295
+        },
+        {
+          "species": "Xerneas",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Fairy Aura",
+          "item": "Power Herb",
+          "moves": [
+            "Geomancy",
+            "Moonblast",
+            "Thunderbolt",
+            "Focus Blast"
+          ],
+          "baseStats": {
+            "hp": 126,
+            "atk": 131,
+            "def": 95,
+            "spa": 131,
+            "spd": 98,
+            "spe": 99
+          },
+          "speedStat": 218,
+          "speedAfterGeomancy": 436
+        },
+        {
+          "species": "Arceus-Steel",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Multitype",
+          "item": "Steelium Z",
+          "moves": [
+            "Swords Dance",
+            "Iron Head",
+            "Earthquake",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 120,
+            "atk": 120,
+            "def": 120,
+            "spa": 120,
+            "spd": 120,
+            "spe": 120
+          },
+          "speedStat": 258
+        }
+      ]
     }
   ]
 }
