@@ -173,7 +173,7 @@ async function main() {
   const firstTrainer = getMainStoryTrainerIndex('west')[0];
   const firstOpponent = getVerifiedOpponentRecords(firstTrainer.id)[0];
   assert.ok(firstOpponent, 'The first required campaign trainer should have a verified team record');
-  const campaignRunner = createCampaignTrialRunner(campaignRoster, campaignProfiles);
+  const campaignRunner = createCampaignTrialRunner(campaignRoster, campaignProfiles, { trainerId: 0xDB5ADFDE, learnsetRandomizer: false, restricted: true, starterBranch: 'rival-has-squirtle' });
   const campaignResult = await campaignRunner({
     trainer: firstTrainer,
     opponent: firstOpponent,
@@ -209,7 +209,7 @@ async function main() {
   const towerOpponent = getVerifiedOpponentRecords('rr41-044')[0];
   assert.ok(towerTrainer && towerOpponent, 'Required doubles trainer data should be available');
   const doubleState = buildInitialTeamCheckBattleState(doubleRoster, doubleProfiles);
-  const doubleRunner = createCampaignTrialRunner(doubleRoster, doubleProfiles);
+  const doubleRunner = createCampaignTrialRunner(doubleRoster, doubleProfiles, { trainerId: 0xDB5ADFDE, learnsetRandomizer: false, restricted: true, starterBranch: 'rival-has-squirtle' });
   const doubleResult = await doubleRunner({
     trainer: towerTrainer,
     opponent: towerOpponent,
