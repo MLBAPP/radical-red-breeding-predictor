@@ -102,6 +102,7 @@ export function getVerifiedOpponentRecord(
 }
 
 const REQUIRED_VARIANT_LABELS: Record<string, string[]> = {
+  'rr41-101': ['Rival has Squirtle', 'Rival has Charmander', 'Rival has Bulbasaur'],
   'rr41-111': ['Team One', 'Team Two'],
   'rr41-112': ['Team One', 'Team Two'],
   'rr41-113': ['Team One', 'Team Two'],
