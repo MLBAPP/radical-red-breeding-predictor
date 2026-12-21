@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
 import { buildRunAvailability, getBestWildExpForRoute, getBestDexNavExpForRoute, getDexNavEncounterLevelForSpecies, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
@@ -372,7 +372,7 @@ export default function NuzlockePage() {
   const [selectedStarterPosition, setSelectedStarterPosition] = useState<string>('');
   const [trackerFabOpen, setTrackerFabOpen] = useState(false);
   const [trackerFabPoint, setTrackerFabPoint] = useState<{ x: number; y: number } | null>(null);
-  const trackerFabDrag = useMemo(() => ({ active: false, moved: false, offsetX: 0, offsetY: 0 }), []);
+  const trackerFabDrag = useRef({ active: false, moved: false, offsetX: 0, offsetY: 0 });
   const detectedStarterRegion = save && typeof save.analysis.starterRegionValue === 'number'
     ? STARTER_REGION_BY_VALUE[save.analysis.starterRegionValue] ?? ''
     : '';
@@ -550,6 +550,26 @@ export default function NuzlockePage() {
   };
   const routeStatus = (id: number) =>
     Object.entries(log).filter(([, entry]) => entry.routeId === id);
+  const startTrackerFabDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    trackerFabDrag.current = { active: true, moved: false, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveTrackerFab = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!trackerFabDrag.current.active) return;
+    const left = Math.max(8, Math.min(window.innerWidth - 76, event.clientX - trackerFabDrag.current.offsetX));
+    const top = Math.max(8, Math.min(window.innerHeight - 76, event.clientY - trackerFabDrag.current.offsetY));
+    if (Math.abs(event.movementX) + Math.abs(event.movementY) > 1) trackerFabDrag.current.moved = true;
+    setTrackerFabPoint({ x: left, y: top });
+  };
+  const finishTrackerFabDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!trackerFabDrag.current.active) return;
+    trackerFabDrag.current.active = false;
+    if (trackerFabDrag.current.moved) {
+      const current = trackerFabPoint ?? { x: window.innerWidth - 68, y: window.innerHeight - 76 };
+      setTrackerFabPoint({ x: current.x + 38 < window.innerWidth / 2 ? 8 : window.innerWidth - 68, y: Math.max(8, Math.min(window.innerHeight - 76, current.y)) });
+    }
+  };
 
   return <div className="rr-page rr-nuzlocke-page">
     <header className="rr-nuzlocke-heading">
@@ -794,5 +814,15 @@ undefined      <button type="button" className="rr-nuzlocke-clear" onClick={() =
       </div>;
     })()}
     <p className="rr-nuzlocke-footnote">Encounter options are generated from the uploaded randomized run. Marking an encounter never changes or writes to your save file.</p>
+    <div className="rr-tracker-fab-wrap">
+      {trackerFabOpen && <div className="rr-tracker-fab-panel" style={trackerFabPoint ? { left: trackerFabPoint.x < window.innerWidth / 2 ? 8 : 'auto', right: trackerFabPoint.x >= window.innerWidth / 2 ? 8 : 'auto', top: Math.max(8, Math.min(window.innerHeight - 150, trackerFabPoint.y - 118)) } : undefined} aria-label="Run status counts">
+        <span><Check size={15}/> <strong>{caught}</strong> caught</span>
+        <span><Skull size={15}/> <strong>{dead}</strong> dead</span>
+        <span><X size={15}/> <strong>{failed}</strong> failed</span>
+      </div>}
+      <button type="button" className={'rr-tracker-fab' + (trackerFabOpen ? ' is-open' : '')} style={trackerFabPoint ? { left: trackerFabPoint.x, top: trackerFabPoint.y, right: 'auto', bottom: 'auto' } : undefined} onPointerDown={startTrackerFabDrag} onPointerMove={moveTrackerFab} onPointerUp={finishTrackerFabDrag} onPointerCancel={finishTrackerFabDrag} onClick={() => { if (!trackerFabDrag.current.moved) setTrackerFabOpen((open) => !open); trackerFabDrag.current.moved = false; }} aria-expanded={trackerFabOpen} aria-label="Toggle caught, dead, and failed encounter counts">
+        <span><Check size={15}/>{caught}</span><span><Skull size={15}/>{dead}</span><span><X size={15}/>{failed}</span>
+      </button>
+    </div>
   </div>;
 }
