@@ -115,6 +115,7 @@ export default function TeamCheckPage() {
         learnsetRandomizer: save.analysis.flags.learnsetRandomizer,
         restricted: save.analysis.flags.restricted,
         starterBranch,
+        save,
       });
       const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
         if (update.battle === 1 || update.battle % 5 === 0 || update.battle === update.totalBattles) {
@@ -235,7 +236,7 @@ export default function TeamCheckPage() {
           <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
             <strong>Run campaign simulation</strong>
             <p style={{ margin: '7px 0 12px', lineHeight: 1.5, opacity: 0.8 }}>
-              Select the original starter slot so Rival teams resolve correctly. Your currently recorded living roster is treated as available for each simulated fight and trained to that fight's level cap. HP, PP, status, fainting, and consumed held items carry through back-to-back fights. Both documented Elite Four team variants are exercised evenly across the ten trials. Each Pokémon's entered four moves, ability, and nature remain fixed; randomized learnset/TM/relearner optimization and post-unlock nature/ability changes are not modeled.
+              Select the original starter slot so Rival teams resolve correctly. Your currently recorded living roster is treated as available for each simulated fight and trained to that fight's level cap. HP, PP, status, fainting, and consumed held items carry through back-to-back fights. Both documented Elite Four team variants are exercised evenly across the ten trials. At normal checkpoints, Team Check optimizes legal randomized level-up/relearner moves, unlocked reusable TMs, natures, and save-verified ability-pill choices after Saffron. Moves, nature, and ability are locked during B2B sequences and all five Elite Four battles.
             </p>
             <label style={{ display: 'grid', gap: 5, maxWidth: 420, fontSize: 13 }}>
               Original starter slot
