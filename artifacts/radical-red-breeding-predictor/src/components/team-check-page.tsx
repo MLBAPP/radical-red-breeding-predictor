@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
+import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import learnsetData from '@/data/radical-red-learnsets.json';
@@ -187,12 +188,32 @@ export default function TeamCheckPage() {
   const { save } = useLoadedSave();
   const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : '');
   const [revision, setRevision] = useState(0);
+  const [excludedRosterIds, setExcludedRosterIds] = useState<string[]>([]);
   const [routeChoice, setRouteChoice] = useState<'auto' | CampaignRouteChoice>('auto');
   const [starterBranch, setStarterBranch] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [simulationProgress, setSimulationProgress] = useState<{ route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number } | null>(null);
   const [simulationResult, setSimulationResult] = useState<any>(null);
   const [simulationError, setSimulationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!saveId) { setExcludedRosterIds([]); return; }
+    try {
+      const raw = window.localStorage.getItem(`rr-team-check-excluded-${saveId}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setExcludedRosterIds(Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : []);
+    } catch { setExcludedRosterIds([]); }
+  }, [saveId]);
+
+  const setRosterExcluded = (rosterId: string, excluded: boolean) => {
+    setExcludedRosterIds((current) => {
+      const next = excluded ? [...new Set([...current, rosterId])] : current.filter((id) => id !== rosterId);
+      if (saveId) window.localStorage.setItem(`rr-team-check-excluded-${saveId}`, JSON.stringify(next));
+      setSimulationResult(null);
+      setSimulationError(null);
+      return next;
+    });
+  };
 
   useEffect(() => {
     const slot = saveId ? window.localStorage.getItem(`rr-team-check-starter-${saveId}`) : null;
@@ -252,8 +273,10 @@ export default function TeamCheckPage() {
   const ready = routeChoice === 'auto'
     ? canRunCampaignTeamCheck('west') && canRunCampaignTeamCheck('east')
     : canRunCampaignTeamCheck(routeChoice);
-  const living = roster.filter((entry) => !entry.dead);
-  const dead = roster.filter((entry) => entry.dead);
+  const activeRoster = roster.filter((entry) => !excludedRosterIds.includes(String(entry.routeId)));
+  const excludedRoster = roster.filter((entry) => excludedRosterIds.includes(String(entry.routeId)));
+  const living = activeRoster.filter((entry) => !entry.dead);
+  const dead = activeRoster.filter((entry) => entry.dead);
   const playerProfiles = useMemo(() => {
     const profiles = readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId);
     if (!save) return profiles;
@@ -440,6 +463,8 @@ export default function TeamCheckPage() {
                     <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
                     <strong>{entry.species.name}</strong>
                     <span>{entry.dead ? 'Dead · excluded' : 'Included in auto-build'}</span>
+                    {!entry.dead && <details className="rr-team-roster-edit"><summary>Edit battle setup</summary><TeamCheckProfileEditor saveId={saveId} rosterEntryId={String(entry.routeId)} speciesId={entry.species.id} speciesName={entry.species.name}/></details>}
+                    <button type="button" className="rr-team-roster-remove" onClick={() => setRosterExcluded(String(entry.routeId), true)}>Remove from Team Check</button>
                   </div>
                 ))}
               </div>
