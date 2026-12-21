@@ -252,10 +252,11 @@ export function createCampaignTrialRunner(
     );
     const partnerEntries = battle.opponent.partnerTeam ?? [];
     const hasPartner = partnerEntries.length > 0;
+    const partnerDouble = battle.opponent.battleEffects.some((effect) => /doubles battle with partner/i.test(effect));
     const gameType = hasPartner || battle.opponent.battleEffects.some((effect) => /doubles/i.test(effect))
       ? 'doubles'
       : 'singles';
-    const partySize = hasPartner ? 3 : 6;
+    const partySize = partnerDouble ? 3 : 6;
     const isE4 = isEliteFourBattle(battle);
     const groupKey = battle.sequenceGroup ? trialNumber + ':' + battle.sequenceGroup : null;
     const partyKey = groupKey ?? (isE4 ? trialNumber + ':elite-four' : null);
