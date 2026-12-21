@@ -185,13 +185,13 @@ export function canRunCampaignTeamCheck(routeChoice: CampaignRouteChoice): boole
  * starter branches are selected explicitly; all other variant ambiguity and
  * missing source data remain visible instead of silently choosing a team.
  */
-export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoice?: CampaignRouteChoice): {
+export function resolveCampaignOpponentRecords(routeChoice: CampaignRouteChoice, starterBranch?: string): {
   records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord }>;
   missingTrainerIds: string[];
   ambiguousTrainerIds: string[];
   partnerSourceLimitations: string[];
-  routeChoice: CampaignRouteChoice | null;
-  routeLabel: string | null;
+  routeChoice: CampaignRouteChoice;
+  routeLabel: string;
 } {
   const branchTrainerIds = new Set(['rr41-011', 'rr41-045', 'rr41-101', 'rr41-115']);
   const records: Array<{ trainer: TrainerIndexEntry; opponent: HardcoreOpponentRecord }> = [];
@@ -237,8 +237,8 @@ export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoi
     missingTrainerIds,
     ambiguousTrainerIds,
     partnerSourceLimitations,
-    routeChoice: routeChoice ?? null,
-    routeLabel: routeChoice ? CAMPAIGN_ROUTE_CHOICES[routeChoice].label : null,
+    routeChoice,
+    routeLabel: CAMPAIGN_ROUTE_CHOICES[routeChoice].label,
   };
 }
 
