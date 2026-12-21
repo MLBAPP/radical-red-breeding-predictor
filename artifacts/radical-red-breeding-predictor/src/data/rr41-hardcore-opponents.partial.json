@@ -3816,6 +3816,516 @@
       ]
     },
     {
+      "trainerIndexId": "rr41-069",
+      "name": "Cue Ball Camron",
+      "location": "Route 16",
+      "levelCap": 68,
+      "sourcePage": 64,
+      "battleEffects": [
+        "Permanent Sandstorm"
+      ],
+      "team": [
+        {
+          "species": "Swampert",
+          "levelRule": "Highest Lv -3",
+          "nature": "Sassy",
+          "ability": "Damp",
+          "item": "Rindo Berry",
+          "moves": [
+            "Stealth Rock",
+            "Flip Turn",
+            "Earthquake",
+            "Yawn"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 110,
+            "def": 90,
+            "spa": 85,
+            "spd": 90,
+            "spe": 60
+          },
+          "speedStat": 92
+        },
+        {
+          "species": "Aerodactyl",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Rock Head",
+          "item": "Rock Gem",
+          "moves": [
+            "Brave Bird",
+            "Head Smash",
+            "Earthquake",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 105,
+            "def": 65,
+            "spa": 60,
+            "spd": 75,
+            "spe": 130
+          },
+          "speedStat": 216
+        },
+        {
+          "species": "Scizor-Mega",
+          "levelRule": "Highest Lv -2",
+          "nature": "Adamant",
+          "ability": "Swarm / Technician (Mega)",
+          "item": "Scizorite",
+          "moves": [
+            "U-Turn",
+            "Bullet Punch",
+            "Rock Smash",
+            "Knock Off"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 150,
+            "def": 140,
+            "spa": 65,
+            "spd": 100,
+            "spe": 75
+          },
+          "speedStat": 124
+        },
+        {
+          "species": "Garchomp",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Sand Veil",
+          "item": "Focus Sash",
+          "moves": [
+            "Swords Dance",
+            "Earthquake",
+            "Stone Edge",
+            "Scale Shot"
+          ],
+          "baseStats": {
+            "hp": 108,
+            "atk": 130,
+            "def": 95,
+            "spa": 80,
+            "spd": 85,
+            "spe": 102
+          },
+          "speedStat": 176
+        },
+        {
+          "species": "Cacturne",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Sand Rush",
+          "item": "Life Orb",
+          "moves": [
+            "Needle Arm",
+            "Sucker Punch",
+            "Knock Off",
+            "Swords Dance"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 120,
+            "def": 60,
+            "spa": 120,
+            "spd": 60,
+            "spe": 55
+          },
+          "speedStat": 107,
+          "speedWithSandRush": 214
+        }
+      ]
+    },
+    {
+      "trainerIndexId": "rr41-070",
+      "name": "Biker Hideo",
+      "location": "Route 16",
+      "levelCap": 68,
+      "sourcePage": 65,
+      "battleEffects": [
+        "Permanent Sandstorm"
+      ],
+      "team": [
+        {
+          "species": "Stunfisk",
+          "levelRule": "Highest Lv -3",
+          "nature": "Calm",
+          "ability": "Sand Veil",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Thunder Wave",
+            "Earth Power",
+            "Volt Switch"
+          ],
+          "baseStats": {
+            "hp": 109,
+            "atk": 66,
+            "def": 84,
+            "spa": 81,
+            "spd": 99,
+            "spe": 32
+          },
+          "speedStat": 66
+        },
+        {
+          "species": "Dracovish",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Sand Rush",
+          "item": "Mystic Water",
+          "moves": [
+            "Fishious Rend",
+            "Dragon Claw",
+            "Psychic Fangs",
+            "Crunch"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 90,
+            "def": 100,
+            "spa": 70,
+            "spd": 80,
+            "spe": 75
+          },
+          "speedStat": 136,
+          "speedWithSandRush": 272
+        },
+        {
+          "species": "Beedrill-Mega",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Swarm / Adaptability (Mega)",
+          "item": "Beedrillite",
+          "moves": [
+            "U-Turn",
+            "Drill Run",
+            "Poison Jab",
+            "Pursuit"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 150,
+            "def": 40,
+            "spa": 15,
+            "spd": 80,
+            "spe": 145
+          },
+          "speedStat": 237
+        },
+        {
+          "species": "Rotom-Heat",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Firium Z",
+          "moves": [
+            "Volt Switch",
+            "Overheat",
+            "Thunder Wave",
+            "HP Grass"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 65,
+            "def": 107,
+            "spa": 105,
+            "spd": 107,
+            "spe": 86
+          },
+          "speedStat": 151
+        },
+        {
+          "species": "Greninja",
+          "levelRule": "Highest Lv -2",
+          "nature": "Naive",
+          "ability": "Protean",
+          "item": "Life Orb",
+          "moves": [
+            "U-Turn",
+            "Hydro Pump",
+            "Gunk Shot",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 72,
+            "atk": 95,
+            "def": 67,
+            "spa": 103,
+            "spd": 71,
+            "spe": 122
+          },
+          "speedStat": 204
+        },
+        {
+          "species": "Aron",
+          "level": 1,
+          "nature": "Bashful",
+          "ability": "Sturdy",
+          "item": "Shell Bell",
+          "moves": [
+            "Endeavor"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 70,
+            "def": 100,
+            "spa": 40,
+            "spd": 40,
+            "spe": 30
+          },
+          "speedStat": 5
+        }
+      ]
+    },
+    {
+      "trainerIndexId": "rr41-071",
+      "name": "Biker William",
+      "location": "Route 18",
+      "levelCap": 68,
+      "sourcePage": 65,
+      "battleEffects": [
+        "Permanent Rain"
+      ],
+      "team": [
+        {
+          "species": "Magnezone",
+          "levelRule": "Highest Lv -3",
+          "nature": "Naive",
+          "ability": "Sturdy",
+          "item": "Custap Berry",
+          "moves": [
+            "Thunder",
+            "Volt Switch",
+            "Explosion",
+            "Body Press"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 70,
+            "def": 115,
+            "spa": 130,
+            "spd": 90,
+            "spe": 60
+          },
+          "speedStat": 113
+        },
+        {
+          "species": "Bisharp",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Defiant",
+          "item": "Eviolite",
+          "moves": [
+            "Swords Dance",
+            "Knock Off",
+            "Sucker Punch",
+            "Iron Head"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 125,
+            "def": 100,
+            "spa": 60,
+            "spd": 70,
+            "spe": 70
+          },
+          "speedStat": 128
+        },
+        {
+          "species": "Whiscash",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Cash Splash",
+          "item": "Flyinium Z",
+          "moves": [
+            "Dragon Dance",
+            "Wave Crash",
+            "Earthquake",
+            "Bounce"
+          ],
+          "baseStats": {
+            "hp": 110,
+            "atk": 78,
+            "def": 73,
+            "spa": 76,
+            "spd": 71,
+            "spe": 60
+          },
+          "speedStat": 114
+        },
+        {
+          "species": "Salamence",
+          "levelRule": "Highest Lv -2",
+          "nature": "Naive",
+          "ability": "Intimidate",
+          "item": "Flying Gem",
+          "moves": [
+            "Hurricane",
+            "Hydro Pump",
+            "Iron Head",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 135,
+            "def": 80,
+            "spa": 110,
+            "spd": 80,
+            "spe": 100
+          },
+          "speedStat": 172
+        },
+        {
+          "species": "Starmie",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Analytic",
+          "item": "Life Orb",
+          "moves": [
+            "Flip Turn",
+            "Hydro Pump",
+            "Thunder",
+            "Psychic"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 75,
+            "def": 85,
+            "spa": 100,
+            "spd": 85,
+            "spe": 115
+          },
+          "speedStat": 194
+        }
+      ]
+    },
+    {
+      "trainerIndexId": "rr41-072",
+      "name": "Bird Keeper Jacob",
+      "location": "Route 18",
+      "levelCap": 68,
+      "sourcePage": 66,
+      "battleEffects": [
+        "Permanent Rain",
+        "Cramorant starts in Gorging Form"
+      ],
+      "team": [
+        {
+          "species": "Cramorant-Gorging",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Gulp Missile",
+          "item": "Focus Sash",
+          "moves": [
+            "Surf",
+            "Hurricane",
+            "Ice Beam",
+            "Roost"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 85,
+            "def": 65,
+            "spa": 100,
+            "spd": 95,
+            "spe": 105
+          },
+          "speedStat": 184
+        },
+        {
+          "species": "Ogerpon-Wellspring",
+          "levelRule": "Highest Lv -2",
+          "nature": "Jolly",
+          "ability": "Water Absorb",
+          "item": "Wellspring Mask",
+          "moves": [
+            "Ivy Cudgel",
+            "Power Whip",
+            "Play Rough",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 120,
+            "def": 84,
+            "spa": 60,
+            "spd": 96,
+            "spe": 110
+          },
+          "speedStat": 187
+        },
+        {
+          "species": "Porygon2",
+          "levelRule": "Highest Lv -2",
+          "nature": "Bold",
+          "ability": "Trace",
+          "item": "Eviolite",
+          "moves": [
+            "Thunder",
+            "Ice Beam",
+            "Foul Play",
+            "Teleport"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 80,
+            "def": 90,
+            "spa": 105,
+            "spd": 95,
+            "spe": 60
+          },
+          "speedStat": 104
+        },
+        {
+          "species": "Raikou",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Inner Focus",
+          "item": "Air Balloon",
+          "moves": [
+            "Electro Shot",
+            "Scald",
+            "HP Ice",
+            "Shadow Ball"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 85,
+            "def": 75,
+            "spa": 115,
+            "spd": 100,
+            "spe": 115
+          },
+          "speedStat": 194
+        },
+        {
+          "species": "Nidoqueen",
+          "levelRule": "Highest Lv -2",
+          "nature": "Timid",
+          "ability": "Sheer Force",
+          "item": "Life Orb",
+          "moves": [
+            "Thunder",
+            "Earth Power",
+            "Sludge Wave",
+            "Bubble Beam"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 92,
+            "def": 87,
+            "spa": 75,
+            "spd": 85,
+            "spe": 76
+          },
+          "speedStat": 137
+        }
+      ]
+    },
+    {
       "id": "brock-rematch",
       "name": "Brock (Rematch)",
       "location": "Pewter City",
