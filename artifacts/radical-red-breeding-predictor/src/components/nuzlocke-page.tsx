@@ -531,6 +531,10 @@ export default function NuzlockePage() {
       return { ...current, [key]: { status, speciesId, routeId, updatedAt: recordedAt, recordedAt } };
     });
     setExpanded((current) => ({ ...current, [routeId]: true }));
+    // Close only the encounter detail popup. Keep the location expanded so
+    // the user can continue recording nearby encounters without reopening it.
+    setSelectedSpeciesId(null);
+    setSelectedRouteId(null);
   };
   const clearEntry = (routeId: number) => setLog((current) => {
     const next = { ...current };
