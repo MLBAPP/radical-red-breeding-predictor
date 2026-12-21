@@ -32,7 +32,15 @@
             "spd": 50,
             "spe": 50
           },
-          "speedStat": 24
+          "speedStat": 24,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Clefairy",
@@ -51,7 +59,15 @@
             "spd": 65,
             "spe": 35
           },
-          "speedStat": 18
+          "speedStat": 18,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Audino",
@@ -73,7 +89,15 @@
             "spd": 86,
             "spe": 50
           },
-          "speedStat": 24
+          "speedStat": 24,
+          "ivs": {
+            "hp": 0,
+            "atk": 31,
+            "def": 0,
+            "spa": 31,
+            "spd": 0,
+            "spe": 31
+          }
         }
       ]
     },
@@ -105,7 +129,15 @@
             "spd": 71,
             "spe": 80
           },
-          "speedStat": 29
+          "speedStat": 29,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 0,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Dustox",
@@ -127,7 +159,15 @@
             "spd": 90,
             "spe": 65
           },
-          "speedStat": 27
+          "speedStat": 27,
+          "ivs": {
+            "hp": 31,
+            "atk": 0,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Volbeat",
@@ -149,7 +189,15 @@
             "spd": 85,
             "spe": 100
           },
-          "speedStat": 34
+          "speedStat": 34,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 31,
+            "spd": 30,
+            "spe": 30
+          }
         }
       ]
     },
@@ -181,7 +229,15 @@
             "spd": 50,
             "spe": 75
           },
-          "speedStat": 30
+          "speedStat": 30,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 0,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Wattrel",
@@ -203,7 +259,15 @@
             "spd": 40,
             "spe": 70
           },
-          "speedStat": 32
+          "speedStat": 32,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 30,
+            "spd": 30,
+            "spe": 31
+          }
         },
         {
           "species": "Yanma",
@@ -226,7 +290,15 @@
             "spe": 95
           },
           "speedStat": 33,
-          "speedAfterOneSpeedBoost": 49
+          "speedAfterOneSpeedBoost": 49,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 31,
+            "spd": 30,
+            "spe": 30
+          }
         },
         {
           "species": "Squawkabilly-G",
@@ -248,7 +320,15 @@
             "spd": 51,
             "spe": 92
           },
-          "speedStat": 35
+          "speedStat": 35,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 0,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Farfetch'd-G",
@@ -271,7 +351,15 @@
             "spe": 55
           },
           "speedStat": 24,
-          "speedWithLeek": 36
+          "speedWithLeek": 36,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 0,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ],
       "trainerIndexId": "rr41-006"
@@ -306,7 +394,15 @@
             "spd": 42,
             "spe": 32
           },
-          "speedStat": 17
+          "speedStat": 17,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 0,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Cacnea",
@@ -329,7 +425,15 @@
             "spe": 35
           },
           "speedStat": 20,
-          "speedWithSandRush": 40
+          "speedWithSandRush": 40,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Lunatone",
@@ -351,7 +455,15 @@
             "spd": 85,
             "spe": 90
           },
-          "speedStat": 34
+          "speedStat": 34,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 30,
+            "spd": 30,
+            "spe": 31
+          }
         },
         {
           "species": "Lileep",
@@ -373,7 +485,15 @@
             "spd": 87,
             "spe": 23
           },
-          "speedStat": 17
+          "speedStat": 17,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 30,
+            "spa": 31,
+            "spd": 30,
+            "spe": 30
+          }
         },
         {
           "species": "Archen",
@@ -395,7 +515,15 @@
             "spd": 45,
             "spe": 70
           },
-          "speedStat": 28
+          "speedStat": 28,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Varoom",
@@ -417,7 +545,15 @@
             "spd": 45,
             "spe": 47
           },
-          "speedStat": 19
+          "speedStat": 19,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         }
       ],
       "trainerIndexId": "rr41-007"
@@ -450,7 +586,15 @@
             "spd": 50,
             "spe": 90
           },
-          "speedStat": 53
+          "speedStat": 53,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          }
         },
         {
           "species": "Oricorio-Sensu",
@@ -472,7 +616,15 @@
             "spd": 70,
             "spe": 93
           },
-          "speedStat": 57
+          "speedStat": 57,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 30,
+            "spa": 31,
+            "spd": 30,
+            "spe": 31
+          }
         },
         {
           "species": "Whimsicott",
@@ -494,7 +646,15 @@
             "spd": 75,
             "spe": 116
           },
-          "speedStat": 62
+          "speedStat": 62,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Mawile",
@@ -516,7 +676,15 @@
             "spd": 55,
             "spe": 50
           },
-          "speedStat": 32
+          "speedStat": 32,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -551,7 +719,15 @@
             "spd": 60,
             "spe": 80
           },
-          "speedStat": 45
+          "speedStat": 45,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Voltorb-H",
@@ -573,7 +749,15 @@
             "spd": 55,
             "spe": 100
           },
-          "speedStat": 60
+          "speedStat": 60,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 30,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Swoobat",
@@ -595,7 +779,15 @@
             "spd": 55,
             "spe": 114
           },
-          "speedStat": 67
+          "speedStat": 67,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Skiddo",
@@ -617,7 +809,15 @@
             "spd": 57,
             "spe": 52
           },
-          "speedStat": 34
+          "speedStat": 34,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Sableye",
@@ -639,7 +839,15 @@
             "spd": 65,
             "spe": 50
           },
-          "speedStat": 33
+          "speedStat": 33,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -671,7 +879,15 @@
             "spd": 60,
             "spe": 60
           },
-          "speedStat": 35
+          "speedStat": 35,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Seviper",
@@ -693,7 +909,15 @@
             "spd": 83,
             "spe": 85
           },
-          "speedStat": 47
+          "speedStat": 47,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Houndour",
@@ -715,7 +939,15 @@
             "spd": 50,
             "spe": 65
           },
-          "speedStat": 46
+          "speedStat": 46,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mightyena",
@@ -737,7 +969,15 @@
             "spd": 60,
             "spe": 70
           },
-          "speedStat": 40
+          "speedStat": 40,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Fearow",
@@ -759,7 +999,15 @@
             "spd": 61,
             "spe": 115
           },
-          "speedStat": 57
+          "speedStat": 57,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -794,7 +1042,15 @@
             "spd": 50,
             "spe": 89
           },
-          "speedStat": 57
+          "speedStat": 57,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Butterfree",
@@ -816,7 +1072,15 @@
             "spd": 95,
             "spe": 70
           },
-          "speedStat": 53
+          "speedStat": 53,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Wormadam-Sandy",
@@ -838,7 +1102,15 @@
             "spd": 85,
             "spe": 36
           },
-          "speedStat": 31
+          "speedStat": 31,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -873,7 +1145,15 @@
             "spd": 25,
             "spe": 20
           },
-          "speedStat": 24
+          "speedStat": 24,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Amaura",
@@ -895,7 +1175,15 @@
             "spd": 63,
             "spe": 46
           },
-          "speedStat": 36
+          "speedStat": 36,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Brionne",
@@ -917,7 +1205,15 @@
             "spd": 81,
             "spe": 50
           },
-          "speedStat": 39
+          "speedStat": 39,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -952,7 +1248,15 @@
             "spd": 75,
             "spe": 110
           },
-          "speedStat": 77
+          "speedStat": 77,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Electrike",
@@ -974,7 +1278,15 @@
             "spd": 40,
             "spe": 65
           },
-          "speedStat": 50
+          "speedStat": 50,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Snover",
@@ -996,7 +1308,15 @@
             "spd": 60,
             "spe": 40
           },
-          "speedStat": 33
+          "speedStat": 33,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -1028,7 +1348,15 @@
             "spd": 75,
             "spe": 20
           },
-          "speedStat": 23
+          "speedStat": 23,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Togetic",
@@ -1050,7 +1378,15 @@
             "spd": 105,
             "spe": 40
           },
-          "speedStat": 32
+          "speedStat": 32,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Clamperl",
@@ -1072,7 +1408,15 @@
             "spd": 55,
             "spe": 32
           },
-          "speedStat": 29
+          "speedStat": 29,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -1108,7 +1452,15 @@
             "spe": 85
           },
           "speedStat": 57,
-          "speedAfterOneTrailblaze": 85
+          "speedAfterOneTrailblaze": 85,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Salandit",
@@ -1130,7 +1482,15 @@
             "spd": 40,
             "spe": 77
           },
-          "speedStat": 58
+          "speedStat": 58,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Misdreavus",
@@ -1152,7 +1512,15 @@
             "spd": 85,
             "spe": 85
           },
-          "speedStat": 57
+          "speedStat": 57,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -1184,7 +1552,15 @@
             "spd": 80,
             "spe": 95
           },
-          "speedStat": 68
+          "speedStat": 68,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Druddigon",
@@ -1206,7 +1582,15 @@
             "spd": 90,
             "spe": 41
           },
-          "speedStat": 36
+          "speedStat": 36,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Togedemaru",
@@ -1228,7 +1612,15 @@
             "spd": 73,
             "spe": 96
           },
-          "speedStat": 65
+          "speedStat": 65,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Komala",
@@ -1248,7 +1640,15 @@
             "spd": 95,
             "spe": 65
           },
-          "speedStat": 50
+          "speedStat": 50,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -1282,7 +1682,15 @@
             "spd": 100,
             "spe": 70
           },
-          "speedStat": 45
+          "speedStat": 45,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ludicolo",
@@ -1304,7 +1712,15 @@
             "spd": 100,
             "spe": 70
           },
-          "speedStat": 52
+          "speedStat": 52,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mantine",
@@ -1327,7 +1743,15 @@
             "spe": 70
           },
           "speedStat": 51,
-          "speedWithSwiftSwim": 102
+          "speedWithSwiftSwim": 102,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Clodsire",
@@ -1349,7 +1773,15 @@
             "spd": 100,
             "spe": 20
           },
-          "speedStat": 24
+          "speedStat": 24,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Starmie",
@@ -1371,7 +1803,15 @@
             "spd": 85,
             "spe": 115
           },
-          "speedStat": 78
+          "speedStat": 78,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Toxicroak",
@@ -1393,7 +1833,15 @@
             "spd": 65,
             "spe": 85
           },
-          "speedStat": 64
+          "speedStat": 64,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ],
       "trainerIndexId": "rr41-019"
@@ -1429,7 +1877,15 @@
             "spd": 65,
             "spe": 115
           },
-          "speedStat": 79
+          "speedStat": 79,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Crobat",
@@ -1451,7 +1907,15 @@
             "spd": 80,
             "spe": 130
           },
-          "speedStat": 88
+          "speedStat": 88,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Raticate",
@@ -1473,7 +1937,15 @@
             "spd": 70,
             "spe": 97
           },
-          "speedStat": 71
+          "speedStat": 71,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Veluza",
@@ -1495,7 +1967,15 @@
             "spd": 75,
             "spe": 70
           },
-          "speedStat": 51
+          "speedStat": 51,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -1530,7 +2010,15 @@
             "spd": 66,
             "spe": 115
           },
-          "speedStat": 82
+          "speedStat": 82,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mr. Mime-Galar",
@@ -1552,7 +2040,15 @@
             "spd": 90,
             "spe": 100
           },
-          "speedStat": 73
+          "speedStat": 73,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Perrserker",
@@ -1574,7 +2070,15 @@
             "spd": 60,
             "spe": 50
           },
-          "speedStat": 41
+          "speedStat": 41,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Boltund",
@@ -1596,7 +2100,15 @@
             "spd": 60,
             "spe": 121
           },
-          "speedStat": 85
+          "speedStat": 85,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Granbull",
@@ -1618,7 +2130,15 @@
             "spd": 60,
             "spe": 45
           },
-          "speedStat": 37
+          "speedStat": 37,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -1653,7 +2173,15 @@
             "spd": 70,
             "spe": 90
           },
-          "speedStat": 64
+          "speedStat": 64,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Simisear",
@@ -1676,7 +2204,15 @@
             "spe": 101
           },
           "speedStat": 77,
-          "speedWithChoiceScarf": 115
+          "speedWithChoiceScarf": 115,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 30,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Decidueye",
@@ -1698,7 +2234,15 @@
             "spd": 85,
             "spe": 100
           },
-          "speedStat": 69
+          "speedStat": 69,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Simisage",
@@ -1721,7 +2265,15 @@
             "spe": 101
           },
           "speedStat": 77,
-          "speedWithChoiceScarf": 115
+          "speedWithChoiceScarf": 115,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Wigglytuff",
@@ -1743,7 +2295,15 @@
             "spd": 50,
             "spe": 45
           },
-          "speedStat": 38
+          "speedStat": 38,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -1778,7 +2338,15 @@
             "spd": 107,
             "spe": 43
           },
-          "speedStat": 35
+          "speedStat": 35,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Lumineon",
@@ -1800,7 +2368,15 @@
             "spd": 69,
             "spe": 101
           },
-          "speedStat": 77
+          "speedStat": 77,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Tatsugiri",
@@ -1822,7 +2398,15 @@
             "spd": 95,
             "spe": 82
           },
-          "speedStat": 57
+          "speedStat": 57,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Cramorant",
@@ -1844,7 +2428,15 @@
             "spd": 95,
             "spe": 105
           },
-          "speedStat": 77
+          "speedStat": 77,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Nidoqueen",
@@ -1866,7 +2458,15 @@
             "spd": 85,
             "spe": 76
           },
-          "speedStat": 59
+          "speedStat": 59,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Masquerain",
@@ -1888,7 +2488,15 @@
             "spd": 82,
             "spe": 80
           },
-          "speedStat": 63
+          "speedStat": 63,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -1920,7 +2528,15 @@
             "spd": 95,
             "spe": 120
           },
-          "speedStat": 105
+          "speedStat": 105,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          }
         },
         {
           "species": "Farfetch'd",
@@ -1943,7 +2559,15 @@
             "spe": 65
           },
           "speedStat": 68,
-          "speedWithLeek": 102
+          "speedWithLeek": 102,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Swanna",
@@ -1964,7 +2588,15 @@
             "spd": 63,
             "spe": 108
           },
-          "speedStat": 100
+          "speedStat": 100,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Pikachu-Surfing",
@@ -1986,7 +2618,15 @@
             "spd": 50,
             "spe": 90
           },
-          "speedStat": 85
+          "speedStat": 85,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Dugtrio",
@@ -2008,7 +2648,15 @@
             "spd": 70,
             "spe": 120
           },
-          "speedStat": 112
+          "speedStat": 112,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -2042,7 +2690,15 @@
             "spd": 107,
             "spe": 86
           },
-          "speedStat": 83
+          "speedStat": 83,
+          "ivs": {
+            "hp": 31,
+            "atk": 0,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Electrode-H",
@@ -2064,7 +2720,15 @@
             "spd": 80,
             "spe": 150
           },
-          "speedStat": 136
+          "speedStat": 136,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 30,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Raichu-A",
@@ -2087,7 +2751,15 @@
             "spe": 110
           },
           "speedStat": 95,
-          "speedWithSurgeSurfer": 190
+          "speedWithSurgeSurfer": 190,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Hitmonlee",
@@ -2110,7 +2782,15 @@
             "spe": 87
           },
           "speedStat": 78,
-          "speedWithUnburden": 156
+          "speedWithUnburden": 156,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Pawmot",
@@ -2132,7 +2812,15 @@
             "spd": 60,
             "spe": 105
           },
-          "speedStat": 100
+          "speedStat": 100,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ampharos-Mega",
@@ -2187,7 +2875,15 @@
             "spd": 105,
             "spe": 90
           },
-          "speedStat": 83
+          "speedStat": 83,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Bruxish",
@@ -2209,7 +2905,15 @@
             "spd": 70,
             "spe": 92
           },
-          "speedStat": 88
+          "speedStat": 88,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Flareon",
@@ -2232,7 +2936,15 @@
             "spe": 95
           },
           "speedStat": 90,
-          "speedAfterOneFlameCharge": 135
+          "speedAfterOneFlameCharge": 135,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Chatot",
@@ -2254,7 +2966,15 @@
             "spd": 42,
             "spe": 101
           },
-          "speedStat": 96
+          "speedStat": 96,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -2287,7 +3007,15 @@
             "spe": 75
           },
           "speedStat": 77,
-          "speedWithChoiceScarf": 115
+          "speedWithChoiceScarf": 115,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Spinda",
@@ -2307,7 +3035,15 @@
             "spe": 80
           },
           "speedStat": 80,
-          "speedWithChoiceScarf": 120
+          "speedWithChoiceScarf": 120,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Sneasel-Hisui",
@@ -2326,7 +3062,15 @@
             "spd": 75,
             "spe": 115
           },
-          "speedStat": 96
+          "speedStat": 96,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Liepard",
@@ -2345,7 +3089,15 @@
             "spd": 50,
             "spe": 106
           },
-          "speedStat": 90
+          "speedStat": 90,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -2380,7 +3132,15 @@
             "spd": 70,
             "spe": 124
           },
-          "speedStat": 108
+          "speedStat": 108,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Bouffalant",
@@ -2403,7 +3163,15 @@
             "spe": 65
           },
           "speedStat": 67,
-          "speedWithBullRush": 100
+          "speedWithBullRush": 100,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Clawitzer",
@@ -2425,7 +3193,15 @@
             "spd": 89,
             "spe": 72
           },
-          "speedStat": 74
+          "speedStat": 74,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Rampardos",
@@ -2447,7 +3223,15 @@
             "spd": 50,
             "spe": 58
           },
-          "speedStat": 62
+          "speedStat": 62,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Magmortar",
@@ -2469,7 +3253,15 @@
             "spd": 95,
             "spe": 98
           },
-          "speedStat": 94
+          "speedStat": 94,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -2504,7 +3296,15 @@
             "spd": 100,
             "spe": 100
           },
-          "speedStat": 91
+          "speedStat": 91,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Victreebel",
@@ -2527,7 +3327,15 @@
             "spe": 70
           },
           "speedStat": 64,
-          "speedWithChlorophyll": 128
+          "speedWithChlorophyll": 128,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Cherrim",
@@ -2550,7 +3358,15 @@
             "spe": 85
           },
           "speedStat": 77,
-          "speedWithFlowerGift": 115
+          "speedWithFlowerGift": 115,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Sylveon",
@@ -2572,7 +3388,15 @@
             "spd": 130,
             "spe": 60
           },
-          "speedStat": 59
+          "speedStat": 59,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -2608,7 +3432,15 @@
             "spe": 75
           },
           "speedStat": 68,
-          "speedAfterOneWeakArmor": 136
+          "speedAfterOneWeakArmor": 136,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Tsareena",
@@ -2631,7 +3463,15 @@
             "spe": 72
           },
           "speedStat": 66,
-          "speedWithChoiceScarf": 99
+          "speedWithChoiceScarf": 99,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Arcanine-Hisui",
@@ -2653,7 +3493,15 @@
             "spd": 80,
             "spe": 90
           },
-          "speedStat": 85
+          "speedStat": 85,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Basculegion-F",
@@ -2675,7 +3523,15 @@
             "spd": 75,
             "spe": 78
           },
-          "speedStat": 79
+          "speedStat": 79,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Braviary-Hisui",
@@ -2697,7 +3553,15 @@
             "spd": 80,
             "spe": 65
           },
-          "speedStat": 62
+          "speedStat": 62,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -2732,7 +3596,15 @@
             "spd": 85,
             "spe": 125
           },
-          "speedStat": 137
+          "speedStat": 137,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 0,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Coalossal",
@@ -2755,7 +3627,15 @@
             "spe": 30
           },
           "speedStat": 49,
-          "speedWithSteamEngine": 196
+          "speedWithSteamEngine": 196,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Maractus",
@@ -2777,7 +3657,15 @@
             "spd": 67,
             "spe": 60
           },
-          "speedStat": 69
+          "speedStat": 69,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Copperajah",
@@ -2799,7 +3687,15 @@
             "spd": 69,
             "spe": 30
           },
-          "speedStat": 45
+          "speedStat": 45,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -2834,7 +3730,15 @@
             "spd": 96,
             "spe": 110
           },
-          "speedStat": 126
+          "speedStat": 126,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Hawlucha",
@@ -2857,7 +3761,15 @@
             "spe": 118
           },
           "speedStat": 122,
-          "speedWithUnburden": 244
+          "speedWithUnburden": 244,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Sceptile-Mega",
@@ -2901,7 +3813,15 @@
             "spd": 70,
             "spe": 75
           },
-          "speedStat": 92
+          "speedStat": 92,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Slowbro-G",
@@ -2923,7 +3843,15 @@
             "spd": 70,
             "spe": 30
           },
-          "speedStat": 45
+          "speedStat": 45,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Kartana",
@@ -2945,7 +3873,15 @@
             "spd": 31,
             "spe": 109
           },
-          "speedStat": 125
+          "speedStat": 125,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -2984,7 +3920,15 @@
             "spd": 85,
             "spe": 15
           },
-          "speedStat": 26
+          "speedStat": 26,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Grimmsnarl",
@@ -3006,7 +3950,15 @@
             "spd": 75,
             "spe": 60
           },
-          "speedStat": 59
+          "speedStat": 59,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Drifblim",
@@ -3029,7 +3981,15 @@
             "spe": 80
           },
           "speedStat": 73,
-          "speedWithUnburden": 146
+          "speedWithUnburden": 146,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Cresselia",
@@ -3051,7 +4011,15 @@
             "spd": 130,
             "spe": 85
           },
-          "speedStat": 84
+          "speedStat": 84,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Polteageist",
@@ -3073,7 +4041,15 @@
             "spd": 114,
             "spe": 70
           },
-          "speedStat": 72
+          "speedStat": 72,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          }
         }
       ]
     },
@@ -3109,7 +4085,15 @@
             "spd": 130,
             "spe": 85
           },
-          "speedStat": 94
+          "speedStat": 94,
+          "ivs": {
+            "hp": 31,
+            "atk": 0,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Camerupt-Mega",
@@ -3153,7 +4137,15 @@
             "spd": 110,
             "spe": 30
           },
-          "speedStat": 36
+          "speedStat": 36,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Magearna",
@@ -3175,7 +4167,15 @@
             "spd": 115,
             "spe": 65
           },
-          "speedStat": 72
+          "speedStat": 72,
+          "ivs": {
+            "hp": 31,
+            "atk": 0,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Iron Hands",
@@ -3197,7 +4197,15 @@
             "spd": 68,
             "spe": 50
           },
-          "speedStat": 57
+          "speedStat": 57,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Jellicent",
@@ -3219,7 +4227,15 @@
             "spd": 105,
             "spe": 60
           },
-          "speedStat": 67
+          "speedStat": 67,
+          "ivs": {
+            "hp": 31,
+            "atk": 0,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         }
       ]
     },
@@ -3254,7 +4270,15 @@
             "spd": 75,
             "spe": 55
           },
-          "speedStat": 98
+          "speedStat": 98,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Leavanny",
@@ -3277,7 +4301,15 @@
             "spe": 92
           },
           "speedStat": 146,
-          "speedWithChlorophyll": 292
+          "speedWithChlorophyll": 292,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Camerupt-Mega",
@@ -3321,7 +4353,15 @@
             "spd": 80,
             "spe": 50
           },
-          "speedStat": 91
+          "speedStat": 91,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mamoswine",
@@ -3343,7 +4383,15 @@
             "spd": 60,
             "spe": 80
           },
-          "speedStat": 144
+          "speedStat": 144,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -3379,7 +4427,15 @@
             "spe": 55
           },
           "speedStat": 107,
-          "speedWithChlorophyll": 214
+          "speedWithChlorophyll": 214,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Archeops",
@@ -3401,7 +4457,15 @@
             "spd": 65,
             "spe": 110
           },
-          "speedStat": 187
+          "speedStat": 187,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Emboar",
@@ -3424,7 +4488,15 @@
             "spe": 65
           },
           "speedStat": 122,
-          "speedWithBullRush": 183
+          "speedWithBullRush": 183,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Jolteon",
@@ -3446,7 +4518,15 @@
             "spd": 95,
             "spe": 130
           },
-          "speedStat": 216
+          "speedStat": 216,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Druddigon",
@@ -3468,7 +4548,15 @@
             "spd": 90,
             "spe": 41
           },
-          "speedStat": 79
+          "speedStat": 79,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -3504,7 +4592,15 @@
             "spd": 60,
             "spe": 105
           },
-          "speedStat": 177
+          "speedStat": 177,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Heliolisk",
@@ -3526,7 +4622,15 @@
             "spd": 94,
             "spe": 109
           },
-          "speedStat": 185
+          "speedStat": 185,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Dugtrio-Alola",
@@ -3548,7 +4652,15 @@
             "spd": 70,
             "spe": 110
           },
-          "speedStat": 187
+          "speedStat": 187,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ],
       "sequenceGroup": "route16-lao-koji-luke",
@@ -3610,7 +4722,15 @@
             "spe": 75
           },
           "speedStat": 136,
-          "speedWithSandRush": 272
+          "speedWithSandRush": 272,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ],
       "sequenceGroup": "route16-lao-koji-luke",
@@ -3649,7 +4769,15 @@
             "spd": 85,
             "spe": 115
           },
-          "speedStat": 194
+          "speedStat": 194,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Hariyama",
@@ -3671,7 +4799,15 @@
             "spd": 60,
             "spe": 50
           },
-          "speedStat": 92
+          "speedStat": 92,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Golem",
@@ -3693,7 +4829,15 @@
             "spd": 65,
             "spe": 45
           },
-          "speedStat": 84
+          "speedStat": 84,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ],
       "sequenceGroup": "route16-lao-koji-luke",
@@ -3731,7 +4875,15 @@
             "spd": 60,
             "spe": 145
           },
-          "speedStat": 234
+          "speedStat": 234,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Excadrill",
@@ -3754,7 +4906,15 @@
             "spe": 88
           },
           "speedStat": 141,
-          "speedWithSandRush": 282
+          "speedWithSandRush": 282,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Gigalith",
@@ -3776,7 +4936,15 @@
             "spd": 80,
             "spe": 25
           },
-          "speedStat": 58
+          "speedStat": 58,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Roserade",
@@ -3798,7 +4966,15 @@
             "spd": 105,
             "spe": 90
           },
-          "speedStat": 157
+          "speedStat": 157,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Lopunny-Mega",
@@ -3854,7 +5030,15 @@
             "spd": 90,
             "spe": 60
           },
-          "speedStat": 92
+          "speedStat": 92,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Aerodactyl",
@@ -3876,7 +5060,15 @@
             "spd": 75,
             "spe": 130
           },
-          "speedStat": 216
+          "speedStat": 216,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Scizor-Mega",
@@ -3920,7 +5112,15 @@
             "spd": 85,
             "spe": 102
           },
-          "speedStat": 176
+          "speedStat": 176,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Cacturne",
@@ -3943,7 +5143,15 @@
             "spe": 55
           },
           "speedStat": 107,
-          "speedWithSandRush": 214
+          "speedWithSandRush": 214,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -3977,7 +5185,15 @@
             "spd": 99,
             "spe": 32
           },
-          "speedStat": 66
+          "speedStat": 66,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Dracovish",
@@ -4000,7 +5216,15 @@
             "spe": 75
           },
           "speedStat": 136,
-          "speedWithSandRush": 272
+          "speedWithSandRush": 272,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Beedrill-Mega",
@@ -4044,7 +5268,15 @@
             "spd": 107,
             "spe": 86
           },
-          "speedStat": 151
+          "speedStat": 151,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Greninja",
@@ -4066,7 +5298,15 @@
             "spd": 71,
             "spe": 122
           },
-          "speedStat": 204
+          "speedStat": 204,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Aron",
@@ -4085,7 +5325,15 @@
             "spd": 40,
             "spe": 30
           },
-          "speedStat": 5
+          "speedStat": 5,
+          "ivs": {
+            "hp": 0,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -4119,7 +5367,15 @@
             "spd": 90,
             "spe": 60
           },
-          "speedStat": 113
+          "speedStat": 113,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Bisharp",
@@ -4141,7 +5397,15 @@
             "spd": 70,
             "spe": 70
           },
-          "speedStat": 128
+          "speedStat": 128,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Whiscash",
@@ -4163,7 +5427,15 @@
             "spd": 71,
             "spe": 60
           },
-          "speedStat": 114
+          "speedStat": 114,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Salamence",
@@ -4185,7 +5457,15 @@
             "spd": 80,
             "spe": 100
           },
-          "speedStat": 172
+          "speedStat": 172,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Starmie",
@@ -4207,7 +5487,15 @@
             "spd": 85,
             "spe": 115
           },
-          "speedStat": 194
+          "speedStat": 194,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -4242,7 +5530,15 @@
             "spd": 95,
             "spe": 105
           },
-          "speedStat": 184
+          "speedStat": 184,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ogerpon-Wellspring",
@@ -4264,7 +5560,15 @@
             "spd": 96,
             "spe": 110
           },
-          "speedStat": 187
+          "speedStat": 187,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Porygon2",
@@ -4286,7 +5590,15 @@
             "spd": 95,
             "spe": 60
           },
-          "speedStat": 104
+          "speedStat": 104,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Raikou",
@@ -4308,7 +5620,15 @@
             "spd": 100,
             "spe": 115
           },
-          "speedStat": 194
+          "speedStat": 194,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 30,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Nidoqueen",
@@ -4330,7 +5650,15 @@
             "spd": 85,
             "spe": 76
           },
-          "speedStat": 137
+          "speedStat": 137,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -4366,7 +5694,16 @@
             "spd": 108,
             "spe": 124
           },
-          "speedAtLevel68": 213
+          "speedAtLevel68": 213,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 68
         },
         {
           "species": "Landorus-I",
@@ -4388,7 +5725,16 @@
             "spd": 80,
             "spe": 101
           },
-          "speedAtLevel68": 179
+          "speedAtLevel68": 179,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 68
         },
         {
           "species": "Zygarde-C",
@@ -4432,7 +5778,16 @@
             "spd": 70,
             "spe": 106
           },
-          "speedAtLevel68": 187
+          "speedAtLevel68": 187,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 68
         },
         {
           "species": "Ursaluna-BM",
@@ -4512,7 +5867,16 @@
             "spd": 60,
             "spe": 136
           },
-          "speedAtLevel68": 232
+          "speedAtLevel68": 232,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 68
         },
         {
           "species": "Palafin-Hero",
@@ -4534,7 +5898,16 @@
             "spd": 87,
             "spe": 100
           },
-          "speedAtLevel68": 178
+          "speedAtLevel68": 178,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 68
         },
         {
           "species": "Kingdra",
@@ -4556,7 +5929,16 @@
             "spd": 95,
             "spe": 85
           },
-          "speedAtLevel68": 141
+          "speedAtLevel68": 141,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 68
         },
         {
           "species": "Archaludon",
@@ -4578,7 +5960,16 @@
             "spd": 65,
             "spe": 85
           },
-          "speedAtLevel68": 141
+          "speedAtLevel68": 141,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 68
         },
         {
           "species": "Thundurus-T",
@@ -4600,7 +5991,16 @@
             "spd": 80,
             "spe": 101
           },
-          "speedAtLevel68": 179
+          "speedAtLevel68": 179,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 68
         },
         {
           "species": "Gyarados-Mega",
@@ -4658,7 +6058,15 @@
             "spd": 60,
             "spe": 105
           },
-          "speedAtLevel68": 184
+          "speedAtLevel68": 184,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Iron Thorns",
@@ -4680,7 +6088,15 @@
             "spd": 84,
             "spe": 72
           },
-          "speedAtLevel68": 136
+          "speedAtLevel68": 136,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Iron Moth",
@@ -4702,7 +6118,15 @@
             "spd": 110,
             "spe": 110
           },
-          "speedAtLevel68": 192
+          "speedAtLevel68": 192,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Iron Hands",
@@ -4724,7 +6148,15 @@
             "spd": 68,
             "spe": 50
           },
-          "speedAtLevel68": 94
+          "speedAtLevel68": 94,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Miraidon",
@@ -4746,7 +6178,15 @@
             "spd": 115,
             "spe": 135
           },
-          "speedAtLevel68": 229
+          "speedAtLevel68": 229,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Manectric-Mega",
@@ -4952,7 +6392,15 @@
             "spe": 95
           },
           "speedStat": 154,
-          "speedWithTailwind": 308
+          "speedWithTailwind": 308,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Hoopa-U",
@@ -4975,7 +6423,15 @@
             "spe": 80
           },
           "speedStat": 134,
-          "speedWithTailwind": 268
+          "speedWithTailwind": 268,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Krookodile",
@@ -4998,7 +6454,15 @@
             "spe": 92
           },
           "speedStat": 151,
-          "speedWithTailwind": 302
+          "speedWithTailwind": 302,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Chi-Yu",
@@ -5021,7 +6485,15 @@
             "spe": 100
           },
           "speedStat": 162,
-          "speedWithTailwind": 324
+          "speedWithTailwind": 324,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Nidoking",
@@ -5044,7 +6516,15 @@
             "spe": 85
           },
           "speedStat": 141,
-          "speedWithTailwind": 282
+          "speedWithTailwind": 282,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Toxtricity-Mega",
@@ -5102,7 +6582,15 @@
             "spd": 60,
             "spe": 50
           },
-          "speedStat": 100
+          "speedStat": 100,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Jumpluff",
@@ -5124,7 +6612,15 @@
             "spd": 95,
             "spe": 110
           },
-          "speedStat": 206
+          "speedStat": 206,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Regieleki",
@@ -5146,7 +6642,15 @@
             "spd": 50,
             "spe": 200
           },
-          "speedStat": 350
+          "speedStat": 350,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Slowbro",
@@ -5168,7 +6672,15 @@
             "spd": 80,
             "spe": 30
           },
-          "speedStat": 71
+          "speedStat": 71,
+          "ivs": {
+            "hp": 31,
+            "atk": 0,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Snorlax",
@@ -5190,7 +6702,15 @@
             "spd": 110,
             "spe": 30
           },
-          "speedStat": 71
+          "speedStat": 71,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Blaziken-Mega",
@@ -5247,7 +6767,15 @@
             "spd": 80,
             "spe": 95
           },
-          "speedStat": 168
+          "speedStat": 168,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Rillaboom",
@@ -5269,7 +6797,15 @@
             "spd": 70,
             "spe": 85
           },
-          "speedStat": 155
+          "speedStat": 155,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Drapion",
@@ -5291,7 +6827,15 @@
             "spd": 75,
             "spe": 95
           },
-          "speedStat": 187
+          "speedStat": 187,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Lopunny-Mega",
@@ -5335,7 +6879,15 @@
             "spd": 80,
             "spe": 130
           },
-          "speedStat": 248
+          "speedStat": 248,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 30,
+            "spa": 30,
+            "spd": 30,
+            "spe": 30
+          }
         },
         {
           "species": "Articuno-Galar",
@@ -5357,7 +6909,15 @@
             "spd": 100,
             "spe": 95
           },
-          "speedStat": 198
+          "speedStat": 198,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -5391,7 +6951,15 @@
             "spd": 90,
             "spe": 100
           },
-          "speedStat": 198
+          "speedStat": 198,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Arcanine-Hisui",
@@ -5413,7 +6981,15 @@
             "spd": 80,
             "spe": 90
           },
-          "speedStat": 181
+          "speedStat": 181,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Rhyperior",
@@ -5435,7 +7011,15 @@
             "spd": 55,
             "spe": 40
           },
-          "speedStat": 97
+          "speedStat": 97,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Delphox",
@@ -5457,7 +7041,15 @@
             "spd": 100,
             "spe": 104
           },
-          "speedStat": 204
+          "speedStat": 204,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Centiskorch-Mega",
@@ -5513,7 +7105,15 @@
             "spd": 65,
             "spe": 112
           },
-          "speedStat": 217
+          "speedStat": 217,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Darmanitan",
@@ -5535,7 +7135,15 @@
             "spd": 55,
             "spe": 95
           },
-          "speedStat": 189
+          "speedStat": 189,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Gliscor",
@@ -5557,7 +7165,15 @@
             "spd": 75,
             "spe": 95
           },
-          "speedStat": 189
+          "speedStat": 189,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Raging Bolt",
@@ -5579,7 +7195,15 @@
             "spd": 89,
             "spe": 75
           },
-          "speedStat": 142
+          "speedStat": 142,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Charizard",
@@ -5601,7 +7225,15 @@
             "spd": 85,
             "spe": 100
           },
-          "speedStat": 198
+          "speedStat": 198,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -5636,7 +7268,15 @@
             "spd": 75,
             "spe": 119
           },
-          "speedStat": 229
+          "speedStat": 229,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Salamence-Mega",
@@ -5682,7 +7322,15 @@
             "spe": 65
           },
           "speedStat": 139,
-          "speedWithTailwind": 278
+          "speedWithTailwind": 278,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Excadrill",
@@ -5705,7 +7353,15 @@
             "spe": 88
           },
           "speedStat": 162,
-          "speedWithTailwind": 324
+          "speedWithTailwind": 324,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Volcarona",
@@ -5728,7 +7384,15 @@
             "spe": 100
           },
           "speedStat": 198,
-          "speedWithTailwind": 396
+          "speedWithTailwind": 396,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -5763,7 +7427,15 @@
             "spd": 85,
             "spe": 101
           },
-          "speedStat": 200
+          "speedStat": 200,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Great Tusk",
@@ -5785,7 +7457,15 @@
             "spd": 53,
             "spe": 87
           },
-          "speedStat": 176
+          "speedStat": 176,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Walking Wake",
@@ -5807,7 +7487,15 @@
             "spd": 83,
             "spe": 109
           },
-          "speedStat": 213
+          "speedStat": 213,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Venusaur",
@@ -5830,7 +7518,15 @@
             "spe": 80
           },
           "speedStat": 150,
-          "speedWithChlorophyll": 300
+          "speedWithChlorophyll": 300,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ho-Oh",
@@ -5852,7 +7548,15 @@
             "spd": 154,
             "spe": 90
           },
-          "speedStat": 181
+          "speedStat": 181,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Charizard-MegaX",
@@ -5909,7 +7613,15 @@
             "spd": 81,
             "spe": 86
           },
-          "speedStat": 177
+          "speedStat": 177,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mandibuzz",
@@ -5931,7 +7643,15 @@
             "spd": 95,
             "spe": 80
           },
-          "speedStat": 155
+          "speedStat": 155,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Blissey",
@@ -5953,7 +7673,15 @@
             "spd": 135,
             "spe": 55
           },
-          "speedStat": 116
+          "speedStat": 116,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Tangrowth",
@@ -5975,7 +7703,15 @@
             "spd": 50,
             "spe": 50
           },
-          "speedStat": 96
+          "speedStat": 96,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Slowbro",
@@ -5997,7 +7733,15 @@
             "spd": 80,
             "spe": 30
           },
-          "speedStat": 76
+          "speedStat": 76,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Garbodor-Mega",
@@ -6051,7 +7795,15 @@
             "spd": 75,
             "spe": 60
           },
-          "speedStat": 124
+          "speedStat": 124,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ursaring",
@@ -6074,7 +7826,15 @@
             "spe": 55
           },
           "speedStat": 116,
-          "status": "pre-burned"
+          "status": "pre-burned",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Kingambit",
@@ -6096,7 +7856,15 @@
             "spd": 85,
             "spe": 50
           },
-          "speedStat": 118
+          "speedStat": 118,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Annihilape",
@@ -6118,7 +7886,15 @@
             "spd": 90,
             "spe": 90
           },
-          "speedStat": 188
+          "speedStat": 188,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Espathra",
@@ -6140,7 +7916,15 @@
             "spd": 60,
             "spe": 105
           },
-          "speedStat": 195
+          "speedStat": 195,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Sharpedo-Mega",
@@ -6197,7 +7981,15 @@
             "spd": 100,
             "spe": 100
           },
-          "speedStat": 205
+          "speedStat": 205,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Exeggutor",
@@ -6219,7 +8011,15 @@
             "spd": 75,
             "spe": 55
           },
-          "speedStat": 127
+          "speedStat": 127,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Landorus-T",
@@ -6241,7 +8041,15 @@
             "spd": 80,
             "spe": 91
           },
-          "speedStat": 190
+          "speedStat": 190,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Houndoom-Mega",
@@ -6285,7 +8093,15 @@
             "spd": 85,
             "spe": 55
           },
-          "speedStat": 126
+          "speedStat": 126,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 30,
+            "spa": 31,
+            "spd": 30,
+            "spe": 30
+          }
         }
       ],
       "sequenceGroup": "cerulean-cave-archer-ariana",
@@ -6325,7 +8141,15 @@
             "spd": 80,
             "spe": 50
           },
-          "speedStat": 108
+          "speedStat": 108,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Espeon",
@@ -6348,7 +8172,15 @@
             "spe": 110
           },
           "speedStat": 223,
-          "speedWithEvoBoost": 446
+          "speedWithEvoBoost": 446,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Buzzwole",
@@ -6370,7 +8202,15 @@
             "spd": 53,
             "spe": 79
           },
-          "speedStat": 169
+          "speedStat": 169,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mawile-Mega",
@@ -6496,7 +8336,15 @@
             "spd": 108,
             "spe": 35
           },
-          "speedStat": 76
+          "speedStat": 76,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Delphox",
@@ -6518,7 +8366,15 @@
             "spd": 100,
             "spe": 104
           },
-          "speedStat": 215
+          "speedStat": 215,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Silvally-Fairy",
@@ -6540,7 +8396,15 @@
             "spd": 100,
             "spe": 100
           },
-          "speedStat": 207
+          "speedStat": 207,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Moltres-G",
@@ -6562,7 +8426,15 @@
             "spd": 125,
             "spe": 90
           },
-          "speedStat": 190
+          "speedStat": 190,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Genesect",
@@ -6584,7 +8456,15 @@
             "spd": 95,
             "spe": 99
           },
-          "speedStat": 206
+          "speedStat": 206,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mewtwo-MegaY",
@@ -6642,7 +8522,15 @@
             "spd": 230,
             "spe": 5
           },
-          "speedStat": 38
+          "speedStat": 38,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Roaring Moon",
@@ -6664,7 +8552,15 @@
             "spd": 101,
             "spe": 119
           },
-          "speedStat": 244
+          "speedStat": 244,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Magearna",
@@ -6686,7 +8582,15 @@
             "spd": 115,
             "spe": 65
           },
-          "speedStat": 135
+          "speedStat": 135,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Necrozma-Ultra",
@@ -6730,7 +8634,15 @@
             "spd": 95,
             "spe": 130
           },
-          "speedStat": 264
+          "speedStat": 264,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Archaludon",
@@ -6752,7 +8664,15 @@
             "spd": 65,
             "spe": 85
           },
-          "speedStat": 183
+          "speedStat": 183,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -6787,7 +8707,15 @@
             "spd": 59,
             "spe": 71
           },
-          "speedStat": 146
+          "speedStat": 146,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Marowak-A",
@@ -6809,7 +8737,15 @@
             "spd": 80,
             "spe": 45
           },
-          "speedStat": 104
+          "speedStat": 104,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Empoleon",
@@ -6831,7 +8767,15 @@
             "spd": 101,
             "spe": 60
           },
-          "speedStat": 128
+          "speedStat": 128,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Landorus-I",
@@ -6853,7 +8797,15 @@
             "spd": 80,
             "spe": 101
           },
-          "speedStat": 196
+          "speedStat": 196,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 30,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ursaluna-BM",
@@ -6929,7 +8881,15 @@
             "spd": 75,
             "spe": 111
           },
-          "speedStat": 242
+          "speedStat": 242,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Veluza",
@@ -6951,7 +8911,15 @@
             "spd": 75,
             "spe": 70
           },
-          "speedStat": 165
+          "speedStat": 165,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Shedinja",
@@ -6973,7 +8941,15 @@
             "spd": 30,
             "spe": 40
           },
-          "speedStat": 99
+          "speedStat": 99,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Absol-Mega",
@@ -7017,7 +8993,15 @@
             "spd": 60,
             "spe": 108
           },
-          "speedStat": 235
+          "speedStat": 235,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Blacephalon",
@@ -7039,7 +9023,15 @@
             "spd": 79,
             "spe": 107
           },
-          "speedStat": 234
+          "speedStat": 234,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -7071,7 +9063,15 @@
             "spd": 65,
             "spe": 121
           },
-          "speedStat": 260
+          "speedStat": 260,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Volcanion",
@@ -7093,7 +9093,15 @@
             "spd": 90,
             "spe": 70
           },
-          "speedStat": 165
+          "speedStat": 165,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Flygon",
@@ -7115,7 +9123,15 @@
             "spd": 80,
             "spe": 100
           },
-          "speedStat": 221
+          "speedStat": 221,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Crobat",
@@ -7137,7 +9153,15 @@
             "spd": 80,
             "spe": 130
           },
-          "speedStat": 277
+          "speedStat": 277,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Kingler-Mega",
@@ -7181,7 +9205,15 @@
             "spd": 103,
             "spe": 29
           },
-          "speedStat": 80
+          "speedStat": 80,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -7213,7 +9245,15 @@
             "spd": 90,
             "spe": 70
           },
-          "speedStat": 165
+          "speedStat": 165,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Starmie",
@@ -7235,7 +9275,15 @@
             "spd": 85,
             "spe": 115
           },
-          "speedStat": 248
+          "speedStat": 248,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Pangoro",
@@ -7257,7 +9305,15 @@
             "spd": 71,
             "spe": 58
           },
-          "speedStat": 129
+          "speedStat": 129,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Espeon",
@@ -7279,7 +9335,15 @@
             "spd": 95,
             "spe": 110
           },
-          "speedStat": 239
+          "speedStat": 239,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Tauros",
@@ -7302,7 +9366,15 @@
             "spe": 110
           },
           "speedStat": 239,
-          "speedWithEvoBoost": 478
+          "speedWithEvoBoost": 478,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Pinsir-Mega",
@@ -7378,7 +9450,15 @@
             "spd": 100,
             "spe": 50
           },
-          "speedStat": 127
+          "speedStat": 127,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Stakataka",
@@ -7400,7 +9480,15 @@
             "spd": 101,
             "spe": 13
           },
-          "speedStat": 24
+          "speedStat": 24,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Morpeko",
@@ -7422,7 +9510,15 @@
             "spd": 58,
             "spe": 97
           },
-          "speedStat": 215
+          "speedStat": 215,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Latias",
@@ -7444,7 +9540,15 @@
             "spd": 130,
             "spe": 110
           },
-          "speedStat": 239
+          "speedStat": 239,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Simisear",
@@ -7467,7 +9571,15 @@
             "spe": 101
           },
           "speedStat": 203,
-          "speedWithChoiceScarf": 304
+          "speedWithChoiceScarf": 304,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 30,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -7499,7 +9611,15 @@
             "spd": 80,
             "spe": 95
           },
-          "speedStat": 192
+          "speedStat": 192,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Diancie-Mega",
@@ -7543,7 +9663,15 @@
             "spd": 108,
             "spe": 104
           },
-          "speedStat": 228
+          "speedStat": 228,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Muk-Alola",
@@ -7565,7 +9693,15 @@
             "spd": 100,
             "spe": 50
           },
-          "speedStat": 116
+          "speedStat": 116,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mismagius",
@@ -7587,7 +9723,15 @@
             "spd": 105,
             "spe": 105
           },
-          "speedStat": 229
+          "speedStat": 229,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Grapploct",
@@ -7609,7 +9753,15 @@
             "spd": 80,
             "spe": 42
           },
-          "speedStat": 102
+          "speedStat": 102,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -7641,7 +9793,15 @@
             "spd": 90,
             "spe": 60
           },
-          "speedStat": 133
+          "speedStat": 133,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Dondozo",
@@ -7663,7 +9823,15 @@
             "spd": 65,
             "spe": 35
           },
-          "speedStat": 90
+          "speedStat": 90,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mew",
@@ -7685,7 +9853,15 @@
             "spd": 100,
             "spe": 100
           },
-          "speedStat": 221
+          "speedStat": 221,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mienshao",
@@ -7707,7 +9883,15 @@
             "spd": 60,
             "spe": 105
           },
-          "speedStat": 229
+          "speedStat": 229,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Iron Treads",
@@ -7729,7 +9913,15 @@
             "spd": 70,
             "spe": 106
           },
-          "speedStat": 232
+          "speedStat": 232,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Infernape",
@@ -7751,7 +9943,15 @@
             "spd": 71,
             "spe": 113
           },
-          "speedStat": 245
+          "speedStat": 245,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -7786,7 +9986,15 @@
             "spd": 115,
             "spe": 58
           },
-          "speedStat": 92
+          "speedStat": 92,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Copperajah-Mega",
@@ -7830,7 +10038,15 @@
             "spd": 123,
             "spe": 44
           },
-          "speedStat": 71
+          "speedStat": 71,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Darmanitan-Z",
@@ -7874,7 +10090,15 @@
             "spd": 105,
             "spe": 30
           },
-          "speedStat": 50
+          "speedStat": 50,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Vikavolt",
@@ -7896,7 +10120,15 @@
             "spd": 75,
             "spe": 43
           },
-          "speedStat": 70
+          "speedStat": 70,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         }
       ]
     },
@@ -7934,7 +10166,15 @@
             "spe": 70
           },
           "speedStat": 150,
-          "speedWithSwiftSwim": 300
+          "speedWithSwiftSwim": 300,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Iron Bundle",
@@ -7957,7 +10197,15 @@
             "spe": 136
           },
           "speedStat": 288,
-          "speedWithQuarkDrive": 432
+          "speedWithQuarkDrive": 432,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Genesect",
@@ -7979,7 +10227,15 @@
             "spd": 95,
             "spe": 99
           },
-          "speedStat": 218
+          "speedStat": 218,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Dragonite",
@@ -8001,7 +10257,15 @@
             "spd": 100,
             "spe": 80
           },
-          "speedStat": 167
+          "speedStat": 167,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Palkia-Origin",
@@ -8023,7 +10287,15 @@
             "spd": 120,
             "spe": 120
           },
-          "speedStat": 258
+          "speedStat": 258,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Swampert-Mega",
@@ -8084,7 +10356,16 @@
             "spe": 75
           },
           "speedStat": 150,
-          "speedWithSlushRush": 300
+          "speedWithSlushRush": 300,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          },
+          "level": 85
         },
         {
           "species": "Landorus-T",
@@ -8106,7 +10387,16 @@
             "spd": 80,
             "spe": 91
           },
-          "speedStat": 204
+          "speedStat": 204,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 85
         },
         {
           "species": "Chien-Pao",
@@ -8128,7 +10418,16 @@
             "spd": 65,
             "spe": 135
           },
-          "speedStat": 286
+          "speedStat": 286,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 85
         },
         {
           "species": "Tapu Fini",
@@ -8150,7 +10449,16 @@
             "spd": 130,
             "spe": 85
           },
-          "speedStat": 175
+          "speedStat": 175,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 85
         },
         {
           "species": "Kyurem-White",
@@ -8172,7 +10480,16 @@
             "spd": 100,
             "spe": 95
           },
-          "speedStat": 211
+          "speedStat": 211,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 85
         },
         {
           "species": "Abomasnow-Mega",
@@ -8231,7 +10548,15 @@
             "spd": 71,
             "spe": 113
           },
-          "speedStat": 245
+          "speedStat": 245,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Zeraora",
@@ -8253,7 +10578,15 @@
             "spd": 80,
             "spe": 143
           },
-          "speedStat": 301
+          "speedStat": 301,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Iron Valiant",
@@ -8276,7 +10609,15 @@
             "spe": 116
           },
           "speedStat": 250,
-          "speedWithQuarkDrive": 375
+          "speedWithQuarkDrive": 375,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Necrozma-Dusk-Mane",
@@ -8298,7 +10639,15 @@
             "spd": 109,
             "spe": 77
           },
-          "speedStat": 162
+          "speedStat": 162,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Zacian-Crowned",
@@ -8320,7 +10669,15 @@
             "spd": 115,
             "spe": 148
           },
-          "speedStat": 310
+          "speedStat": 310,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Lucario-Mega",
@@ -8378,7 +10735,15 @@
             "spd": 60,
             "spe": 97
           },
-          "speedStat": 215
+          "speedStat": 215,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Hawlucha",
@@ -8401,7 +10766,15 @@
             "spe": 118
           },
           "speedStat": 231,
-          "speedWithUnburden": 462
+          "speedWithUnburden": 462,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Iron Valiant",
@@ -8424,7 +10797,15 @@
             "spe": 116
           },
           "speedStat": 250,
-          "speedWithQuarkDrive": 375
+          "speedWithQuarkDrive": 375,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Necrozma-Dusk-Mane",
@@ -8446,7 +10827,15 @@
             "spd": 109,
             "spe": 77
           },
-          "speedStat": 162
+          "speedStat": 162,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Zacian-Crowned",
@@ -8468,7 +10857,15 @@
             "spd": 115,
             "spe": 148
           },
-          "speedStat": 310
+          "speedStat": 310,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Medicham-Mega",
@@ -9281,7 +11678,15 @@
             "spd": 93,
             "spe": 91
           },
-          "speedStat": 204
+          "speedStat": 204,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Koraidon",
@@ -9303,7 +11708,15 @@
             "spd": 100,
             "spe": 135
           },
-          "speedStat": 286
+          "speedStat": 286,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Arceus-Ground",
@@ -9325,7 +11738,15 @@
             "spd": 120,
             "spe": 120
           },
-          "speedStat": 258
+          "speedStat": 258,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Xerneas",
@@ -9348,7 +11769,15 @@
             "spe": 99
           },
           "speedStat": 218,
-          "speedAfterGeomancy": 436
+          "speedAfterGeomancy": 436,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Eternatus-Eternamax",
@@ -9450,7 +11879,15 @@
             "spd": 83,
             "spe": 109
           },
-          "speedStat": 237
+          "speedStat": 237,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Eternatus-Eternamax",
@@ -9495,7 +11932,15 @@
             "spe": 99
           },
           "speedStat": 218,
-          "speedAfterGeomancy": 436
+          "speedAfterGeomancy": 436,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Arceus-Steel",
@@ -9517,7 +11962,15 @@
             "spd": 120,
             "spe": 120
           },
-          "speedStat": 258
+          "speedStat": 258,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -9547,7 +12000,16 @@
             "spd": 80,
             "spe": 25
           },
-          "speedStat": 207
+          "speedStat": 207,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 250
         },
         {
           "species": "Shedinja",
@@ -9566,7 +12028,16 @@
             "spd": 30,
             "spe": 40
           },
-          "speedStat": 310
+          "speedStat": 310,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 250
         },
         {
           "species": "Shedinja",
@@ -9585,7 +12056,16 @@
             "spd": 30,
             "spe": 40
           },
-          "speedStat": 310
+          "speedStat": 310,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 250
         },
         {
           "species": "Shedinja",
@@ -9604,7 +12084,16 @@
             "spd": 30,
             "spe": 40
           },
-          "speedStat": 310
+          "speedStat": 310,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 250
         },
         {
           "species": "Shedinja",
@@ -9623,7 +12112,16 @@
             "spd": 30,
             "spe": 40
           },
-          "speedStat": 310
+          "speedStat": 310,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 250
         },
         {
           "species": "Shedinja",
@@ -9642,7 +12140,16 @@
             "spd": 30,
             "spe": 40
           },
-          "speedStat": 310
+          "speedStat": 310,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 250
         }
       ]
     },
@@ -9678,7 +12185,15 @@
             "spd": 90,
             "spe": 100
           },
-          "speedStat": 213
+          "speedStat": 213,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ferrothorn",
@@ -9700,7 +12215,15 @@
             "spd": 116,
             "spe": 20
           },
-          "speedStat": 33
+          "speedStat": 33,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 0
+          }
         },
         {
           "species": "Celesteela",
@@ -9722,7 +12245,15 @@
             "spd": 101,
             "spe": 61
           },
-          "speedStat": 143
+          "speedStat": 143,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Basculegion",
@@ -9745,7 +12276,15 @@
             "spe": 78
           },
           "speedStat": 173,
-          "speedWithSwiftSwim": 346
+          "speedWithSwiftSwim": 346,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Goodra",
@@ -9767,7 +12306,15 @@
             "spd": 150,
             "spe": 80
           },
-          "speedStat": 161
+          "speedStat": 161,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Blastoise-Mega",
@@ -9847,7 +12394,15 @@
             "spd": 85,
             "spe": 102
           },
-          "speedStat": 216
+          "speedStat": 216,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Sunflora",
@@ -9870,7 +12425,15 @@
             "spe": 55
           },
           "speedStat": 130,
-          "speedInSun": 260
+          "speedInSun": 260,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 30,
+            "spa": 31,
+            "spd": 30,
+            "spe": 30
+          }
         },
         {
           "species": "Zamazenta-Crowned",
@@ -9892,7 +12455,15 @@
             "spd": 140,
             "spe": 128
           },
-          "speedStat": 264
+          "speedStat": 264,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Gliscor",
@@ -9914,7 +12485,15 @@
             "spd": 75,
             "spe": 95
           },
-          "speedStat": 204
+          "speedStat": 204,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Latias",
@@ -9936,7 +12515,15 @@
             "spd": 130,
             "spe": 110
           },
-          "speedStat": 231
+          "speedStat": 231,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -9972,7 +12559,15 @@
             "spd": 68,
             "spe": 50
           },
-          "speedStat": 123
+          "speedStat": 123,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Kingambit",
@@ -9994,7 +12589,15 @@
             "spd": 85,
             "spe": 50
           },
-          "speedStat": 112
+          "speedStat": 112,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Primarina",
@@ -10016,7 +12619,15 @@
             "spd": 116,
             "spe": 60
           },
-          "speedStat": 128
+          "speedStat": 128,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Chandelure",
@@ -10038,7 +12649,15 @@
             "spd": 90,
             "spe": 80
           },
-          "speedStat": 177
+          "speedStat": 177,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Hydreigon",
@@ -10060,7 +12679,15 @@
             "spd": 90,
             "spe": 98
           },
-          "speedStat": 210
+          "speedStat": 210,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Venusaur-Mega",
@@ -10116,7 +12743,15 @@
             "spd": 55,
             "spe": 60
           },
-          "speedStat": 26
+          "speedStat": 26,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 0,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Corphish",
@@ -10138,7 +12773,15 @@
             "spd": 35,
             "spe": 35
           },
-          "speedStat": 20
+          "speedStat": 20,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 0,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Numel",
@@ -10160,7 +12803,15 @@
             "spd": 45,
             "spe": 35
           },
-          "speedStat": 20
+          "speedStat": 20,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Treecko",
@@ -10183,7 +12834,15 @@
             "spe": 70
           },
           "speedStat": 32,
-          "speedWithUnburden": 64
+          "speedWithUnburden": 64,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 0,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -10217,7 +12876,15 @@
             "spd": 110,
             "spe": 87
           },
-          "speedStat": 66
+          "speedStat": 66,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Eevee",
@@ -10239,7 +12906,15 @@
             "spd": 65,
             "spe": 55
           },
-          "speedStat": 41
+          "speedStat": 41,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Clefable",
@@ -10261,7 +12936,15 @@
             "spd": 90,
             "spe": 60
           },
-          "speedStat": 49
+          "speedStat": 49,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Simisear",
@@ -10283,7 +12966,15 @@
             "spd": 63,
             "spe": 101
           },
-          "speedStat": 73
+          "speedStat": 73,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 30,
+            "spa": 31,
+            "spd": 30,
+            "spe": 30
+          }
         },
         {
           "species": "Arbok",
@@ -10305,7 +12996,15 @@
             "spd": 79,
             "spe": 80
           },
-          "speedStat": 63
+          "speedStat": 63,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Wartortle",
@@ -10327,7 +13026,15 @@
             "spd": 80,
             "spe": 58
           },
-          "speedStat": 46
+          "speedStat": 46,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -10361,7 +13068,15 @@
             "spd": 110,
             "spe": 70
           },
-          "speedStat": 56
+          "speedStat": 56,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Clefable",
@@ -10383,7 +13098,15 @@
             "spd": 90,
             "spe": 60
           },
-          "speedStat": 49
+          "speedStat": 49,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Simisage",
@@ -10405,7 +13128,15 @@
             "spd": 63,
             "spe": 101
           },
-          "speedStat": 73
+          "speedStat": 73,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Arbok",
@@ -10427,7 +13158,15 @@
             "spd": 79,
             "spe": 80
           },
-          "speedStat": 63
+          "speedStat": 63,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Eevee",
@@ -10449,7 +13188,15 @@
             "spd": 65,
             "spe": 55
           },
-          "speedStat": 41
+          "speedStat": 41,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Charmeleon",
@@ -10471,7 +13218,15 @@
             "spd": 65,
             "spe": 80
           },
-          "speedStat": 63
+          "speedStat": 63,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -10505,7 +13260,15 @@
             "spd": 110,
             "spe": 76
           },
-          "speedStat": 59
+          "speedStat": 59,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Clefable",
@@ -10527,7 +13290,15 @@
             "spd": 90,
             "spe": 60
           },
-          "speedStat": 49
+          "speedStat": 49,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Simipour",
@@ -10549,7 +13320,15 @@
             "spd": 63,
             "spe": 101
           },
-          "speedStat": 73
+          "speedStat": 73,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Arbok",
@@ -10571,7 +13350,15 @@
             "spd": 79,
             "spe": 80
           },
-          "speedStat": 63
+          "speedStat": 63,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Eevee",
@@ -10593,7 +13380,15 @@
             "spd": 65,
             "spe": 55
           },
-          "speedStat": 41
+          "speedStat": 41,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ivysaur",
@@ -10615,7 +13410,15 @@
             "spd": 80,
             "spe": 60
           },
-          "speedStat": 51
+          "speedStat": 51,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -10649,7 +13452,16 @@
             "spd": 55,
             "spe": 55
           },
-          "speedStat": 44
+          "speedStat": 44,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 30
         },
         {
           "species": "Slaking",
@@ -10671,7 +13483,16 @@
             "spd": 65,
             "spe": 100
           },
-          "speedStat": 75
+          "speedStat": 75,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 30
         },
         {
           "species": "Plusle",
@@ -10693,7 +13514,16 @@
             "spd": 75,
             "spe": 110
           },
-          "speedStat": 82
+          "speedStat": 82,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 30,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 30
         },
         {
           "species": "Gardevoir",
@@ -10715,7 +13545,16 @@
             "spd": 115,
             "spe": 80
           },
-          "speedStat": 63
+          "speedStat": 63,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 30
         },
         {
           "species": "Sceptile",
@@ -10737,7 +13576,16 @@
             "spd": 85,
             "spe": 120
           },
-          "speedStat": 88
+          "speedStat": 88,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 30
         },
         {
           "species": "Hariyama",
@@ -10759,7 +13607,16 @@
             "spd": 60,
             "spe": 50
           },
-          "speedStat": 41
+          "speedStat": 41,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 30
         }
       ]
     },
@@ -10794,7 +13651,15 @@
             "spd": 70,
             "spe": 60
           },
-          "speedStat": 75
+          "speedStat": 75,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Slaking",
@@ -10817,7 +13682,15 @@
             "spd": 65,
             "spe": 100
           },
-          "speedStat": 124
+          "speedStat": 124,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Lilligant-H",
@@ -10839,7 +13712,15 @@
             "spd": 75,
             "spe": 105
           },
-          "speedStat": 129
+          "speedStat": 129,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Rotom-F",
@@ -10861,7 +13742,15 @@
             "spd": 107,
             "spe": 86
           },
-          "speedStat": 108
+          "speedStat": 108,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         }
       ]
     },
@@ -10897,7 +13786,15 @@
             "spd": 69,
             "spe": 126
           },
-          "speedStat": 151
+          "speedStat": 151,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Shiftry",
@@ -10919,7 +13816,15 @@
             "spd": 60,
             "spe": 80
           },
-          "speedStat": 103
+          "speedStat": 103,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Okidogi",
@@ -10941,7 +13846,15 @@
             "spd": 86,
             "spe": 80
           },
-          "speedStat": 103
+          "speedStat": 103,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Rotom-W",
@@ -10963,7 +13876,15 @@
             "spd": 107,
             "spe": 86
           },
-          "speedStat": 110
+          "speedStat": 110,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 30,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -10996,7 +13917,16 @@
             "spd": 71,
             "spe": 108
           },
-          "speedStat": 137
+          "speedStat": 137,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 47
         },
         {
           "species": "Nidoking",
@@ -11018,7 +13948,16 @@
             "spd": 75,
             "spe": 85
           },
-          "speedStat": 108
+          "speedStat": 108,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 47
         },
         {
           "species": "Torterra",
@@ -11040,7 +13979,16 @@
             "spd": 85,
             "spe": 56
           },
-          "speedStat": 79
+          "speedStat": 79,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 47
         },
         {
           "species": "Orthworm",
@@ -11062,7 +14010,16 @@
             "spd": 55,
             "spe": 65
           },
-          "speedStat": 80
+          "speedStat": 80,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 47
         },
         {
           "species": "Gyarados",
@@ -11084,7 +14041,16 @@
             "spd": 100,
             "spe": 81
           },
-          "speedStat": 104
+          "speedStat": 104,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 47
         },
         {
           "species": "Kangaskhan-Mega",
@@ -11139,7 +14105,15 @@
             "spd": 70,
             "spe": 65
           },
-          "speedStat": 93
+          "speedStat": 93,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Overqwil",
@@ -11161,7 +14135,15 @@
             "spd": 80,
             "spe": 85
           },
-          "speedStat": 117
+          "speedStat": 117,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ninetales-A",
@@ -11183,7 +14165,15 @@
             "spd": 100,
             "spe": 109
           },
-          "speedStat": 155
+          "speedStat": 155,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Mr. Rime",
@@ -11205,7 +14195,15 @@
             "spd": 90,
             "spe": 100
           },
-          "speedStat": 134
+          "speedStat": 134,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Arctovish",
@@ -11227,7 +14225,15 @@
             "spd": 90,
             "spe": 80
           },
-          "speedStat": 122
+          "speedStat": 122,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -11260,7 +14266,15 @@
             "spd": 87,
             "spe": 75
           },
-          "speedStat": 104
+          "speedStat": 104,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Obstagoon",
@@ -11282,7 +14296,15 @@
             "spd": 81,
             "spe": 95
           },
-          "speedStat": 140
+          "speedStat": 140,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Braviary",
@@ -11304,7 +14326,15 @@
             "spd": 75,
             "spe": 80
           },
-          "speedStat": 122
+          "speedStat": 122,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Dragalge",
@@ -11326,7 +14356,15 @@
             "spd": 123,
             "spe": 44
           },
-          "speedStat": 71
+          "speedStat": 71,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Honchkrow",
@@ -11348,7 +14386,15 @@
             "spd": 52,
             "spe": 96
           },
-          "speedStat": 141
+          "speedStat": 141,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -11383,7 +14429,15 @@
             "spd": 75,
             "spe": 72
           },
-          "speedStat": 111
+          "speedStat": 111,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Hydreigon",
@@ -11405,7 +14459,15 @@
             "spd": 90,
             "spe": 98
           },
-          "speedStat": 145
+          "speedStat": 145,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Magnezone",
@@ -11427,7 +14489,15 @@
             "spd": 90,
             "spe": 60
           },
-          "speedStat": 97
+          "speedStat": 97,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Golurk",
@@ -11449,7 +14519,15 @@
             "spd": 90,
             "spe": 55
           },
-          "speedStat": 91
+          "speedStat": 91,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Primarina",
@@ -11471,7 +14549,15 @@
             "spd": 116,
             "spe": 60
           },
-          "speedStat": 97
+          "speedStat": 97,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ],
       "requiresPartnerTeam": true,
@@ -11510,7 +14596,16 @@
             "spd": 90,
             "spe": 60
           },
-          "speedStat": 88
+          "speedStat": 88,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 55
         },
         {
           "species": "Primarina",
@@ -11532,7 +14627,16 @@
             "spd": 116,
             "spe": 60
           },
-          "speedStat": 88
+          "speedStat": 88,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 55
         },
         {
           "species": "Mawile-Mega",
@@ -11576,7 +14680,16 @@
             "spd": 100,
             "spe": 100
           },
-          "speedStat": 145
+          "speedStat": 145,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 55
         },
         {
           "species": "Gholdengo",
@@ -11598,7 +14711,16 @@
             "spd": 91,
             "spe": 84
           },
-          "speedStat": 125
+          "speedStat": 125,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 55
         },
         {
           "species": "Houndoom-Mega",
@@ -11724,7 +14846,16 @@
             "spd": 60,
             "spe": 80
           },
-          "speedStat": 124
+          "speedStat": 124,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 57
         },
         {
           "species": "Dracovish",
@@ -11746,7 +14877,16 @@
             "spd": 80,
             "spe": 75
           },
-          "speedStat": 108
+          "speedStat": 108,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 57
         },
         {
           "species": "Gyarados",
@@ -11768,7 +14908,16 @@
             "spd": 100,
             "spe": 81
           },
-          "speedStat": 126
+          "speedStat": 126,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 57
         },
         {
           "species": "Garganacl",
@@ -11790,7 +14939,16 @@
             "spd": 90,
             "spe": 35
           },
-          "speedStat": 62
+          "speedStat": 62,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 57
         },
         {
           "species": "Excadrill",
@@ -11812,7 +14970,16 @@
             "spd": 65,
             "spe": 88
           },
-          "speedStat": 134
+          "speedStat": 134,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 57
         },
         {
           "species": "Garchomp-Mega",
@@ -12788,7 +15955,15 @@
             "Psychic",
             "Knock Off",
             "Shadow Ball"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Aerodactyl",
@@ -12801,7 +15976,15 @@
             "Dual Wingbeat",
             "Headlong Rush",
             "Iron Head"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Tinkaton",
@@ -12814,7 +15997,15 @@
             "Play Rough",
             "Knock Off",
             "Ice Hammer"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Inteleon",
@@ -12827,7 +16018,15 @@
             "Ice Beam",
             "Dark Pulse",
             "Air Slash"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -12888,7 +16087,15 @@
             "Psyshock",
             "Mystical Fire",
             "Focus Blast"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Hatterene",
@@ -12901,7 +16108,15 @@
             "Psyshock",
             "Mystical Fire",
             "Draining Kiss"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Electrode",
@@ -12914,7 +16129,15 @@
             "Hyper Voice",
             "Focus Blast",
             "HP Grass"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Turtonator",
@@ -12927,7 +16150,15 @@
             "Flamethrower",
             "Dragon Pulse",
             "Focus Blast"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Silvally",
@@ -12940,7 +16171,15 @@
             "Multi-Attack",
             "Parting Shot",
             "Shadow Claw"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Volcanion",
@@ -12953,7 +16192,15 @@
             "Steam Eruption",
             "Flamethrower",
             "Earth Power"
-          ]
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -12986,7 +16233,15 @@
             "spd": 70,
             "spe": 115
           },
-          "speedStat": 166
+          "speedStat": 166,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Celesteela",
@@ -13008,7 +16263,15 @@
             "spd": 101,
             "spe": 61
           },
-          "speedStat": 90
+          "speedStat": 90,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Electivire",
@@ -13030,7 +16293,15 @@
             "spd": 85,
             "spe": 95
           },
-          "speedStat": 140
+          "speedStat": 140,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Jumpluff",
@@ -13052,7 +16323,15 @@
             "spd": 95,
             "spe": 110
           },
-          "speedStat": 159
+          "speedStat": 159,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Darmanitan",
@@ -13074,7 +16353,15 @@
             "spd": 55,
             "spe": 95
           },
-          "speedStat": 140
+          "speedStat": 140,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Blastoise-Mega",
@@ -13129,7 +16416,15 @@
             "spd": 70,
             "spe": 115
           },
-          "speedStat": 166
+          "speedStat": 166,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Jumpluff",
@@ -13151,7 +16446,15 @@
             "spd": 95,
             "spe": 110
           },
-          "speedStat": 159
+          "speedStat": 159,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Celesteela",
@@ -13173,7 +16476,15 @@
             "spd": 101,
             "spe": 61
           },
-          "speedStat": 90
+          "speedStat": 90,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Electivire",
@@ -13195,7 +16506,15 @@
             "spd": 85,
             "spe": 95
           },
-          "speedStat": 140
+          "speedStat": 140,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Gorebyss",
@@ -13217,7 +16536,15 @@
             "spd": 75,
             "spe": 52
           },
-          "speedStat": 88
+          "speedStat": 88,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Charizard-MegaX",
@@ -13272,7 +16599,15 @@
             "spd": 70,
             "spe": 115
           },
-          "speedStat": 166
+          "speedStat": 166,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Celesteela",
@@ -13294,7 +16629,15 @@
             "spd": 101,
             "spe": 61
           },
-          "speedStat": 90
+          "speedStat": 90,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Electivire",
@@ -13316,7 +16659,15 @@
             "spd": 85,
             "spe": 95
           },
-          "speedStat": 140
+          "speedStat": 140,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Gorebyss",
@@ -13338,7 +16689,15 @@
             "spd": 75,
             "spe": 52
           },
-          "speedStat": 88
+          "speedStat": 88,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Darmanitan",
@@ -13360,7 +16719,15 @@
             "spd": 55,
             "spe": 95
           },
-          "speedStat": 140
+          "speedStat": 140,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Venusaur-Mega",
