@@ -62,7 +62,7 @@ export function getRadicalRedCanonicalSpeciesId(name: string): string | null {
   if (/^Rotom-/i.test(candidate)) candidate = 'Rotom';
   if (/^Arceus-/i.test(candidate)) candidate = 'Arceus';
   const species = rrDex.species.get(candidate);
-  return species?.exists ? species.id : null;
+  return species?.exists ? species.id : candidate.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
 /** Resolve printed cap-relative trainer levels without silently guessing. */
