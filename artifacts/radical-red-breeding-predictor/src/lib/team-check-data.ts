@@ -76,6 +76,8 @@ export type HardcoreOpponentPokemon = {
   item: string;
   moves: string[];
   baseStats: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   speedStat: number;
   [key: string]: unknown;
 };
