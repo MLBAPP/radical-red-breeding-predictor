@@ -7,6 +7,23 @@ export type RadicalRedSaveFlags = {
   restricted: boolean;
 };
 
+export type RadicalRedSavedPokemon = {
+  personality: number;
+  originalTrainerId: number;
+  speciesDexNumber: number;
+  heldItemId: number;
+  experience: number;
+  moveIds: number[];
+  movePp: number[];
+  evs: { hp: number; atk: number; def: number; spe: number; spa: number; spd: number };
+  ivs: { hp: number; atk: number; def: number; spe: number; spa: number; spd: number };
+  level: number;
+  currentHp: number;
+  maxHp: number;
+  natureIndex: number;
+  abilitySlot: 0 | 1;
+};
+
 export type RadicalRedSaveAnalysis = {
   trainerId: number;
   flags: RadicalRedSaveFlags;
@@ -14,6 +31,7 @@ export type RadicalRedSaveAnalysis = {
   sectorCount: number;
   starterRegionValue?: number;
   scaledSpeciesEventFlags?: Record<string, boolean>;
+  partyPokemon: RadicalRedSavedPokemon[];
 };
 
 const SECTOR_SIZE = 0x1000;
@@ -30,6 +48,77 @@ const STARTER_REGION_OFFSET = 0x572;
 const EVENT_FLAG_BASE = 0x0ee0;
 const CFRU_EXT_FLAG_BASE = 0x0f24;
 const EVENT_FLAG_IDS = [0x53,0x821,0x823,0x825,0x827,0x930,0x93a,0x940,0x94f,0x103e,0x104a,0x104e] as const;
+
+
+const POKEMON_SUBSTRUCTURE_ORDERS = [
+  'GAEM', 'GAME', 'GEAM', 'GEMA', 'GMAE', 'GMEA',
+  'AGEM', 'AGME', 'AEGM', 'AEMG', 'AMGE', 'AMEG',
+  'EGAM', 'EGMA', 'EAGM', 'EAMG', 'EMGA', 'EMAG',
+  'MGAE', 'MGEA', 'MAGE', 'MAEG', 'MEGA', 'MEAG',
+] as const;
+
+/** Decode the encrypted 48-byte Gen III Pokémon payload and its party stats. */
+function decodePartyPokemon(view: DataView, offset: number): RadicalRedSavedPokemon | null {
+  const personality = view.getUint32(offset, true);
+  const originalTrainerId = view.getUint32(offset + 4, true);
+  const checksum = view.getUint16(offset + 0x1c, true);
+  const key = (personality ^ originalTrainerId) >>> 0;
+  const encrypted = new DataView(view.buffer, view.byteOffset + offset + 0x20, 48);
+  const decrypted = new ArrayBuffer(48);
+  const data = new DataView(decrypted);
+  let checksumTotal = 0;
+  for (let word = 0; word < 12; word += 1) {
+    const value = (encrypted.getUint32(word * 4, true) ^ key) >>> 0;
+    data.setUint32(word * 4, value, true);
+    checksumTotal = (checksumTotal + (value & 0xffff) + (value >>> 16)) & 0xffff;
+  }
+  if (checksumTotal !== checksum) return null;
+
+  const order = POKEMON_SUBSTRUCTURE_ORDERS[personality % 24];
+  const parts: Record<string, DataView> = {};
+  for (let block = 0; block < 4; block += 1) {
+    parts[order[block]] = new DataView(decrypted, block * 12, 12);
+  }
+  const growth = parts.G, attacks = parts.A, effort = parts.E, misc = parts.M;
+  const speciesDexNumber = growth.getUint16(0, true);
+  if (!speciesDexNumber) return null;
+  const packedIvs = misc.getUint32(4, true);
+  const level = view.getUint8(offset + 0x54);
+  if (level < 1 || level > 100) return null;
+  return {
+    personality,
+    originalTrainerId,
+    speciesDexNumber,
+    heldItemId: growth.getUint16(2, true),
+    experience: growth.getUint32(4, true),
+    moveIds: [0, 1, 2, 3].map((index) => attacks.getUint16(index * 2, true)),
+    movePp: [0, 1, 2, 3].map((index) => attacks.getUint8(8 + index)),
+    evs: {
+      hp: effort.getUint8(0), atk: effort.getUint8(1), def: effort.getUint8(2),
+      spe: effort.getUint8(3), spa: effort.getUint8(4), spd: effort.getUint8(5),
+    },
+    ivs: {
+      hp: packedIvs & 31, atk: (packedIvs >>> 5) & 31, def: (packedIvs >>> 10) & 31,
+      spe: (packedIvs >>> 15) & 31, spa: (packedIvs >>> 20) & 31, spd: (packedIvs >>> 25) & 31,
+    },
+    level,
+    currentHp: view.getUint16(offset + 0x56, true),
+    maxHp: view.getUint16(offset + 0x58, true),
+    natureIndex: personality % 25,
+    abilitySlot: ((packedIvs >>> 31) & 1) as 0 | 1,
+  };
+}
+
+function readPartyPokemon(view: DataView, sectionOffset: number): RadicalRedSavedPokemon[] {
+  // FireRed/Radical Red SaveBlock1 section 1: count at 0x34, six 100-byte party records at 0x38.
+  const count = Math.min(6, view.getUint8(sectionOffset + 0x34));
+  const result: RadicalRedSavedPokemon[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const pokemon = decodePartyPokemon(view, sectionOffset + 0x38 + index * 100);
+    if (pokemon) result.push(pokemon);
+  }
+  return result;
+}
 
 function readEventFlag(save: DataView, id: number): boolean {
   const byte = id >= 0x900
@@ -101,8 +190,9 @@ export function parseRadicalRedSave(
   const trainerInfo = sectorOffsets.get(0);
   const gameSpecificData = sectorOffsets.get(4);
   const starterRegionSection = sectorOffsets.get(STARTER_REGION_SECTION_ID);
+  const teamItemsSection = sectorOffsets.get(1);
 
-  if (trainerInfo === undefined || gameSpecificData === undefined || starterRegionSection === undefined) {
+  if (trainerInfo === undefined || gameSpecificData === undefined || starterRegionSection === undefined || teamItemsSection === undefined) {
     throw new Error('The save is missing Radical Red run settings.');
   }
 
@@ -134,6 +224,7 @@ export function parseRadicalRedSave(
     detectedSaveLayout: 'firered-128k',
     starterRegionValue,
     scaledSpeciesEventFlags,
+    partyPokemon: readPartyPokemon(view, teamItemsSection),
     flags: {
       speciesRandomizer: (randomizerFlags & 0x01) !== 0,
       scaledSpeciesRandomizer: (scaledFlags & 0x04) !== 0,
