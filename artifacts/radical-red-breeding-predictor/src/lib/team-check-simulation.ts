@@ -100,10 +100,13 @@ function preparePlayerStateForCap(
       ...member,
       maxHp,
       hp: member.fainted ? 0 : restore ? maxHp : Math.min(member.hp, maxHp),
-      heldItem: restoreHeldItems ? profile.heldItem : member.heldItem,
+      heldItem: member.heldItem,
     };
   });
-  return createBattleState({ ...state, pokemon, activePokemonId: null });
+  const prepared = createBattleState({ ...state, pokemon, activePokemonId: null });
+  return restoreHeldItems
+    ? restoreHeldItemsForOrdinaryBattle(prepared, Object.fromEntries(Object.entries(profiles).map(([id, profile]) => [id, profile.heldItem])))
+    : prepared;
 }
 
 function scorePlayerPokemon(
