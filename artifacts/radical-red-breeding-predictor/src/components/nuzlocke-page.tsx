@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, Check, ChevronDown, ChevronRight, Circle, Skull, Layers, ListCollapse } from 'lucide-react';
+import { Bot, Check, ChevronDown, ChevronRight, Circle, Skull, X, Layers, ListCollapse } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
 import { buildRunAvailability, encounterSourceRecords, getBestWildExpForRoute, getBestDexNavExpForRoute, getDexNavEncounterLevelForSpecies, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
 import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
