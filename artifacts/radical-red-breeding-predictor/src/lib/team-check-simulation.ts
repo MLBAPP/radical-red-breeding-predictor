@@ -7,6 +7,8 @@ import {
   applyBattlePartyState,
   createBattleState,
   recoverBattleState,
+  refillPokeVialsAtPokemonCenter,
+  usePokeVial,
   restoreHeldItemsForOrdinaryBattle,
   type TeamCheckBattleState,
   type TeamCheckPokemonState,
@@ -763,6 +765,24 @@ function interleaveTeams(
   return result;
 }
 
+const POKEMON_CENTER_LOCATION_TOKENS = [
+  'pewter city', 'cerulean city', 'vermillion city', 'lavender town',
+  'celadon city', 'saffron city', 'fuchsia city', 'cinnabar island',
+  'viridian city', 'indigo plateau',
+];
+
+function hasPokemonCenter(location: string): boolean {
+  const normalized = location.toLowerCase();
+  return POKEMON_CENTER_LOCATION_TOKENS.some((token) => normalized.includes(token));
+}
+
+function hasRecoveryNeed(state: TeamCheckBattleState): boolean {
+  return state.pokemon.some((member) => !member.fainted && (
+    member.hp < member.maxHp || Boolean(member.status) ||
+    Object.entries(member.pp).some(([move, pp]) => pp < (member.maxPp[move] ?? pp))
+  ));
+}
+
 function isEliteFourBattle(battle: CampaignBattle): boolean {
   return battle.trainer.order >= 111 && battle.trainer.order <= 115;
 }
@@ -812,7 +832,13 @@ export function createCampaignTrialRunner(
     const cap = levelCapForBattle(battle);
     const recovered = sameBackToBackSequence
       ? incomingState
-      : recoverBattleState(incomingState, { restoreHp: true, restorePp: true, clearStatus: true });
+      : hasPokemonCenter(battle.trainer.location)
+        ? refillPokeVialsAtPokemonCenter(recoverBattleState(
+            incomingState, { restoreHp: true, restorePp: true, clearStatus: true },
+          ))
+        : hasRecoveryNeed(incomingState) && incomingState.usedVials < 6
+          ? usePokeVial(incomingState)
+          : incomingState;
     const preparedState = preparePlayerStateForCap(
       recovered, profiles, speciesNames, cap, !sameBackToBackSequence,
       !sameBackToBackSequence && !isEliteFourBattle(battle),
