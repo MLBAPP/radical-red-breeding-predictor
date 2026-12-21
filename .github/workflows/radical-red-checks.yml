@@ -5,6 +5,7 @@ on:
     branches:
       - nuzlocke-route-tracker
       - cloudflare-nuzlocke-preview
+      - cloudflare-workers-deploy
   pull_request:
     branches:
       - main
