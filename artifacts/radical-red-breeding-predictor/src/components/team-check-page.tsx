@@ -109,7 +109,13 @@ export default function TeamCheckPage() {
         dead: entry.dead,
       }));
       const initialState = buildInitialTeamCheckBattleState(simulationRoster, playerProfiles);
-      const runner = createCampaignTrialRunner(simulationRoster, playerProfiles);
+      if (!save) throw new Error('Load and confirm the Radical Red save before running Team Check.');
+      const runner = createCampaignTrialRunner(simulationRoster, playerProfiles, {
+        trainerId: save.analysis.trainerId,
+        learnsetRandomizer: save.analysis.flags.learnsetRandomizer,
+        restricted: save.analysis.flags.restricted,
+        starterBranch,
+      });
       const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
         if (update.battle === 1 || update.battle % 5 === 0 || update.battle === update.totalBattles) {
           setSimulationProgress(update);
@@ -135,6 +141,7 @@ export default function TeamCheckPage() {
           trainer,
           opponent,
           opponentVariants,
+          routeChoice,
           sequenceGroup: trainer.sequenceGroup,
         }));
         const summary = await evaluateCampaignProgress(campaign, initialState, runner, 10, routeChoice, onProgress);
@@ -337,7 +344,7 @@ export default function TeamCheckPage() {
               The uploaded save parser currently verifies run settings, not individual Pokémon IVs, EVs, natures, randomized abilities, moves, or held items. Since Minimal Grinding Mode is off, Team Check requires explicit battle profiles instead of assuming perfect stats.
             </p>
             <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
-              Player battle profiles are stored locally and separately for each loaded save. A profile is considered complete only when level, nature, randomized ability, IVs, EVs, and at least one move with its exact PP are supplied. Held item is optional. The simulation uses the current trainer level cap for all living Pokémon.
+              Player battle profiles are stored locally and separately for each loaded save. A profile is complete when level, nature, randomized ability, IVs, and EVs are supplied; move entries are optional PP overrides. Team Check builds legal randomized level-up/relearner moves and unlocked reusable TMs at each checkpoint, then optimizes four moves before each normal fight. Moves are locked for B2B and all five Elite Four battles. Held item is optional. The simulation uses the current trainer level cap for all living Pokémon.
             </p>
             <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
               The trainer decision model is a source-based beta. Results are estimates, especially for later-game and doubles battles; failure to meet the 8/10 threshold is not proof of an unwinnable run.
