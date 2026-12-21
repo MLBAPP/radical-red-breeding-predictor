@@ -41,6 +41,7 @@ export type TeamCheckRandomizerContext = {
   restricted: boolean;
   starterBranch: string;
   save?: LoadedSave | null;
+  itemInventory?: Record<string, number>;
 };
 
 function moveId(value: string): string {
@@ -504,6 +505,114 @@ function optimizeMoveSet(
   return selected;
 }
 
+
+function scoreHeldItem(
+  itemName: string,
+  profile: TeamCheckPlayerProfile,
+  speciesName: string,
+  moveCandidates: TeamCheckMoveCandidate[],
+  opponentTeam: RadicalRedShowdownPokemonSet[],
+): number {
+  const key = itemName.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const species = rrDex.species.get(profile.form?.trim() || speciesName);
+  if (!species?.exists) return -Infinity;
+  const moves = moveCandidates.map((entry) => rrDex.moves.get(entry.moveId)).filter((move) => move?.exists);
+  const physical = moves.filter((move) => move.category === 'Physical').length;
+  const special = moves.filter((move) => move.category === 'Special').length;
+  const damaging = physical + special;
+  const status = moves.length - damaging;
+  const superEffective = moves.some((move) => opponentTeam.some((foe) => {
+    const target = rrDex.species.get(foe.species);
+    return target?.exists && (getTeamCheckTypeEffectiveness(move.type, target.types) ?? 1) > 1;
+  }));
+  const opponentPhysical = opponentTeam.some((foe) => foe.moves.some((name) => rrDex.moves.get(name)?.category === 'Physical'));
+  let score = 0;
+  if (key === 'lifeorb') score = damaging ? 38 : -20;
+  else if (key === 'choiceband') score = physical === damaging && damaging ? 32 : -12;
+  else if (key === 'choicespecs') score = special === damaging && damaging ? 32 : -12;
+  else if (key === 'choicescarf') score = 24;
+  else if (key === 'expertbelt') score = superEffective ? 30 : 5;
+  else if (key === 'leftovers') score = 22;
+  else if (key === 'blacksludge') score = species.types.includes('Poison') ? 22 : -30;
+  else if (key === 'assaultvest') score = status === 0 && damaging ? 24 : -18;
+  else if (key === 'eviolite') score = species.evos?.length ? 32 : -15;
+  else if (key === 'rockyhelmet') score = opponentPhysical ? 17 : 4;
+  else if (key === 'muscleband') score = physical ? 17 : -8;
+  else if (key === 'wiseglasses') score = special ? 17 : -8;
+  else if (key === 'lightball') score = /pikachu/i.test(species.name) ? 70 : -20;
+  else if (key === 'thickclub') score = /cubone|marowak/i.test(species.name) ? 70 : -20;
+  else if (key === 'deepseatooth') score = /clamperl/i.test(species.name) ? 70 : -20;
+  else if (key === 'deepseascale') score = /clamperl/i.test(species.name) ? 45 : -20;
+  else if (key === 'metalpowder' || key === 'quickpowder') score = /ditto/i.test(species.name) ? 65 : -20;
+  else if (key === 'stick' || key === 'leek') score = /farfetch/i.test(species.name) ? 55 : -20;
+  else if (key === 'luckyPunch'.toLowerCase()) score = /chansey/i.test(species.name) ? 55 : -20;
+  else if (key === 'scopeLens') score = 9;
+  else if (key === 'widelens') score = moves.some((move) => typeof move.accuracy === 'number' && move.accuracy < 100) ? 13 : 3;
+  else if (key === 'quickclaw') score = 8;
+  else if (key === 'shellbell') score = damaging ? 9 : 0;
+  else if (key === 'safetygoggles') score = 5;
+  else {
+    const typeItems: Record<string, string> = {
+      charcoal: 'Fire', mysticwater: 'Water', miracleSeed: 'Grass', magnet: 'Electric',
+      nevermeltice: 'Ice', blackbelt: 'Fighting', poisonbarb: 'Poison', softsand: 'Ground',
+      sharpbeak: 'Flying', twistedspoon: 'Psychic', silverpowder: 'Bug', hardstone: 'Rock',
+      spelltag: 'Ghost', blackglasses: 'Dark', metalcoat: 'Steel', dragonfang: 'Dragon',
+      pixieplate: 'Fairy',
+    };
+    const boostType = typeItems[key];
+    if (boostType) score = moves.some((move) => move.type === boostType) ? 19 : -5;
+  }
+  return score;
+}
+
+function applyHeldItemLoadout(
+  state: TeamCheckBattleState,
+  loadout: Map<string, string | null>,
+  partyIds: string[],
+): TeamCheckBattleState {
+  const party = new Set(partyIds);
+  return createBattleState({
+    ...state,
+    activePokemonId: null,
+    pokemon: state.pokemon.map((member) => party.has(member.id) && loadout.has(member.id)
+      ? { ...member, heldItem: loadout.get(member.id) ?? null }
+      : member),
+  });
+}
+
+function chooseHeldItemLoadout(
+  state: TeamCheckBattleState,
+  partyIds: string[],
+  profiles: TeamCheckPlayerProfiles,
+  speciesNames: Record<string, string>,
+  moveCandidatesByPokemon: Map<string, TeamCheckMoveCandidate[]>,
+  opponentTeam: RadicalRedShowdownPokemonSet[],
+  inventory: Record<string, number>,
+): Map<string, string | null> {
+  const counts = new Map(Object.entries(inventory).filter(([, count]) => Number.isInteger(count) && count > 0));
+  const loadout = new Map<string, string | null>();
+  for (const id of partyIds) loadout.set(id, state.pokemon.find((member) => member.id === id)?.heldItem ?? null);
+  const pairs: Array<{ id: string; item: string; score: number }> = [];
+  for (const id of partyIds) {
+    const profile = profiles[id];
+    if (!profile) continue;
+    for (const [item, count] of counts) {
+      if (count <= 0 || !rrDex.items.get(item)?.exists) continue;
+      const score = scoreHeldItem(item, profile, speciesNames[id], moveCandidatesByPokemon.get(id) ?? [], opponentTeam);
+      if (score > 0) pairs.push({ id, item, score });
+    }
+  }
+  pairs.sort((a, b) => b.score - a.score);
+  const assignedPokemon = new Set<string>();
+  for (const pair of pairs) {
+    if (assignedPokemon.has(pair.id) || (counts.get(pair.item) ?? 0) <= 0) continue;
+    loadout.set(pair.id, pair.item);
+    counts.set(pair.item, (counts.get(pair.item) ?? 0) - 1);
+    assignedPokemon.add(pair.id);
+  }
+  return loadout;
+}
+
 function applySelectedMoveSets(
   state: TeamCheckBattleState,
   selected: Map<string, TeamCheckMoveCandidate[]>,
@@ -600,6 +709,7 @@ export function createCampaignTrialRunner(
   const partySelections = new Map<string, string[]>();
   const partnerStates = new Map<string, RadicalRedBattlePokemonState[]>();
   const eliteFourMoveLocks = new Map<string, Map<string, TeamCheckMoveCandidate[]>>();
+  const heldItemLocks = new Map<string, Map<string, string | null>>();
   const natureAbilityLocks = new Map<string, { natures: Map<string, string>; abilities: Map<string, string> }>();
   const e4Resolved = resolveCampaignOpponentRecords(randomizerContext.starterBranch, 'west');
   const eliteFourRecords = e4Resolved.records.filter((entry) => entry.trainer.order >= 111 && entry.trainer.order <= 115);
@@ -619,6 +729,7 @@ export function createCampaignTrialRunner(
       for (const key of partnerStates.keys()) if (key.startsWith(prefix)) partnerStates.delete(key);
       for (const key of eliteFourMoveLocks.keys()) if (key.startsWith(prefix)) eliteFourMoveLocks.delete(key);
       for (const key of natureAbilityLocks.keys()) if (key.startsWith(prefix)) natureAbilityLocks.delete(key);
+      for (const key of heldItemLocks.keys()) if (key.startsWith(prefix)) heldItemLocks.delete(key);
       lastSequenceByTrial.delete(trialNumber);
     }
 
@@ -700,9 +811,18 @@ export function createCampaignTrialRunner(
       }
     }
 
-    const battleState = selectedMovesByPokemon.size
+    const movePreparedState = selectedMovesByPokemon.size
       ? applySelectedMoveSets(preparedState, selectedMovesByPokemon)
       : preparedState;
+    let heldItemLoadout = partyKey ? heldItemLocks.get(partyKey) : undefined;
+    if (!heldItemLoadout) {
+      heldItemLoadout = chooseHeldItemLoadout(
+        movePreparedState, partyIds, profiles, speciesNames, moveCandidatesByPokemon,
+        opponentTeam, randomizerContext.itemInventory ?? {},
+      );
+      if (partyKey) heldItemLocks.set(partyKey, heldItemLoadout);
+    }
+    const battleState = applyHeldItemLoadout(movePreparedState, heldItemLoadout, partyIds);
 
     const optimizationOpponentTeam = isE4 ? eliteFourOpponentTeams : opponentTeam;
     const optimizationEffects = isE4 ? eliteFourBattleEffects : selectedOpponent.battleEffects;
