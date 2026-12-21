@@ -400,7 +400,8 @@ export default function TeamCheckPage() {
       ) : (
         <>
           <section className="rr-team-roster-panel">
-            <div className="rr-team-roster-heading"><div><strong>Your captured team</strong><span>{living.length} living · {dead.length} dead</span></div><span>{readyProfiles}/{living.length} profiles ready</span></div>
+            <div className="rr-team-roster-heading"><div><strong>Your captured team</strong><span>{living.length} living · {dead.length} dead</span></div><span>{readyProfiles}/{living.length} battle-ready</span></div>
+            {!Array.isArray(save.analysis.pcPokemon) && <p className="rr-team-run-hint">Re-upload your Radical Red .sav once to unlock automatic party and PC-box detail reading.</p>}
             {roster.length === 0 ? (
               <p className="rr-team-empty">No caught Pokémon recorded yet. Add captures on the Nuzlocke page.</p>
             ) : (
@@ -409,7 +410,7 @@ export default function TeamCheckPage() {
                   <div key={entry.routeId} className={'rr-team-roster-card' + (entry.dead ? ' is-dead' : '')}>
                     <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
                     <strong>{entry.species.name}</strong>
-                    <span>{entry.dead ? 'Dead · excluded' : 'Automatic profile · ready'}</span>
+                    <span>{entry.dead ? 'Dead · excluded' : 'Included in auto-build'}</span>
                   </div>
                 ))}
               </div>
@@ -473,7 +474,7 @@ export default function TeamCheckPage() {
               <div><span>Required battles</span><b>{requiredBattles}</b></div>
               <div><span>Trainer records</span><b>{coverage.encoded}/{coverage.required}</b></div>
               <div><span>Opponent IVs verified</span><b>{opponentIvCoverage.verifiedPokemon}/{opponentIvCoverage.requiredPokemon}</b></div>
-              <div><span>Battle profiles</span><b>{readyProfiles}/{living.length}</b></div>
+              <div><span>Auto-build data</span><b>{readyProfiles}/{living.length}</b></div>
               <details><summary>Simulation assumptions and data notes</summary>
                 <p>{ready ? 'Required trainer records and opponent IV spreads are verified. The trainer decision model is source-based and later-game/doubles decisions remain estimates.' : 'Required campaign records or opponent IV spreads are incomplete. Team Check will not guess missing battles or stats.'}</p>
                 {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Those fights are estimated without the NPC ally.</p>}
