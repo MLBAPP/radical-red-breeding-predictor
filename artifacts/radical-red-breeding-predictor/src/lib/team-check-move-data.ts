@@ -195,7 +195,7 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
         throw new RangeError('Explicit valid ' + label + ' IVs and EVs are required');
       }
     }
-    if (requiredStats.slice(1).reduce((sum, stat) => sum + member.evs[stat], 0) > 510) {
+    if (requiredStats.reduce((sum, stat) => sum + member.evs[stat], 0) > 510) {
       throw new RangeError('Total EVs cannot exceed 510');
     }
   }
@@ -230,11 +230,21 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
   const result = calculate(generation, attackingPokemon, defendingPokemon, move, new Field(request.field));
   const [minDamage, maxDamage] = result.range();
   const defenderHp = defendingPokemon.maxHP();
+  let description = 'Damage calculation completed';
+  if (maxDamage === 0) {
+    description = 'No damage: the move is immune or blocked by the supplied battle conditions';
+  } else {
+    try {
+      description = result.desc();
+    } catch {
+      description = 'Damage calculation completed; detailed description unavailable';
+    }
+  }
   return {
     minDamage,
     maxDamage,
     minPercent: defenderHp > 0 ? minDamage / defenderHp * 100 : 0,
     maxPercent: defenderHp > 0 ? maxDamage / defenderHp * 100 : 0,
-    description: result.desc(),
+    description,
   };
 }
