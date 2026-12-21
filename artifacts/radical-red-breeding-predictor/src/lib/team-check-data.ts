@@ -203,11 +203,7 @@ export function getCampaignTrainerTeamDataCoverage(routeChoice?: CampaignRouteCh
 
 /** Campaign simulation is limited to required main-story battles through the Champion. */
 export function canRunCampaignTeamCheck(routeChoice: CampaignRouteChoice): boolean {
-  const campaign = getMainStoryTrainerIndex(routeChoice);
-  const coverage = getCampaignTrainerTeamDataCoverage(routeChoice);
-  const campaignIds = new Set(campaign.map((trainer) => trainer.id));
-  const missingCampaignPartner = getMissingPartnerTeamTrainerIds().some((id) => campaignIds.has(id));
-  return coverage.missingTrainerIds.length === 0 && !missingCampaignPartner;
+  return getCampaignTrainerTeamDataCoverage(routeChoice).missingTrainerIds.length === 0;
 }
 
 /**
