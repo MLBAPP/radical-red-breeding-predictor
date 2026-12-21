@@ -25,6 +25,13 @@ export type RadicalRedShowdownPokemonSet = {
   evs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   /** Team Check-only metadata; stripped before the set is sent to Showdown. */
   movePp?: Array<{ move: string; maxPp: number; currentPp?: number }>;
+  battleState?: {
+    hp: number;
+    maxHp: number;
+    status: string | null;
+    fainted: boolean;
+    heldItem: string | null;
+  };
 };
 
 const ZERO_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
@@ -134,6 +141,13 @@ export type RadicalRedPlayerPokemonInput = {
   evs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   moves: Array<{ id: string; maxPp: number }>;
   currentPp?: Record<string, number>;
+  battleState?: {
+    hp: number;
+    maxHp: number;
+    status: string | null;
+    fainted: boolean;
+    heldItem: string | null;
+  }
 };
 
 /** Convert an explicit player profile and persistent PP state into a battle set. */
@@ -193,6 +207,7 @@ export function toRadicalRedPlayerSet(input: RadicalRedPlayerPokemonInput): Radi
     ivs,
     evs,
     movePp,
+    battleState: input.battleState,
   };
 }
 
@@ -346,17 +361,30 @@ function readBattlePartyState(battle: any, sideIndex: number): RadicalRedBattleP
   });
 }
 
-function applyPlayerMovePp(battle: any, playerTeam: RadicalRedShowdownPokemonSet[]): void {
+function applyInitialPlayerBattleState(battle: any, playerTeam: RadicalRedShowdownPokemonSet[]): void {
   const party = battle?.sides?.[0]?.pokemon;
   if (!Array.isArray(party)) return;
   for (let index = 0; index < playerTeam.length; index += 1) {
     const set = playerTeam[index];
-    if (!set.movePp?.length) continue;
+    if (!set.movePp?.length && !set.battleState) continue;
     const pokemon = party.find((entry: any) =>
       set.name && (entry?.set?.name === set.name || entry?.name === set.name),
     ) ?? party[index];
-    if (!pokemon?.moveSlots) continue;
-    for (const movePp of set.movePp) {
+    if (!pokemon) continue;
+    if (set.battleState) {
+      const state = set.battleState;
+      if (Number.isFinite(state.maxHp) && state.maxHp > 0) pokemon.maxhp = state.maxHp;
+      if (Number.isFinite(state.hp)) pokemon.hp = state.fainted ? 0 : Math.max(0, Math.min(state.hp, pokemon.maxhp));
+      pokemon.fainted = pokemon.hp === 0;
+      if (state.status && typeof pokemon.setStatus === 'function') pokemon.setStatus(state.status);
+      if (state.heldItem !== undefined) {
+        const item = state.heldItem ? rrDex.items.get(state.heldItem) : null;
+        if (typeof pokemon.setItem === 'function') pokemon.setItem(item?.id ?? '');
+        else pokemon.item = item?.id ?? '';
+      }
+    }
+    if (!pokemon.moveSlots) continue;
+    for (const movePp of set.movePp ?? []) {
       const moveId = movePp.move.toLowerCase().replace(/[^a-z0-9]/g, '');
       const slot = pokemon.moveSlots.find((entry: any) => entry.id === moveId);
       if (!slot) continue;
@@ -459,7 +487,7 @@ export async function simulateRadicalRedBattle(
       if (!requestLine) continue;
 
       if (!playerPpApplied) {
-        applyPlayerMovePp(stream.battle, playerTeam);
+        applyInitialPlayerBattleState(stream.battle, playerTeam);
         playerPpApplied = true;
       }
       requestCount += 1;
@@ -483,8 +511,8 @@ export async function simulateRadicalRedBattle(
   });
   try {
     await stream.write('>start ' + JSON.stringify({ format, seed: options.seed }) + '\n');
-    const playerSets = playerTeam.map(({ movePp: _movePp, ...set }) => set);
-    const opponentSets = opponentTeam.map(({ movePp: _movePp, ...set }) => set);
+    const playerSets = playerTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
+    const opponentSets = opponentTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
     await stream.write('>player p1 ' + JSON.stringify({ name: 'Team Check Player', team: playerSets }) + '\n');
     await stream.write('>player p2 ' + JSON.stringify({ name: 'Team Check Opponent', team: opponentSets }) + '\n');
     return await Promise.race([resultTask, timeoutTask]);
