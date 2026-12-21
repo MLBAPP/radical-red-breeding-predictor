@@ -400,10 +400,16 @@ function getMoveCandidatesForBattle(
       routeChoice,
     });
     const legal = getLegalMoveCandidates(availability);
-    return legal.map((candidate) => {
-      const manual = profile.moves.find((entry) => moveId(entry.id) === moveId(candidate.moveId));
-      return { ...candidate, maxPp: manual?.maxPp ?? candidate.maxPp };
-    });
+    if (legal.length) {
+      return legal.map((candidate) => {
+        const manual = profile.moves.find((entry) => moveId(entry.id) === moveId(candidate.moveId));
+        return { ...candidate, maxPp: manual?.maxPp ?? candidate.maxPp };
+      });
+    }
+    if (profile.moves.length) {
+      return profile.moves.map((move) => ({ moveId: move.id, source: 'level-up' as const, maxPp: move.maxPp }));
+    }
+    throw new Error('No source-backed legal moves are available for ' + speciesName + ' at level cap ' + levelCapForBattle(battle));
   } catch (error) {
     // A missing species/form learnset is not silently fabricated. Explicitly
     // entered moves are the only fallback when the source has no learnset row.
@@ -414,7 +420,9 @@ function getMoveCandidatesForBattle(
         maxPp: move.maxPp,
       }));
     }
-    throw error;
+    const reason = error instanceof Error ? error.message : 'unknown learnset data issue';
+    throw new Error('Automatic move optimization is unavailable for ' + speciesName + ': ' + reason +
+      '. Enter verified legal moves and PP in this Pokémon profile.');
   }
 }
 
