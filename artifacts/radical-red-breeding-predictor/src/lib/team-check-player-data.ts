@@ -151,3 +151,58 @@ export function getPlayerProfileReadiness(profile: TeamCheckPlayerProfile | unde
   }
   return { ready: missing.length === 0, missing };
 }
+
+export type TeamCheckSaveSpeciesMatch = {
+  speciesDexNumber: number;
+};
+
+export type TeamCheckRosterSpeciesMatch = {
+  id: string;
+  speciesId: number;
+  ancestorId: number;
+};
+
+/**
+ * Match Nuzlocke captures to the current party/box records in the uploaded
+ * save. Exact internal species IDs take priority. If a captured Pokémon has
+ * evolved, allow a family match only when exactly one unclaimed save record
+ * and one unmatched roster entry share that evolution ancestor. Ambiguous
+ * matches are deliberately left unmatched rather than assigning another
+ * Pokémon's stats, moves or ability.
+ */
+export function matchTeamCheckSavedPokemon(
+  roster: TeamCheckRosterSpeciesMatch[],
+  savedPokemon: TeamCheckSaveSpeciesMatch[],
+  speciesById: ReadonlyMap<number, { ancestorId: number }>,
+): Map<string, number> {
+  const matches = new Map<string, number>();
+  const usedSaved = new Set<number>();
+  const unmatched: TeamCheckRosterSpeciesMatch[] = [];
+
+  for (const entry of roster) {
+    const exact = savedPokemon
+      .map((pokemon, index) => ({ pokemon, index }))
+      .filter(({ pokemon, index }) => !usedSaved.has(index) && pokemon.speciesDexNumber === entry.speciesId);
+    if (exact.length === 1) {
+      matches.set(entry.id, exact[0].index);
+      usedSaved.add(exact[0].index);
+    } else {
+      unmatched.push(entry);
+    }
+  }
+
+  for (const entry of unmatched) {
+    const familySaved = savedPokemon
+      .map((pokemon, index) => ({ pokemon, index, species: speciesById.get(pokemon.speciesDexNumber) }))
+      .filter(({ index, species }) => !usedSaved.has(index) && species?.ancestorId === entry.ancestorId);
+    const familyRoster = unmatched.filter((candidate) =>
+      !matches.has(candidate.id) && candidate.ancestorId === entry.ancestorId,
+    );
+    if (familySaved.length === 1 && familyRoster.length === 1) {
+      matches.set(entry.id, familySaved[0].index);
+      usedSaved.add(familySaved[0].index);
+    }
+  }
+
+  return matches;
+}
