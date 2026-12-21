@@ -182,6 +182,8 @@ async function main() {
   });
   assert.ok(fullBattle.winner, 'The full battle runner should return a completed battle result');
   assert.ok(fullBattle.turns >= 1, 'The full battle runner should advance at least one turn');
+  assert.ok(fullBattle.battleLog.length > 0, 'The full battle runner should capture actual battle protocol events');
+  assert.ok(fullBattle.choiceLog.length > 0, 'The full battle runner should capture the actions selected by both decision policies');
   assert.equal(fullBattle.playerParty.length, 1, 'Battle outcome should return the player party state');
   assert.equal(fullBattle.opponentParty.length, 1, 'Battle outcome should return the opponent party state');
   assert.equal(fullBattle.playerParty[0].id, 'test-pika', 'Player party state should retain the stable roster ID');
@@ -218,6 +220,8 @@ async function main() {
     sequenceGroup: firstTrainer.sequenceGroup,
   }, initialCampaignState, 0);
   assert.equal(campaignResult.nextState.pokemon.length, 1, 'Campaign runner should return persistent player state');
+  assert.ok(campaignResult.replay, 'Campaign runner should attach an inspectable battle replay');
+  assert.ok(campaignResult.replay?.playerTeam[0]?.moves.length, 'Campaign replay should include the selected player moves');
   assert.ok(campaignResult.nextState.pokemon[0].maxHp > 0, 'Campaign runner should retain player max HP');
 
   const doubleRoster = [
