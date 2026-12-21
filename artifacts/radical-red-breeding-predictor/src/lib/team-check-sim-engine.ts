@@ -148,7 +148,7 @@ export function toRadicalRedPlayerSet(input: RadicalRedPlayerPokemonInput): Radi
     if (!Number.isInteger(entry.maxPp) || entry.maxPp < 1) {
       throw new RangeError('Player move maximum PP must be a positive integer');
     }
-    const candidate = entry.id.replace(/^HP\\s+/i, 'Hidden Power ').replace(/^Pow-Up Punch$/i, 'Power-Up Punch');
+    const candidate = entry.id.replace(/^HP\s+/i, 'Hidden Power ').replace(/^Pow-Up Punch$/i, 'Power-Up Punch');
     const move = rrDex.moves.get(candidate);
     if (!move?.exists) throw new Error('Radical Red move data is unavailable: ' + entry.id);
     const currentPp = input.currentPp?.[move.id] ?? input.currentPp?.[entry.id] ?? entry.maxPp;
