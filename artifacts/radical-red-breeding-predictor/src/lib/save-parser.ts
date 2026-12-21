@@ -25,6 +25,8 @@ export type RadicalRedSavedPokemon = {
   abilitySlot: 0 | 1;
 };
 
+export type RadicalRedSavedItem = { itemId: number; quantity: number };
+
 export type RadicalRedSaveAnalysis = {
   trainerId: number;
   flags: RadicalRedSaveFlags;
@@ -34,6 +36,7 @@ export type RadicalRedSaveAnalysis = {
   scaledSpeciesEventFlags?: Record<string, boolean>;
   partyPokemon: RadicalRedSavedPokemon[];
   pcPokemon: RadicalRedSavedPokemon[];
+  inventoryItems: RadicalRedSavedItem[];
 };
 
 const SECTOR_SIZE = 0x1000;
@@ -123,6 +126,22 @@ function readPartyPokemon(view: DataView, sectionOffset: number): RadicalRedSave
   return result;
 }
 
+
+
+function readInventoryItems(view: DataView, sectionOffset: number): RadicalRedSavedItem[] {
+  const result: RadicalRedSavedItem[] = [];
+  const readSlots = (offset: number, slotCount: number) => {
+    for (let index = 0; index < slotCount; index += 1) {
+      const itemId = view.getUint16(sectionOffset + offset + index * 4, true);
+      const quantity = view.getUint16(sectionOffset + offset + index * 4 + 2, true);
+      if (itemId > 0 && quantity > 0) result.push({ itemId, quantity });
+    }
+  };
+  // FireRed SaveBlock1: PC item storage and the regular bag item pocket.
+  readSlots(0x298, 30);
+  readSlots(0x310, 42);
+  return result;
+}
 
 function readPcPokemon(view: DataView, sectorOffsets: Map<number, number>): RadicalRedSavedPokemon[] {
   // FireRed's PokemonStorage begins with currentBox, followed by 14 × 30
@@ -249,6 +268,7 @@ export function parseRadicalRedSave(
     scaledSpeciesEventFlags,
     partyPokemon: readPartyPokemon(view, teamItemsSection),
     pcPokemon: readPcPokemon(view, sectorOffsets),
+    inventoryItems: readInventoryItems(view, teamItemsSection),
     flags: {
       speciesRandomizer: (randomizerFlags & 0x01) !== 0,
       scaledSpeciesRandomizer: (scaledFlags & 0x04) !== 0,
