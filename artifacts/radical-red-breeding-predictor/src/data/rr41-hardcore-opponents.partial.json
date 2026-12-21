@@ -858,6 +858,157 @@
           "speedStat": 67
         }
       ]
+    },
+    {
+      "id": "koga-fuchsia",
+      "name": "Koga",
+      "location": "Fuchsia City",
+      "levelCap": 68,
+      "sourcePage": 15,
+      "battleEffects": [
+        "Permanent Tailwind"
+      ],
+      "trainerIndexId": "rr41-081",
+      "team": [
+        {
+          "species": "Tapu Lele",
+          "level": 68,
+          "nature": "Modest",
+          "ability": "Psychic Surge",
+          "item": "Twisted Spoon",
+          "moves": [
+            "Psyshock",
+            "Moonblast",
+            "Focus Blast",
+            "HP Fire"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 85,
+            "def": 75,
+            "spa": 130,
+            "spd": 115,
+            "spe": 95
+          },
+          "speedStat": 154,
+          "speedWithTailwind": 308
+        },
+        {
+          "species": "Hoopa-U",
+          "level": 68,
+          "nature": "Modest",
+          "ability": "Magician",
+          "item": "Darkinium Z",
+          "moves": [
+            "Dark Pulse",
+            "Expanding Force",
+            "Thunderbolt",
+            "Focus Blast"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 160,
+            "def": 60,
+            "spa": 170,
+            "spd": 130,
+            "spe": 80
+          },
+          "speedStat": 134,
+          "speedWithTailwind": 268
+        },
+        {
+          "species": "Krookodile",
+          "level": 68,
+          "nature": "Adamant",
+          "ability": "Moxie",
+          "item": "Black Glasses",
+          "moves": [
+            "Wicked Blow",
+            "Earthquake",
+            "Close Combat",
+            "Stone Edge"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 117,
+            "def": 80,
+            "spa": 65,
+            "spd": 70,
+            "spe": 92
+          },
+          "speedStat": 151,
+          "speedWithTailwind": 302
+        },
+        {
+          "species": "Chi-Yu",
+          "level": 68,
+          "nature": "Modest",
+          "ability": "Beads of Ruin",
+          "item": "Focus Sash",
+          "moves": [
+            "Dark Pulse",
+            "Flamethrower",
+            "Psychic",
+            "HP Grass"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 80,
+            "def": 80,
+            "spa": 135,
+            "spd": 120,
+            "spe": 100
+          },
+          "speedStat": 162,
+          "speedWithTailwind": 324
+        },
+        {
+          "species": "Nidoking",
+          "level": 68,
+          "nature": "Rash",
+          "ability": "Sheer Force",
+          "item": "Life Orb",
+          "moves": [
+            "Earth Power",
+            "Poison Jab",
+            "Ice Beam",
+            "Thunderbolt"
+          ],
+          "baseStats": {
+            "hp": 81,
+            "atk": 102,
+            "def": 77,
+            "spa": 85,
+            "spd": 75,
+            "spe": 85
+          },
+          "speedStat": 141,
+          "speedWithTailwind": 282
+        },
+        {
+          "species": "Toxtricity-Mega",
+          "level": 68,
+          "nature": "Rash",
+          "ability": "Punk Rock (Both)",
+          "item": "Toxtricitite",
+          "moves": [
+            "Boomburst",
+            "Overdrive",
+            "Drain Punch",
+            "HP Grass"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 120,
+            "def": 80,
+            "spa": 155,
+            "spd": 80,
+            "spe": 111
+          },
+          "speedStat": 177,
+          "speedWithTailwind": 354
+        }
+      ]
     }
   ]
 }
