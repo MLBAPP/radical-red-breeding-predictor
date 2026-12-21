@@ -34,7 +34,7 @@ export type TeamCheckPlayerProfile = {
   moves: TeamCheckPlayerMove[];
   /** Optional form/variant label when species alone is insufficient. */
   form?: string;
-  verifiedFrom: 'manual-entry' | 'verified-save-decoder';
+  verifiedFrom: 'manual-entry' | 'verified-save-decoder' | 'simulation-default';
   updatedAt: number;
 };
 
@@ -74,7 +74,7 @@ export function validateTeamCheckPlayerProfile(value: unknown): value is TeamChe
     if (moveIds.has(move.id)) return false;
     moveIds.add(move.id);
   }
-  if (value.verifiedFrom !== 'manual-entry' && value.verifiedFrom !== 'verified-save-decoder') return false;
+  if (value.verifiedFrom !== 'manual-entry' && value.verifiedFrom !== 'verified-save-decoder' && value.verifiedFrom !== 'simulation-default') return false;
   if (!Number.isFinite(value.updatedAt) || Number(value.updatedAt) < 0) return false;
   if (value.nickname !== undefined && typeof value.nickname !== 'string') return false;
   if (value.form !== undefined && typeof value.form !== 'string') return false;
