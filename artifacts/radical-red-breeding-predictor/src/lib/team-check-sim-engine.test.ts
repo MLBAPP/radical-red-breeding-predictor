@@ -11,6 +11,20 @@ import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTra
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  const seviiClauncher = toRadicalRedPlayerSet({
+    id: 'sevii-clauncher-test',
+    species: 'Clauncher',
+    form: 'claunchersevii',
+    level: 20,
+    nature: 'Hardy',
+    ability: 'Mega Launcher',
+    heldItem: null,
+    ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+    moves: [{ id: 'Water Gun', maxPp: 25 }],
+  });
+  assert.equal(seviiClauncher.species, 'Clauncher-Sevii',
+    'Lowercase saved Sevii form IDs must resolve to the real Radical Red form');
   for (const tmId of ['012', '017', '066', '072', '094', '095', '097', '103', '107', '112', '116', '118']) {
     const tm = itemData.tms.find((entry) => entry.num === tmId);
     assert.ok(tm, `TM ${tmId} should exist in the source item list`);
