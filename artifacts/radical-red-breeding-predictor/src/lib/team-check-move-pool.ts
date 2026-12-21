@@ -12,9 +12,9 @@ type LearnsetData = {
   species: Record<string, LearnsetRecord>;
 };
 
-type TmItem = { num: string; move: string; location: string; notes?: string[] };
+export type TeamCheckTmItem = { num: string; move: string; location: string; notes?: string[] };
 const learnsets = learnsetData as unknown as LearnsetData;
-const tmItems = (itemData as { tms: TmItem[] }).tms;
+const tmItems = (itemData as { tms: TeamCheckTmItem[] }).tms;
 
 export type TeamCheckTmUnlockRule = { order: number; afterDefeat?: boolean; route?: CampaignRouteChoice };
 
@@ -35,7 +35,7 @@ const REWARD_UNLOCKS: Record<string, number> = {
 
 const OPTIONAL_REWARD_TMS = new Set(['011', '026', '030', '060', '086', '089', '117']);
 
-export export function getTmUnlockRule(tm: TmItem): TeamCheckTmUnlockRule | null {
+export export function getTmUnlockRule(tm: TeamCheckTmItem): TeamCheckTmUnlockRule | null {
   const id = tm.num.padStart(3, '0');
   const location = tm.location.toLowerCase();
   const notes = (tm.notes ?? []).join(' ').toLowerCase();
