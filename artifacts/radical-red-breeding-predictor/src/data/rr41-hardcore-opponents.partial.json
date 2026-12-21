@@ -1,0 +1,567 @@
+{
+  "schemaVersion": 1,
+  "game": "Radical Red 4.1 Hardcore",
+  "source": "Restricted-Hardcore Mode Info & Hardcore Bosses v4.1",
+  "status": "partial-verified",
+  "completenessNote": "Only the trainer records listed here are encoded. Absence from this file does not mean a trainer is optional or absent from the game. Do not run full-route Team Check until every required trainer and battle sequence is encoded.",
+  "trainers": [
+    {
+      "id": "falkner-pewter-museum",
+      "name": "Falkner",
+      "location": "Pewter Museum",
+      "levelCap": 16,
+      "sourcePage": 21,
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Trumbeak",
+          "levelRule": "cap-1",
+          "nature": "Bashful",
+          "ability": "Skill Link",
+          "item": "Lum Berry",
+          "moves": [
+            "Flame Charge",
+            "Pluck",
+            "Bullet Seed",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 85,
+            "def": 50,
+            "spa": 40,
+            "spd": 50,
+            "spe": 75
+          },
+          "speedStat": 30
+        },
+        {
+          "species": "Wattrel",
+          "levelRule": "cap",
+          "nature": "Modest",
+          "ability": "Volt Absorb",
+          "item": "Berry Juice",
+          "moves": [
+            "Volt Switch",
+            "Air Slash",
+            "HP Ground",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 40,
+            "atk": 40,
+            "def": 35,
+            "spa": 55,
+            "spd": 40,
+            "spe": 70
+          },
+          "speedStat": 32
+        },
+        {
+          "species": "Yanma",
+          "levelRule": "cap-3",
+          "nature": "Bashful",
+          "ability": "Speed Boost",
+          "item": "Lum Berry",
+          "moves": [
+            "Mega Drain",
+            "Ancient Power",
+            "HP Bug",
+            "Air Cutter"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 65,
+            "def": 45,
+            "spa": 75,
+            "spd": 45,
+            "spe": 95
+          },
+          "speedStat": 33,
+          "speedAfterOneSpeedBoost": 49
+        },
+        {
+          "species": "Squawkabilly-G",
+          "levelRule": "cap-2",
+          "nature": "Bashful",
+          "ability": "Hustle",
+          "item": "Muscle Band",
+          "moves": [
+            "Aerial Ace",
+            "Quick Attack",
+            "Reversal",
+            "Parting Shot"
+          ],
+          "baseStats": {
+            "hp": 82,
+            "atk": 96,
+            "def": 51,
+            "spa": 45,
+            "spd": 51,
+            "spe": 92
+          },
+          "speedStat": 35
+        },
+        {
+          "species": "Farfetch'd-G",
+          "levelRule": "cap-2",
+          "nature": "Bashful",
+          "ability": "Scrappy",
+          "item": "Leek",
+          "moves": [
+            "Rock Smash",
+            "Slam",
+            "Brutal Swing",
+            "Roost"
+          ],
+          "baseStats": {
+            "hp": 52,
+            "atk": 95,
+            "def": 55,
+            "spa": 58,
+            "spd": 62,
+            "spe": 55
+          },
+          "speedStat": 24,
+          "speedWithLeek": 36
+        }
+      ]
+    },
+    {
+      "id": "brock-pewter",
+      "name": "Brock",
+      "location": "Pewter City",
+      "levelCap": 16,
+      "sourcePage": 13,
+      "battleEffects": [
+        "Permanent Sandstorm"
+      ],
+      "team": [
+        {
+          "species": "Hippopotas",
+          "level": 13,
+          "nature": "Careful",
+          "ability": "Sand Stream",
+          "item": "Berry Juice",
+          "moves": [
+            "Bulldoze",
+            "Rock Tomb",
+            "Toxic",
+            "Slack Off"
+          ],
+          "baseStats": {
+            "hp": 68,
+            "atk": 72,
+            "def": 78,
+            "spa": 38,
+            "spd": 42,
+            "spe": 32
+          },
+          "speedStat": 17
+        },
+        {
+          "species": "Cacnea",
+          "level": 15,
+          "nature": "Bashful",
+          "ability": "Sand Rush",
+          "item": "Eviolite",
+          "moves": [
+            "Pow-Up Punch",
+            "Bullet Seed",
+            "Thunder Punch",
+            "Pin Missile"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 85,
+            "def": 40,
+            "spa": 85,
+            "spd": 40,
+            "spe": 35
+          },
+          "speedStat": 20,
+          "speedWithSandRush": 40
+        },
+        {
+          "species": "Lunatone",
+          "level": 14,
+          "nature": "Bashful",
+          "ability": "Levitate",
+          "item": "Lum Berry",
+          "moves": [
+            "Ancient Power",
+            "Psybeam",
+            "HP Ground",
+            "Icy Wind"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 55,
+            "def": 65,
+            "spa": 105,
+            "spd": 85,
+            "spe": 90
+          },
+          "speedStat": 34
+        },
+        {
+          "species": "Lileep",
+          "level": 16,
+          "nature": "Bold",
+          "ability": "Storm Drain",
+          "item": "Oran Berry",
+          "moves": [
+            "Stockpile",
+            "Recover",
+            "HP Rock",
+            "Mega Drain"
+          ],
+          "baseStats": {
+            "hp": 66,
+            "atk": 41,
+            "def": 77,
+            "spa": 61,
+            "spd": 87,
+            "spe": 23
+          },
+          "speedStat": 17
+        },
+        {
+          "species": "Archen",
+          "level": 14,
+          "nature": "Bashful",
+          "ability": "Defeatist",
+          "item": "Iapapa Berry",
+          "moves": [
+            "Wing Attack",
+            "Rock Tomb",
+            "Bulldoze",
+            "Facade"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 112,
+            "def": 45,
+            "spa": 74,
+            "spd": 45,
+            "spe": 70
+          },
+          "speedStat": 28
+        },
+        {
+          "species": "Varoom",
+          "level": 15,
+          "nature": "Careful",
+          "ability": "Filter",
+          "item": "Air Balloon",
+          "moves": [
+            "Bulldoze",
+            "Gyro Ball",
+            "Toxic",
+            "Protect"
+          ],
+          "baseStats": {
+            "hp": 45,
+            "atk": 70,
+            "def": 63,
+            "spa": 30,
+            "spd": 45,
+            "spe": 47
+          },
+          "speedStat": 19
+        }
+      ]
+    },
+    {
+      "id": "misty-cerulean",
+      "name": "Misty",
+      "location": "Cerulean City",
+      "levelCap": 28,
+      "sourcePage": 13,
+      "battleEffects": [
+        "Permanent Rain"
+      ],
+      "team": [
+        {
+          "species": "Politoed",
+          "level": 27,
+          "nature": "Sassy",
+          "ability": "Drizzle",
+          "item": "Iapapa Berry",
+          "moves": [
+            "Flip Turn",
+            "Scald",
+            "Earthquake",
+            "Toxic"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 75,
+            "def": 75,
+            "spa": 90,
+            "spd": 100,
+            "spe": 70
+          },
+          "speedStat": 45
+        },
+        {
+          "species": "Ludicolo",
+          "level": 28,
+          "nature": "Mild",
+          "ability": "Swift Swim",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Giga Drain",
+            "Scald",
+            "Aurora Beam",
+            "Thunder Punch"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 70,
+            "def": 70,
+            "spa": 100,
+            "spd": 100,
+            "spe": 70
+          },
+          "speedStat": 52
+        },
+        {
+          "species": "Mantine",
+          "level": 27,
+          "nature": "Modest",
+          "ability": "Swift Swim",
+          "item": "Wacan Berry",
+          "moves": [
+            "Scald",
+            "Hurricane",
+            "Roost",
+            "HP Grass"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 40,
+            "def": 70,
+            "spa": 90,
+            "spd": 140,
+            "spe": 70
+          },
+          "speedStat": 51,
+          "speedWithSwiftSwim": 102
+        },
+        {
+          "species": "Clodsire",
+          "level": 28,
+          "nature": "Careful",
+          "ability": "Water Absorb",
+          "item": "Black Sludge",
+          "moves": [
+            "Poison Jab",
+            "Bulldoze",
+            "Recover",
+            "Toxic"
+          ],
+          "baseStats": {
+            "hp": 130,
+            "atk": 75,
+            "def": 60,
+            "spa": 45,
+            "spd": 100,
+            "spe": 20
+          },
+          "speedStat": 24
+        },
+        {
+          "species": "Starmie",
+          "level": 28,
+          "nature": "Modest",
+          "ability": "Analytic",
+          "item": "Mystic Water",
+          "moves": [
+            "Scald",
+            "Thunderbolt",
+            "Psyshock",
+            "Aurora Beam"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 75,
+            "def": 85,
+            "spa": 100,
+            "spd": 85,
+            "spe": 115
+          },
+          "speedStat": 78
+        },
+        {
+          "species": "Toxicroak",
+          "level": 27,
+          "nature": "Jolly",
+          "ability": "Dry Skin",
+          "item": "Life Orb",
+          "moves": [
+            "Swords Dance",
+            "Drain Punch",
+            "Poison Jab",
+            "Sucker Punch"
+          ],
+          "baseStats": {
+            "hp": 83,
+            "atk": 106,
+            "def": 65,
+            "spa": 86,
+            "spd": 65,
+            "spe": 85
+          },
+          "speedStat": 64
+        }
+      ]
+    },
+    {
+      "id": "lt-surge-vermillion",
+      "name": "Lt. Surge",
+      "location": "Vermillion City",
+      "levelCap": 36,
+      "sourcePage": 14,
+      "battleEffects": [
+        "Permanent Electric Terrain"
+      ],
+      "team": [
+        {
+          "species": "Rotom-F",
+          "level": 35,
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Icium Z",
+          "moves": [
+            "Thunderbolt",
+            "Blizzard",
+            "Freeze-Dry",
+            "Nasty Plot"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 65,
+            "def": 107,
+            "spa": 105,
+            "spd": 107,
+            "spe": 86
+          },
+          "speedStat": 83
+        },
+        {
+          "species": "Electrode-H",
+          "level": 36,
+          "nature": "Naive",
+          "ability": "Reckless",
+          "item": "Life Orb",
+          "moves": [
+            "Chloroblast",
+            "Volt Switch",
+            "HP Ice",
+            "Explosion"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 55,
+            "def": 70,
+            "spa": 95,
+            "spd": 80,
+            "spe": 150
+          },
+          "speedStat": 136
+        },
+        {
+          "species": "Raichu-A",
+          "level": 36,
+          "nature": "Modest",
+          "ability": "Surge Surfer",
+          "item": "Focus Sash",
+          "moves": [
+            "Rising Voltage",
+            "Psyshock",
+            "Nasty Plot",
+            "Surf"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 85,
+            "def": 50,
+            "spa": 95,
+            "spd": 85,
+            "spe": 110
+          },
+          "speedStat": 95,
+          "speedWithSurgeSurfer": 190
+        },
+        {
+          "species": "Hitmonlee",
+          "level": 36,
+          "nature": "Adamant",
+          "ability": "Unburden",
+          "item": "Electric Seed",
+          "moves": [
+            "Knock Off",
+            "Close Combat",
+            "Rock Slide",
+            "Bulk Up"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 120,
+            "def": 53,
+            "spa": 35,
+            "spd": 110,
+            "spe": 87
+          },
+          "speedStat": 78,
+          "speedWithUnburden": 156
+        },
+        {
+          "species": "Pawmot",
+          "level": 36,
+          "nature": "Jolly",
+          "ability": "Iron Fist",
+          "item": "Punching Glove",
+          "moves": [
+            "Plasma Fists",
+            "Mach Punch",
+            "Ice Punch",
+            "Close Combat"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 115,
+            "def": 70,
+            "spa": 70,
+            "spd": 60,
+            "spe": 105
+          },
+          "speedStat": 100
+        },
+        {
+          "species": "Ampharos-Mega",
+          "level": 36,
+          "nature": "Modest",
+          "ability": "Plus / Mold Breaker (Mega)",
+          "item": "Ampharosite",
+          "moves": [
+            "Volt Switch",
+            "Dragon Pulse",
+            "Focus Blast",
+            "HP Grass"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 95,
+            "def": 105,
+            "spa": 165,
+            "spd": 110,
+            "spe": 45
+          },
+          "speedStat": 48
+        }
+      ]
+    }
+  ]
+}
