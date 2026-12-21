@@ -3,10 +3,44 @@ import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedO
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
 import { getCampaignOpponentForTrial } from './team-check-campaign-runner';
+import { getTeamCheckMoveAvailability } from './team-check-move-pool';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  const earlyMovePool = getTeamCheckMoveAvailability({
+    speciesName: 'Abomasnow',
+    speciesId: 460,
+    trainerId: 0xDB5ADFDE,
+    restricted: true,
+    learnsetRandomizer: false,
+    levelCap: 34,
+    trainerOrder: 34,
+    routeChoice: 'east',
+  });
+  assert.ok(earlyMovePool.levelUpMoves.length > 0, 'Randomized species should receive a source-backed level-up move pool');
+  assert.ok(earlyMovePool.availableTmMoves.some((move) => move.tmId === '013' && move.moveId === 'Ice Beam'),
+    'Unlocked Celadon Game Corner TMs should be available to every eligible species');
+  assert.ok(!earlyMovePool.availableTmMoves.some((move) => move.tmId === '012' || move.tmId === '017' || move.tmId === '116'),
+    'Hardcore-unavailable TMs must never enter the legal move pool');
+  assert.ok(!earlyMovePool.availableTmMoves.some((move) => ['066', '072', '094', '095', '097', '103', '112'].includes(move.tmId ?? '')),
+    'Postgame TMs must never enter the main-story move pool');
+
+  const lateMovePool = getTeamCheckMoveAvailability({
+    speciesName: 'Abomasnow',
+    speciesId: 460,
+    trainerId: 0xDB5ADFDE,
+    restricted: true,
+    learnsetRandomizer: false,
+    levelCap: 85,
+    trainerOrder: 115,
+    routeChoice: 'west',
+  });
+  assert.ok(lateMovePool.availableTmMoves.some((move) => move.tmId === '001'),
+    'Cerulean Cave TMs should become available after reaching that campaign checkpoint');
+  assert.ok(!lateMovePool.availableTmMoves.some((move) => move.tmId === '004'),
+    'East-branch Route 12 TMs must not leak into the West route move pool');
+
   const campaignIndex = new Map(
     [...getMainStoryTrainerIndex('west'), ...getMainStoryTrainerIndex('east')]
       .map((trainer) => [trainer.id, trainer] as const),
