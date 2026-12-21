@@ -1597,6 +1597,152 @@
       ]
     },
     {
+      "id": "may-cinnabar",
+      "name": "May",
+      "location": "Cinnabar Island",
+      "levelCap": 73,
+      "sourcePage": 33,
+      "battleEffects": [
+        "Permanent Magma Storm; Fire types are immune"
+      ],
+      "trainerIndexId": "rr41-084",
+      "team": [
+        {
+          "species": "Aggron",
+          "level": 73,
+          "nature": "Adamant",
+          "ability": "Sturdy",
+          "item": "Custap Berry",
+          "moves": [
+            "Stone Edge",
+            "Heavy Slam",
+            "Heat Crash",
+            "Endeavor"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 110,
+            "def": 180,
+            "spa": 60,
+            "spd": 60,
+            "spe": 50
+          },
+          "speedStat": 100
+        },
+        {
+          "species": "Jumpluff",
+          "level": 73,
+          "nature": "Jolly",
+          "ability": "Aerilate",
+          "item": "Flying Gem",
+          "moves": [
+            "Double-Edge",
+            "U-Turn",
+            "Spore",
+            "Synthesis"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 85,
+            "def": 70,
+            "spa": 35,
+            "spd": 95,
+            "spe": 110
+          },
+          "speedStat": 206
+        },
+        {
+          "species": "Regieleki",
+          "level": 73,
+          "nature": "Naive",
+          "ability": "Transistor",
+          "item": "Life Orb",
+          "moves": [
+            "Thunderbolt",
+            "Electro Ball",
+            "Volt Switch",
+            "Explosion"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 100,
+            "def": 50,
+            "spa": 100,
+            "spd": 50,
+            "spe": 200
+          },
+          "speedStat": 350
+        },
+        {
+          "species": "Slowbro",
+          "level": 73,
+          "nature": "Bold",
+          "ability": "Regenerator",
+          "item": "Leftovers",
+          "moves": [
+            "Scald",
+            "Body Press",
+            "Teleport",
+            "Slack Off"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 75,
+            "def": 110,
+            "spa": 100,
+            "spd": 80,
+            "spe": 30
+          },
+          "speedStat": 71
+        },
+        {
+          "species": "Snorlax",
+          "level": 73,
+          "nature": "Careful",
+          "ability": "Thick Fat",
+          "item": "Leftovers",
+          "moves": [
+            "Body Slam",
+            "Darkest Lariat",
+            "Curse",
+            "Rest"
+          ],
+          "baseStats": {
+            "hp": 160,
+            "atk": 110,
+            "def": 65,
+            "spa": 65,
+            "spd": 110,
+            "spe": 30
+          },
+          "speedStat": 71
+        },
+        {
+          "species": "Blaziken-Mega",
+          "level": 73,
+          "nature": "Jolly",
+          "ability": "Speed Boost (Both)",
+          "item": "Blazikenite",
+          "moves": [
+            "Swords Dance",
+            "Flare Blitz",
+            "Close Combat",
+            "Thunder Punch"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 160,
+            "def": 80,
+            "spa": 130,
+            "spd": 80,
+            "spe": 100
+          },
+          "speedStat": 190,
+          "speedWithSpeedBoost": 285
+        }
+      ]
+    },
+    {
       "id": "blaine-cinnabar",
       "name": "Blaine",
       "location": "Cinnabar Island",
@@ -1885,6 +2031,151 @@
             "spe": 85
           },
           "speedStat": 183
+        }
+      ]
+    },
+    {
+      "id": "brendan-route23",
+      "name": "Brendan",
+      "location": "Route 23",
+      "levelCap": 82,
+      "sourcePage": 35,
+      "battleEffects": [
+        "Permanent Swamp; player's Pokémon Speed stat is quartered"
+      ],
+      "trainerIndexId": "rr41-102",
+      "team": [
+        {
+          "species": "Tyrantrum",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Rock Head",
+          "item": "Focus Sash",
+          "moves": [
+            "Dragon Claw",
+            "Head Smash",
+            "Earthquake",
+            "Close Combat"
+          ],
+          "baseStats": {
+            "hp": 82,
+            "atk": 121,
+            "def": 119,
+            "spa": 69,
+            "spd": 59,
+            "spe": 71
+          },
+          "speedStat": 146
+        },
+        {
+          "species": "Marowak-A",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Bone Zone",
+          "item": "Thick Club",
+          "moves": [
+            "Shadow Bone",
+            "Fire Punch",
+            "Bonemerang",
+            "Swords Dance"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 80,
+            "def": 110,
+            "spa": 50,
+            "spd": 80,
+            "spe": 45
+          },
+          "speedStat": 104
+        },
+        {
+          "species": "Empoleon",
+          "levelRule": "Highest Lv",
+          "nature": "Bold",
+          "ability": "Competitive",
+          "item": "Leftovers",
+          "moves": [
+            "Calm Mind",
+            "Roost",
+            "Scald",
+            "Ice Beam"
+          ],
+          "baseStats": {
+            "hp": 84,
+            "atk": 86,
+            "def": 88,
+            "spa": 111,
+            "spd": 101,
+            "spe": 60
+          },
+          "speedStat": 128
+        },
+        {
+          "species": "Landorus-I",
+          "levelRule": "Highest Lv",
+          "nature": "Rash",
+          "ability": "Sheer Force",
+          "item": "Life Orb",
+          "moves": [
+            "Earth Power",
+            "Rock Slide",
+            "Psychic",
+            "HP Ice"
+          ],
+          "baseStats": {
+            "hp": 89,
+            "atk": 125,
+            "def": 90,
+            "spa": 115,
+            "spd": 80,
+            "spe": 101
+          },
+          "speedStat": 196
+        },
+        {
+          "species": "Ursaluna-BM",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Scrappy",
+          "item": "Assault Vest",
+          "moves": [
+            "Hyper Voice",
+            "Earth Power",
+            "Blood Moon",
+            "Aura Sphere"
+          ],
+          "baseStats": {
+            "hp": 113,
+            "atk": 70,
+            "def": 120,
+            "spa": 135,
+            "spd": 65,
+            "spe": 52
+          },
+          "speedStat": 126
+        },
+        {
+          "species": "Sceptile-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Overgrow / Technician (Mega)",
+          "item": "Sceptilite",
+          "moves": [
+            "Swords Dance",
+            "Dual Chop",
+            "Bullet Seed",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 135,
+            "def": 75,
+            "spa": 110,
+            "spd": 85,
+            "spe": 145
+          },
+          "speedStat": 294
         }
       ]
     }
