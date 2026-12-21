@@ -415,15 +415,6 @@ export default function NuzlockePage() {
     }
   }, [saveId]);
 
-  useEffect(() => {
-    try {
-      const key = `rr-team-check-starter-${saveId}`;
-      if (selectedStarterPosition) window.localStorage.setItem(key, selectedStarterPosition);
-      else window.localStorage.removeItem(key);
-    } catch {
-      // Keep the current selection usable for this session if storage is unavailable.
-    }
-  }, [selectedStarterPosition, saveId]);
 
   const starterChoices = STARTER_REGIONS.find((region) => region.id === selectedStarterRegion)?.speciesIds ?? [];
   const selectedStarterSpeciesId = selectedStarterPosition === '' ? null : starterChoices[Number(selectedStarterPosition)] ?? null;
@@ -582,7 +573,17 @@ export default function NuzlockePage() {
       </label>
       <label className="rr-starter-region-control">
         <span>Chosen starter</span>
-        <select value={selectedStarterPosition} onChange={(event) => setSelectedStarterPosition(event.currentTarget.value)} disabled={!starterChoices.length}>
+        <select value={selectedStarterPosition} onChange={(event) => {
+          const nextPosition = event.currentTarget.value;
+          setSelectedStarterPosition(nextPosition);
+          try {
+            const key = `rr-team-check-starter-${saveId}`;
+            if (nextPosition === '0' || nextPosition === '1' || nextPosition === '2') window.localStorage.setItem(key, nextPosition);
+            else window.localStorage.removeItem(key);
+          } catch {
+            // Selection remains active for this session if browser storage is unavailable.
+          }
+        }} disabled={!starterChoices.length}>
           <option value="">Select your starter</option>
           {starterChoices.map((speciesId, index) => {
             const species = speciesById.get(speciesId);
