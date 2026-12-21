@@ -4,6 +4,7 @@ import type { FieldOptions, StatsTable } from '@/vendor/rrcalc';
 
 const { calculate, Field, Generations, Move, Pokemon, TYPE_CHART, toID } =
   RrCalcModule as unknown as typeof import('@/vendor/rrcalc');
+import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { enumerateDamageRolls, getDamageStatPair, type BattleDamageInput, type DamageRoll } from './team-check-battle-math';
 
 /**
@@ -38,8 +39,8 @@ const generation = Generations.get(DATA_GENERATION);
 /** Unknown or unsupported move names return null rather than guessed metadata. */
 export function getTeamCheckMoveMetadata(name: string): TeamCheckMoveMetadata | null {
   if (!name.trim()) return null;
-  const move = generation.moves.get(toID(name));
-  if (!move || !move.type || !move.category || !Number.isFinite(move.basePower)) return null;
+  const move = generation.moves.get(toID(name)) ?? rrDex.moves.get(name);
+  if (!move || ('exists' in move && !move.exists) || !move.type || !move.category || !Number.isFinite(move.basePower)) return null;
 
   const category = move.category.toLowerCase();
   if (category !== 'physical' && category !== 'special' && category !== 'status') return null;
