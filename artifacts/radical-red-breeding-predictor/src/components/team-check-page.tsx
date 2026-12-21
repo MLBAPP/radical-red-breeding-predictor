@@ -258,7 +258,7 @@ export default function TeamCheckPage() {
     const moveNames = (learnsetData as { moves: Record<string, string> }).moves;
     const itemNames = new Map<number, string>(
       Object.entries((itemIdData as { itemKeysById: Record<string, string> }).itemKeysById)
-        .map(([id, key]) => [Number(id), key]),
+        .map(([id, key]) => [Number(id), key] as [number, string]),
     );
     const natureNames = [
       'Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax',
