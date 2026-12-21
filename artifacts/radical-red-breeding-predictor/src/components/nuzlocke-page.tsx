@@ -10,7 +10,7 @@ import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { detectScaledSpeciesState } from '@/lib/scaled-species';
 import evolutionData from '@/data/evolutions.json';
 import abilityDescriptionsData from '@/data/ability-descriptions.json';
-import { getMainStoryTrainerIndex, getTrainerTeamDataCoverage, getMissingPartnerTeamTrainerIds } from '@/lib/team-check-data';
+import { getMainStoryTrainerIndex, getTrainerTeamDataCoverage, getMissingPartnerTeamTrainerIds, resolveCampaignOpponentRecords } from '@/lib/team-check-data';
 
 type EncounterStatus = 'caught' | 'failed';
 type EvolutionEntry = { speciesId: number; evolutions: Array<{ speciesId: number; requirement: string }> };
@@ -515,6 +515,7 @@ export default function NuzlockePage() {
   const campaignTrainerCount = getMainStoryTrainerIndex().length;
   const campaignCoverage = getTrainerTeamDataCoverage();
   const campaignPartnerGaps = getMissingPartnerTeamTrainerIds();
+  const campaignResolution = resolveCampaignOpponentRecords(rivalStarterBranch ?? undefined);
   const teamCheckStarter = selectedStarterSpeciesId ? speciesById.get(selectedStarterSpeciesId) : undefined;
 
 
@@ -617,6 +618,8 @@ export default function NuzlockePage() {
       {deadTeamCheckRoster.length > 0 && <details style={{marginTop:"10px"}}><summary style={{cursor:"pointer",fontSize:"12px"}}>Dead Pokémon ({deadTeamCheckRoster.length}) — excluded from battle planning</summary><div style={{display:"flex",gap:"7px",flexWrap:"wrap",marginTop:"8px"}}>{deadTeamCheckRoster.map((entry) => <span key={entry.routeId} style={{display:"inline-flex",alignItems:"center",gap:"4px",fontSize:"11px",opacity:.65,textDecoration:"line-through"}}><SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small"/>{entry.species.name}</span>)}</div></details>}
       <p style={{fontSize:"11px",margin:"10px 0 0",opacity:.72}}>Roster is read directly from this save's caught entries. Failed encounters and duplicate manual entries are not added; dead Pokémon remain visible but are excluded.</p>
       <p style={{fontSize:"11px",margin:"5px 0 0",opacity:.72}}>Trainer data audit: {campaignCoverage.encoded}/{campaignCoverage.required} required index entries have encoded team data. {campaignPartnerGaps.length ? campaignPartnerGaps.length + " doubles partner record still needs source resolution." : "Partner data check passed."}</p>
+      <p style={{fontSize:"11px",margin:"5px 0 0",opacity:.72}}>Selected campaign records: {campaignResolution.records.length} resolved · {campaignResolution.missingTrainerIds.length} missing · {campaignResolution.ambiguousTrainerIds.length} need a branch or source clarification. {campaignResolution.partnerSourceLimitations.length ? `Partner-team source limitation: ${campaignResolution.partnerSourceLimitations.join(', ')}.` : ''}</p>
+      {campaignResolution.missingTrainerIds.length > 0 && <p style={{fontSize:"11px",margin:"5px 0 0",color:"var(--rr-warning, #d69b35)"}}>First missing required battle: {getMainStoryTrainerIndex().find((trainer) => trainer.id === campaignResolution.missingTrainerIds[0])?.name ?? campaignResolution.missingTrainerIds[0]}.</p>}
     </section>
     {!supported ? (
       <section className="rr-nuzlocke-notice">
