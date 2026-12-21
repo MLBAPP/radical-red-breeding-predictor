@@ -594,7 +594,7 @@ export default function BreedingPage() {
                     return rows.map(({ entry, requirement }) => (
                       <EvolutionChoice key={entry.id} entry={entry} requirement={requirement}
                         selected={selectedEvolutionId === entry.id}
-                        onSelect={() => { setSelectedId(entry.id); setSelectedEvolutionId(entry.id); setPopupTab('info'); }}
+                        onSelect={() => { setSelectedId(entry.id); setSelectedEvolutionId(entry.id); }}
                       />
                     ));
                   })()}
