@@ -421,7 +421,7 @@ export default function TeamCheckPage() {
       ) : (
         <>
           <section className="rr-team-roster-panel">
-            <div className="rr-team-roster-heading"><div><strong>Your captured team</strong><span>{living.length} living · {dead.length} dead</span></div><span>{readyProfiles}/{living.length} battle-ready</span></div>
+            <div className="rr-team-roster-heading"><div><strong>Your captured team</strong><span>{living.length} living · {dead.length} dead</span></div><span>{readyProfiles}/{living.length} battle-ready · {(save.analysis.partyPokemon ?? []).length} party · {(save.analysis.pcPokemon ?? []).length} PC</span></div>
             {!Array.isArray(save.analysis.pcPokemon) && <p className="rr-team-run-hint">Re-upload your Radical Red .sav once to unlock automatic party and PC-box detail reading.</p>}
             {roster.length === 0 ? (
               <p className="rr-team-empty">No caught Pokémon recorded yet. Add captures on the Nuzlocke page.</p>
