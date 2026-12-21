@@ -712,6 +712,152 @@
           "speedStat": 125
         }
       ]
+    },
+    {
+      "id": "sabrina-saffron",
+      "name": "Sabrina",
+      "location": "Saffron City",
+      "levelCap": 59,
+      "sourcePage": 15,
+      "battleEffects": [
+        "Doubles",
+        "Permanent Trick Room"
+      ],
+      "trainerIndexId": "rr41-052",
+      "team": [
+        {
+          "species": "Tapu Fini",
+          "level": 59,
+          "nature": "Quiet",
+          "ability": "Misty Surge",
+          "item": "Focus Sash",
+          "moves": [
+            "Misty Explosion",
+            "Muddy Water",
+            "Moonblast",
+            "Flip Turn"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 75,
+            "def": 115,
+            "spa": 95,
+            "spd": 130,
+            "spe": 85
+          },
+          "speedStat": 94
+        },
+        {
+          "species": "Camerupt-Mega",
+          "level": 59,
+          "nature": "Quiet",
+          "ability": "Solid Rock / Sheer Force (Mega)",
+          "item": "Cameruptite",
+          "moves": [
+            "Flamethrower",
+            "Earth Power",
+            "Steam Eruption",
+            "Slack Off"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 100,
+            "def": 110,
+            "spa": 145,
+            "spd": 115,
+            "spe": 20
+          },
+          "speedStat": 25
+        },
+        {
+          "species": "Glastrier",
+          "level": 59,
+          "nature": "Brave",
+          "ability": "Chilling Neigh",
+          "item": "Iapapa Berry",
+          "moves": [
+            "Swords Dance",
+            "Ice Hammer",
+            "Close Combat",
+            "High Horsepower"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 145,
+            "def": 130,
+            "spa": 65,
+            "spd": 110,
+            "spe": 30
+          },
+          "speedStat": 36
+        },
+        {
+          "species": "Magearna",
+          "level": 59,
+          "nature": "Quiet",
+          "ability": "Soul-Heart",
+          "item": "Fightinium Z",
+          "moves": [
+            "Moonblast",
+            "Flash Cannon",
+            "Focus Blast",
+            "Thunderbolt"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 95,
+            "def": 115,
+            "spa": 130,
+            "spd": 115,
+            "spe": 65
+          },
+          "speedStat": 72
+        },
+        {
+          "species": "Iron Hands",
+          "level": 59,
+          "nature": "Brave",
+          "ability": "Quark Drive",
+          "item": "Booster Energy",
+          "moves": [
+            "Drain Punch",
+            "Plasma Fists",
+            "Knock Off",
+            "Ice Punch"
+          ],
+          "baseStats": {
+            "hp": 154,
+            "atk": 140,
+            "def": 108,
+            "spa": 50,
+            "spd": 68,
+            "spe": 50
+          },
+          "speedStat": 57
+        },
+        {
+          "species": "Jellicent",
+          "level": 59,
+          "nature": "Quiet",
+          "ability": "Water Bubble",
+          "item": "Mystic Water",
+          "moves": [
+            "Water Spout",
+            "Shadow Ball",
+            "Strength Sap",
+            "Hydro Pump"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 60,
+            "def": 80,
+            "spa": 75,
+            "spd": 105,
+            "spe": 60
+          },
+          "speedStat": 67
+        }
+      ]
     }
   ]
 }
