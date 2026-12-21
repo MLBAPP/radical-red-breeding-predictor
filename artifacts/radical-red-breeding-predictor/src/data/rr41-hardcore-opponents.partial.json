@@ -10001,6 +10001,683 @@
           "speedStat": 177
         }
       ]
+    },
+    {
+      "id": "brendan-viridian-forest",
+      "name": "Brendan",
+      "location": "Viridian Forest",
+      "levelCap": 16,
+      "sourcePage": 28,
+      "trainerIndexId": "rr41-002",
+      "teamVariant": "Standard",
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Meditite",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Pure Power",
+          "item": "Muscle Band",
+          "moves": [
+            "Fake Out",
+            "Rock Smash",
+            "Bullet Punch",
+            "Rock Tomb"
+          ],
+          "baseStats": {
+            "hp": 30,
+            "atk": 40,
+            "def": 55,
+            "spa": 40,
+            "spd": 55,
+            "spe": 60
+          },
+          "speedStat": 26
+        },
+        {
+          "species": "Corphish",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Adaptability",
+          "item": "Mystic Water",
+          "moves": [
+            "Aqua Jet",
+            "Aerial Ace",
+            "Rock Tomb",
+            "Knock Off"
+          ],
+          "baseStats": {
+            "hp": 43,
+            "atk": 80,
+            "def": 65,
+            "spa": 50,
+            "spd": 35,
+            "spe": 35
+          },
+          "speedStat": 20
+        },
+        {
+          "species": "Numel",
+          "levelRule": "Highest Lv",
+          "nature": "Lonely",
+          "ability": "Simple",
+          "item": "Passho Berry",
+          "moves": [
+            "Ancient Power",
+            "Flame Charge",
+            "Rock Tomb",
+            "Bulldoze"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 60,
+            "def": 40,
+            "spa": 65,
+            "spd": 45,
+            "spe": 35
+          },
+          "speedStat": 20
+        },
+        {
+          "species": "Treecko",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Unburden",
+          "item": "Oran Berry",
+          "moves": [
+            "Pow-Up Punch",
+            "Bullet Seed",
+            "Drain Punch",
+            "Rock Tomb"
+          ],
+          "baseStats": {
+            "hp": 40,
+            "atk": 45,
+            "def": 35,
+            "spa": 65,
+            "spd": 55,
+            "spe": 70
+          },
+          "speedStat": 32,
+          "speedWithUnburden": 64
+        }
+      ]
+    },
+    {
+      "id": "rival-cerulean-squirtle",
+      "name": "Rival",
+      "location": "Cerulean City",
+      "levelCap": 28,
+      "sourcePage": 29,
+      "trainerIndexId": "rr41-011",
+      "teamVariant": "Rival has Squirtle",
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Hitmonlee",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Striker",
+          "item": "Black Belt",
+          "moves": [
+            "Bullet Punch",
+            "Knock Off",
+            "Fake Out",
+            "Low Sweep"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 120,
+            "def": 53,
+            "spa": 35,
+            "spd": 110,
+            "spe": 87
+          },
+          "speedStat": 66
+        },
+        {
+          "species": "Eevee",
+          "levelRule": "Highest Lv",
+          "nature": "Rash",
+          "ability": "Adaptability",
+          "item": "Eevium Z",
+          "moves": [
+            "Last Resort",
+            "Round",
+            "Double Kick",
+            "Bite"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 55,
+            "def": 50,
+            "spa": 45,
+            "spd": 65,
+            "spe": 55
+          },
+          "speedStat": 41
+        },
+        {
+          "species": "Clefable",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Magic Guard",
+          "item": "Life Orb",
+          "moves": [
+            "Charge Beam",
+            "Draining Kiss",
+            "Icy Wind",
+            "Mystical Fire"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 70,
+            "def": 73,
+            "spa": 95,
+            "spd": 90,
+            "spe": 60
+          },
+          "speedStat": 49
+        },
+        {
+          "species": "Simisear",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Sage Power",
+          "item": "Charcoal",
+          "moves": [
+            "Incinerate",
+            "Grass Knot",
+            "HP Rock",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 98,
+            "def": 63,
+            "spa": 98,
+            "spd": 63,
+            "spe": 101
+          },
+          "speedStat": 73
+        },
+        {
+          "species": "Arbok",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Poison Barb",
+          "moves": [
+            "Poison Jab",
+            "Sucker Punch",
+            "Crunch",
+            "Thunder Fang"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 95,
+            "def": 75,
+            "spa": 65,
+            "spd": 79,
+            "spe": 80
+          },
+          "speedStat": 63
+        },
+        {
+          "species": "Wartortle",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Torrent",
+          "item": "Eviolite",
+          "moves": [
+            "Shell Smash",
+            "Water Pulse",
+            "Icy Wind",
+            "HP Electric"
+          ],
+          "baseStats": {
+            "hp": 59,
+            "atk": 63,
+            "def": 80,
+            "spa": 65,
+            "spd": 80,
+            "spe": 58
+          },
+          "speedStat": 46
+        }
+      ]
+    },
+    {
+      "id": "rival-cerulean-charmander",
+      "name": "Rival",
+      "location": "Cerulean City",
+      "levelCap": 28,
+      "sourcePage": 29,
+      "trainerIndexId": "rr41-011",
+      "teamVariant": "Rival has Charmander",
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Hitmontop",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Technician",
+          "item": "Black Belt",
+          "moves": [
+            "Fake Out",
+            "Bullet Punch",
+            "Rock Smash",
+            "Thief"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 95,
+            "def": 95,
+            "spa": 35,
+            "spd": 110,
+            "spe": 70
+          },
+          "speedStat": 56
+        },
+        {
+          "species": "Clefable",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Magic Guard",
+          "item": "Life Orb",
+          "moves": [
+            "Charge Beam",
+            "Draining Kiss",
+            "Icy Wind",
+            "Mystical Fire"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 70,
+            "def": 73,
+            "spa": 95,
+            "spd": 90,
+            "spe": 60
+          },
+          "speedStat": 49
+        },
+        {
+          "species": "Simisage",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Sage Power",
+          "item": "Miracle Seed",
+          "moves": [
+            "Mega Drain",
+            "HP Fire",
+            "Power Gem",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 98,
+            "def": 63,
+            "spa": 98,
+            "spd": 63,
+            "spe": 101
+          },
+          "speedStat": 73
+        },
+        {
+          "species": "Arbok",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Poison Barb",
+          "moves": [
+            "Poison Jab",
+            "Sucker Punch",
+            "Crunch",
+            "Thunder Fang"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 95,
+            "def": 75,
+            "spa": 65,
+            "spd": 79,
+            "spe": 80
+          },
+          "speedStat": 63
+        },
+        {
+          "species": "Eevee",
+          "levelRule": "Highest Lv",
+          "nature": "Lonely",
+          "ability": "Adaptability",
+          "item": "Eevium Z",
+          "moves": [
+            "Last Resort",
+            "Round",
+            "Double Kick",
+            "Bite"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 55,
+            "def": 50,
+            "spa": 45,
+            "spd": 65,
+            "spe": 55
+          },
+          "speedStat": 41
+        },
+        {
+          "species": "Charmeleon",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Blaze",
+          "item": "Eviolite",
+          "moves": [
+            "Dragon Dance",
+            "Fire Punch",
+            "Thunder Punch",
+            "Brick Break"
+          ],
+          "baseStats": {
+            "hp": 58,
+            "atk": 64,
+            "def": 58,
+            "spa": 80,
+            "spd": 65,
+            "spe": 80
+          },
+          "speedStat": 63
+        }
+      ]
+    },
+    {
+      "id": "rival-cerulean-bulbasaur",
+      "name": "Rival",
+      "location": "Cerulean City",
+      "levelCap": 28,
+      "sourcePage": 30,
+      "trainerIndexId": "rr41-011",
+      "teamVariant": "Rival has Bulbasaur",
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Hitmonchan",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Iron Fist",
+          "item": "Black Belt",
+          "moves": [
+            "Drain Punch",
+            "Ice Punch",
+            "Mach Punch",
+            "Sucker Punch"
+          ],
+          "baseStats": {
+            "hp": 50,
+            "atk": 115,
+            "def": 79,
+            "spa": 35,
+            "spd": 110,
+            "spe": 76
+          },
+          "speedStat": 59
+        },
+        {
+          "species": "Clefable",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Magic Guard",
+          "item": "Life Orb",
+          "moves": [
+            "Charge Beam",
+            "Draining Kiss",
+            "Icy Wind",
+            "Mystical Fire"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 70,
+            "def": 73,
+            "spa": 95,
+            "spd": 90,
+            "spe": 60
+          },
+          "speedStat": 49
+        },
+        {
+          "species": "Simipour",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Sage Power",
+          "item": "Mystic Water",
+          "moves": [
+            "Water Pulse",
+            "Icy Wind",
+            "HP Electric",
+            "Grass Knot"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 98,
+            "def": 63,
+            "spa": 98,
+            "spd": 63,
+            "spe": 101
+          },
+          "speedStat": 73
+        },
+        {
+          "species": "Arbok",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Poison Barb",
+          "moves": [
+            "Poison Jab",
+            "Sucker Punch",
+            "Crunch",
+            "Thunder Fang"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 95,
+            "def": 75,
+            "spa": 65,
+            "spd": 79,
+            "spe": 80
+          },
+          "speedStat": 63
+        },
+        {
+          "species": "Eevee",
+          "levelRule": "Highest Lv",
+          "nature": "Lonely",
+          "ability": "Adaptability",
+          "item": "Eevium Z",
+          "moves": [
+            "Last Resort",
+            "Round",
+            "Double Kick",
+            "Bite"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 55,
+            "def": 50,
+            "spa": 45,
+            "spd": 65,
+            "spe": 55
+          },
+          "speedStat": 41
+        },
+        {
+          "species": "Ivysaur",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Overgrow",
+          "item": "Eviolite",
+          "moves": [
+            "Leech Seed",
+            "Protect",
+            "Sludge",
+            "Giga Drain"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 62,
+            "def": 63,
+            "spa": 80,
+            "spd": 80,
+            "spe": 60
+          },
+          "speedStat": 51
+        }
+      ]
+    },
+    {
+      "id": "brendan-ss-anne",
+      "name": "Brendan",
+      "location": "S.S. Anne",
+      "levelCap": 28,
+      "sourcePage": 30,
+      "trainerIndexId": "rr41-024",
+      "teamVariant": "Standard",
+      "battleEffects": [],
+      "team": [
+        {
+          "species": "Crawdaunt",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Adaptability",
+          "item": "Focus Sash",
+          "moves": [
+            "Aqua Jet",
+            "Liquidation",
+            "Knock Off",
+            "X-Scissor"
+          ],
+          "baseStats": {
+            "hp": 63,
+            "atk": 120,
+            "def": 85,
+            "spa": 90,
+            "spd": 55,
+            "spe": 55
+          },
+          "speedStat": 44
+        },
+        {
+          "species": "Slaking",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Truant",
+          "item": "Leftovers",
+          "moves": [
+            "Body Slam",
+            "Knock Off",
+            "Brick Break",
+            "Slack Off"
+          ],
+          "baseStats": {
+            "hp": 150,
+            "atk": 160,
+            "def": 100,
+            "spa": 95,
+            "spd": 65,
+            "spe": 100
+          },
+          "speedStat": 75
+        },
+        {
+          "species": "Plusle",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Transistor",
+          "item": "Magnet",
+          "moves": [
+            "Volt Switch",
+            "Grass Knot",
+            "Surf",
+            "HP Ice"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 50,
+            "def": 40,
+            "spa": 85,
+            "spd": 75,
+            "spe": 110
+          },
+          "speedStat": 82
+        },
+        {
+          "species": "Gardevoir",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Trace",
+          "item": "Leftovers",
+          "moves": [
+            "Psychic",
+            "Calm Mind",
+            "Moonblast",
+            "Mystical Fire"
+          ],
+          "baseStats": {
+            "hp": 68,
+            "atk": 65,
+            "def": 65,
+            "spa": 125,
+            "spd": 115,
+            "spe": 80
+          },
+          "speedStat": 63
+        },
+        {
+          "species": "Sceptile",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Overgrow",
+          "item": "Life Orb",
+          "moves": [
+            "Swords Dance",
+            "Leaf Blade",
+            "Drain Punch",
+            "Rock Slide"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 105,
+            "def": 65,
+            "spa": 85,
+            "spd": 85,
+            "spe": 120
+          },
+          "speedStat": 88
+        },
+        {
+          "species": "Hariyama",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Guts",
+          "item": "Flame Orb",
+          "moves": [
+            "Drain Punch",
+            "Bullet Punch",
+            "Knock Off",
+            "Fake Out"
+          ],
+          "baseStats": {
+            "hp": 144,
+            "atk": 120,
+            "def": 60,
+            "spa": 40,
+            "spd": 60,
+            "spe": 50
+          },
+          "speedStat": 41
+        }
+      ]
     }
   ]
 }
