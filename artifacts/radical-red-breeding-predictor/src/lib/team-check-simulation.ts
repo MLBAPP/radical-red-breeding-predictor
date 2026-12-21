@@ -89,6 +89,7 @@ function preparePlayerStateForCap(
   speciesNames: Record<string, string>,
   cap: number,
   restore: boolean,
+  restoreHeldItems: boolean,
 ): TeamCheckBattleState {
   const pokemon = state.pokemon.map((member) => {
     const profile = profiles[member.id];
@@ -99,6 +100,7 @@ function preparePlayerStateForCap(
       ...member,
       maxHp,
       hp: member.fainted ? 0 : restore ? maxHp : Math.min(member.hp, maxHp),
+      heldItem: restoreHeldItems ? profile.heldItem : member.heldItem,
     };
   });
   return createBattleState({ ...state, pokemon, activePokemonId: null });
@@ -615,7 +617,10 @@ export function createCampaignTrialRunner(
     const recovered = sameBackToBackSequence
       ? incomingState
       : recoverBattleState(incomingState, { restoreHp: true, restorePp: true, clearStatus: true });
-    const preparedState = preparePlayerStateForCap(recovered, profiles, speciesNames, cap, !sameBackToBackSequence);
+    const preparedState = preparePlayerStateForCap(
+      recovered, profiles, speciesNames, cap, !sameBackToBackSequence,
+      !sameBackToBackSequence && !isEliteFourBattle(battle),
+    );
 
     const selectedOpponent = getCampaignOpponentForTrial(battle, trialNumber);
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
