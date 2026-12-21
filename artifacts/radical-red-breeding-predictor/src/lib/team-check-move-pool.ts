@@ -182,12 +182,13 @@ const LEARNSET_FORM_ALIASES: Record<string, string> = {
 function resolveLearnset(speciesName: string): LearnsetRecord | undefined {
   const direct = learnsets.species[speciesName];
   if (direct) return direct;
+  const normalized = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const normalizedMatch = Object.entries(learnsets.species).find(([name]) => normalized(name) === normalized(speciesName));
+  if (normalizedMatch) return normalizedMatch[1];
   const alias = LEARNSET_FORM_ALIASES[speciesName];
   if (alias && learnsets.species[alias]) return learnsets.species[alias];
   const baseName = speciesName.replace(/-(?:Mega(?:-[XY])?|Primal|Eternamax|Ultra)$/i, '');
-  if (learnsets.species[baseName]) return learnsets.species[baseName];
-  const firstForm = baseName.split('-')[0];
-  return learnsets.species[firstForm];
+  return learnsets.species[baseName];
 }
 
 /**
