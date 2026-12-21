@@ -488,9 +488,6 @@ export default function NuzlockePage() {
   const campaignTrainerCount = getMainStoryTrainerIndex().length;
   const campaignCoverage = getTrainerTeamDataCoverage();
   const campaignPartnerGaps = getMissingPartnerTeamTrainerIds();
-  const rivalStarterBranch = selectedStarterRegion === 'kanto'
-    ? 'Starter selection determines the rival branch'
-    : 'Starter region selected; rival branch still needs the exact starter slot';
 
 
   const updateStatus = (speciesId: number, routeId: number, status: EncounterStatus) => {
