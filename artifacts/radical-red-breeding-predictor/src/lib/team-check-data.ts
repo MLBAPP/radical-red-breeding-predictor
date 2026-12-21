@@ -98,6 +98,13 @@ export function getTrainerTeamDataCoverage(): {
   return { required: required.length, encoded: required.length - missingTrainerIds.length, missingTrainerIds };
 }
 
+
+/** Full-route simulation stays disabled until every required trainer is backed by encoded data. */
+export function canRunFullRouteTeamCheck(): boolean {
+  return rr41HardcoreOpponentData.status === 'complete-verified' &&
+    getTrainerTeamDataCoverage().missingTrainerIds.length === 0;
+}
+
 export type NuzlockeRosterEntry = {
   speciesId: number;
   routeId: number;
