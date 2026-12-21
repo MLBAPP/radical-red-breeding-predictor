@@ -4,6 +4,7 @@ import { useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
+import { getTeamCheckMoveAvailability } from '@/lib/team-check-move-pool';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import learnsetData from '@/data/radical-red-learnsets.json';
 import itemIdData from '@/data/radical-red-item-id-map.json';
@@ -278,83 +279,69 @@ export default function TeamCheckPage() {
   const living = activeRoster.filter((entry) => !entry.dead);
   const dead = activeRoster.filter((entry) => entry.dead);
   const playerProfiles = useMemo(() => {
-    const profiles = readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId);
-    if (!save) return profiles;
-    const moveNames = (learnsetData as { moves: Record<string, string> }).moves;
-    const itemNames = new Map<number, string>(
-      Object.entries((itemIdData as { itemKeysById: Record<string, string> }).itemKeysById)
-        .map(([id, key]) => [Number(id), key] as [number, string]),
+    // Nuzlocke captures are the roster authority. The save supplies the run's
+    // randomizer seed/settings, not a requirement that a captured Pokémon still
+    // be present in the current party or PC.
+    const savedOverrides = readTeamCheckPlayerProfiles(
+      window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId,
     );
-    const natureNames = [
-      'Hardy','Lonely','Brave','Adamant','Naughty','Bold','Docile','Relaxed','Impish','Lax',
-      'Timid','Hasty','Serious','Jolly','Naive','Modest','Mild','Quiet','Bashful','Rash',
-      'Calm','Gentle','Sassy','Careful','Quirky',
-    ];
-    const unusedParty = [...(save.analysis.partyPokemon ?? []), ...(save.analysis.pcPokemon ?? [])];
+    if (!save) return {};
+    const firstBattle = getMainStoryTrainerIndex('west')[0];
+    const firstLevelCap = Math.max(1, Number.parseInt(firstBattle?.levelCapLabel ?? '5', 10) || 5);
+    const profiles: Record<string, TeamCheckPlayerProfile> = {};
+
     for (const entry of living) {
-      const id = String(entry.routeId);
       if (!entry.species) continue;
-      const capturedAncestorId = entry.species.ancestorId ?? entry.species.id;
-      const savedSpeciesFor = (speciesValue: number) =>
-        speciesById.get(speciesValue) ??
-        [...speciesById.values()].find((candidate) => candidate.dexNumber === speciesValue);
-      let partyIndex = unusedParty.findIndex((pokemon) => pokemon.speciesDexNumber === entry.species?.id);
-      if (partyIndex < 0) partyIndex = unusedParty.findIndex((pokemon) => pokemon.speciesDexNumber === entry.species?.dexNumber);
-      if (partyIndex < 0) partyIndex = unusedParty.findIndex((pokemon) => {
-        const savedSpecies = savedSpeciesFor(pokemon.speciesDexNumber);
-        return Boolean(savedSpecies && (savedSpecies.ancestorId ?? savedSpecies.id) === capturedAncestorId);
-      });
-      const saved = partyIndex >= 0 ? unusedParty.splice(partyIndex, 1)[0] : undefined;
-      if (saved) {
-        const prediction = getAbilityPrediction(entry.species, save);
-        const currentSlot = saved.hiddenAbility ? 'Hidden' : saved.abilitySlot === 1 ? 'Secondary' : 'Primary';
-        const ability = prediction.slots.find((slot) => slot.slot === currentSlot)?.randomizedName
-          ?? prediction.slots.find((slot) => slot.slot === currentSlot)?.originalName
-          ?? prediction.slots.find((slot) => slot.randomizedName)?.randomizedName
-          ?? prediction.slots[0]?.originalName ?? 'N/A';
-        const moves = saved.moveIds.flatMap((moveId, index) => {
-          if (!moveId) return [];
-          const name = moveNames[String(moveId)];
-          const move = name ? rrDex.moves.get(name) : null;
-          const basePp = move?.pp ?? saved.movePp[index] ?? 1;
-          const ppUps = saved.ppBonuses[index] ?? 0;
-          const maxPp = Math.max(1, Math.floor(basePp * (5 + ppUps) / 5));
-          return move?.exists ? [{ id: move.name, maxPp }] : [];
-        });
-        profiles[id] = {
-          rosterEntryId: id,
-          speciesId: entry.species.id,
-          level: saved.level,
-          nature: natureNames[saved.natureIndex] ?? 'Hardy',
-          ability,
-          abilitySlot: saved.hiddenAbility ? 'Hidden' : saved.abilitySlot === 1 ? 'Secondary' : 'Primary',
-          heldItem: (() => { const key = itemNames.get(saved.heldItemId); return key && rrDex.items.get(key)?.exists ? key : null; })(),
-          ivs: { hp: saved.ivs.hp, atk: saved.ivs.atk, def: saved.ivs.def, spa: saved.ivs.spa, spd: saved.ivs.spd, spe: saved.ivs.spe },
-          evs: { hp: saved.evs.hp, atk: saved.evs.atk, def: saved.evs.def, spa: saved.evs.spa, spd: saved.evs.spd, spe: saved.evs.spe },
-          moves,
-          verifiedFrom: 'verified-save-decoder',
-          updatedAt: 0,
-        } satisfies TeamCheckPlayerProfile;
+      const id = String(entry.routeId);
+      const override = savedOverrides[id];
+      if (override?.verifiedFrom === 'manual-entry') {
+        profiles[id] = { ...override, speciesId: entry.species.id };
         continue;
       }
-      if (profiles[id]?.verifiedFrom === 'verified-save-decoder') continue;
-      if (!save.analysis.flags.hardcore || profiles[id]?.verifiedFrom === 'manual-entry') continue;
+
       const prediction = getAbilityPrediction(entry.species, save);
-      const ability = prediction.slots.find((slot) => slot.randomizedName)?.randomizedName
-        ?? prediction.slots[0]?.originalName ?? 'N/A';
+      const selectedAbility = prediction.slots.find((slot) => slot.randomizedName)?.randomizedName
+        ?? prediction.slots.find((slot) => slot.originalName)?.originalName;
+      if (!selectedAbility) continue;
+
+      let legalMoves: Array<{ id: string; maxPp: number }> = [];
+      try {
+        const availability = getTeamCheckMoveAvailability({
+          speciesName: entry.species.name,
+          speciesId: entry.species.id,
+          trainerId: save.analysis.trainerId,
+          restricted: save.analysis.flags.restricted,
+          learnsetRandomizer: save.analysis.flags.learnsetRandomizer,
+          levelCap: firstLevelCap,
+          trainerOrder: firstBattle?.order ?? 1,
+          routeChoice: 'west',
+        });
+        // The simulator re-optimizes from the complete legal pool at each
+        // checkpoint. These four legal early moves seed PP state for Trial 1.
+        legalMoves = [...availability.levelUpMoves, ...availability.relearnerMoves]
+          .filter((move, index, all) => all.findIndex((candidate) => candidate.moveId === move.moveId) === index)
+          .slice(0, 4)
+          .map((move) => ({ id: move.moveId, maxPp: move.maxPp }));
+      } catch {
+        legalMoves = [];
+      }
+
+      // Hardcore Minimal Grinding: max IVs and no EV investment. Level is
+      // simulated at each battle's cap, so the actual caught level is irrelevant.
       profiles[id] = {
         rosterEntryId: id,
         speciesId: entry.species.id,
-        level: 5,
+        level: firstLevelCap,
         nature: 'Hardy',
-        ability,
+        ability: selectedAbility,
+        abilitySlot: prediction.slots.find((slot) => slot.randomizedName === selectedAbility)?.slot ?? 'Primary',
         heldItem: null,
         ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
         evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-        moves: [],
+        moves: legalMoves,
         verifiedFrom: 'simulation-default',
         updatedAt: 0,
-      } satisfies TeamCheckPlayerProfile;
+      };
     }
     return profiles;
   }, [save, saveId, living, revision]);
