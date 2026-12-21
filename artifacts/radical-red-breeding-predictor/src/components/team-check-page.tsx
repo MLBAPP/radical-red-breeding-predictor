@@ -5,6 +5,9 @@ import SpeciesSprite from '@/components/species-sprite';
 import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
 import { speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY } from '@/lib/team-check-player-data';
+import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle } from '@/lib/team-check-campaign-runner';
+import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from '@/lib/team-check-simulation';
+import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-policy';
 import {
   canRunCampaignTeamCheck,
   CAMPAIGN_ROUTE_CHOICES,
@@ -13,6 +16,7 @@ import {
   getCampaignTrainerTeamDataCoverage,
   getCampaignOpponentIvCoverage,
   readNuzlockeRoster,
+  resolveCampaignOpponentRecords,
 } from '@/lib/team-check-data';
 
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
@@ -22,6 +26,26 @@ export default function TeamCheckPage() {
   const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : '');
   const [revision, setRevision] = useState(0);
   const [routeChoice, setRouteChoice] = useState<'auto' | CampaignRouteChoice>('auto');
+  const starterStorageKey = `rr-team-check-starter-branch-v1:${saveId}`;
+  const [starterBranch, setStarterBranch] = useState('');
+  const [isRunning, setIsRunning] = useState(false);
+  const [simulationProgress, setSimulationProgress] = useState<{ route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number } | null>(null);
+  const [simulationResult, setSimulationResult] = useState<any>(null);
+  const [simulationError, setSimulationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setStarterBranch(saveId ? window.localStorage.getItem(starterStorageKey) ?? '' : '');
+  }, [saveId, starterStorageKey]);
+
+  useEffect(() => {
+    if (starterBranch) window.localStorage.setItem(starterStorageKey, starterBranch);
+    else window.localStorage.removeItem(starterStorageKey);
+  }, [starterBranch, starterStorageKey]);
+
+  useEffect(() => {
+    setSimulationResult(null);
+    setSimulationError(null);
+  }, [routeChoice, starterBranch, revision]);
 
   useEffect(() => {
     const refresh = () => setRevision((value) => value + 1);
@@ -61,6 +85,55 @@ export default function TeamCheckPage() {
   const playerProfiles = useMemo(() => readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId), [saveId, revision]);
   const profileReadiness = living.map((entry) => ({ entry, readiness: getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]) }));
   const readyProfiles = profileReadiness.filter((item) => item.readiness.ready).length;
+  const canStartSimulation = ready && living.length > 0 && readyProfiles === living.length && Boolean(starterBranch) && !isRunning;
+
+  const runSimulation = async () => {
+    if (!canStartSimulation) return;
+    setIsRunning(true);
+    setSimulationResult(null);
+    setSimulationError(null);
+    setSimulationProgress(null);
+    try {
+      const simulationRoster = roster.map((entry) => ({
+        id: String(entry.routeId),
+        speciesName: entry.species?.name ?? 'N/A',
+        dead: entry.dead,
+      }));
+      const initialState = buildInitialTeamCheckBattleState(simulationRoster, playerProfiles);
+      const runner = createCampaignTrialRunner(simulationRoster, playerProfiles);
+      const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
+        if (update.battle === 1 || update.battle % 5 === 0 || update.battle === update.totalBattles) {
+          setSimulationProgress(update);
+        }
+      };
+
+      if (routeChoice === 'auto') {
+        const evaluation = await evaluateResolvedCampaignRoutes(starterBranch, initialState, runner, onProgress);
+        if (!evaluation.ready) {
+          const issueCount = Object.values(evaluation.routeIssues).reduce((sum, issue) =>
+            sum + issue.missingTrainerIds.length + issue.ambiguousTrainerIds.length + issue.partnerSourceLimitations.length, 0);
+          throw new Error(`Automatic route evaluation is blocked by ${issueCount} unresolved required campaign records.`);
+        }
+        setSimulationResult({ mode: 'auto', comparison: evaluation.comparison });
+      } else {
+        const resolved = resolveCampaignOpponentRecords(starterBranch, routeChoice);
+        if (resolved.missingTrainerIds.length || resolved.ambiguousTrainerIds.length || resolved.partnerSourceLimitations.length) {
+          throw new Error('This route still has unresolved required trainer, variant, or partner data. No missing battle will be guessed.');
+        }
+        const campaign: CampaignBattle[] = resolved.records.map(({ trainer, opponent }) => ({
+          trainer,
+          opponent,
+          sequenceGroup: trainer.sequenceGroup,
+        }));
+        const summary = await evaluateCampaignProgress(campaign, initialState, runner, 10, routeChoice, onProgress);
+        setSimulationResult({ mode: 'manual', route: routeChoice, summary });
+      }
+    } catch (error) {
+      setSimulationError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setIsRunning(false);
+    }
+  };
 
   return (
     <div className="rr-page" style={{ maxWidth: 1100, margin: '0 auto', padding: '20px 16px 48px' }}>
@@ -108,7 +181,7 @@ export default function TeamCheckPage() {
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: .72 }}>
               {selectedRoute
                 ? `Manual route locked: ${selectedRoute.label} (${selectedRoute.routes}).`
-                : 'Automatic mode will report which route won the comparison in the campaign results. The battle simulator is still being completed, so no route is being declared the winner yet.'}
+                : 'Automatic mode runs ten full-campaign trials on each branch and reports the stronger result.'}
             </p>
           </section>
 
@@ -119,7 +192,7 @@ export default function TeamCheckPage() {
             </div>
             <p style={{ margin: '0 0 10px', lineHeight: 1.5 }}>
               {ready
-                ? 'Required trainer records and opponent IV spreads are verified. Battle simulation still requires complete player Pokémon battle data and the validated trainer decision model.'
+                ? 'Required trainer records, partner teams, and opponent IV spreads are verified. The campaign runner is available with a source-based beta trainer-AI model; later-game and doubles decisions remain estimates.'
                 : campaignMissingTrainerIds.length > 0
                   ? 'The required-trainer reference still has missing or ambiguous campaign data. Team Check will not guess missing battles or team variants.'
                   : `Trainer teams are indexed, but ${opponentIvCoverage.missingPokemon.length} opponent IV spreads are not verified. Team Check will not assume perfect IVs or invent missing stats.`}
@@ -133,6 +206,76 @@ export default function TeamCheckPage() {
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
               Team Check covers the standard main-story campaign, including the required Pokémon Tower progression battles, through the Elite Four and Champion. Postgame content after the Champion is excluded.
             </p>
+          </section>
+
+          <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
+            <strong>Run campaign simulation</strong>
+            <p style={{ margin: '7px 0 12px', lineHeight: 1.5, opacity: 0.8 }}>
+              Select the original starter slot so all Rival teams resolve correctly. The simulation assumes every living Pokémon is trained to each battle's level cap; it carries HP, PP, status, fainting, and consumed held items through back-to-back fights.
+            </p>
+            <label style={{ display: 'grid', gap: 5, maxWidth: 420, fontSize: 13 }}>
+              Original starter slot
+              <select value={starterBranch} onChange={(event) => setStarterBranch(event.target.value)} disabled={isRunning}
+                style={{ width: '100%', padding: 10, borderRadius: 8, background: 'var(--rr-panel, #171717)', color: 'inherit', border: '1px solid var(--rr-border, #555)' }}>
+                <option value="">Choose your original starter slot</option>
+                <option value="rival-has-charmander">Fire slot — Rival has Charmander</option>
+                <option value="rival-has-bulbasaur">Grass slot — Rival has Bulbasaur</option>
+                <option value="rival-has-squirtle">Water slot — Rival has Squirtle</option>
+              </select>
+            </label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+              <button type="button" onClick={runSimulation} disabled={!canStartSimulation}
+                style={{ padding: '10px 16px', borderRadius: 8, border: 0, fontWeight: 700, cursor: canStartSimulation ? 'pointer' : 'not-allowed', opacity: canStartSimulation ? 1 : 0.55 }}>
+                {isRunning ? 'Simulating campaign…' : routeChoice === 'auto' ? 'Compare both routes · 10 trials each' : 'Run 10 campaign trials'}
+              </button>
+              <span style={{ fontSize: 12, opacity: 0.72 }}>
+                {isRunning ? 'Please keep this page open while the battles run.' : readyProfiles + '/' + living.length + ' player profiles complete'}
+              </span>
+            </div>
+            <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
+              Decision model: {RR_TRAINER_AI_MODEL.label}. It is reverse-engineered community research, not a byte-for-byte ROM emulator. A result below 8/10 is not proof that a run is unwinnable.
+            </p>
+            {isRunning && simulationProgress && (
+              <div style={{ marginTop: 14, fontSize: 13 }}>
+                <strong>{simulationProgress.route ? CAMPAIGN_ROUTE_CHOICES[simulationProgress.route].label : 'Campaign'} · Trial {simulationProgress.trial}/10</strong>
+                <div style={{ marginTop: 4, opacity: 0.78 }}>Battle {simulationProgress.battle} of {simulationProgress.totalBattles}</div>
+                <progress value={simulationProgress.battle} max={simulationProgress.totalBattles} style={{ width: '100%', marginTop: 8 }} />
+              </div>
+            )}
+            {simulationError && <p role="alert" style={{ color: 'var(--rr-danger, #e57373)', margin: '12px 0 0' }}>{simulationError}</p>}
+            {simulationResult?.mode === 'auto' && (
+              <div style={{ marginTop: 16, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 12 }}>
+                <strong>Automatic route comparison</strong>
+                <p style={{ margin: '6px 0', lineHeight: 1.5 }}>
+                  {simulationResult.comparison.winner
+                    ? `${CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.winner].label} is the stronger simulated route. ${simulationResult.comparison.reason}`
+                    : simulationResult.comparison.reason}
+                </p>
+                {(['west', 'east'] as const).map((route) => {
+                  const summary = simulationResult.comparison[route];
+                  const furthest = getMainStoryTrainerIndex(route).find((trainer) => trainer.order === summary.furthestClearedOrder);
+                  const firstUncleared = getMainStoryTrainerIndex(route).find((trainer) => trainer.id === summary.firstUnclearedTrainerId);
+                  return (
+                    <div key={route} style={{ marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(127,127,127,.08)' }}>
+                      <strong>{CAMPAIGN_ROUTE_CHOICES[route].label}: {summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</strong>
+                      <div style={{ fontSize: 13, marginTop: 4 }}>{summary.trials} trials · {summary.clearedBattleCount} average required fights cleared</div>
+                      <div style={{ fontSize: 13, marginTop: 3 }}>Furthest clear: {furthest?.name ?? 'None recorded'}</div>
+                      {firstUncleared && <div style={{ fontSize: 13, marginTop: 3 }}>First uncleared: {firstUncleared.name}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {simulationResult?.mode === 'manual' && (
+              <div style={{ marginTop: 16, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 12 }}>
+                <strong>{CAMPAIGN_ROUTE_CHOICES[simulationResult.route].label}: {simulationResult.summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</strong>
+                <div style={{ fontSize: 13, marginTop: 5 }}>{simulationResult.summary.trials} trials · {simulationResult.summary.clearedBattleCount} average required fights cleared</div>
+                <div style={{ fontSize: 13, marginTop: 3 }}>Furthest clear: {getMainStoryTrainerIndex(simulationResult.route).find((trainer) => trainer.order === simulationResult.summary.furthestClearedOrder)?.name ?? 'None recorded'}</div>
+                {simulationResult.summary.firstUnclearedTrainerId && (
+                  <div style={{ fontSize: 13, marginTop: 3 }}>First uncleared: {getMainStoryTrainerIndex(simulationResult.route).find((trainer) => trainer.id === simulationResult.summary.firstUnclearedTrainerId)?.name ?? 'Not available'}</div>
+                )}
+              </div>
+            )}
           </section>
 
           <section style={{ marginTop: 22 }}>
@@ -169,13 +312,13 @@ export default function TeamCheckPage() {
           <section className="rr-panel" style={{ padding: 16, marginTop: 22 }}>
             <strong>Battle-data requirements</strong>
             <p style={{ margin: '8px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
-              The uploaded save parser currently verifies run settings, not individual Pokémon IVs, EVs, natures, randomized abilities, or moves. Since Minimal Grinding Mode is off, Team Check cannot assume perfect IVs or EVs. These values must be read reliably from the save before damage simulations can be trusted.
+              The uploaded save parser currently verifies run settings, not individual Pokémon IVs, EVs, natures, randomized abilities, moves, or held items. Since Minimal Grinding Mode is off, Team Check requires explicit battle profiles instead of assuming perfect stats.
             </p>
             <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
-              Player battle profiles are stored locally and separately for each loaded save. A profile is considered complete only when level, nature, randomized ability, IVs, EVs, and at least one move with its exact PP are supplied. No values are defaulted.
+              Player battle profiles are stored locally and separately for each loaded save. A profile is considered complete only when level, nature, randomized ability, IVs, EVs, and at least one move with its exact PP are supplied. Held item is optional. The simulation uses the current trainer level cap for all living Pokémon.
             </p>
             <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
-              No qualifying strategy or “unwinnable” result will be reported until trainer teams, opponent stats, player battle data, and the battle decision model are verified.
+              The trainer decision model is a source-based beta. Results are estimates, especially for later-game and doubles battles; failure to meet the 8/10 threshold is not proof of an unwinnable run.
             </p>
           </section>
         </>
