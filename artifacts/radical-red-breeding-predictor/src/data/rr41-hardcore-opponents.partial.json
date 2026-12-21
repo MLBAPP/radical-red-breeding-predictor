@@ -6288,7 +6288,7 @@
       "sourcePage": 44,
       "battleEffects": [
         "Back-to-back battle: follows Archer immediately",
-        "Doubles with partner Lance",
+        "Doubles with partner Lance; partner team is encoded in partnerTeam",
         "Permanent Psychic Terrain",
         "Mewtwo Mega Evolves after fainting for first time"
       ],
@@ -6381,6 +6381,75 @@
             "spe": 50
           },
           "speedStat": 108
+        }
+      ],
+      "partnerName": "Lance",
+      "partnerTeam": [
+        {
+          "species": "Dragapult",
+          "levelRule": "Highest Lv",
+          "nature": "Hasty",
+          "ability": "Clear Body",
+          "item": "Spell Tag",
+          "moves": [
+            "Spirit Shackle",
+            "Dragon Darts",
+            "Flamethrower",
+            "Thunderbolt"
+          ],
+          "baseStats": {
+            "hp": 88,
+            "atk": 120,
+            "def": 75,
+            "spa": 100,
+            "spd": 75,
+            "spe": 142
+          },
+          "speedStat": 292
+        },
+        {
+          "species": "Dialga",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Telepathy",
+          "item": "Assault Vest",
+          "moves": [
+            "Body Press",
+            "Dragon Pulse",
+            "Flash Cannon",
+            "Flamethrower"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 120,
+            "def": 120,
+            "spa": 150,
+            "spd": 100,
+            "spe": 90
+          },
+          "speedStat": 180
+        },
+        {
+          "species": "Salamence-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Intimidate; Aerilate (Mega)",
+          "item": "Salamencite",
+          "moves": [
+            "Double-Edge",
+            "Aqua Tail",
+            "Hyper Voice",
+            "Flamethrower"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 145,
+            "def": 130,
+            "spa": 120,
+            "spd": 90,
+            "spe": 120
+          },
+          "speedStat": 249
         }
       ]
     },
@@ -11399,8 +11468,8 @@
       "levelCap": 56,
       "sourcePage": 41,
       "battleEffects": [
-        "Permanent Sandstorm.",
-        "Doubles battle; Brendan is the partner. Partner team: Masquerain, Exploud, Sceptile-Mega (not yet encoded as a separate record)."
+        "Permanent Sandstorm",
+        "Doubles battle with partner Brendan; partner team is encoded in partnerTeam."
       ],
       "team": [
         {
@@ -11534,6 +11603,75 @@
             "spe": 115
           },
           "speedStat": 166
+        }
+      ],
+      "partnerName": "Brendan",
+      "partnerTeam": [
+        {
+          "species": "Masquerain",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Intimidate",
+          "item": "Iapapa Berry",
+          "moves": [
+            "Bug Buzz",
+            "Scald",
+            "Giga Drain",
+            "Stun Spore"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 60,
+            "def": 62,
+            "spa": 100,
+            "spd": 82,
+            "spe": 80
+          },
+          "speedStat": 110
+        },
+        {
+          "species": "Exploud",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Punk Rock",
+          "item": "Silk Scarf",
+          "moves": [
+            "Flamethrower",
+            "Surf",
+            "Focus Blast",
+            "Hyper Voice"
+          ],
+          "baseStats": {
+            "hp": 104,
+            "atk": 81,
+            "def": 63,
+            "spa": 91,
+            "spd": 73,
+            "spe": 73
+          },
+          "speedStat": 112
+        },
+        {
+          "species": "Sceptile-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Unburden; Technician (Mega)",
+          "item": "Sceptilite",
+          "moves": [
+            "Mega Drain",
+            "Dragon Breath",
+            "Focus Blast",
+            "HP Fire"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 135,
+            "def": 75,
+            "spa": 110,
+            "spd": 85,
+            "spe": 145
+          },
+          "speedStat": 199
         }
       ]
     },
