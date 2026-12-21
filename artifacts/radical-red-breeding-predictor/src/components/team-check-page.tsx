@@ -98,7 +98,7 @@ export default function TeamCheckPage() {
               </div>
             )}
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
-              Battle Tower / Battle Simulator challenges are postgame content and are excluded from this main-story route.
+              The required Lavender Town Pokémon Tower climb (Channeler Ruth through Grunt 3) is included. The later 8F–9F Pokémon Tower floors unlocked through the Sevii Islands storyline are postgame and excluded. One Island Battle Simulator / Battle Tower challenges are also excluded.
             </p>
           </section>
 
