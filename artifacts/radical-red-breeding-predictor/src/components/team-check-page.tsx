@@ -271,8 +271,16 @@ export default function TeamCheckPage() {
     for (const entry of living) {
       const id = String(entry.routeId);
       if (!entry.species) continue;
+      const capturedAncestorId = entry.species.ancestorId ?? entry.species.id;
+      const savedSpeciesFor = (speciesValue: number) =>
+        speciesById.get(speciesValue) ??
+        [...speciesById.values()].find((candidate) => candidate.dexNumber === speciesValue);
       let partyIndex = unusedParty.findIndex((pokemon) => pokemon.speciesDexNumber === entry.species?.id);
       if (partyIndex < 0) partyIndex = unusedParty.findIndex((pokemon) => pokemon.speciesDexNumber === entry.species?.dexNumber);
+      if (partyIndex < 0) partyIndex = unusedParty.findIndex((pokemon) => {
+        const savedSpecies = savedSpeciesFor(pokemon.speciesDexNumber);
+        return Boolean(savedSpecies && (savedSpecies.ancestorId ?? savedSpecies.id) === capturedAncestorId);
+      });
       const saved = partyIndex >= 0 ? unusedParty.splice(partyIndex, 1)[0] : undefined;
       if (saved) {
         const prediction = getAbilityPrediction(entry.species, save);
