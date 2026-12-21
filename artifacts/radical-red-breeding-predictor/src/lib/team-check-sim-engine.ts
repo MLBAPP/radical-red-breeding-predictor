@@ -85,7 +85,7 @@ export function toRadicalRedOpponentSet(
     throw new Error('Trainer Pokémon must have one to four documented moves');
   }
   const moves = input.moves.map((rawMove) => {
-    const candidate = rawMove.replace(/^HP\s+/i, 'Hidden Power ');
+    const candidate = rawMove.replace(/^HP\s+/i, 'Hidden Power ').replace(/^Pow-Up Punch$/i, 'Power-Up Punch');
     const move = rrDex.moves.get(candidate);
     if (!move?.exists) throw new Error('Radical Red move data is unavailable: ' + rawMove);
     return move.name;
