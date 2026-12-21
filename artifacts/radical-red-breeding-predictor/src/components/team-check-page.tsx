@@ -1,0 +1,121 @@
+import { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
+import { useLoadedSave } from '@/contexts/save-context';
+import SpeciesSprite from '@/components/species-sprite';
+import { speciesById } from '@/lib/run-data';
+import {
+  canRunCampaignTeamCheck,
+  getMainStoryTrainerIndex,
+  getMissingPartnerTeamTrainerIds,
+  getTrainerTeamDataCoverage,
+  readNuzlockeRoster,
+} from '@/lib/team-check-data';
+
+const STORAGE_KEY = 'rr-nuzlocke-log-v1';
+
+export default function TeamCheckPage() {
+  const { save } = useLoadedSave();
+  const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : '');
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setRevision((value) => value + 1);
+    window.addEventListener('storage', refresh);
+    window.addEventListener('rr-nuzlocke-reset', refresh);
+    return () => {
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener('rr-nuzlocke-reset', refresh);
+    };
+  }, []);
+
+  const roster = useMemo(() => {
+    if (!save || !saveId) return [];
+    return readNuzlockeRoster(window.localStorage.getItem(STORAGE_KEY), saveId)
+      .map((entry) => ({ ...entry, species: speciesById.get(entry.speciesId) }))
+      .filter((entry) => entry.species)
+      .sort((a, b) => a.recordedAt - b.recordedAt);
+  }, [save, saveId, revision]);
+
+  const coverage = getTrainerTeamDataCoverage();
+  const missingPartners = getMissingPartnerTeamTrainerIds();
+  const requiredBattles = getMainStoryTrainerIndex().length;
+  const ready = canRunCampaignTeamCheck();
+  const living = roster.filter((entry) => !entry.dead);
+  const dead = roster.filter((entry) => entry.dead);
+
+  return (
+    <div className="rr-page" style={{ maxWidth: 1100, margin: '0 auto', padding: '20px 16px 48px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+        <ShieldCheck size={25} />
+        <div>
+          <h1 style={{ margin: 0 }}>Team Check</h1>
+          <p style={{ margin: '4px 0 0', opacity: 0.72 }}>Main-story readiness · Radical Red 4.1 Hardcore</p>
+        </div>
+      </div>
+
+      {!save ? (
+        <section className="rr-panel" style={{ padding: 18, marginTop: 18 }}>
+          Load your Radical Red save to connect Team Check to the current run.
+        </section>
+      ) : !save.versionConfirmed ? (
+        <section className="rr-panel" style={{ padding: 18, marginTop: 18 }}>
+          Confirm the loaded save is Radical Red 4.1 before using Team Check.
+        </section>
+      ) : (
+        <>
+          <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 10 }}>
+              {ready ? <ShieldCheck size={19} /> : <AlertTriangle size={19} />}
+              <strong>{ready ? 'Campaign data verified' : 'Campaign simulation not yet available'}</strong>
+            </div>
+            <p style={{ margin: '0 0 10px', lineHeight: 1.5 }}>
+              {ready
+                ? 'Required trainer records are complete. Battle simulation still requires verified player Pokémon battle data.'
+                : 'The required-trainer reference is still marked partial. Team Check will not guess missing battles, team variants, or partner teams.'}
+            </p>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, opacity: 0.85 }}>
+              <span>{requiredBattles} required campaign entries indexed</span>
+              <span>{coverage.encoded}/{coverage.required} trainer records covered</span>
+              <span>{missingPartners.length} partner-team gaps</span>
+            </div>
+          </section>
+
+          <section style={{ marginTop: 22 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <h2 style={{ margin: 0 }}>Your captured roster</h2>
+              <span style={{ fontSize: 13, opacity: 0.75 }}>{living.length} living · {dead.length} dead</span>
+            </div>
+            {roster.length === 0 ? (
+              <div className="rr-panel" style={{ padding: 16, marginTop: 12 }}>
+                No caught Pokémon are recorded for this save yet. Record captures on the Nuzlocke page; this roster updates from that tracker.
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 10, marginTop: 12 }}>
+                {roster.map((entry) => entry.species && (
+                  <div key={entry.routeId} className="rr-panel" style={{ padding: 10, textAlign: 'center', opacity: entry.dead ? 0.55 : 1, border: entry.dead ? '1px solid rgba(220,70,70,.5)' : undefined }}>
+                    <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
+                    <div style={{ fontWeight: 700, fontSize: 13 }}>{entry.species.name}</div>
+                    <div style={{ fontSize: 11, marginTop: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                      {entry.dead && <Skull size={12} />}
+                      {entry.dead ? 'Dead · unavailable' : 'Living'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="rr-panel" style={{ padding: 16, marginTop: 22 }}>
+            <strong>Battle-data requirements</strong>
+            <p style={{ margin: '8px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
+              The uploaded save parser currently verifies run settings, not individual Pokémon IVs, EVs, natures, randomized abilities, or moves. Since Minimal Grinding Mode is off, Team Check cannot assume perfect IVs or EVs. These values must be read reliably from the save before damage simulations can be trusted.
+            </p>
+            <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
+              No qualifying strategy or “unwinnable” result will be reported until both the trainer campaign data and player battle data are verified.
+            </p>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
