@@ -11473,7 +11473,8 @@
           },
           "speedStat": 97
         }
-      ]
+      ],
+      "requiresPartnerTeam": true
     },
     {
       "id": "silph-ariana-archer",
