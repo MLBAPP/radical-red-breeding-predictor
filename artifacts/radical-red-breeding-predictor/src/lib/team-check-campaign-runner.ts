@@ -193,8 +193,9 @@ export type ResolvedAutomaticCampaignEvaluation =
 
 /**
  * Resolve the two tracker-backed campaign branches and run the automatic
- * comparison. Refuses to simulate if either branch has missing/ambiguous
- * trainer variants or undocumented partner teams.
+ * comparison. Refuses to simulate if either branch has missing or ambiguous
+ * required trainer records. Partner-team metadata outside the required battle
+ * roster is not treated as a campaign blocker.
  */
 export function evaluateResolvedCampaignRoutes(
   starterBranch: string,
@@ -217,8 +218,7 @@ export function evaluateResolvedCampaignRoutes(
   };
   const blocked = [west, east].some((route) =>
     route.missingTrainerIds.length > 0 ||
-    route.ambiguousTrainerIds.length > 0 ||
-    route.partnerSourceLimitations.length > 0
+    route.ambiguousTrainerIds.length > 0
   );
   if (blocked) return { ready: false, routeIssues };
 
