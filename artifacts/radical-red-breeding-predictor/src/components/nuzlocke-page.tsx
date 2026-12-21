@@ -405,6 +405,20 @@ export default function NuzlockePage() {
   }, [save, supported, activePool]);
   const routes = useMemo(() => locations ? groupLocations(locations, selectedStarterRegion) : [], [locations, selectedStarterRegion]);
 
+  // Recover the starter slot from an already-recorded Oak's Lab capture too,
+  // so existing runs gain the correct Rival branch without re-marking it.
+  useEffect(() => {
+    if (selectedStarterPosition) return;
+    const oakRoute = routes.find((route) => route.name === "Pallet Town Oak's Lab");
+    const oakEntry = oakRoute ? log[String(oakRoute.id)] : undefined;
+    if (!oakEntry || oakEntry.status !== 'caught' || !oakRoute) return;
+    const starterIndex = oakRoute.otherSpecies.findIndex((species) => species.id === oakEntry.speciesId);
+    if (starterIndex < 0 || starterIndex > 2) return;
+    const nextPosition = String(starterIndex);
+    setSelectedStarterPosition(nextPosition);
+    try { window.localStorage.setItem(`rr-team-check-starter-${saveId}`, nextPosition); } catch { /* session state remains active */ }
+  }, [routes, log, saveId, selectedStarterPosition]);
+
   // Starter region and starter slot are derived from the uploaded save and
   // the confirmed Oak's Lab encounter; no manual selector is needed.
   useEffect(() => {
