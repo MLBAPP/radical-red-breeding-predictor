@@ -4883,3 +4883,60 @@ body { color:var(--rr-mock-text); }
 .rr-tracker-fab-panel>span:nth-child(3) svg{color:#f09a91}
 .rr-tracker-fab-panel strong{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.rr-tracker-fab{width:56px;height:56px;min-height:56px}}
+
+
+/* Team Check: compact PC-box roster and clear simulation controls. */
+.rr-team-check-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rr-team-check-scope{font-size:12px;color:#aab7ce}
+.rr-team-roster-panel,.rr-team-run-controls,.rr-team-result-panel,.rr-team-check-sidebar{border:1px solid #34445f;border-radius:16px;background:linear-gradient(145deg,#17243b,#101a2d);padding:15px}
+.rr-team-roster-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.rr-team-roster-heading>div{display:grid;gap:3px}
+.rr-team-roster-heading span{font-size:12px;color:#aab7ce}
+.rr-team-roster-strip{display:flex;flex-wrap:wrap;gap:9px}
+.rr-team-roster-card{display:flex;flex:1 1 118px;max-width:170px;min-width:108px;flex-direction:column;align-items:center;gap:4px;padding:9px 7px;border:1px solid #34445f;border-radius:12px;background:#1b2a43;text-align:center}
+.rr-team-roster-card>strong{font-size:12px}
+.rr-team-roster-card>span{font-size:10px;color:#aab7ce}
+.rr-team-roster-card.is-dead{opacity:.48;border-color:#874c59}
+.rr-team-roster-card details{width:100%;text-align:left;margin-top:4px}
+.rr-team-roster-card details>summary{cursor:pointer;text-align:center;font-size:11px;font-weight:700;color:#c5b4ff;padding:5px 2px}
+.rr-team-roster-card details>div{width:min(78vw,420px);max-height:55vh;overflow:auto;position:relative;z-index:5;padding:10px;border:1px solid #485879;border-radius:10px;background:#111d31}
+.rr-team-empty{font-size:13px;color:#aab7ce}
+.rr-team-run-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,290px);gap:14px;margin-top:14px;align-items:start}
+.rr-team-run-main{min-width:0;display:grid;gap:14px}
+.rr-team-run-control-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rr-team-run-control-row label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#b7c4d8}
+.rr-team-run-control-row select{min-width:0;width:100%;padding:10px;border:1px solid #3b4d6b;border-radius:9px;background:#111d31;color:#f3f5fb}
+.rr-team-run-button{width:100%;margin-top:13px;padding:14px 16px;border:1px solid #a78bfa;border-radius:11px;background:linear-gradient(135deg,#7545df,#4d2aaf);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 6px 18px #0004}
+.rr-team-run-button:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.5)}
+.rr-team-run-hint{margin-top:8px;font-size:12px;color:#aab7ce;line-height:1.45}
+.rr-team-progress{display:grid;gap:5px;margin-top:12px;font-size:12px}
+.rr-team-progress span{color:#aab7ce}
+.rr-team-progress progress{width:100%}
+.rr-team-error{color:#ff9d9d;font-size:13px}
+.rr-team-result-panel h2{font-size:19px;margin:7px 0}
+.rr-team-result-panel>p{font-size:13px;color:#b9c6d8;line-height:1.45}
+.rr-team-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.rr-team-result-grid>div{display:grid;gap:4px;padding:10px;border:1px solid #354865;border-radius:10px;background:#1a2942}
+.rr-team-result-grid b{font-size:23px;color:#c9b8ff}
+.rr-team-result-grid span{font-size:11px;color:#aab7ce}
+.rr-team-check-sidebar{position:sticky;top:92px}
+.rr-team-check-sidebar>strong{display:block;margin-bottom:10px}
+.rr-team-check-sidebar>div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #30405a;font-size:12px}
+.rr-team-check-sidebar>div span{color:#aab7ce}
+.rr-team-check-sidebar details{margin-top:12px;font-size:12px;color:#aab7ce;line-height:1.5}
+.rr-team-check-sidebar summary{cursor:pointer;color:#d6cbf5;font-weight:700}
+.rr-team-battle-list{margin-top:14px}
+.rr-team-battle-list-heading{display:grid;gap:3px;margin-bottom:8px}
+.rr-team-battle-list-heading span{font-size:11px;color:#aab7ce}
+.rr-team-battle-item{border:1px solid #34445f;border-radius:9px;margin-top:6px;overflow:hidden;background:#121e32}
+.rr-team-battle-item>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 11px;cursor:pointer;font-size:12px;font-weight:700;list-style:none}
+.rr-team-battle-item>summary::-webkit-details-marker{display:none}
+.rr-team-battle-item>summary:after{content:'+';color:#bca9ff;font-size:16px}
+.rr-team-battle-item[open]>summary:after{content:'−'}
+.rr-team-battle-item>summary b{color:#bfaeff;font-variant-numeric:tabular-nums}
+.rr-team-battle-detail{padding:0 11px 12px;font-size:12px;color:#c0cadd}
+.rr-team-battle-detail>p{margin:4px 0 8px}
+.rr-team-battle-events{display:grid;gap:5px;padding:9px;border-radius:8px;background:#0c1728;max-height:360px;overflow:auto;line-height:1.45}
+.rr-team-battle-meta{padding:8px 0}
+.rr-team-battle-meta p{margin:3px 0 8px}
+@media(max-width:760px){.rr-team-run-layout{grid-template-columns:1fr}.rr-team-check-sidebar{position:static}.rr-team-run-control-row{grid-template-columns:1fr}.rr-team-result-grid{grid-template-columns:1fr}.rr-team-roster-card{flex:1 1 105px}}
