@@ -17,6 +17,7 @@ import {
   getCampaignOpponentIvCoverage,
   readNuzlockeRoster,
   resolveCampaignOpponentRecords,
+  getMissingPartnerTeamTrainerIds,
 } from '@/lib/team-check-data';
 
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
@@ -75,6 +76,14 @@ export default function TeamCheckPage() {
     : getMainStoryTrainerIndex(routeChoice);
   const selectedRoute = routeChoice === 'auto' ? null : CAMPAIGN_ROUTE_CHOICES[routeChoice];
   const campaignMissingTrainerIds = coverage.missingTrainerIds;
+  const campaignIdsForPartnerCheck = new Set(
+    routeChoice === 'auto'
+      ? [...westCampaign, ...eastCampaign].map((trainer) => trainer.id)
+      : campaignIndex.map((trainer) => trainer.id),
+  );
+  const missingPartnerTrainerNames = getMissingPartnerTeamTrainerIds()
+    .filter((id) => campaignIdsForPartnerCheck.has(id))
+    .map((id) => [...westCampaign, ...eastCampaign].find((trainer) => trainer.id === id)?.name ?? id);
   const opponentIvCoverage = getCampaignOpponentIvCoverage(routeChoice === 'auto' ? undefined : routeChoice);
   const requiredBattles = routeChoice === 'auto' ? Math.max(westCampaign.length, eastCampaign.length) : campaignIndex.length;
   const ready = routeChoice === 'auto'
@@ -114,11 +123,13 @@ export default function TeamCheckPage() {
             sum + issue.missingTrainerIds.length + issue.ambiguousTrainerIds.length + issue.partnerSourceLimitations.length, 0);
           throw new Error(`Automatic route evaluation is blocked by ${issueCount} unresolved required campaign records.`);
         }
-        setSimulationResult({ mode: 'auto', comparison: evaluation.comparison });
+        const westPartnerLimitations = resolveCampaignOpponentRecords(starterBranch, 'west').partnerSourceLimitations;
+        const eastPartnerLimitations = resolveCampaignOpponentRecords(starterBranch, 'east').partnerSourceLimitations;
+        setSimulationResult({ mode: 'auto', comparison: evaluation.comparison, partnerLimitations: [...new Set([...westPartnerLimitations, ...eastPartnerLimitations])] });
       } else {
         const resolved = resolveCampaignOpponentRecords(starterBranch, routeChoice);
-        if (resolved.missingTrainerIds.length || resolved.ambiguousTrainerIds.length || resolved.partnerSourceLimitations.length) {
-          throw new Error('This route still has unresolved required trainer, variant, or partner data. No missing battle will be guessed.');
+        if (resolved.missingTrainerIds.length || resolved.ambiguousTrainerIds.length) {
+          throw new Error('This route still has unresolved required trainer or Rival variant data. No missing battle will be guessed.');
         }
         const campaign: CampaignBattle[] = resolved.records.map(({ trainer, opponent }) => ({
           trainer,
@@ -126,7 +137,7 @@ export default function TeamCheckPage() {
           sequenceGroup: trainer.sequenceGroup,
         }));
         const summary = await evaluateCampaignProgress(campaign, initialState, runner, 10, routeChoice, onProgress);
-        setSimulationResult({ mode: 'manual', route: routeChoice, summary });
+        setSimulationResult({ mode: 'manual', route: routeChoice, summary, partnerLimitations: resolved.partnerSourceLimitations });
       }
     } catch (error) {
       setSimulationError(error instanceof Error ? error.message : String(error));
@@ -203,6 +214,11 @@ export default function TeamCheckPage() {
               <span>{opponentIvCoverage.verifiedPokemon}/{opponentIvCoverage.requiredPokemon} opponent IV spreads verified</span>
               <span>{readyProfiles}/{living.length} living Pokémon have complete battle profiles</span>
             </div>
+            {missingPartnerTrainerNames.length > 0 && (
+              <p role="note" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--rr-warning, #d7a84b)' }}>
+                Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. These required doubles encounters are simulated without the NPC ally team, so results are estimates for those fights.
+              </p>
+            )}
             <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
               Team Check covers the standard main-story campaign, including the required Pokémon Tower progression battles, through the Elite Four and Champion.
             </p>
@@ -243,6 +259,11 @@ export default function TeamCheckPage() {
               </div>
             )}
             {simulationError && <p role="alert" style={{ color: 'var(--rr-danger, #e57373)', margin: '12px 0 0' }}>{simulationError}</p>}
+            {simulationResult?.partnerLimitations?.length > 0 && (
+              <p role="note" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--rr-warning, #d7a84b)' }}>
+                Ally-team data unavailable for {simulationResult.partnerLimitations.length} required encounter(s); those were simulated without the NPC partner team.
+              </p>
+            )}
             {simulationResult?.mode === 'auto' && (
               <div style={{ marginTop: 16, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 12 }}>
                 <strong>Automatic route comparison</strong>
