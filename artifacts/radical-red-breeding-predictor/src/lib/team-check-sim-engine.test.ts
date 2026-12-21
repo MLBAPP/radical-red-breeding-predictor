@@ -2,7 +2,6 @@ import { strict as assert } from 'node:assert';
 import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
-import { getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords } from './team-check-data';
 
 async function main() {
