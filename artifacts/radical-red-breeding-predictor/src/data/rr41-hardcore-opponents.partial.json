@@ -6816,6 +6816,576 @@
           "speedStat": 294
         }
       ]
+    },
+    {
+      "id": "victory-naomi",
+      "name": "Ace Naomi",
+      "location": "Victory Road",
+      "levelCap": 85,
+      "sourcePage": 70,
+      "trainerIndexId": "rr41-103",
+      "team": [
+        {
+          "species": "Maushold",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Technician",
+          "item": "Wide Lens",
+          "moves": [
+            "Population Bomb",
+            "Bullet Seed",
+            "U-Turn",
+            "Beat Up"
+          ],
+          "baseStats": {
+            "hp": 74,
+            "atk": 75,
+            "def": 70,
+            "spa": 65,
+            "spd": 75,
+            "spe": 111
+          },
+          "speedStat": 242
+        },
+        {
+          "species": "Veluza",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Sharpness",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Fillet Away",
+            "Aqua Cutter",
+            "Psycho Cut",
+            "Aqua Jet"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 102,
+            "def": 83,
+            "spa": 78,
+            "spd": 75,
+            "spe": 70
+          },
+          "speedStat": 165
+        },
+        {
+          "species": "Shedinja",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Wonder Guard",
+          "item": "Focus Sash",
+          "moves": [
+            "Will-O-Wisp",
+            "Poltergeist",
+            "Shadow Sneak",
+            "X-Scissor"
+          ],
+          "baseStats": {
+            "hp": 1,
+            "atk": 90,
+            "def": 45,
+            "spa": 30,
+            "spd": 30,
+            "spe": 40
+          },
+          "speedStat": 99
+        },
+        {
+          "species": "Absol-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Super Luck; Sharpness (Mega)",
+          "item": "Absolite",
+          "moves": [
+            "Night Slash",
+            "Sucker Punch",
+            "Play Rough",
+            "Psycho Cut"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 150,
+            "def": 60,
+            "spa": 115,
+            "spd": 60,
+            "spe": 115
+          },
+          "speedStat": 248
+        },
+        {
+          "species": "Galvantula",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Compound Eyes",
+          "item": "Focus Sash",
+          "moves": [
+            "Volt Switch",
+            "Energy Ball",
+            "Bug Buzz",
+            "Thunder"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 77,
+            "def": 60,
+            "spa": 97,
+            "spd": 60,
+            "spe": 108
+          },
+          "speedStat": 235
+        },
+        {
+          "species": "Blacephalon",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Beast Boost",
+          "item": "Ghostium Z",
+          "moves": [
+            "Calm Mind",
+            "Shadow Ball",
+            "Flamethrower",
+            "Psyshock"
+          ],
+          "baseStats": {
+            "hp": 53,
+            "atk": 127,
+            "def": 53,
+            "spa": 151,
+            "spd": 79,
+            "spe": 107
+          },
+          "speedStat": 234
+        }
+      ]
+    },
+    {
+      "id": "victory-rolando",
+      "name": "Ace Rolando",
+      "location": "Victory Road",
+      "levelCap": 85,
+      "sourcePage": 70,
+      "trainerIndexId": "rr41-104",
+      "team": [
+        {
+          "species": "Cyclizar",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Regenerator",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Shed Tail",
+            "Knock Off",
+            "Body Slam",
+            "Dragon Claw"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 95,
+            "def": 65,
+            "spa": 85,
+            "spd": 65,
+            "spe": 121
+          },
+          "speedStat": 260
+        },
+        {
+          "species": "Volcanion",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Water Absorb",
+          "item": "Waterium Z",
+          "moves": [
+            "Steam Eruption",
+            "Flamethrower",
+            "Sludge Bomb",
+            "Earth Power"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 110,
+            "def": 120,
+            "spa": 130,
+            "spd": 90,
+            "spe": 70
+          },
+          "speedStat": 165
+        },
+        {
+          "species": "Flygon",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Levitate",
+          "item": "Life Orb",
+          "moves": [
+            "Dragon Dance",
+            "Earthquake",
+            "Dragon Claw",
+            "Fire Punch"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 100,
+            "def": 80,
+            "spa": 100,
+            "spd": 80,
+            "spe": 100
+          },
+          "speedStat": 221
+        },
+        {
+          "species": "Crobat",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Sniper",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Nasty Plot",
+            "Hurricane",
+            "Heat Wave",
+            "Giga Drain"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 90,
+            "def": 80,
+            "spa": 90,
+            "spd": 80,
+            "spe": 130
+          },
+          "speedStat": 277
+        },
+        {
+          "species": "Kingler-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Hyper Cutter; Tough Claws (Mega)",
+          "item": "Kinglerite",
+          "moves": [
+            "Crabhammer",
+            "Close Combat",
+            "Ice Hammer",
+            "Aqua Jet"
+          ],
+          "baseStats": {
+            "hp": 55,
+            "atk": 150,
+            "def": 125,
+            "spa": 50,
+            "spd": 70,
+            "spe": 110
+          },
+          "speedStat": 239
+        },
+        {
+          "species": "Hatterene",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Magic Bounce",
+          "item": "Leftovers",
+          "moves": [
+            "Calm Mind",
+            "Draining Kiss",
+            "Psyshock",
+            "Mystical Fire"
+          ],
+          "baseStats": {
+            "hp": 57,
+            "atk": 90,
+            "def": 95,
+            "spa": 136,
+            "spd": 103,
+            "spe": 29
+          },
+          "speedStat": 80
+        }
+      ]
+    },
+    {
+      "id": "victory-george",
+      "name": "Ace George",
+      "location": "Victory Road",
+      "levelCap": 85,
+      "sourcePage": 71,
+      "trainerIndexId": "rr41-105",
+      "team": [
+        {
+          "species": "Metagross",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Tough Claws",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Explosion",
+            "Meteor Mash",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 135,
+            "def": 130,
+            "spa": 95,
+            "spd": 90,
+            "spe": 70
+          },
+          "speedStat": 165
+        },
+        {
+          "species": "Starmie",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Illuminate",
+          "item": "Life Orb",
+          "moves": [
+            "Thunder",
+            "Hydro Pump",
+            "Blizzard",
+            "Psyshock"
+          ],
+          "baseStats": {
+            "hp": 60,
+            "atk": 75,
+            "def": 85,
+            "spa": 100,
+            "spd": 85,
+            "spe": 115
+          },
+          "speedStat": 248
+        },
+        {
+          "species": "Pangoro",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Iron Fist",
+          "item": "Black Glasses",
+          "moves": [
+            "Bullet Punch",
+            "Drain Punch",
+            "Wicked Blow",
+            "Sucker Punch"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 124,
+            "def": 78,
+            "spa": 69,
+            "spd": 71,
+            "spe": 58
+          },
+          "speedStat": 129
+        },
+        {
+          "species": "Espeon",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Magic Bounce",
+          "item": "Eevium Z",
+          "moves": [
+            "Last Resort",
+            "Stored Power",
+            "Fiery Dance",
+            "Dazzling Gleam"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 65,
+            "def": 60,
+            "spa": 130,
+            "spd": 95,
+            "spe": 110
+          },
+          "speedStat": 239
+        },
+        {
+          "species": "Tauros",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Sheer Force",
+          "item": "Life Orb",
+          "moves": [
+            "Head Charge",
+            "Close Combat",
+            "Ice Beam",
+            "Flamethrower"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 100,
+            "def": 95,
+            "spa": 70,
+            "spd": 70,
+            "spe": 110
+          },
+          "speedStat": 239,
+          "speedWithEvoBoost": 478
+        },
+        {
+          "species": "Pinsir-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Hyper Cutter; Aerilate (Mega)",
+          "item": "Pinsirite",
+          "moves": [
+            "Return",
+            "Quick Attack",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 155,
+            "def": 120,
+            "spa": 65,
+            "spd": 90,
+            "spe": 105
+          },
+          "speedStat": 229
+        }
+      ]
+    },
+    {
+      "id": "victory-caroline",
+      "name": "Ace Caroline",
+      "location": "Victory Road",
+      "levelCap": 85,
+      "sourcePage": 72,
+      "trainerIndexId": "rr41-106",
+      "team": [
+        {
+          "species": "Lopunny-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Limber; Scrappy (Mega)",
+          "item": "Lopunnite",
+          "moves": [
+            "Fake Out",
+            "Return",
+            "Close Combat",
+            "U-Turn"
+          ],
+          "baseStats": {
+            "hp": 65,
+            "atk": 136,
+            "def": 94,
+            "spa": 54,
+            "spd": 96,
+            "spe": 135
+          },
+          "speedStat": 286
+        },
+        {
+          "species": "Bellossom",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Chlorophyll",
+          "item": "Leftovers",
+          "moves": [
+            "Quiver Dance",
+            "Sleep Powder",
+            "Giga Drain",
+            "Fiery Dance"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 80,
+            "def": 95,
+            "spa": 90,
+            "spd": 100,
+            "spe": 50
+          },
+          "speedStat": 127
+        },
+        {
+          "species": "Stakataka",
+          "levelRule": "Highest Lv",
+          "nature": "Sassy",
+          "ability": "Beast Boost",
+          "item": "Assault Vest",
+          "moves": [
+            "Body Press",
+            "Gyro Ball",
+            "Rock Blast",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 61,
+            "atk": 131,
+            "def": 211,
+            "spa": 53,
+            "spd": 101,
+            "spe": 13
+          },
+          "speedStat": 24
+        },
+        {
+          "species": "Morpeko",
+          "levelRule": "Highest Lv",
+          "nature": "Jolly",
+          "ability": "Hunger Switch",
+          "item": "Life Orb",
+          "moves": [
+            "Aura Wheel",
+            "Seed Bomb",
+            "Zippy Zap",
+            "Parting Shot"
+          ],
+          "baseStats": {
+            "hp": 58,
+            "atk": 110,
+            "def": 58,
+            "spa": 70,
+            "spd": 58,
+            "spe": 97
+          },
+          "speedStat": 215
+        },
+        {
+          "species": "Latias",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Dragonium Z",
+          "moves": [
+            "Calm Mind",
+            "Draco Barrage",
+            "Psyshock",
+            "Mystical Fire"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 80,
+            "def": 90,
+            "spa": 110,
+            "spd": 130,
+            "spe": 110
+          },
+          "speedStat": 239
+        },
+        {
+          "species": "Simisear",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Sage Power",
+          "item": "Choice Scarf",
+          "moves": [
+            "Flamethrower",
+            "Focus Blast",
+            "Grass Knot",
+            "HP Ice"
+          ],
+          "baseStats": {
+            "hp": 75,
+            "atk": 98,
+            "def": 63,
+            "spa": 98,
+            "spd": 63,
+            "spe": 101
+          },
+          "speedStat": 203,
+          "speedWithChoiceScarf": 304
+        }
+      ]
     }
   ]
 }
