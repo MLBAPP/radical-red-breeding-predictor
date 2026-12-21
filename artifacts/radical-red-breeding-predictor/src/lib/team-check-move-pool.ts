@@ -46,7 +46,7 @@ function getTmUnlockRule(tm: TmItem): UnlockRule | null {
   if (REWARD_UNLOCKS[id] !== undefined) return { order: REWARD_UNLOCKS[id], afterDefeat: true };
 
   // Route choices after Sabrina are mutually exclusive for the campaign model.
-  if (id === '048') return { order: 81 }; // Surf required on East Route 12
+  if (id === '048') return { order: 81, route: 'east' }; // Surf required on East Route 12
   if (/route 1[2345]/i.test(tm.location)) return { order: 54, route: 'east' };
   if (/route 1[678]/i.test(tm.location)) return { order: 65, route: 'west' };
 
