@@ -247,18 +247,18 @@ export default function TeamCheckPage() {
               <div style={{ marginTop: 16, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 12 }}>
                 <strong>Automatic route comparison</strong>
                 <p style={{ margin: '6px 0', lineHeight: 1.5 }}>
-                  {simulationResult.comparison.winner
-                    ? `${CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.winner].label} is the stronger simulated route. ${simulationResult.comparison.reason}`
-                    : simulationResult.comparison.reason}
+                  {CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.selectedRoute].label} is the stronger simulated route. {simulationResult.comparison.reason}
                 </p>
-                {(['west', 'east'] as const).map((route) => {
-                  const summary = simulationResult.comparison[route];
+                {([
+                  { route: simulationResult.comparison.selectedRoute as CampaignRouteChoice, summary: simulationResult.comparison.selected, selected: true },
+                  { route: simulationResult.comparison.selectedRoute === 'west' ? 'east' : 'west', summary: simulationResult.comparison.alternative, selected: false },
+                ] as const).map(({ route, summary, selected }) => {
                   const furthest = getMainStoryTrainerIndex(route).find((trainer) => trainer.order === summary.furthestClearedOrder);
                   const firstUncleared = getMainStoryTrainerIndex(route).find((trainer) => trainer.id === summary.firstUnclearedTrainerId);
                   return (
                     <div key={route} style={{ marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(127,127,127,.08)' }}>
-                      <strong>{CAMPAIGN_ROUTE_CHOICES[route].label}: {summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</strong>
-                      <div style={{ fontSize: 13, marginTop: 4 }}>{summary.trials} trials · {summary.clearedBattleCount} average required fights cleared</div>
+                      <strong>{CAMPAIGN_ROUTE_CHOICES[route].label}{selected ? ' · Selected' : ''}: {summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</strong>
+                      <div style={{ fontSize: 13, marginTop: 4 }}>{summary.trials} trials · {summary.clearedBattleCount}/{summary.outcomesByTrainer.length} required fights met the 8/10 threshold</div>
                       <div style={{ fontSize: 13, marginTop: 3 }}>Furthest clear: {furthest?.name ?? 'None recorded'}</div>
                       {firstUncleared && <div style={{ fontSize: 13, marginTop: 3 }}>First uncleared: {firstUncleared.name}</div>}
                     </div>
@@ -269,7 +269,7 @@ export default function TeamCheckPage() {
             {simulationResult?.mode === 'manual' && (
               <div style={{ marginTop: 16, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 12 }}>
                 <strong>{CAMPAIGN_ROUTE_CHOICES[simulationResult.route].label}: {simulationResult.summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</strong>
-                <div style={{ fontSize: 13, marginTop: 5 }}>{simulationResult.summary.trials} trials · {simulationResult.summary.clearedBattleCount} average required fights cleared</div>
+                <div style={{ fontSize: 13, marginTop: 5 }}>{simulationResult.summary.trials} trials · {simulationResult.summary.clearedBattleCount}/{simulationResult.summary.outcomesByTrainer.length} required fights met the 8/10 threshold</div>
                 <div style={{ fontSize: 13, marginTop: 3 }}>Furthest clear: {getMainStoryTrainerIndex(simulationResult.route).find((trainer) => trainer.order === simulationResult.summary.furthestClearedOrder)?.name ?? 'None recorded'}</div>
                 {simulationResult.summary.firstUnclearedTrainerId && (
                   <div style={{ fontSize: 13, marginTop: 3 }}>First uncleared: {getMainStoryTrainerIndex(simulationResult.route).find((trainer) => trainer.id === simulationResult.summary.firstUnclearedTrainerId)?.name ?? 'Not available'}</div>
