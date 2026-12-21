@@ -251,10 +251,10 @@ export default function TeamCheckPage() {
   const dead = roster.filter((entry) => entry.dead);
   const playerProfiles = useMemo(() => {
     const profiles = readTeamCheckPlayerProfiles(window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId);
-    if (!save) return profiles;
+    if (!save || !save.analysis.flags.hardcore) return profiles;
     for (const entry of living) {
       const id = String(entry.routeId);
-      if (profiles[id] || !entry.species) continue;
+      if (profiles[id]?.verifiedFrom === 'verified-save-decoder' || !entry.species) continue;
       const prediction = getAbilityPrediction(entry.species, save);
       const ability = prediction.slots.find((slot) => slot.randomizedName)?.randomizedName
         ?? prediction.slots[0]?.originalName ?? 'N/A';
@@ -429,7 +429,7 @@ export default function TeamCheckPage() {
               <details><summary>Simulation assumptions and data notes</summary>
                 <p>{ready ? 'Required trainer records and opponent IV spreads are verified. The trainer decision model is source-based and later-game/doubles decisions remain estimates.' : 'Required campaign records or opponent IV spreads are incomplete. Team Check will not guess missing battles or stats.'}</p>
                 {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Those fights are estimated without the NPC ally.</p>}
-                <p>Automatic simulation defaults: 31 IVs and 0 EVs for Hardcore Minimal Grinding. Nature is optimized by the simulator; abilities are drawn from the save-verified randomized ability pool. The save parser does not currently decode the party's exact nature, held item or current moves; legal moves are selected from the randomized learnset.</p>
+                <p>Automatic Hardcore simulation: 31 IVs and 0 EVs. Nature is optimized by the simulator; abilities are selected from the save-verified randomized ability pool; moves are selected from the randomized learnset. The current save decoder does not extract each Pokémon’s exact held item or current move PP, so those are modeled rather than read from the party.</p>
                 <p>Decision model: {RR_TRAINER_AI_MODEL.label}. Results are estimates, not a byte-for-byte ROM emulation.</p>
               </details>
             </aside>
