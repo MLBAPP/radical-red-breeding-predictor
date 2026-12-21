@@ -125,7 +125,8 @@ export function toRadicalRedOpponentSet(
 
   const abilityParts = input.ability.split(/[;/]/).map((part) => part.replace(/\s*\([^)]*\)/g, '').trim()).filter(Boolean);
   const isFinalForm = /-(?:mega(?:-[xy])?|ultra)$/i.test(species.name);
-  const abilityName = isFinalForm ? (abilityParts.at(-1) ?? '') : (abilityParts[0] ?? '');
+  const rawAbilityName = isFinalForm ? (abilityParts.at(-1) ?? '') : (abilityParts[0] ?? '');
+  const abilityName = ABILITY_ALIASES[rawAbilityName] ?? rawAbilityName;
   const ability = rrDex.abilities.get(abilityName);
   if (!abilityName || !ability?.exists) throw new Error('Radical Red ability data is unavailable: ' + input.ability);
 
