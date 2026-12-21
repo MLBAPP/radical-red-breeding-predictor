@@ -9,6 +9,8 @@ export type RadicalRedOpponentPokemonInput = {
   ability: string;
   item: string | null;
   moves: string[];
+  ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
 };
 
 export type RadicalRedShowdownPokemonSet = {
@@ -22,7 +24,6 @@ export type RadicalRedShowdownPokemonSet = {
   evs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
 };
 
-const PERFECT_IVS = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
 const ZERO_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
 
 /** Resolve printed cap-relative trainer levels without silently guessing. */
@@ -67,6 +68,7 @@ export function toRadicalRedOpponentSet(
   if (!species?.exists) throw new Error('Radical Red species data is unavailable: ' + input.species);
 
   const level = resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
+  if (!input.ivs) throw new Error('Verified trainer IV spread is unavailable: ' + input.species);
   const nature = rrDex.natures.get(input.nature);
   if (!nature?.name) throw new Error('Radical Red nature data is unavailable: ' + input.nature);
 
@@ -91,8 +93,10 @@ export function toRadicalRedOpponentSet(
     return move.name;
   });
 
-  const evs = { ...ZERO_EVS };
-  if (trainerIndexId === 'rr41-041' && /marowak/i.test(species.name)) evs.hp = 252;
+  const evs = { ...ZERO_EVS, ...(input.evs ?? {}) };
+  if (trainerIndexId === 'rr41-041' && /marowak/i.test(species.name) && evs.hp !== 252) {
+    throw new Error('Ghost Marowak must retain its documented 252 HP EVs');
+  }
 
   return {
     species: species.name,
@@ -101,7 +105,7 @@ export function toRadicalRedOpponentSet(
     ability: ability.name,
     item: item?.name ?? '',
     moves,
-    ivs: { ...PERFECT_IVS },
+    ivs: { ...input.ivs },
     evs,
   };
 }
