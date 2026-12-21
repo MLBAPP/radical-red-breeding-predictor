@@ -25,6 +25,13 @@ export type RadicalRedShowdownPokemonSet = {
 };
 
 const ZERO_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+const SPECIES_ALIASES: Record<string, string> = {
+  'Darmanitan-GZ': 'Darmanitan-Galar-Zen',
+  'Darmanitan-Z': 'Darmanitan-Zen',
+  'Charizard-MegaX': 'Charizard-Mega-X',
+  'Mewtwo-MegaY': 'Mewtwo-Mega-Y',
+};
+
 
 /** Resolve printed cap-relative trainer levels without silently guessing. */
 export function resolveRadicalRedOpponentLevel(
@@ -65,7 +72,8 @@ export function toRadicalRedOpponentSet(
   trainerLevelCap: number,
   trainerIndexId?: string,
 ): RadicalRedShowdownPokemonSet {
-  const species = rrDex.species.get(input.species);
+  const speciesName = SPECIES_ALIASES[input.species] ?? input.species;
+  const species = rrDex.species.get(speciesName);
   if (!species?.exists) throw new Error('Radical Red species data is unavailable: ' + input.species);
 
   const level = resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
