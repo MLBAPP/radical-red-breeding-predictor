@@ -1,0 +1,369 @@
+import { rrDex } from '@/vendor/rrshowdown/gen9rr';
+import { calculateRrCalcMoveDamage, getTeamCheckMoveMetadata, getTeamCheckTypeEffectiveness } from './team-check-move-data';
+import type { RadicalRedBattleSide, RadicalRedChoicePolicy } from './team-check-sim-engine';
+
+/**
+ * Reverse-engineered Radical Red trainer-AI approximation.
+ *
+ * Reference: https://github.com/senorale/radical-red-battle-ai
+ * That research project documents decompiled move/switch scoring and labels
+ * later-game and doubles behavior as beta/hypothesis. This policy uses the
+ * documented scoring signals with the live RR battle state and RRCalc damage;
+ * it is not claimed to be a byte-for-byte ROM AI emulator.
+ */
+export const RR_TRAINER_AI_MODEL = {
+  id: 'rr41-decompiled-policy-beta',
+  label: 'Radical Red trainer AI · source-based beta',
+  confidence: 'beta',
+  source: 'https://github.com/senorale/radical-red-battle-ai',
+} as const;
+
+type CandidateMove = {
+  choice: string;
+  score: number;
+  maxDamage: number;
+  targetIndex: number | null;
+};
+
+function id(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function sideIndex(side: RadicalRedBattleSide): number {
+  return side === 'p1' ? 0 : 1;
+}
+
+function pokemonName(pokemon: any): string {
+  return pokemon?.species?.name ?? pokemon?.name ?? 'Unknown';
+}
+
+function pokemonStat(pokemon: any, stat: string): number {
+  try {
+    return Number(pokemon.getStat(stat));
+  } catch {
+    return Number(pokemon?.stats?.[stat] ?? 0);
+  }
+}
+
+function getFieldOptions(battle: any, attacker: any, defender: any): any {
+  const weatherNames: Record<string, string> = {
+    raindance: 'Rain',
+    primordialsea: 'Rain',
+    sunnyday: 'Sun',
+    desolateland: 'Sun',
+    sandstorm: 'Sand',
+    hail: 'Hail',
+    snowscape: 'Snow',
+  };
+  const terrainNames: Record<string, string> = {
+    electricterrain: 'Electric',
+    grassyterrain: 'Grassy',
+    mistyterrain: 'Misty',
+    psychicterrain: 'Psychic',
+  };
+  const sideOptions = (side: any) => {
+    const conditions = side?.sideConditions ?? {};
+    return {
+      isReflect: Boolean(conditions.reflect),
+      isLightScreen: Boolean(conditions.lightscreen),
+      isAuroraVeil: Boolean(conditions.auroraveil),
+      isTailwind: Boolean(conditions.tailwind),
+      isStealthRock: Boolean(conditions.stealthrock),
+      spikes: Number(conditions.spikes?.layers ?? conditions.spikes ?? 0),
+      toxicSpikes: Number(conditions.toxicspikes?.layers ?? conditions.toxicspikes ?? 0),
+      isStickyWeb: Boolean(conditions.stickyweb),
+    };
+  };
+  return {
+    gameType: battle?.gameType === 'doubles' ? 'Doubles' : 'Singles',
+    weather: weatherNames[battle?.field?.weather] ?? undefined,
+    terrain: terrainNames[battle?.field?.terrain] ?? undefined,
+    isGravity: Boolean(battle?.field?.pseudoWeather?.gravity),
+    isMagicRoom: Boolean(battle?.field?.pseudoWeather?.magicroom),
+    isWonderRoom: Boolean(battle?.field?.pseudoWeather?.wonderroom),
+    attackerSide: sideOptions(attacker?.side),
+    defenderSide: sideOptions(defender?.side),
+  };
+}
+
+function getDamage(attacker: any, defender: any, moveName: string, battle: any): {
+  min: number; max: number; accuracy: number; effectiveness: number;
+} | null {
+  const metadata = getTeamCheckMoveMetadata(moveName);
+  if (!metadata || metadata.category === 'status' || metadata.power <= 0) return null;
+  const attackerSet = attacker?.set ?? {};
+  const defenderSet = defender?.set ?? {};
+  try {
+    const result = calculateRrCalcMoveDamage({
+      attacker: {
+        species: pokemonName(attacker),
+        level: Number(attacker.level),
+        ability: rrDex.abilities.get(attacker.ability)?.name ?? String(attacker.ability ?? ''),
+        item: attacker.item ? (rrDex.items.get(attacker.item)?.name ?? String(attacker.item)) : undefined,
+        nature: attackerSet.nature ?? 'Serious',
+        ivs: attackerSet.ivs,
+        evs: attackerSet.evs,
+        boosts: attacker.boosts,
+        status: attacker.status || undefined,
+      },
+      defender: {
+        species: pokemonName(defender),
+        level: Number(defender.level),
+        ability: rrDex.abilities.get(defender.ability)?.name ?? String(defender.ability ?? ''),
+        item: defender.item ? (rrDex.items.get(defender.item)?.name ?? String(defender.item)) : undefined,
+        nature: defenderSet.nature ?? 'Serious',
+        ivs: defenderSet.ivs,
+        evs: defenderSet.evs,
+        boosts: defender.boosts,
+        status: defender.status || undefined,
+      },
+      moveName,
+      field: getFieldOptions(battle, attacker, defender),
+    });
+    const attackerTypes = attacker?.getTypes?.() ?? attacker?.species?.types ?? [];
+    const defenderTypes = defender?.getTypes?.() ?? defender?.species?.types ?? [];
+    const effectiveness = getTeamCheckTypeEffectiveness(metadata.type, defenderTypes) ?? 1;
+    return {
+      min: result.minDamage,
+      max: result.maxDamage,
+      accuracy: metadata.accuracy ?? 100,
+      effectiveness,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function moveStatusScore(move: any, attacker: any, target: any, battle: any): number {
+  let score = 100;
+  const hpRatio = attacker?.maxhp ? attacker.hp / attacker.maxhp : 1;
+  if (move.heal) {
+    if (hpRatio >= 0.99) score -= 10;
+    else if (hpRatio >= 0.9) score -= 9;
+    else if (hpRatio < 0.5) score += 14;
+    else score += 7;
+  }
+  if (move.boosts) {
+    const boostEntries = Object.entries(move.boosts as Record<string, number>);
+    const useful = boostEntries.filter(([stat, amount]) =>
+      Number(amount) > 0 && Number(attacker?.boosts?.[stat] ?? 0) < 4,
+    );
+    score += useful.length ? Math.min(12, useful.length * 5) : -8;
+    if (target?.hp && target.hp / Math.max(1, target.maxhp) < 0.25) score -= 5;
+  }
+  if (move.status || move.volatileStatus) {
+    if (target?.status || target?.statusState?.status) score -= 10;
+    else score += 8;
+  }
+  if (move.volatileStatus === 'taunt') {
+    const targetHasStatusMove = (target?.moveSlots ?? []).some((slot: any) =>
+      rrDex.moves.get(slot.id)?.category === 'Status',
+    );
+    score += targetHasStatusMove ? 8 : -5;
+  }
+  if (move.sideCondition) {
+    const conditions = attacker?.side?.sideConditions ?? {};
+    score += conditions[id(move.sideCondition)] ? -8 : 8;
+  }
+  if (move.weather && battle?.field?.weather === id(move.weather)) score -= 5;
+  if (move.stallingMove) {
+    const targetHasResidual = Boolean(target?.status || target?.volatiles?.leechseed || target?.volatiles?.curse);
+    score += targetHasResidual ? 6 : -4;
+  }
+  return score;
+}
+
+function scoreMove(
+  attacker: any,
+  target: any,
+  moveName: string,
+  battle: any,
+  isTrainer: boolean,
+  isFirstTurn: boolean,
+): { score: number; maxDamage: number } {
+  const move = rrDex.moves.get(moveName);
+  const metadata = getTeamCheckMoveMetadata(moveName);
+  if (!move?.exists || !metadata) return { score: -1000, maxDamage: 0 };
+  if (metadata.category === 'status' || metadata.power <= 0) {
+    return { score: moveStatusScore(move, attacker, target, battle), maxDamage: 0 };
+  }
+
+  const damage = getDamage(attacker, target, moveName, battle);
+  if (!damage) return { score: 80, maxDamage: 0 };
+  const maxDamage = damage.max;
+  const hp = Number(target?.hp ?? 0);
+  let score = 100;
+  if (maxDamage <= 0 || damage.effectiveness === 0) {
+    score -= 15;
+  } else {
+    const faster = pokemonStat(attacker, 'spe') >= pokemonStat(target, 'spe');
+    if (maxDamage >= hp && hp > 0) score += faster ? 9 : 3;
+    if (damage.effectiveness > 1) score += 2;
+    if (metadata.priority > 0) score += 2;
+    if (damage.accuracy < 100) score -= (100 - damage.accuracy) / 20;
+    if (maxDamage < hp && maxDamage / Math.max(1, target.maxhp) < 0.12) score -= 2;
+  }
+  if (id(moveName) === 'fakeout') score += isFirstTurn ? 8 : -10;
+  if (move.selfSwitch) score += 3;
+  if (move.recoil && attacker?.hp / Math.max(1, attacker?.maxhp) < 0.35 && maxDamage < hp) score -= 6;
+  if (!isTrainer) score += Math.min(8, (maxDamage / Math.max(1, target?.hp ?? 1)) * 4);
+  return { score, maxDamage };
+}
+
+function bestMoveCandidates(
+  request: any,
+  side: RadicalRedBattleSide,
+  battle: any,
+  activeIndex: number,
+  isTrainer: boolean,
+): CandidateMove[] {
+  const sideObject = battle?.sides?.[sideIndex(side)];
+  const foeSide = battle?.sides?.[1 - sideIndex(side)];
+  const attacker = sideObject?.active?.[activeIndex];
+  if (!attacker) return [];
+  const foeActives = (foeSide?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
+  const activeRequest = request.active?.[activeIndex];
+  const legalMoves = (activeRequest?.moves ?? []).filter((move: any) => !move.disabled);
+  const candidates: CandidateMove[] = [];
+
+  for (let moveIndex = 0; moveIndex < legalMoves.length; moveIndex += 1) {
+    const requestMove = legalMoves[moveIndex];
+    const moveData = rrDex.moves.get(requestMove.id);
+    if (!moveData?.exists) continue;
+    const spreadTarget = ['allAdjacentFoes', 'allAdjacent'].includes(requestMove.target);
+    const needsTarget = ['normal', 'adjacentFoe', 'any', 'randomNormal'].includes(requestMove.target);
+    const targets = spreadTarget ? [null] : needsTarget ? foeActives.map((_: any, index: number) => index) : [null];
+    if (needsTarget && !targets.length) continue;
+
+    for (const targetIndex of targets) {
+      const targetsToScore = spreadTarget ? foeActives : targetIndex === null ? [null] : [foeActives[targetIndex]];
+      const targetScores = targetsToScore.map((target: any) =>
+        target ? scoreMove(attacker, target, moveData.name, battle, isTrainer, battle?.turn === 0) : { score: 100, maxDamage: 0 },
+      );
+      const score = spreadTarget
+        ? targetScores.reduce((sum: number, item: any) => sum + item.score, 0) / Math.max(1, targetScores.length) + 3
+        : targetScores[0]?.score ?? 100;
+      const maxDamage = targetScores.reduce((best: number, item: any) => Math.max(best, item.maxDamage), 0);
+      let choice = 'move ' + (moveIndex + 1);
+      if (needsTarget && targetIndex !== null && battle?.gameType === 'doubles') {
+        const targetPosition = side === 'p1' ? targetIndex + 1 : -(targetIndex + 1);
+        choice += ' ' + targetPosition;
+      }
+      if (activeRequest?.canMegaEvo) choice += ' mega';
+      else if (activeRequest?.canUltraBurst) choice += ' ultra';
+      candidates.push({ choice, score, maxDamage, targetIndex });
+    }
+  }
+
+  const maxDamage = Math.max(0, ...candidates.map((candidate) => candidate.maxDamage));
+  return candidates.map((candidate) => ({
+    ...candidate,
+    score: candidate.score + (candidate.maxDamage > 0 && candidate.maxDamage === maxDamage ? 2 : 0),
+  }));
+}
+
+function switchInScore(candidate: any, foe: any, battle: any): number {
+  let score = 0;
+  const foeMoves = (foe?.moveSlots ?? []).map((slot: any) => rrDex.moves.get(slot.id)).filter((move: any) => move?.exists);
+  const damagingMoves = foeMoves.filter((move: any) => move.category !== 'Status' && move.basePower > 0);
+  const candidateTypes = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
+  if (pokemonStat(candidate, 'spe') >= pokemonStat(foe, 'spe')) score += 14;
+
+  const effectiveness = damagingMoves.map((move: any) =>
+    getTeamCheckTypeEffectiveness(move.type, candidateTypes) ?? 1,
+  );
+  if (effectiveness.length && effectiveness.every((value: number) => value < 1)) score += 17;
+
+  let maxIncoming = 0;
+  for (const move of damagingMoves) {
+    const damage = getDamage(foe, candidate, move.name, battle);
+    if (damage) maxIncoming = Math.max(maxIncoming, damage.max);
+  }
+  const incomingRatio = maxIncoming / Math.max(1, candidate?.hp ?? 1);
+  if (incomingRatio >= 1) score -= pokemonStat(candidate, 'spe') < pokemonStat(foe, 'spe') ? 39 : 15;
+  else if (incomingRatio >= 0.5) score -= 1;
+  else if (incomingRatio < 0.25) score += 2;
+  return score;
+}
+
+function chooseSwitch(
+  request: any,
+  side: RadicalRedBattleSide,
+  battle: any,
+  activeIndex: number,
+  isTrainer: boolean,
+  currentMoveScore: number,
+): string | null {
+  const sideObject = battle?.sides?.[sideIndex(side)];
+  const foeSide = battle?.sides?.[1 - sideIndex(side)];
+  const active = sideObject?.active?.[activeIndex];
+  const foe = foeSide?.active?.[0];
+  if (!active || !foe || request.active?.[activeIndex]?.trapped) return null;
+  const bench = (sideObject?.pokemon ?? []).filter((pokemon: any) =>
+    !pokemon.active && !pokemon.fainted && pokemon.hp > 0,
+  );
+  if (!bench.length) return null;
+  const scored = bench.map((pokemon: any) => ({
+    pokemon,
+    score: switchInScore(pokemon, foe, battle),
+  })).sort((a: any, b: any) => b.score - a.score);
+  const best = scored[0];
+  if (!best) return null;
+  const skipChance = isTrainer && ((Number(battle?.turn ?? 0) + activeIndex + sideIndex(side)) % 4 === 0);
+  if (skipChance) return null;
+  const hpRatio = active.hp / Math.max(1, active.maxhp);
+  if (best.score > currentMoveScore + 5 || (hpRatio <= 0.25 && best.score > currentMoveScore - 5)) {
+    const index = (sideObject.pokemon as any[]).indexOf(best.pokemon);
+    return index >= 0 ? 'switch ' + (index + 1) : null;
+  }
+  return null;
+}
+
+function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: any): string | null {
+  const sideObject = battle?.sides?.[sideIndex(side)];
+  const foe = battle?.sides?.[1 - sideIndex(side)]?.active?.[0];
+  const party = sideObject?.pokemon ?? [];
+  const selected: number[] = [];
+  const switches = (request.forceSwitch ?? []).map((mustSwitch: boolean) => {
+    if (!mustSwitch) return 'pass';
+    const candidates = party.map((pokemon: any, index: number) => ({ pokemon, index }))
+      .filter(({ pokemon, index }: any) => !pokemon.active && !pokemon.fainted && pokemon.hp > 0 && !selected.includes(index));
+    if (!candidates.length) return 'pass';
+    const best = candidates.map(({ pokemon, index }: any) => ({
+      index,
+      score: switchInScore(pokemon, foe, battle),
+    })).sort((a: any, b: any) => b.score - a.score)[0];
+    selected.push(best.index);
+    return 'switch ' + (best.index + 1);
+  });
+  return switches.join(', ');
+}
+
+function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isTrainer: boolean): string | null {
+  if (request.wait) return null;
+  if (request.teamPreview) {
+    const count = Math.min(6, request.side?.pokemon?.length ?? 1);
+    return 'team ' + Array.from({ length: count }, (_, index) => String(index + 1)).join('');
+  }
+  if (Array.isArray(request.forceSwitch)) return chooseForcedSwitch(request, side, battle);
+  if (!Array.isArray(request.active)) return null;
+
+  const choices = request.active.map((activeRequest: any, activeIndex: number) => {
+    if (!activeRequest) return 'pass';
+    const candidates = bestMoveCandidates(request, side, battle, activeIndex, isTrainer);
+    const bestMove = candidates.sort((a, b) => b.score - a.score)[0];
+    const currentScore = bestMove?.score ?? -1000;
+    const switchChoice = chooseSwitch(request, side, battle, activeIndex, isTrainer, currentScore);
+    return switchChoice ?? bestMove?.choice ?? 'move 1';
+  });
+  return choices.join(', ');
+}
+
+export const chooseRadicalRedTrainerAction: RadicalRedChoicePolicy = (request, side, battle) =>
+  chooseAction(request, side, battle, true);
+
+export const chooseRadicalRedPlayerAction: RadicalRedChoicePolicy = (request, side, battle) =>
+  chooseAction(request, side, battle, false);
+
+export const chooseRadicalRedPartnerAction: RadicalRedChoicePolicy = (request, side, battle) =>
+  chooseAction(request, side, battle, true);
