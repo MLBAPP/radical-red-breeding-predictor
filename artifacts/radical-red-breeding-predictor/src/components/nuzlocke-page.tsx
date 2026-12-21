@@ -56,7 +56,7 @@ function buildEvolutionPath(selectedId: number) {
 function abilityDescriptionKey(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
-type LogEntry = { status: EncounterStatus; dead?: boolean; routeId: number; updatedAt: number; recordedAt?: number };
+type LogEntry = { status: EncounterStatus; speciesId: number; dead?: boolean; routeId: number; updatedAt: number; recordedAt?: number };
 type Log = Record<string, LogEntry>;
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 const RESET_EVENT = 'rr-nuzlocke-reset';
@@ -222,8 +222,9 @@ function readLog(saveId: string): Log {
       const entry = value as Partial<LogEntry>;
       if ((entry.status === 'caught' || entry.status === 'failed') &&
           Number.isFinite(entry.routeId) && Number.isFinite(entry.updatedAt)) {
-        valid[key] = {
+        valid[String(Number(entry.routeId))] = {
           status: entry.status,
+          speciesId: Number.isFinite(entry.speciesId) ? Number(entry.speciesId) : Number(key),
           routeId: Number(entry.routeId),
           updatedAt: Number(entry.updatedAt),
           recordedAt: Number.isFinite(entry.recordedAt) ? Number(entry.recordedAt) : Number(entry.updatedAt),
@@ -478,23 +479,23 @@ export default function NuzlockePage() {
   const dead = Object.values(log).filter((entry) => entry.status === 'caught' && entry.dead).length;
 
   const updateStatus = (speciesId: number, routeId: number, status: EncounterStatus) => {
-    const key = String(speciesId);
+    const key = String(routeId);
     setLog((current) => {
-      // A species can only be recorded once across the entire run (Dupes Clause).
+      // Standard Nuzlocke rules allow duplicate species; each named location is used once.
       if (current[key]) return current;
       const recordedAt = Date.now();
-      return { ...current, [key]: { status, routeId, updatedAt: recordedAt, recordedAt } };
+      return { ...current, [key]: { status, speciesId, routeId, updatedAt: recordedAt, recordedAt } };
     });
     setSelectedSpeciesId(null);
     setSelectedRouteId(null);
   };
-  const clearEntry = (speciesId: number) => setLog((current) => {
+  const clearEntry = (routeId: number) => setLog((current) => {
     const next = { ...current };
-    delete next[String(speciesId)];
+    delete next[String(routeId)];
     return next;
   });
-  const toggleDead = (speciesId: number) => setLog((current) => {
-    const key = String(speciesId), entry = current[key];
+  const toggleDead = (routeId: number) => setLog((current) => {
+    const key = String(routeId), entry = current[key];
     if (!entry || entry.status !== 'caught') return current;
     return { ...current, [key]: { ...entry, dead: !entry.dead, updatedAt: Date.now() } };
   });
@@ -602,7 +603,7 @@ export default function NuzlockePage() {
             const teamBeforeRoute = save ? Object.entries(log).flatMap(([speciesKey, entry]) => {
               if (entry.status !== 'caught' || entry.dead) return [];
               const captureRoute = routes.find((candidate) => candidate.id === entry.routeId);
-              const species = speciesById.get(Number(speciesKey));
+              const species = speciesById.get(entry.speciesId);
               if (!captureRoute || captureRoute.order >= route.order || !species) return [];
               // Evaluate every living, previously caught Pokémon at the cap
               // available before this encounter, not the cap at capture time.
@@ -718,8 +719,8 @@ export default function NuzlockePage() {
       if (!selectedSpecies) return null;
       const abilitySpecies = speciesById.get(abilitySpeciesId ?? selectedSpecies.id) ?? selectedSpecies;
       const prediction = getAbilityPrediction(abilitySpecies, save);
-      const entry = log[String(selectedSpeciesId)];
       const activeRouteId = selectedRouteId ?? 0;
+      const entry = log[String(activeRouteId)];
       const evolutionPath = buildEvolutionPath(selectedSpecies.id);
       return <div className="rr-encounter-modal-backdrop" onClick={() => { setSelectedSpeciesId(null); setSelectedRouteId(null); }}>
         <section className="rr-encounter-modal" role="dialog" aria-modal="true" aria-labelledby="rr-encounter-modal-title" onClick={(event) => event.stopPropagation()}>
@@ -749,7 +750,7 @@ export default function NuzlockePage() {
 
           </div>
           <div className="rr-encounter-modal-actions">
-            {entry ? <><span className={'rr-encounter-current-status' + (entry.dead ? ' is-dead' : '')}>{entry.dead ? 'Dead' : entry.status === 'caught' ? 'Caught' : 'Failed'}</span>{entry.status === 'caught' && <button type="button" onClick={() => toggleDead(selectedSpeciesId)}>{entry.dead ? 'Undo death' : 'Mark dead'}</button>}<button type="button" className="is-secondary" onClick={() => { clearEntry(selectedSpeciesId); setSelectedSpeciesId(null); setSelectedRouteId(null); }}>Undo encounter status</button></> : <><button type="button" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'caught')}>✓ Caught</button><button type="button" className="is-secondary" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'failed')}>✕ Failed</button></>}
+            {entry ? <><span className={'rr-encounter-current-status' + (entry.dead ? ' is-dead' : '')}>{entry.dead ? 'Dead' : entry.status === 'caught' ? 'Caught' : 'Failed'}</span>{entry.status === 'caught' && <button type="button" onClick={() => toggleDead(activeRouteId)}>{entry.dead ? 'Undo death' : 'Mark dead'}</button>}<button type="button" className="is-secondary" onClick={() => { clearEntry(activeRouteId); setSelectedSpeciesId(null); setSelectedRouteId(null); }}>Undo encounter status</button></> : <><button type="button" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'caught')}>✓ Caught</button><button type="button" className="is-secondary" onClick={() => updateStatus(selectedSpeciesId, activeRouteId, 'failed')}>✕ Failed</button></>}
           </div>
         </section>
       </div>;
