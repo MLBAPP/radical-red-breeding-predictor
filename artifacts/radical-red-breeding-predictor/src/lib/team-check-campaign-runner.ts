@@ -243,7 +243,7 @@ export async function evaluateResolvedCampaignRoutes(
     trainer,
     opponent,
     opponentVariants,
-    routeChoice: resolved.routeChoice,
+    routeChoice: resolved.routeChoice ?? undefined,
     sequenceGroup: trainer.sequenceGroup,
   }));
   return {
