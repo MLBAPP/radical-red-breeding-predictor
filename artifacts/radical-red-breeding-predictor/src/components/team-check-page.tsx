@@ -160,6 +160,25 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
   );
 }
 
+function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary; route: CampaignRouteChoice }) {
+  const trainers = getMainStoryTrainerIndex(route);
+  const firstTrial = summary.trialLogs.find((entry) => entry.trialNumber === 1);
+  return <div className="rr-team-battle-list">
+    <div className="rr-team-battle-list-heading"><strong>Main-story battles</strong><span>Tap a battle to expand its turn-by-turn events</span></div>
+    {summary.outcomesByTrainer.map((outcome, index) => {
+      const trainer = trainers.find((entry) => entry.id === outcome.trainerId);
+      const replay = firstTrial?.battles.find((entry) => entry.trainerId === outcome.trainerId);
+      return <details key={outcome.trainerId} className="rr-team-battle-item">
+        <summary><span>{index + 1}. {trainer?.name ?? outcome.trainerId}</span><b>{outcome.wins}/{outcome.attempts}</b></summary>
+        <div className="rr-team-battle-detail">
+          <p>{outcome.wins} wins from {outcome.attempts} trials · {outcome.qualifies ? 'Meets 8/10 threshold' : 'Below 8/10 threshold'}</p>
+          {replay?.replay ? <><div className="rr-team-battle-events">{replay.replay.battleLog.map((line, eventIndex) => { const event = replayEventText(line); return event ? <div key={eventIndex}>{event}</div> : null; })}</div><details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p><strong>Opponent team</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p></div></details></> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
+        </div>
+      </details>;
+    })}
+  </div>;
+}
+
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 
 export default function TeamCheckPage() {
@@ -296,202 +315,105 @@ export default function TeamCheckPage() {
   };
 
   return (
-    <div className="rr-page" style={{ maxWidth: 1100, margin: '0 auto', padding: '20px 16px 48px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-        <ShieldCheck size={25} />
-        <div>
-          <h1 style={{ margin: 0 }}>Team Check</h1>
-          <p style={{ margin: '4px 0 0', opacity: 0.72 }}>Main-story readiness · Radical Red 4.1 Hardcore</p>
-        </div>
+    <div className="rr-page rr-team-check-page" style={{ maxWidth: 1240, margin: '0 auto', padding: '20px 16px 48px' }}>
+      <div className="rr-team-check-heading">
+        <div><span className="rr-eyebrow">BATTLE SIMULATOR</span><h1 style={{ margin: '3px 0 0' }}>Team Check</h1></div>
+        <span className="rr-team-check-scope">Main story · through Champion</span>
       </div>
 
       {!save ? (
-        <section className="rr-panel" style={{ padding: 18, marginTop: 18 }}>
-          Load your Radical Red save to connect Team Check to the current run.
-        </section>
+        <section className="rr-panel" style={{ padding: 18, marginTop: 16 }}>Load your Radical Red save to connect Team Check to the current run.</section>
       ) : !save.versionConfirmed ? (
-        <section className="rr-panel" style={{ padding: 18, marginTop: 18 }}>
-          Confirm the loaded save is Radical Red 4.1 before using Team Check.
-        </section>
+        <section className="rr-panel" style={{ padding: 18, marginTop: 16 }}>Confirm the loaded save is Radical Red 4.1 before using Team Check.</section>
       ) : (
         <>
-          <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
-            <strong>Route choice after Sabrina</strong>
-            <p style={{ margin: '6px 0 12px', opacity: 0.75, fontSize: 13 }}>By default, Team Check compares both branches and selects the stronger full-campaign result. You can also lock a route manually.</p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
-              <button type="button" onClick={() => setRouteChoice('auto')} aria-pressed={routeChoice === 'auto'}
-                className="rr-panel" style={{ textAlign: 'left', padding: 13, cursor: 'pointer', border: routeChoice === 'auto' ? '2px solid var(--rr-accent, #4b9bdb)' : undefined, background: routeChoice === 'auto' ? 'rgba(70,145,210,.10)' : undefined }}>
-                <strong>Automatic choice{routeChoice === 'auto' ? ' · Selected' : ''}</strong>
-                <div style={{ fontSize: 13, marginTop: 5 }}>Compare West and East</div>
-                <div style={{ fontSize: 12, opacity: .72, marginTop: 3 }}>Choose the route with the stronger campaign result</div>
-              </button>
-              {(['west', 'east'] as const).map((route) => {
-                const choice = CAMPAIGN_ROUTE_CHOICES[route];
-                const selected = routeChoice === route;
-                return (
-                  <button key={route} type="button" onClick={() => setRouteChoice(route)} aria-pressed={selected}
-                    className="rr-panel" style={{ textAlign: 'left', padding: 13, cursor: 'pointer', border: selected ? '2px solid var(--rr-accent, #4b9bdb)' : undefined, background: selected ? 'rgba(70,145,210,.10)' : undefined }}>
-                    <strong>{choice.label}{selected ? ' · Selected' : ''}</strong>
-                    <div style={{ fontSize: 13, marginTop: 5 }}>{choice.routes}</div>
-                    <div style={{ fontSize: 12, opacity: .72, marginTop: 3 }}>Weather: {choice.weather}</div>
-                  </button>
-                );
-              })}
-            </div>
-            <p style={{ margin: '10px 0 0', fontSize: 12, opacity: .72 }}>
-              {selectedRoute
-                ? `Manual route locked: ${selectedRoute.label} (${selectedRoute.routes}).`
-                : 'Automatic mode runs ten full-campaign trials on each branch and reports the stronger result.'}
-            </p>
-          </section>
-
-          <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 10 }}>
-              {ready ? <ShieldCheck size={19} /> : <AlertTriangle size={19} />}
-              <strong>{ready ? 'Campaign data verified' : 'Campaign simulation not yet available'}</strong>
-            </div>
-            <p style={{ margin: '0 0 10px', lineHeight: 1.5 }}>
-              {ready
-                ? 'Required trainer records and opponent IV spreads are verified. Any unavailable partner team is labeled below and simulated without the NPC ally. The campaign runner uses a source-based beta trainer-AI model; later-game and doubles decisions remain estimates.'
-                : campaignMissingTrainerIds.length > 0
-                  ? 'The required-trainer reference still has missing or ambiguous campaign data. Team Check will not guess missing battles or team variants.'
-                  : `Trainer teams are indexed, but ${opponentIvCoverage.missingPokemon.length} opponent IV spreads are not verified. Team Check will not assume perfect IVs or invent missing stats.`}
-            </p>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, opacity: 0.85 }}>
-              <span>{requiredBattles} {routeChoice === 'auto' ? 'shared campaign' : 'required campaign'} entries indexed</span>
-              <span>{coverage.encoded}/{coverage.required} trainer records covered{routeChoice === 'auto' ? ' across both branches' : ''}</span>
-              <span>{opponentIvCoverage.verifiedPokemon}/{opponentIvCoverage.requiredPokemon} opponent IV spreads verified</span>
-              <span>{readyProfiles}/{living.length} living Pokémon have complete battle profiles</span>
-            </div>
-            {missingPartnerTrainerNames.length > 0 && (
-              <p role="note" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--rr-warning, #d7a84b)' }}>
-                Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. These required doubles encounters are simulated without the NPC ally team, so results are estimates for those fights.
-              </p>
-            )}
-            <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
-              Team Check covers the standard main-story campaign, including the required Pokémon Tower progression battles, through the Elite Four and Champion.
-            </p>
-          </section>
-
-          <section className="rr-panel" style={{ padding: 16, marginTop: 18 }}>
-            <strong>Run campaign simulation</strong>
-            <p style={{ margin: '7px 0 12px', lineHeight: 1.5, opacity: 0.8 }}>
-              Select the original starter slot so Rival teams resolve correctly. Your currently recorded living roster is treated as available for each simulated fight and trained to that fight's level cap. Ordinary fights assume full recovery and re-equip the configured held-item loadout; B2B and Elite Four fights preserve consumed items. HP, PP, status, and fainting carry through B2B sequences. Both documented Elite Four team variants are exercised evenly across the ten trials. At normal checkpoints, a score-based optimizer selects legal randomized level-up/relearner moves, unlocked reusable TMs, natures, and save-verified ability-pill choices after Saffron. Moves, nature, and ability are locked during B2B sequences and all five Elite Four battles.
-            </p>
-            <label style={{ display: 'grid', gap: 5, maxWidth: 420, fontSize: 13 }}>
-              Original starter slot
-              <select value={starterBranch} onChange={(event) => setStarterBranch(event.target.value)} disabled={isRunning}
-                style={{ width: '100%', padding: 10, borderRadius: 8, background: 'var(--rr-panel, #171717)', color: 'inherit', border: '1px solid var(--rr-border, #555)' }}>
-                <option value="">Choose your original starter slot</option>
-                <option value="rival-has-charmander">Fire slot — Rival has Charmander</option>
-                <option value="rival-has-bulbasaur">Grass slot — Rival has Bulbasaur</option>
-                <option value="rival-has-squirtle">Water slot — Rival has Squirtle</option>
-              </select>
-            </label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
-              <button type="button" onClick={runSimulation} disabled={!canStartSimulation}
-                style={{ padding: '10px 16px', borderRadius: 8, border: 0, fontWeight: 700, cursor: canStartSimulation ? 'pointer' : 'not-allowed', opacity: canStartSimulation ? 1 : 0.55 }}>
-                {isRunning ? 'Simulating campaign…' : routeChoice === 'auto' ? 'Compare both routes · 10 trials each' : 'Run 10 campaign trials'}
-              </button>
-              <span style={{ fontSize: 12, opacity: 0.72 }}>
-                {isRunning ? 'Please keep this page open while the battles run.' : readyProfiles + '/' + living.length + ' player profiles complete'}
-              </span>
-            </div>
-            <p style={{ margin: '10px 0 0', fontSize: 12, opacity: 0.68 }}>
-              Decision model: {RR_TRAINER_AI_MODEL.label}. It is reverse-engineered community research, not a byte-for-byte ROM emulator. A result below 8/10 is not proof that a run is unwinnable.
-            </p>
-            {isRunning && simulationProgress && (
-              <div style={{ marginTop: 14, fontSize: 13 }}>
-                <strong>{simulationProgress.route ? CAMPAIGN_ROUTE_CHOICES[simulationProgress.route].label : 'Campaign'} · Trial {simulationProgress.trial}/10</strong>
-                <div style={{ marginTop: 4, opacity: 0.78 }}>Battle {simulationProgress.battle} of {simulationProgress.totalBattles}</div>
-                <progress value={simulationProgress.battle} max={simulationProgress.totalBattles} style={{ width: '100%', marginTop: 8 }} />
-              </div>
-            )}
-            {simulationError && <p role="alert" style={{ color: 'var(--rr-danger, #e57373)', margin: '12px 0 0' }}>{simulationError}</p>}
-            {simulationResult?.partnerLimitations?.length > 0 && (
-              <p role="note" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--rr-warning, #d7a84b)' }}>
-                Ally-team data unavailable for {simulationResult.partnerLimitations.length} required encounter(s); those were simulated without the NPC partner team.
-              </p>
-            )}
-            {simulationResult?.mode === 'auto' && (
-              <div style={{ marginTop: 16, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 12 }}>
-                <strong>Automatic route comparison</strong>
-                <p style={{ margin: '6px 0', lineHeight: 1.5 }}>
-                  {CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.selectedRoute as CampaignRouteChoice].label} is the stronger simulated route. {simulationResult.comparison.reason}
-                </p>
-                {([
-                  { route: simulationResult.comparison.selectedRoute as CampaignRouteChoice, summary: simulationResult.comparison.selected, selected: true },
-                  { route: simulationResult.comparison.selectedRoute === 'west' ? 'east' : 'west', summary: simulationResult.comparison.alternative, selected: false },
-                ] as const).map(({ route, summary, selected }) => {
-                  const furthest = getMainStoryTrainerIndex(route).find((trainer) => trainer.order === summary.furthestClearedOrder);
-                  const firstUncleared = getMainStoryTrainerIndex(route).find((trainer) => trainer.id === summary.firstUnclearedTrainerId);
-                  return (
-                    <div key={route} style={{ marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(127,127,127,.08)' }}>
-                      <strong>{CAMPAIGN_ROUTE_CHOICES[route].label}{selected ? ' · Selected' : ''}: {summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</strong>
-                      <div style={{ fontSize: 13, marginTop: 4 }}>{summary.trials} trials · {summary.clearedBattleCount}/{summary.outcomesByTrainer.length} required fights met the 8/10 threshold</div>
-                      <div style={{ fontSize: 13, marginTop: 3 }}>Furthest clear: {furthest?.name ?? 'None recorded'}</div>
-                      {firstUncleared && <div style={{ fontSize: 13, marginTop: 3 }}>First uncleared: {firstUncleared.name}</div>}
-                      <CampaignReplayPanel summary={summary} label={selected ? 'Selected route' : 'Alternative route'} />
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            {simulationResult?.mode === 'manual' && (
-              <div style={{ marginTop: 16, borderTop: '1px solid var(--rr-border, #555)', paddingTop: 12 }}>
-                <strong>{CAMPAIGN_ROUTE_CHOICES[simulationResult.route as CampaignRouteChoice].label}: {simulationResult.summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</strong>
-                <div style={{ fontSize: 13, marginTop: 5 }}>{simulationResult.summary.trials} trials · {simulationResult.summary.clearedBattleCount}/{simulationResult.summary.outcomesByTrainer.length} required fights met the 8/10 threshold</div>
-                <div style={{ fontSize: 13, marginTop: 3 }}>Furthest clear: {getMainStoryTrainerIndex(simulationResult.route).find((trainer) => trainer.order === simulationResult.summary.furthestClearedOrder)?.name ?? 'None recorded'}</div>
-                {simulationResult.summary.firstUnclearedTrainerId && (
-                  <div style={{ fontSize: 13, marginTop: 3 }}>First uncleared: {getMainStoryTrainerIndex(simulationResult.route).find((trainer) => trainer.id === simulationResult.summary.firstUnclearedTrainerId)?.name ?? 'Not available'}</div>
-                )}
-                <CampaignReplayPanel summary={simulationResult.summary} label={CAMPAIGN_ROUTE_CHOICES[simulationResult.route as CampaignRouteChoice].label} />
-              </div>
-            )}
-          </section>
-
-          <section style={{ marginTop: 22 }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-              <h2 style={{ margin: 0 }}>Your captured roster</h2>
-              <span style={{ fontSize: 13, opacity: 0.75 }}>{living.length} living · {dead.length} dead</span>
-            </div>
+          <section className="rr-team-roster-panel">
+            <div className="rr-team-roster-heading"><div><strong>Your captured team</strong><span>{living.length} living · {dead.length} dead</span></div><span>{readyProfiles}/{living.length} profiles ready</span></div>
             {roster.length === 0 ? (
-              <div className="rr-panel" style={{ padding: 16, marginTop: 12 }}>
-                No caught Pokémon are recorded for this save yet. Record captures on the Nuzlocke page; this roster updates from that tracker.
-              </div>
+              <p className="rr-team-empty">No caught Pokémon recorded yet. Add captures on the Nuzlocke page.</p>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 10, marginTop: 12 }}>
+              <div className="rr-team-roster-strip">
                 {roster.map((entry) => entry.species && (
-                  <div key={entry.routeId} className="rr-panel" style={{ padding: 10, textAlign: 'center', opacity: entry.dead ? 0.55 : 1, border: entry.dead ? '1px solid rgba(220,70,70,.5)' : undefined }}>
+                  <div key={entry.routeId} className={'rr-team-roster-card' + (entry.dead ? ' is-dead' : '')}>
                     <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
-                    <div style={{ fontWeight: 700, fontSize: 13 }}>{entry.species.name}</div>
-                    <div style={{ fontSize: 11, marginTop: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                      {entry.dead && <Skull size={12} />}
-                      {entry.dead ? 'Dead · unavailable' : 'Living'}
-                    </div>
-                    {!entry.dead && <TeamCheckProfileEditor
-                      saveId={saveId}
-                      rosterEntryId={String(entry.routeId)}
-                      speciesId={entry.species.id}
-                      speciesName={entry.species.name}
-                    />}
+                    <strong>{entry.species.name}</strong>
+                    <span>{entry.dead ? 'Dead · excluded' : getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]).ready ? 'Profile ready' : 'Needs profile'}</span>
+                    {!entry.dead && <TeamCheckProfileEditor saveId={saveId} rosterEntryId={String(entry.routeId)} speciesId={entry.species.id} speciesName={entry.species.name} />}
                   </div>
                 ))}
               </div>
             )}
           </section>
 
-          <section className="rr-panel" style={{ padding: 16, marginTop: 22 }}>
-            <strong>Battle-data requirements</strong>
-            <p style={{ margin: '8px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
-              The uploaded save parser currently verifies run settings, not individual Pokémon IVs, EVs, natures, randomized abilities, moves, or held items. Since Minimal Grinding Mode is off, Team Check requires explicit battle profiles instead of assuming perfect stats.
-            </p>
-            <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
-              Player battle profiles are stored locally and separately for each loaded save. A profile is complete when level, nature, randomized ability, IVs, and EVs are supplied; move entries are optional PP overrides. Team Check builds legal randomized level-up/relearner moves and unlocked reusable TMs at each checkpoint, then optimizes four moves before each normal fight. Moves are locked for B2B and all five Elite Four battles. Held item is optional. The simulation uses the current trainer level cap for all living Pokémon.
-            </p>
-            <p style={{ margin: '10px 0 0', lineHeight: 1.5, opacity: 0.8 }}>
-              The trainer decision model is a source-based beta. Results are estimates, especially for later-game and doubles battles; failure to meet the 8/10 threshold is not proof of an unwinnable run.
-            </p>
+          <section className="rr-team-run-layout">
+            <div className="rr-team-run-main">
+              <div className="rr-team-run-controls">
+                <div className="rr-team-run-control-row">
+                  <label>Route after Sabrina
+                    <select value={routeChoice} onChange={(event) => setRouteChoice(event.target.value as 'auto' | CampaignRouteChoice)} disabled={isRunning}>
+                      <option value="auto">Automatic · compare both routes</option>
+                      <option value="west">{CAMPAIGN_ROUTE_CHOICES.west.label}</option>
+                      <option value="east">{CAMPAIGN_ROUTE_CHOICES.east.label}</option>
+                    </select>
+                  </label>
+                  <label>Original starter slot
+                    <select value={starterBranch} onChange={(event) => setStarterBranch(event.target.value)} disabled={isRunning}>
+                      <option value="">Choose starter slot</option>
+                      <option value="rival-has-squirtle">Fire · Rival has Squirtle</option>
+                      <option value="rival-has-bulbasaur">Water · Rival has Bulbasaur</option>
+                      <option value="rival-has-charmander">Grass · Rival has Charmander</option>
+                    </select>
+                  </label>
+                </div>
+                <button type="button" className="rr-team-run-button" onClick={runSimulation} disabled={!canStartSimulation}>
+                  {isRunning ? 'Running campaign simulation…' : routeChoice === 'auto' ? 'Start Team Check · Compare routes' : 'Start Team Check'}
+                </button>
+                <div className="rr-team-run-hint">
+                  {isRunning ? 'Keep this page open while the trials run.' :
+                    !living.length ? 'Record at least one living Pokémon to begin.' :
+                    !readyProfiles ? 'Open each Pokémon’s battle profile and enter its in-game stats, nature, ability and moves.' :
+                    !starterBranch ? 'Choose your original starter slot to resolve Rival battles.' :
+                    !ready ? 'Required campaign data is not fully verified; simulation is unavailable.' :
+                    'Runs 10 full-campaign trials using your captured living roster.'}
+                </div>
+                {isRunning && simulationProgress && <div className="rr-team-progress"><strong>{simulationProgress.route ? CAMPAIGN_ROUTE_CHOICES[simulationProgress.route].label : 'Campaign'} · Trial {simulationProgress.trial}/10</strong><span>Battle {simulationProgress.battle} of {simulationProgress.totalBattles}</span><progress value={simulationProgress.battle} max={simulationProgress.totalBattles} /></div>}
+                {simulationError && <p role="alert" className="rr-team-error">{simulationError}</p>}
+              </div>
+
+              {simulationResult && <section className="rr-team-result-panel">
+                <span className="rr-eyebrow">SIMULATION RESULT</span>
+                {simulationResult.mode === 'auto' ? (
+                  <>
+                    <h2>{CAMPAIGN_ROUTE_CHOICES[simulationResult.comparison.selectedRoute as CampaignRouteChoice].label} is the stronger route</h2>
+                    <p>{simulationResult.comparison.reason}</p>
+                    <div className="rr-team-result-grid">
+                      {[{route:simulationResult.comparison.selectedRoute as CampaignRouteChoice,summary:simulationResult.comparison.selected},{route:simulationResult.comparison.selectedRoute==='west'?'east':'west',summary:simulationResult.comparison.alternative}].map(({route,summary})=><div key={route}><strong>{CAMPAIGN_ROUTE_CHOICES[route].label}</strong><b>{summary.clearedBattleCount}/{summary.outcomesByTrainer.length}</b><span>{summary.qualifies?'8/10 threshold met':'Below 8/10 threshold'}</span></div>)}
+                    </div>
+                    <CampaignBattleList summary={simulationResult.comparison.selected} route={simulationResult.comparison.selectedRoute as CampaignRouteChoice}/>
+                  </>
+                ) : (
+                  <>
+                    <h2>{CAMPAIGN_ROUTE_CHOICES[simulationResult.route as CampaignRouteChoice].label}: {simulationResult.summary.qualifies ? '8/10 threshold met' : 'Below 8/10 threshold'}</h2>
+                    <p>{simulationResult.summary.trials} trials · {simulationResult.summary.clearedBattleCount}/{simulationResult.summary.outcomesByTrainer.length} required battles met the 8/10 threshold.</p>
+                    <CampaignBattleList summary={simulationResult.summary} route={simulationResult.route as CampaignRouteChoice}/>
+                  </>
+                )}
+              </section>}
+            </div>
+
+            <aside className="rr-team-check-sidebar">
+              <strong>Campaign readiness</strong>
+              <div><span>Required battles</span><b>{requiredBattles}</b></div>
+              <div><span>Trainer records</span><b>{coverage.encoded}/{coverage.required}</b></div>
+              <div><span>Opponent IVs verified</span><b>{opponentIvCoverage.verifiedPokemon}/{opponentIvCoverage.requiredPokemon}</b></div>
+              <div><span>Battle profiles</span><b>{readyProfiles}/{living.length}</b></div>
+              <details><summary>Simulation assumptions and data notes</summary>
+                <p>{ready ? 'Required trainer records and opponent IV spreads are verified. The trainer decision model is source-based and later-game/doubles decisions remain estimates.' : 'Required campaign records or opponent IV spreads are incomplete. Team Check will not guess missing battles or stats.'}</p>
+                {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Those fights are estimated without the NPC ally.</p>}
+                <p>Player battle profiles are stored locally for this save. Minimal Grinding Mode is off, so exact IVs and EVs must be entered rather than assumed.</p>
+                <p>Decision model: {RR_TRAINER_AI_MODEL.label}. Results are estimates, not a byte-for-byte ROM emulation.</p>
+              </details>
+            </aside>
           </section>
         </>
       )}
