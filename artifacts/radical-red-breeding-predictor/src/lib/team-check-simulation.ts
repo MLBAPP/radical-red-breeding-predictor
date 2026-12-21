@@ -789,8 +789,9 @@ function isEliteFourBattle(battle: CampaignBattle): boolean {
 
 /**
  * Build the real battle callback used by the ten-trial campaign runner.
- * Normal battles restore living HP/PP/status; B2B sequences carry all state;
- * Elite Four party selection is locked for all five consecutive battles.
+ * Ordinary route battles spend limited Poké Vials when needed; Pokémon Center
+ * checkpoints restore the party and refill vials. B2B and Elite Four sequences
+ * carry HP, PP, status, held items and party selection without recovery.
  */
 export function createCampaignTrialRunner(
   roster: TeamCheckSimulationRosterEntry[],
