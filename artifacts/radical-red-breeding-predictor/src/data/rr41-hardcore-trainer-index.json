@@ -945,7 +945,7 @@
       "optional": false,
       "pdfIndexPage": 10,
       "sequenceGroup": null,
-      "teamDataStatus": "not-yet-encoded"
+      "teamDataStatus": "verified"
     },
     {
       "id": "rr41-085",
@@ -1143,7 +1143,7 @@
       "optional": false,
       "pdfIndexPage": 11,
       "sequenceGroup": null,
-      "teamDataStatus": "not-yet-encoded"
+      "teamDataStatus": "verified"
     },
     {
       "id": "rr41-103",
