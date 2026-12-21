@@ -106,7 +106,7 @@ function preparePlayerStateForCap(
   });
   const prepared = createBattleState({ ...state, pokemon, activePokemonId: null });
   return restoreHeldItems
-    ? restoreHeldItemsForOrdinaryBattle(prepared, Object.fromEntries(Object.entries(profiles).map(([id, profile]) => [id, profile.heldItem])))
+    ? restoreHeldItemsForOrdinaryBattle(prepared, Object.fromEntries(Object.entries(profiles).map(([id, profile]) => [id, profile.heldItem ?? null])))
     : prepared;
 }
 
