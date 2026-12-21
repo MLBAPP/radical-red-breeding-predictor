@@ -1,4 +1,7 @@
-import { calculate, Field, Generations, Move, Pokemon, TYPE_CHART, toID, type FieldOptions, type StatsTable } from '@/vendor/rrcalc';
+import * as RrCalc from '@/vendor/rrcalc';
+import type { FieldOptions, StatsTable } from '@/vendor/rrcalc';
+
+const { calculate, Field, Generations, Move, Pokemon, TYPE_CHART, toID } = RrCalc;
 import { enumerateDamageRolls, getDamageStatPair, type BattleDamageInput, type DamageRoll } from './team-check-battle-math';
 
 /**
