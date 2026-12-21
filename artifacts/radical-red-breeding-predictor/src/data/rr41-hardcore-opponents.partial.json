@@ -11681,6 +11681,616 @@
           "speedStat": 151
         }
       ]
+    },
+    {
+      "id": "rr41-054",
+      "trainerIndexId": "rr41-054",
+      "name": "Rocker Luca",
+      "location": "Route 12",
+      "levelCap": 68,
+      "sourcePage": 57,
+      "battleEffects": [
+        "Permanent Snow"
+      ],
+      "team": [
+        {
+          "species": "Rotom-F",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Icium Z",
+          "moves": [
+            "Blizzard",
+            "Volt Switch",
+            "Thunder Wave",
+            "Thunderbolt"
+          ]
+        },
+        {
+          "species": "Tornadus-I",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Defiant",
+          "item": "Flying Gem",
+          "moves": [
+            "Bulk Up",
+            "Acrobatics",
+            "Knock Off",
+            "Superpower"
+          ]
+        },
+        {
+          "species": "Nidoqueen",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Sheer Force",
+          "item": "Life Orb",
+          "moves": [
+            "Earth Power",
+            "Blizzard",
+            "Fire Blast",
+            "Thunderbolt"
+          ]
+        },
+        {
+          "species": "Yanmega",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Tinted Lens",
+          "item": "Choice Specs",
+          "moves": [
+            "Bug Buzz",
+            "Air Slash",
+            "U-Turn",
+            "Giga Drain"
+          ]
+        },
+        {
+          "species": "Blastoise-Mega",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Rain Dish / Mega Launcher (Mega)",
+          "item": "Blastoisinite",
+          "moves": [
+            "Shell Smash",
+            "Blizzard",
+            "Aura Sphere",
+            "Dark Pulse"
+          ]
+        },
+        {
+          "species": "Walrein",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Bold",
+          "ability": "Ice Body",
+          "item": "Leftovers",
+          "moves": [
+            "Blizzard",
+            "Substitute",
+            "Protect",
+            "Toxic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rr41-055",
+      "trainerIndexId": "rr41-055",
+      "name": "Camper Justin",
+      "location": "Route 12",
+      "levelCap": 68,
+      "sourcePage": 57,
+      "battleEffects": [
+        "Permanent Snow",
+        "Back-to-back battle: immediately followed by Fisherman Andrew."
+      ],
+      "team": [
+        {
+          "species": "Darmanitan-GZ",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Zen Mode",
+          "item": "Charti Berry",
+          "moves": [
+            "U-Turn",
+            "Flare Blitz",
+            "Icicle Crash",
+            "Earthquake"
+          ]
+        },
+        {
+          "species": "Cetitan",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Slush Rush",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Belly Drum",
+            "Icicle Crash",
+            "Earthquake",
+            "Play Rough"
+          ]
+        },
+        {
+          "species": "Conkeldurr",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Careful",
+          "ability": "Iron Fist",
+          "item": "Assault Vest",
+          "moves": [
+            "Drain Punch",
+            "Mach Punch",
+            "Knock Off",
+            "Thunder Punch"
+          ]
+        },
+        {
+          "species": "Gengar",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Levitate",
+          "item": "Ghostium Z",
+          "moves": [
+            "Nasty Plot",
+            "Shadow Ball",
+            "Focus Blast",
+            "Sludge Wave"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rr41-056",
+      "trainerIndexId": "rr41-056",
+      "name": "Fisherman Andrew",
+      "location": "Route 12",
+      "levelCap": 68,
+      "sourcePage": 58,
+      "battleEffects": [
+        "Permanent Snow",
+        "Second fight in the Route 12 back-to-back sequence; no healing/prep between battles."
+      ],
+      "team": [
+        {
+          "species": "Froslass",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Ice Body",
+          "item": "Light Clay",
+          "moves": [
+            "Aurora Veil",
+            "Blizzard",
+            "Shadow Ball",
+            "Destiny Bond"
+          ]
+        },
+        {
+          "species": "Barbaracle",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Tough Claws",
+          "item": "White Herb",
+          "moves": [
+            "Shell Smash",
+            "Liquidation",
+            "Close Combat",
+            "Stone Edge"
+          ]
+        },
+        {
+          "species": "Baxcalibur",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Thermal Exchange",
+          "item": "Dragonium Z",
+          "moves": [
+            "Dragon Dance",
+            "Icicle Crash",
+            "Glaive Rush",
+            "Earthquake"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rr41-057",
+      "trainerIndexId": "rr41-057",
+      "name": "Bird Keeper Sebastian",
+      "location": "Route 13",
+      "levelCap": 68,
+      "sourcePage": 58,
+      "battleEffects": [
+        "Permanent Sun"
+      ],
+      "team": [
+        {
+          "species": "Landorus-T",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Yache Berry",
+          "moves": [
+            "U-Turn",
+            "Earthquake",
+            "Stealth Rock",
+            "Stone Edge"
+          ]
+        },
+        {
+          "species": "Charizard-Mega-X",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Blaze / Tough Claws (Mega)",
+          "item": "Charizardite X",
+          "moves": [
+            "Dragon Dance",
+            "Flare Blitz",
+            "Draco Barrage",
+            "Earthquake"
+          ]
+        },
+        {
+          "species": "Togekiss",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Super Luck",
+          "item": "Scope Lens",
+          "moves": [
+            "Aeroblast",
+            "Fire Blast",
+            "Moonblast",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Blaziken",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Adamant",
+          "ability": "Speed Boost",
+          "item": "Fighting Gem",
+          "moves": [
+            "Swords Dance",
+            "Flare Blitz",
+            "Close Combat",
+            "Thunder Punch"
+          ]
+        },
+        {
+          "species": "Tropius",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Adamant",
+          "ability": "Chlorophyll",
+          "item": "Focus Sash",
+          "moves": [
+            "Growth",
+            "Giga Drain",
+            "Weather Ball",
+            "Dragon Pulse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rr41-058",
+      "trainerIndexId": "rr41-058",
+      "name": "Picnicker Susie",
+      "location": "Route 13",
+      "levelCap": 68,
+      "sourcePage": 59,
+      "battleEffects": [
+        "Permanent Sun"
+      ],
+      "team": [
+        {
+          "species": "Shiftry",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Adamant",
+          "ability": "Chlorophyll",
+          "item": "Life Orb",
+          "moves": [
+            "Fake Out",
+            "Solar Blade",
+            "Knock Off",
+            "Parting Shot"
+          ]
+        },
+        {
+          "species": "Goodra",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Modest",
+          "ability": "Sap Sipper",
+          "item": "Assault Vest",
+          "moves": [
+            "Fire Blast",
+            "Draco Barrage",
+            "Sludge Bomb",
+            "Thunderbolt"
+          ]
+        },
+        {
+          "species": "Sylveon",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Pixilate",
+          "item": "Eevium Z",
+          "moves": [
+            "Last Resort",
+            "Hyper Voice",
+            "Weather Ball",
+            "Stored Power"
+          ]
+        },
+        {
+          "species": "Heatran",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Flash Fire",
+          "item": "Air Balloon",
+          "moves": [
+            "Magma Storm",
+            "Solar Beam",
+            "Earth Power",
+            "Protect"
+          ]
+        },
+        {
+          "species": "Alcremie-Mega",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Bold",
+          "ability": "Sweet Veil / Self Sufficient (Mega)",
+          "item": "Alcremite",
+          "moves": [
+            "Moonblast",
+            "Mystical Fire",
+            "Misty Explosion",
+            "Recover"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rr41-059",
+      "trainerIndexId": "rr41-059",
+      "name": "Picnicker Alma",
+      "location": "Route 13",
+      "levelCap": 68,
+      "sourcePage": 59,
+      "battleEffects": [
+        "Doubles",
+        "Permanent Sun"
+      ],
+      "team": [
+        {
+          "species": "Krookodile",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Intimidate",
+          "item": "Focus Sash",
+          "moves": [
+            "Stealth Rock",
+            "Wicked Blow",
+            "Earthquake",
+            "Rock Slide"
+          ]
+        },
+        {
+          "species": "Tangrowth",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Chlorophyll",
+          "item": "Assault Vest",
+          "moves": [
+            "Solar Beam",
+            "HP Fire",
+            "Sludge Bomb",
+            "Knock Off"
+          ]
+        },
+        {
+          "species": "Chansey",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Bold",
+          "ability": "Natural Cure",
+          "item": "Eviolite",
+          "moves": [
+            "Thunder Wave",
+            "Seismic Toss",
+            "Teleport",
+            "Soft-Boiled"
+          ]
+        },
+        {
+          "species": "Chandelure",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Shadow Tag",
+          "item": "Choice Scarf",
+          "moves": [
+            "Fire Blast",
+            "Solar Beam",
+            "Shadow Ball",
+            "Trick"
+          ]
+        },
+        {
+          "species": "Altaria-Mega",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Bold",
+          "ability": "Natural Cure / Pixilate (Mega)",
+          "item": "Altarianite",
+          "moves": [
+            "Fire Blast",
+            "Hyper Voice",
+            "Roost",
+            "Earthquake"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rr41-060",
+      "trainerIndexId": "rr41-060",
+      "name": "Lola & Sheila",
+      "location": "Route 13",
+      "levelCap": 68,
+      "sourcePage": 60,
+      "battleEffects": [
+        "Permanent Sun",
+        "Doubles"
+      ],
+      "team": [
+        {
+          "species": "Cherrim",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Flower Gift",
+          "item": "Focus Sash",
+          "moves": [
+            "Petal Blizzard",
+            "Safeguard",
+            "X-Scissor",
+            "Return"
+          ]
+        },
+        {
+          "species": "Venusaur",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Naive",
+          "ability": "Chlorophyll",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Petal Blizzard",
+            "Safeguard",
+            "Earth Power",
+            "Weather Ball"
+          ]
+        },
+        {
+          "species": "Florges",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Calm",
+          "ability": "Natural Cure",
+          "item": "Assault Vest",
+          "moves": [
+            "Petal Blizzard",
+            "Moonblast",
+            "Safeguard",
+            "HP Fire"
+          ]
+        },
+        {
+          "species": "Goodra",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Adamant",
+          "ability": "Sap Sipper",
+          "item": "Assault Vest",
+          "moves": [
+            "Dragon Hammer",
+            "Fire Punch",
+            "Drain Punch",
+            "Power Whip"
+          ]
+        },
+        {
+          "species": "Bouffalant",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Adamant",
+          "ability": "Sap Sipper",
+          "item": "Normal Gem",
+          "moves": [
+            "Head Charge",
+            "High Horsepower",
+            "Zen Headbutt",
+            "Close Combat"
+          ]
+        },
+        {
+          "species": "Zebstrika",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Sap Sipper",
+          "item": "Electrium Z",
+          "moves": [
+            "Bolt Strike",
+            "Flare Blitz",
+            "Low Kick",
+            "Return"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rr41-061",
+      "trainerIndexId": "rr41-061",
+      "name": "Bird Keeper Perry",
+      "location": "Route 13",
+      "levelCap": 68,
+      "sourcePage": 60,
+      "battleEffects": [
+        "Permanent Sun"
+      ],
+      "team": [
+        {
+          "species": "Rhyperior",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Careful",
+          "ability": "Solid Rock",
+          "item": "Rindo Berry",
+          "moves": [
+            "Stealth Rock",
+            "Stone Edge",
+            "Earthquake"
+          ]
+        },
+        {
+          "species": "Sunflora",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Calm",
+          "ability": "Solar Power",
+          "item": "Assault Vest",
+          "moves": [
+            "Solar Beam",
+            "Fiery Dance",
+            "Earth Power"
+          ]
+        },
+        {
+          "species": "Ogerpon-H",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Mold Breaker",
+          "item": "Hearthflame Mask",
+          "moves": [
+            "Ivy Cudgel",
+            "Power Whip",
+            "U-Turn"
+          ]
+        },
+        {
+          "species": "Rapidash",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Jolly",
+          "ability": "Blazing Soul",
+          "item": "Fire Gem",
+          "moves": [
+            "Fire Lash",
+            "Solar Blade",
+            "Jump Kick"
+          ]
+        },
+        {
+          "species": "Dragapult",
+          "levelRule": "Highest Lv (see source level offset)",
+          "nature": "Timid",
+          "ability": "Stalwart",
+          "item": "Ghostium Z",
+          "moves": [
+            "Shadow Ball",
+            "Draco Barrage",
+            "Fire Blast"
+          ]
+        }
+      ]
     }
   ]
 }
