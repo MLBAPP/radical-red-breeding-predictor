@@ -1009,6 +1009,298 @@
           "speedWithTailwind": 354
         }
       ]
+    },
+    {
+      "id": "blaine-cinnabar",
+      "name": "Blaine",
+      "location": "Cinnabar Island",
+      "levelCap": 76,
+      "sourcePage": 16,
+      "battleEffects": [
+        "Permanent Desolate Land"
+      ],
+      "trainerIndexId": "rr41-091",
+      "team": [
+        {
+          "species": "Sandy Shocks",
+          "level": 76,
+          "nature": "Timid",
+          "ability": "Protosynthesis",
+          "item": "Shuca Berry",
+          "moves": [
+            "Earth Power",
+            "Volt Switch",
+            "Thunderbolt",
+            "HP Dark"
+          ],
+          "baseStats": {
+            "hp": 85,
+            "atk": 81,
+            "def": 97,
+            "spa": 121,
+            "spd": 85,
+            "spe": 101
+          },
+          "speedStat": 200
+        },
+        {
+          "species": "Great Tusk",
+          "level": 76,
+          "nature": "Jolly",
+          "ability": "Protosynthesis",
+          "item": "Fighting Gem",
+          "moves": [
+            "Ice Spinner",
+            "Knock Off",
+            "Headlong Rush",
+            "Close Combat"
+          ],
+          "baseStats": {
+            "hp": 115,
+            "atk": 131,
+            "def": 131,
+            "spa": 53,
+            "spd": 53,
+            "spe": 87
+          },
+          "speedStat": 176
+        },
+        {
+          "species": "Walking Wake",
+          "level": 76,
+          "nature": "Timid",
+          "ability": "Protosynthesis",
+          "item": "Water Gem",
+          "moves": [
+            "Draco Barrage",
+            "Hydro Steam",
+            "Flamethrower",
+            "Sleep Talk"
+          ],
+          "baseStats": {
+            "hp": 99,
+            "atk": 83,
+            "def": 91,
+            "spa": 125,
+            "spd": 83,
+            "spe": 109
+          },
+          "speedStat": 213
+        },
+        {
+          "species": "Venusaur",
+          "level": 76,
+          "nature": "Modest",
+          "ability": "Chlorophyll",
+          "item": "Focus Sash",
+          "moves": [
+            "Growth",
+            "Solar Beam",
+            "Sludge Bomb",
+            "Weather Ball"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 82,
+            "def": 83,
+            "spa": 100,
+            "spd": 100,
+            "spe": 80
+          },
+          "speedStat": 150,
+          "speedWithChlorophyll": 300
+        },
+        {
+          "species": "Ho-Oh",
+          "level": 76,
+          "nature": "Jolly",
+          "ability": "Phoenix Down",
+          "item": "Flyinium Z",
+          "moves": [
+            "Sacred Fire",
+            "Brave Bird",
+            "Earthquake",
+            "Solar Beam"
+          ],
+          "baseStats": {
+            "hp": 106,
+            "atk": 130,
+            "def": 90,
+            "spa": 110,
+            "spd": 154,
+            "spe": 90
+          },
+          "speedStat": 181
+        },
+        {
+          "species": "Charizard-MegaX",
+          "level": 76,
+          "nature": "Jolly",
+          "ability": "Solar Power / Tough Claws (Mega)",
+          "item": "Charizardite X",
+          "moves": [
+            "Dragon Dance",
+            "Flare Blitz",
+            "Dragon Claw",
+            "Earthquake"
+          ],
+          "baseStats": {
+            "hp": 78,
+            "atk": 130,
+            "def": 111,
+            "spa": 130,
+            "spd": 85,
+            "spe": 100
+          },
+          "speedStat": 198
+        }
+      ]
+    },
+    {
+      "id": "clair-viridian",
+      "name": "Clair",
+      "location": "Viridian City",
+      "levelCap": 81,
+      "sourcePage": 16,
+      "battleEffects": [
+        "Cannot use Fairy types",
+        "Cannot remove hazards"
+      ],
+      "trainerIndexId": "rr41-098",
+      "team": [
+        {
+          "species": "Shuckle",
+          "level": 81,
+          "nature": "Impish",
+          "ability": "Solid Rock",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Stealth Rock",
+            "Sticky Web",
+            "Knock Off",
+            "Toxic"
+          ],
+          "baseStats": {
+            "hp": 20,
+            "atk": 10,
+            "def": 230,
+            "spa": 10,
+            "spd": 230,
+            "spe": 5
+          },
+          "speedStat": 38
+        },
+        {
+          "species": "Roaring Moon",
+          "level": 81,
+          "nature": "Jolly",
+          "ability": "Protosynthesis",
+          "item": "Booster Energy",
+          "moves": [
+            "Dragon Dance",
+            "Knock Off",
+            "Earthquake",
+            "Scale Shot"
+          ],
+          "baseStats": {
+            "hp": 105,
+            "atk": 139,
+            "def": 71,
+            "spa": 55,
+            "spd": 101,
+            "spe": 119
+          },
+          "speedStat": 244
+        },
+        {
+          "species": "Magearna",
+          "level": 81,
+          "nature": "Modest",
+          "ability": "Soul-Heart",
+          "item": "Weakness Policy",
+          "moves": [
+            "Shift Gear",
+            "Moonblast",
+            "Thunderbolt",
+            "Aura Sphere"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 95,
+            "def": 115,
+            "spa": 130,
+            "spd": 115,
+            "spe": 65
+          },
+          "speedStat": 135
+        },
+        {
+          "species": "Necrozma-Ultra",
+          "level": 81,
+          "nature": "Adamant",
+          "ability": "Prism Armor (Dusk) / Neuroforce (Ultra)",
+          "item": "Ultranecrozium Z",
+          "moves": [
+            "Dragon Dance",
+            "Photon Geyser",
+            "Earthquake",
+            "Dragon Hammer"
+          ],
+          "baseStats": {
+            "hp": 97,
+            "atk": 167,
+            "def": 97,
+            "spa": 167,
+            "spd": 97,
+            "spe": 129
+          },
+          "speedStat": 239
+        },
+        {
+          "species": "Eternatus",
+          "level": 81,
+          "nature": "Timid",
+          "ability": "Pressure",
+          "item": "Power Herb",
+          "moves": [
+            "Dynamax Cannon",
+            "Meteor Beam",
+            "Flamethrower",
+            "Recover"
+          ],
+          "baseStats": {
+            "hp": 140,
+            "atk": 85,
+            "def": 95,
+            "spa": 145,
+            "spd": 95,
+            "spe": 130
+          },
+          "speedStat": 264
+        },
+        {
+          "species": "Archaludon",
+          "level": 81,
+          "nature": "Timid",
+          "ability": "Bad Company",
+          "item": "Assault Vest",
+          "moves": [
+            "Draco Meteor",
+            "Steel Beam",
+            "Thunderbolt",
+            "Body Press"
+          ],
+          "baseStats": {
+            "hp": 90,
+            "atk": 105,
+            "def": 130,
+            "spa": 125,
+            "spd": 65,
+            "spe": 85
+          },
+          "speedStat": 183
+        }
+      ]
     }
   ]
 }
