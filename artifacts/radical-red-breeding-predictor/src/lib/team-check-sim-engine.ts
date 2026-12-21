@@ -26,7 +26,7 @@ export type RadicalRedShowdownPokemonSet = {
 
 const ZERO_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
 const SPECIES_ALIASES: Record<string, string> = {
-  'Darmanitan-GZ': 'Darmanitan-Galar-Zen',
+  'Darmanitan-GZ': 'Darmanitan-Galar',
   'Darmanitan-Z': 'Darmanitan-Zen',
   'Charizard-MegaX': 'Charizard-Mega-X',
   'Mewtwo-MegaY': 'Mewtwo-Mega-Y',
