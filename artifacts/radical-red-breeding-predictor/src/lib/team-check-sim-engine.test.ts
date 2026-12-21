@@ -157,7 +157,7 @@ async function main() {
     activePokemonId: null,
     usedVials: 2,
   };
-  const b2bState = transitionToBackToBattle(persistentState);
+  const b2bState = transitionToBackToBackBattle(persistentState);
   assert.equal(b2bState.pokemon[0].hp, 42, 'B2B must preserve HP');
   assert.equal(b2bState.pokemon[0].pp.tackle, 3, 'B2B must preserve PP');
   assert.equal(b2bState.pokemon[0].status, 'par', 'B2B must preserve status');
