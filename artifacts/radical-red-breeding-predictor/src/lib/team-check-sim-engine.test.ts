@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
-import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
+import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
 import { randomizeLearnsetMove } from './move-randomizer';
@@ -324,6 +324,12 @@ async function main() {
     'Elite Four battles after the first rely on the game healing after the previous fight');
   assert.equal(shouldRecoverBeforeCampaignBattle({ isTrueBackToBackBattle: false, isEliteFourBattle: false, previousWasEliteFour: false, hasRecoveryNeed: false }), false,
     'A full party must not waste a Poké Vial charge');
+  assert.equal(getNearestPokemonCenter('Route 12'), 'Lavender Town', 'Route 12 recovery should return to Lavender Town Center');
+  assert.equal(getNearestPokemonCenter('Victory Road'), 'Indigo Plateau', 'Victory Road recovery should return to Indigo Plateau Center');
+  assert.throws(() => getNearestPokemonCenter('Unknown Route'), /not verified/, 'Unknown locations must not receive an invented Center');
+  for (const trainer of [...getMainStoryTrainerIndex('west'), ...getMainStoryTrainerIndex('east')]) {
+    assert.ok(getNearestPokemonCenter(trainer.location), 'Every required campaign location must have an explicit nearest Pokémon Center mapping: ' + trainer.location);
+  }
 
   // Persistent-state regression checks: normal recovery, B2B carryover, vials and consumed items.
   const persistentState = {
