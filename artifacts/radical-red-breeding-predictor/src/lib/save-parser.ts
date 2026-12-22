@@ -30,6 +30,7 @@ export type RadicalRedSavedItem = { itemId: number; quantity: number };
 
 export type RadicalRedSaveAnalysis = {
   trainerId: number;
+  playerName: string;
   flags: RadicalRedSaveFlags;
   detectedSaveLayout: 'firered-128k';
   sectorCount: number;
@@ -115,6 +116,25 @@ function decodePartyPokemon(view: DataView, offset: number, inParty = true): Rad
     abilitySlot: (personality & 1) as 0 | 1,
     hiddenAbility: ((packedIvs >>> 31) & 1) === 1,
   };
+}
+
+function decodeTrainerName(view: DataView, offset: number): string {
+  const chars: string[] = [];
+  for (let index = 0; index < 7; index += 1) {
+    const code = view.getUint8(offset + index);
+    if (code === 0xff) break;
+    if (code === 0x00) chars.push(' ');
+    else if (code >= 0xbb && code <= 0xd4) chars.push(String.fromCharCode(65 + code - 0xbb));
+    else if (code >= 0xd5 && code <= 0xee) chars.push(String.fromCharCode(97 + code - 0xd5));
+    else if (code >= 0xa1 && code <= 0xaa) chars.push(String(code - 0xa1));
+    else if (code === 0xab) chars.push('!');
+    else if (code === 0xac) chars.push('?');
+    else if (code === 0xad) chars.push('.');
+    else if (code === 0xae) chars.push('-');
+    else if (code === 0xb8) chars.push(',');
+    else chars.push('');
+  }
+  return chars.join('').trim() || 'Trainer';
 }
 
 function readPartyPokemon(view: DataView, sectionOffset: number): RadicalRedSavedPokemon[] {
@@ -264,6 +284,7 @@ export function parseRadicalRedSave(
 
   return {
     trainerId,
+    playerName: decodeTrainerName(view, trainerInfo),
     sectorCount: REQUIRED_SECTOR_COUNT,
     detectedSaveLayout: 'firered-128k',
     starterRegionValue,
