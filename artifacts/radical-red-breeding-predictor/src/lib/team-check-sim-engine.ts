@@ -253,8 +253,8 @@ export function toRadicalRedOpponentSet(
   trainerLevelCap: number,
   trainerIndexId?: string,
 ): RadicalRedShowdownPokemonSet {
-  const speciesName = SPECIES_ALIASES[input.species] ?? input.species;
-  const species = rrDex.species.get(speciesName);
+  const speciesName = input.species;
+  const species = getRadicalRedSpecies(speciesName);
   if (!species?.exists) throw new Error('Radical Red species data is unavailable: ' + input.species);
 
   const level = resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
