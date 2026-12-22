@@ -65,6 +65,27 @@ const SPECIES_ALIASES: Record<string, string> = {
   'Exeggutor-A': 'Exeggutor-Alola',
   'Golem-A': 'Golem-Alola',
 };
+const normalizeSpeciesAlias = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+const normalizedSpeciesAliases = new Map(
+  Object.entries(SPECIES_ALIASES).map(([alias, canonical]) => [normalizeSpeciesAlias(alias), canonical]),
+);
+
+/**
+ * Resolve canonical names and save-origin form IDs through one shared path.
+ * Save identifiers can omit punctuation or use abbreviated form suffixes;
+ * alias matching is therefore case- and punctuation-insensitive.
+ */
+export function getRadicalRedSpecies(name: string) {
+  const input = name.trim();
+  const alias = SPECIES_ALIASES[input] ?? normalizedSpeciesAliases.get(normalizeSpeciesAlias(input));
+  const candidates = [...new Set([alias, input, normalizeSpeciesAlias(input)].filter(Boolean))];
+  for (const candidate of candidates) {
+    const species = rrDex.species.get(candidate);
+    if (species?.exists) return species;
+  }
+  return null;
+}
+
 
 
 /** Exact Generation 3+ max HP formula using the supplied species form, IV and EV values. */
@@ -75,8 +96,7 @@ export function calculateRadicalRedMaxHp(
   evs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number },
 ): number {
   if (!Number.isInteger(level) || level < 1 || level > 100) throw new RangeError('Level must be 1–100');
-  const candidate = SPECIES_ALIASES[speciesName] ?? speciesName;
-  const species = rrDex.species.get(candidate);
+  const species = getRadicalRedSpecies(speciesName);
   if (!species?.exists) throw new Error('Radical Red species data is unavailable: ' + speciesName);
   if (species.id === 'shedinja') return 1;
   const hpIv = ivs.hp;
@@ -103,8 +123,8 @@ export function getRadicalRedCanonicalSpeciesId(name: string): string | null {
   if (/^Darmanitan-Z$/i.test(candidate)) candidate = 'Darmanitan';
   if (/^Rotom-/i.test(candidate)) candidate = 'Rotom';
   if (/^Arceus-/i.test(candidate)) candidate = 'Arceus';
-  const species = rrDex.species.get(candidate);
-  return species?.exists ? species.id : candidate.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const species = getRadicalRedSpecies(name);
+  return species?.exists ? species.id : normalizeSpeciesAlias(name);
 }
 
 /** Resolve printed cap-relative trainer levels without silently guessing. */
@@ -164,7 +184,7 @@ export function toRadicalRedPlayerSet(input: RadicalRedPlayerPokemonInput): Radi
     throw new RangeError('Player Pokémon level must be between 1 and 100');
   }
   const speciesName = input.form?.trim() || input.species;
-  const species = rrDex.species.get(SPECIES_ALIASES[speciesName] ?? speciesName);
+  const species = getRadicalRedSpecies(speciesName);
   if (!species?.exists) throw new Error('Radical Red species data is unavailable: ' + speciesName);
   const nature = rrDex.natures.get(input.nature);
   if (!nature?.name) throw new Error('Radical Red nature data is unavailable: ' + input.nature);
