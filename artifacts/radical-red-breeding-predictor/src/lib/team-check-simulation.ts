@@ -885,8 +885,7 @@ export function createCampaignTrialRunner(
   // Saffron Fan Club stock once unlocked. Switching a Pokémon between regular
   // ability slots consumes one pill and keeps that slot active for the trial.
   const abilityPillsRemainingByTrial = new Map<number, number>();
-  const abilityPatchesRemainingByTrial = new Map<number, number>();
-  const bottleCapsRemainingByTrial = new Map<number, number>();
+  const dreamPatchesRemainingByTrial = new Map<number, number>();
   const abilitySlotsByTrial = new Map<number, Map<string, 'Primary' | 'Secondary' | 'Hidden'>>();
   const e4Resolved = resolveCampaignOpponentRecords(randomizerContext.starterBranch, 'west');
   const eliteFourRecords = e4Resolved.records.filter((entry) => entry.trainer.order >= 111 && entry.trainer.order <= 115);
@@ -907,8 +906,7 @@ export function createCampaignTrialRunner(
       for (const key of natureAbilityLocks.keys()) if (key.startsWith(prefix)) natureAbilityLocks.delete(key);
       for (const key of heldItemLocks.keys()) if (key.startsWith(prefix)) heldItemLocks.delete(key);
       abilityPillsRemainingByTrial.delete(trialNumber);
-      abilityPatchesRemainingByTrial.delete(trialNumber);
-      bottleCapsRemainingByTrial.delete(trialNumber);
+      dreamPatchesRemainingByTrial.delete(trialNumber);
       abilitySlotsByTrial.delete(trialNumber);
       lastSequenceByTrial.delete(trialNumber);
     }
@@ -1055,14 +1053,13 @@ export function createCampaignTrialRunner(
         );
       }
       let pillsRemaining = abilityPillsRemainingByTrial.get(trialNumber) ?? 0;
-      if (!abilityPatchesRemainingByTrial.has(trialNumber)) {
-        abilityPatchesRemainingByTrial.set(trialNumber, getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore).abilitypatch ?? 0);
+      if (!dreamPatchesRemainingByTrial.has(trialNumber)) {
+        dreamPatchesRemainingByTrial.set(
+          trialNumber,
+          getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore).dreampatch ?? 0,
+        );
       }
-      if (!bottleCapsRemainingByTrial.has(trialNumber)) {
-        bottleCapsRemainingByTrial.set(trialNumber, Math.max(0, Math.floor(randomizerContext.itemInventory?.bottlecap ?? 0)));
-      }
-      let patchesRemaining = abilityPatchesRemainingByTrial.get(trialNumber) ?? 0;
-      let bottleCapsRemaining = bottleCapsRemainingByTrial.get(trialNumber) ?? 0;
+      let dreamPatchesRemaining = dreamPatchesRemainingByTrial.get(trialNumber) ?? 0;
       let activeAbilitySlots = abilitySlotsByTrial.get(trialNumber);
       if (!activeAbilitySlots) {
         activeAbilitySlots = new Map<string, 'Primary' | 'Secondary' | 'Hidden'>();
@@ -1079,7 +1076,7 @@ export function createCampaignTrialRunner(
         const currentSlot = activeAbilitySlots.get(playerId) ?? profile.abilitySlot ?? 'Primary';
         const abilityProfile = { ...profile, abilitySlot: currentSlot };
         const saffronUnlocked = battle.trainer.order >= 51;
-        const hiddenAbilityChangeAvailable = saffronUnlocked && (patchesRemaining > 0 || bottleCapsRemaining > 0);
+        const hiddenAbilityChangeAvailable = saffronUnlocked && dreamPatchesRemaining > 0;
         const abilityCandidates = getAbilityCandidates(
           abilityProfile, randomizerContext, isE4 ? 110 : battle.trainer.order,
           pillsRemaining > 0, hiddenAbilityChangeAvailable,
@@ -1091,8 +1088,7 @@ export function createCampaignTrialRunner(
         const selectedSlot = prediction?.slots.find((slot) => slot.slot === currentSlot && slot.randomizedName === ability)?.slot ??
           prediction?.slots.find((slot) => slot.randomizedName === ability)?.slot ?? currentSlot;
         if (selectedSlot !== currentSlot && (selectedSlot === 'Hidden' || currentSlot === 'Hidden')) {
-          if (patchesRemaining > 0) patchesRemaining -= 1;
-          else if (bottleCapsRemaining > 0) bottleCapsRemaining -= 1;
+          if (dreamPatchesRemaining > 0) dreamPatchesRemaining -= 1;
           activeAbilitySlots.set(playerId, selectedSlot);
         } else if (selectedSlot !== currentSlot && pillsRemaining > 0) {
           pillsRemaining -= 1;
@@ -1104,8 +1100,7 @@ export function createCampaignTrialRunner(
         abilities.set(playerId, ability);
       }
       abilityPillsRemainingByTrial.set(trialNumber, pillsRemaining);
-      abilityPatchesRemainingByTrial.set(trialNumber, patchesRemaining);
-      bottleCapsRemainingByTrial.set(trialNumber, bottleCapsRemaining);
+      dreamPatchesRemainingByTrial.set(trialNumber, dreamPatchesRemaining);
       lockedNatureAbility = { natures, abilities };
       if (partyKey) natureAbilityLocks.set(partyKey, lockedNatureAbility);
     }
