@@ -486,15 +486,17 @@ export default function TeamCheckPage() {
             {activeRoster.length === 0 ? (
               <p className="rr-team-empty">No caught Pokémon recorded yet. Add captures on the Nuzlocke page.</p>
             ) : (
-              <div className="rr-team-roster-strip rr-team-pc-box">
+              <div className="rr-team-roster-strip rr-team-pc-box" aria-label="Captured Pokémon PC box">
                 {activeRoster.map((entry) => entry.species && (
-                  <div key={entry.routeId} className={'rr-team-roster-card' + (entry.dead ? ' is-dead' : '')}>
-                    <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small" variant="box" />
-                    <strong>{entry.species.name}</strong>
-                    <span>{entry.dead ? 'Dead · excluded' : 'Included in auto-build'}</span>
-                    {!entry.dead && <details className="rr-team-roster-edit"><summary>Edit battle setup</summary><TeamCheckProfileEditor saveId={saveId} rosterEntryId={String(entry.routeId)} speciesId={entry.species.id} speciesName={entry.species.name}/></details>}
-                    <button type="button" className="rr-team-roster-remove" onClick={() => setRosterExcluded(String(entry.routeId), true)}>Remove from Team Check</button>
-                  </div>
+                  <details key={entry.routeId} className={'rr-team-roster-card rr-team-pc-slot' + (entry.dead ? ' is-dead' : '')}>
+                    <summary aria-label={entry.species.name} title={entry.species.name}>
+                      <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small" variant="box" />
+                    </summary>
+                    <div className="rr-team-pc-slot-actions">
+                      {!entry.dead && <TeamCheckProfileEditor saveId={saveId} rosterEntryId={String(entry.routeId)} speciesId={entry.species.id} speciesName={entry.species.name}/>}
+                      <button type="button" className="rr-team-roster-remove" onClick={() => setRosterExcluded(String(entry.routeId), true)}>Remove from Team Check</button>
+                    </div>
+                  </details>
                 ))}
               </div>
             )}
