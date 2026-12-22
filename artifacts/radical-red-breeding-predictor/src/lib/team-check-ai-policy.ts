@@ -63,7 +63,7 @@ function maybeHardcoreRepick(
 ): string | null {
   if (side !== 'p2' || !battle?.teamCheckHardcore || !Array.isArray(request.active)) return originalChoice;
   const pendingPlayerChoice = String(battle?.teamCheckPendingPlayerChoice ?? '');
-  const playerSwitches = [...pendingPlayerChoice.matchAll(/switch\s+(\d+)/g)];
+  const playerChoices = pendingPlayerChoice.split(',').map((choice: string) => choice.trim());
   const turn = Number(battle?.turn ?? 0);
   const faintedCount = countFaintedPokemon(battle);
   let state = hardcoreSwitchStates.get(battle);
@@ -78,7 +78,7 @@ function maybeHardcoreRepick(
   }
   state.lastTurn = turn;
   state.faintedCount = faintedCount;
-  if (!playerSwitches.length || !originalChoice) return originalChoice;
+  if (!playerChoices.some((choice: string) => /^switch\\s+\\d+/.test(choice)) || !originalChoice) return originalChoice;
 
   // If the trainer itself is switching this turn, there is no chosen move to
   // re-pick and the player's switch does not advance the Hardcore counter.
@@ -86,8 +86,10 @@ function maybeHardcoreRepick(
 
   const playerSide = battle?.sides?.[0];
   const replacements: Array<{ activeIndex: number; pokemon: any }> = [];
-  for (let activeIndex = 0; activeIndex < playerSwitches.length; activeIndex += 1) {
-    const slot = Number(playerSwitches[activeIndex][1]) - 1;
+  for (let activeIndex = 0; activeIndex < playerChoices.length; activeIndex += 1) {
+    const switchMatch = playerChoices[activeIndex].match(/^switch\\s+(\\d+)/);
+    if (!switchMatch) continue;
+    const slot = Number(switchMatch[1]) - 1;
     const incoming = playerSide?.pokemon?.[slot];
     const outgoing = playerSide?.active?.[activeIndex];
     if (!incoming || !outgoing || incoming.fainted || incoming.hp <= 0) continue;
