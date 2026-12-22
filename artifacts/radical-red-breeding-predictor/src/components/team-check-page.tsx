@@ -126,7 +126,7 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                 <div style={{ padding: '0 11px 12px' }}>
                   {battle.replay.recovery && battle.replay.recovery.method !== 'none' && (
                     <div style={{ fontSize: 12, margin: '5px 0 10px', padding: '7px 9px', borderRadius: 7, background: 'rgba(127,127,127,.09)' }}>
-                      **Recovery before battle:** {battle.replay.recovery.method === 'poke-vial'
+                      <strong>Recovery before battle:</strong> {battle.replay.recovery.method === 'poke-vial'
                         ? 'Poké Vial used (1 of 6 charges consumed).'
                         : battle.replay.recovery.method === 'pokemon-center'
                           ? 'Returned to the nearest Pokémon Center: ' + battle.replay.recovery.center + '. All six Poké Vials refilled.'
