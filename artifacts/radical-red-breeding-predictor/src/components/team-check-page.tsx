@@ -489,7 +489,7 @@ export default function TeamCheckPage() {
               <div className="rr-team-roster-strip rr-team-pc-box">
                 {activeRoster.map((entry) => entry.species && (
                   <div key={entry.routeId} className={'rr-team-roster-card' + (entry.dead ? ' is-dead' : '')}>
-                    <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
+                    <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small" variant="box" />
                     <strong>{entry.species.name}</strong>
                     <span>{entry.dead ? 'Dead · excluded' : 'Included in auto-build'}</span>
                     {!entry.dead && <details className="rr-team-roster-edit"><summary>Edit battle setup</summary><TeamCheckProfileEditor saveId={saveId} rosterEntryId={String(entry.routeId)} speciesId={entry.species.id} speciesName={entry.species.name}/></details>}
@@ -505,7 +505,7 @@ export default function TeamCheckPage() {
                 <div className="rr-team-roster-strip rr-team-pc-box">
                   {excludedRoster.map((entry) => entry.species && (
                     <div key={entry.routeId} className="rr-team-roster-card">
-                      <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
+                      <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small" variant="box" />
                       <strong>{entry.species.name}</strong>
                       <span>{entry.dead ? 'Dead · cannot be used in simulation' : 'Not currently in Team Check'}</span>
                       <button type="button" className="rr-team-roster-remove" onClick={() => setRosterExcluded(String(entry.routeId), false)}>Add back to Team Check</button>
