@@ -61,7 +61,7 @@ function maybeHardcoreRepick(
   battle: any,
   originalChoice: string | null,
 ): string | null {
-  if (side !== 'p2' || !battle?.teamCheckHardcore || !Array.isArray(request.active)) return originalChoice;
+  if (side !== 'p2' || !battle?.teamCheckHardcore || battle?.teamCheckPendingPlayerSwitchWasForced || !Array.isArray(request.active)) return originalChoice;
   const pendingPlayerChoice = String(battle?.teamCheckPendingPlayerChoice ?? '');
   const playerChoices = pendingPlayerChoice.split(',').map((choice: string) => choice.trim());
   const turn = Number(battle?.turn ?? 0);
