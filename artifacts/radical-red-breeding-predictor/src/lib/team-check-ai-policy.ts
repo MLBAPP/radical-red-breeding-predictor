@@ -41,7 +41,7 @@ function countFaintedPokemon(battle: any): number {
     sum + (side?.pokemon ?? []).filter((pokemon: any) => pokemon?.fainted || pokemon?.hp <= 0).length, 0);
 }
 
-function hardcoreRepickChance(counter: number): [number, number] | null {
+export function getHardcoreRepickChance(counter: number): [number, number] | null {
   if (counter >= 16) return [1, 2];
   if (counter >= 12) return [1, 3];
   if (counter >= 9) return [1, 4];
@@ -106,7 +106,7 @@ function maybeHardcoreRepick(
   }
   state.lastSwitchTurn = turn;
 
-  const chance = hardcoreRepickChance(state.counter);
+  const chance = getHardcoreRepickChance(state.counter);
   let shouldRepick = switchedBack;
   if (!shouldRepick && chance) {
     const [numerator, denominator] = chance;
