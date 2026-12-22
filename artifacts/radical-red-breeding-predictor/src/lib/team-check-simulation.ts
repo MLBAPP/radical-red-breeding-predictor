@@ -27,7 +27,7 @@ import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './t
 import { getTeamCheckTypeEffectiveness } from './team-check-move-data';
 import { getLegalMoveCandidates, type TeamCheckMoveCandidate } from './team-check-move-legality';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
-import { getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource } from './team-check-shop-items';
+import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource } from './team-check-shop-items';
 
 export type TeamCheckSimulationRosterEntry = {
   id: string;
@@ -1052,14 +1052,23 @@ export function createCampaignTrialRunner(
           trialNumber, Math.max(ownedAbilityPills, renewableSaffronAbilityPills),
         );
       }
-      let pillsRemaining = abilityPillsRemainingByTrial.get(trialNumber) ?? 0;
       if (!dreamPatchesRemainingByTrial.has(trialNumber)) {
         dreamPatchesRemainingByTrial.set(
           trialNumber,
           getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore).dreampatch ?? 0,
         );
       }
-      let dreamPatchesRemaining = dreamPatchesRemainingByTrial.get(trialNumber) ?? 0;
+      const newlyUnlockedAbilityShopStock = getTeamCheckNewlyUnlockedAbilityShopStock(
+        previousOrder, battle.trainer.order, randomizerContext.hardcore,
+      );
+      let pillsRemaining = Math.max(
+        abilityPillsRemainingByTrial.get(trialNumber) ?? 0,
+        newlyUnlockedAbilityShopStock.abilitycapsule ?? 0,
+      );
+      let dreamPatchesRemaining = Math.max(
+        dreamPatchesRemainingByTrial.get(trialNumber) ?? 0,
+        newlyUnlockedAbilityShopStock.dreampatch ?? 0,
+      );
       let activeAbilitySlots = abilitySlotsByTrial.get(trialNumber);
       if (!activeAbilitySlots) {
         activeAbilitySlots = new Map<string, 'Primary' | 'Secondary' | 'Hidden'>();
