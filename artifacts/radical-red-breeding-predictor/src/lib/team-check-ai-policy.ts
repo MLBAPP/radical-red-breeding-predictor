@@ -337,7 +337,7 @@ function getRadicalRedDoublesAiRole(attacker: any): RadicalRedDoublesRole {
   );
 
   if (hasTrickRoom && attacks.length <= 1) return 'trick-room-setter';
-  if (hasTrickRoom && (attacks.length >= 2 || ['roomservice', 'ironball', 'machobrace'].includes(id(String(attacker?.item ?? '')))) return 'trick-room-attacker';
+  if (hasTrickRoom && (attacks.length >= 2 || ['roomservice', 'ironball', 'machobrace'].includes(id(String(attacker?.item ?? ''))))) return 'trick-room-attacker';
   if (hasRedirection || (moveIds.has('fakeout') && (hasIntimidate || hasPivot))) return 'utility';
   if (hasPhaze && !(attacks.length >= 3 || (attacks.length >= 2 && hasProtect))) return 'phazer';
   if (attacks.length >= 4 || (attacks.length >= 3 && hasProtect)) return 'all-out-attacker';
