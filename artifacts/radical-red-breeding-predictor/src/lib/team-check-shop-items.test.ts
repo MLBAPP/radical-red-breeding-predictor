@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource } from './team-check-shop-items';
+import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
 
 const beforeSaffron = getTeamCheckShopHeldItemInventory(50, true);
 assert.deepEqual(beforeSaffron, {});
@@ -29,6 +29,13 @@ assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(50, 51, true), { abil
 assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(51, 52, true), {}, 'shop stock must not refill after each battle');
 assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(undefined, 1, true), {});
 assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(50, 51, false), {});
+assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 27), false);
+assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 28), true);
+assert.equal(isTeamCheckHeldItemUnlocked('mistyseed', 52), false);
+assert.equal(isTeamCheckHeldItemUnlocked('mistyseed', 53), true);
+assert.equal(isTeamCheckHeldItemUnlocked('psychicseed', 81), false);
+assert.equal(isTeamCheckHeldItemUnlocked('psychicseed', 82), true);
+assert.equal(isTeamCheckHeldItemUnlocked('oranberry', 1), true);
 assert.deepEqual(getTeamCheckShopHeldItemInventory(115, false), {}, 'non-Hardcore runs must not use this Hardcore shop list');
 
 console.log('Team Check shop-held-item tests passed.');
