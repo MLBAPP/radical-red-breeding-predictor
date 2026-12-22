@@ -57,8 +57,8 @@ async function main() {
     evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
     moves: [{ id: 'Sludge Bomb', maxPp: 10 }],
   });
-  assert.equal(neutralizingGasProfile.ability, 'Neutralize Gas',
-    'The Radical Red battle dex must inherit the official Neutralizing Gas ability data');
+  assert.equal(neutralizingGasProfile.ability, 'neutralizegas',
+    'The Radical Red battle set must resolve Neutralizing Gas to its canonical Showdown ability ID');
 
   const seviiClauncher = toRadicalRedPlayerSet({
     id: 'sevii-clauncher-test',
