@@ -441,9 +441,6 @@ export default function TeamCheckPage() {
         if (resolved.missingTrainerIds.length || resolved.ambiguousTrainerIds.length) {
           throw new Error('This route still has unresolved required trainer or Rival variant data. No missing battle will be guessed.');
         }
-        if (resolved.partnerSourceLimitations.length) {
-          throw new Error('This route cannot be simulated accurately because a required NPC partner team is NOT AVAILABLE in the verified source data. No partner Pokémon will be invented or omitted from the battle.');
-        }
         const campaign: CampaignBattle[] = resolved.records.map(({ trainer, opponent, opponentVariants }) => ({
           trainer,
           opponent,
