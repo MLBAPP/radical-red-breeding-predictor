@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, Check, ChevronDown, ChevronRight, Circle, Skull, X, Menu } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, encounterSourceRecords , getDexNavEncounterLevelForSpecies, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, encounterSourceRecords , getExpectedWildExpForArea, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
 import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool, type RandomizerMetadata, type SpeciesPool } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
@@ -411,6 +411,27 @@ export default function NuzlockePage() {
     return buildRunAvailability(save.analysis.trainerId, activePool);
   }, [save, supported, activePool]);
   const routes = useMemo(() => locations && save && activePool ? groupLocations(locations, selectedStarterRegion, save.analysis.trainerId, activePool) : [], [locations, selectedStarterRegion, save, activePool]);
+  // Compact early-game comparison: weighted EXP per encounter for one participating Pokémon.
+  const earlyExpRecommendation = useMemo(() => {
+    if (!save || !activePool) return null;
+    const earlyNames = new Set(['Route 1', 'Route 21 North', 'Route 2', 'Route 22', 'Viridian City', 'Viridian Forest', 'Pallet Town (Fishing / Surfing)']);
+    const options: Array<{ name: string; method: string; exp: number }> = [];
+    for (const route of routes) {
+      if (!earlyNames.has(route.name)) continue;
+      const candidates: Array<{ method: string; exp: number | null }> = [];
+      for (const time of ['Day', 'Night'] as const) {
+        if ((time === 'Day' ? route.daySpecies : route.nightSpecies).length) candidates.push({ method: time, exp: getExpectedWildExpForArea(route.id, time, save.analysis.trainerId, activePool) });
+      }
+      for (const group of route.methodGroups ?? []) candidates.push({ method: group.label, exp: getExpectedWildExpForArea(route.id, 'Other', save.analysis.trainerId, activePool, group.method) });
+      const valid = candidates.filter((candidate): candidate is { method: string; exp: number } => candidate.exp !== null);
+      if (valid.length) {
+        const best = valid.sort((a, b) => b.exp - a.exp)[0];
+        options.push({ name: route.name, method: best.method, exp: best.exp });
+      }
+    }
+    return options.sort((a, b) => b.exp - a.exp)[0] ?? null;
+  }, [routes, save, activePool]);
+
 
   // Recover the starter slot from an already-recorded Oak's Lab capture too,
   // so existing runs gain the correct Rival branch without re-marking it.
@@ -590,6 +611,7 @@ export default function NuzlockePage() {
         <h1>Nuzlocke Tracker</h1>
       </div>
     </header>
+    {earlyExpRecommendation && <div className="rr-early-exp-hint" title="Weighted average wild EXP per encounter for one participating Pokémon. This is not EXP per minute."><span>EXP farm</span><strong>{earlyExpRecommendation.name}</strong><small>{earlyExpRecommendation.method} · ~{Math.round(earlyExpRecommendation.exp)} EXP / encounter</small></div>}
     <div className="rr-nuzlocke-toolbar">
       <div className="rr-tracker-menu-wrap">
         <button type="button" className="rr-tracker-menu-button" aria-label="Open tracker menu" aria-expanded={trackerMenuOpen} onClick={() => setTrackerMenuOpen((open) => !open)}><Menu size={21}/></button>
