@@ -1029,7 +1029,8 @@ export function createCampaignTrialRunner(
     lastSequenceByTrial.set(trialNumber, battle.sequenceGroup);
     lastOrderByTrial.set(trialNumber, battle.trainer.order);
     return {
-      won: outcome.winner === 'p1',
+      // The battle engine's end result uses the player name (outcome.p1), not the protocol side id ('p1').
+      won: outcome.winner === outcome.p1,
       nextState,
       replay: {
         turns: outcome.turns,
