@@ -1145,7 +1145,7 @@ export const Pokedex: {[k: string]: ModdedSpeciesData} = {
 		abilities: {0: "Pickup", 1: "Quick Feet", H: "Unnerve"},
 		items: {5: "Sitrus Berry", 50: "Oran Berry"},
 		otherFormes: ["Teddiursa-Sevii"],
-		formeOrder: ["Teddiursa, Teddiursa-Sevii"],
+		formeOrder: ["Teddiursa", "Teddiursa-Sevii"],
 	},
 	teddiursasevii: {
 		num: 216,
