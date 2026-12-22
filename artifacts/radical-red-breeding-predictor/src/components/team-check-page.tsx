@@ -504,14 +504,16 @@ export default function TeamCheckPage() {
               <div className="rr-team-roster-excluded">
                 <strong>Removed from Team Check</strong>
                 <span>These Pokémon remain caught in your Nuzlocke log. Add any of them back whenever you want.</span>
-                <div className="rr-team-roster-strip rr-team-pc-box">
+                <div className="rr-team-roster-strip rr-team-pc-box" aria-label="Excluded Pokémon PC box">
                   {excludedRoster.map((entry) => entry.species && (
-                    <div key={entry.routeId} className="rr-team-roster-card">
-                      <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small" variant="box" />
-                      <strong>{entry.species.name}</strong>
-                      <span>{entry.dead ? 'Dead · cannot be used in simulation' : 'Not currently in Team Check'}</span>
-                      <button type="button" className="rr-team-roster-remove" onClick={() => setRosterExcluded(String(entry.routeId), false)}>Add back to Team Check</button>
-                    </div>
+                    <details key={entry.routeId} className="rr-team-roster-card rr-team-pc-slot">
+                      <summary aria-label={entry.species.name} title={entry.species.name}>
+                        <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="small" variant="box" />
+                      </summary>
+                      <div className="rr-team-pc-slot-actions">
+                        <button type="button" className="rr-team-roster-remove" onClick={() => setRosterExcluded(String(entry.routeId), false)}>Add back to Team Check</button>
+                      </div>
+                    </details>
                   ))}
                 </div>
               </div>
