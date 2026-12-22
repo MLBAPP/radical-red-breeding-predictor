@@ -427,7 +427,7 @@ function scoreAbilityCandidate(
   if (effect.includes('pulse') && moves.some((move) => move.flags?.pulse)) score += 30;
   if (effect.includes('sound') && moves.some((move) => move.flags?.sound)) score += 25;
 
-  const weatherText = battleEffects.join(' ').toLowerCase();
+  const weatherText = (battleEffects ?? []).join(' ').toLowerCase();
   if ((key === 'drizzle' || key === 'swiftswim') && weatherText.includes('rain')) score += 28;
   if ((key === 'drought' || key === 'chlorophyll' || key === 'solarpower') && /sun|sunlight/.test(weatherText)) score += 28;
   if ((key === 'sandstream' || key === 'sandrush') && weatherText.includes('sand')) score += 28;
@@ -435,7 +435,7 @@ function scoreAbilityCandidate(
 
   const typeNames = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
   for (const type of typeNames) {
-    const incomingTypeMoves = opponentTeam.flatMap((opponent) => opponent.moves)
+    const incomingTypeMoves = opponentTeam.flatMap((opponent) => opponent.moves ?? [])
       .filter((name) => rrDex.moves.get(name)?.type === type);
     if (!incomingTypeMoves.length) continue;
     const typeToken = type.toLowerCase();
@@ -445,7 +445,7 @@ function scoreAbilityCandidate(
     }
   }
   if (effect.includes('lowers opponents attack') && opponentTeam.length) score += 14;
-  if (effect.includes('prevents poison') && opponentTeam.some((opponent) => opponent.moves.some((move) => /toxic|poison/i.test(move)))) score += 12;
+  if (effect.includes('prevents poison') && opponentTeam.some((opponent) => (opponent.moves ?? []).some((move) => /toxic|poison/i.test(move)))) score += 12;
   return score;
 }
 
@@ -945,8 +945,8 @@ export function createCampaignTrialRunner(
     );
     const partnerEntries = selectedOpponent.partnerTeam ?? [];
     const hasPartner = partnerEntries.length > 0;
-    const partnerDouble = hasPartner || selectedOpponent.battleEffects.some((effect) => /doubles battle with partner/i.test(effect));
-    const gameType = hasPartner || selectedOpponent.battleEffects.some((effect) => /doubles/i.test(effect))
+    const partnerDouble = hasPartner || (selectedOpponent.battleEffects ?? []).some((effect) => /doubles battle with partner/i.test(effect));
+    const gameType = hasPartner || (selectedOpponent.battleEffects ?? []).some((effect) => /doubles/i.test(effect))
       ? 'doubles'
       : 'singles';
     const partySize = partnerDouble ? 3 : 6;
