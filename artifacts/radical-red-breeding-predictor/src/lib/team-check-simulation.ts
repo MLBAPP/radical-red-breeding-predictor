@@ -851,7 +851,7 @@ export function createCampaignTrialRunner(
     }
     const preparedState = preparePlayerStateForCap(
       recovered, profiles, speciesNames, cap,
-      !isTrueBackToBackBattle,
+      false,
       !sameBackToBackSequence && !isE4Battle,
     );
     // TM and Move Relearner access is available between consecutive Elite Four battles,
