@@ -410,6 +410,7 @@ export default function TeamCheckPage() {
         restricted: runData!.restricted,
         starterBranch,
         itemInventory: availableHeldItemCounts,
+        getAbilityPredictionForSpecies: runData!.getAbilityPredictionForSpecies,
       });
       const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
         if (update.battle === 1 || update.battle % 5 === 0 || update.battle === update.totalBattles) {
