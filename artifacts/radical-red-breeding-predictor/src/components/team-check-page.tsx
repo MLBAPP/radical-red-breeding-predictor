@@ -124,6 +124,15 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
               </summary>
               {battle.replay ? (
                 <div style={{ padding: '0 11px 12px' }}>
+                  {battle.replay.recovery && battle.replay.recovery.method !== 'none' && (
+                    <div style={{ fontSize: 12, margin: '5px 0 10px', padding: '7px 9px', borderRadius: 7, background: 'rgba(127,127,127,.09)' }}>
+                      **Recovery before battle:** {battle.replay.recovery.method === 'poke-vial'
+                        ? 'Poké Vial used (1 of 6 charges consumed).'
+                        : battle.replay.recovery.method === 'pokemon-center'
+                          ? 'Returned to the nearest Pokémon Center: ' + battle.replay.recovery.center + '. All six Poké Vials refilled.'
+                          : 'Elite Four automatic recovery.'}
+                    </div>
+                  )}
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '5px 0 7px' }}>Your selected battle team</div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 7 }}>
                     {battle.replay.playerTeam.map((member, memberIndex) => (
