@@ -290,19 +290,12 @@ async function main() {
     },
   };
   const initialCampaignState = buildInitialTeamCheckBattleState(campaignRoster, campaignProfiles);
-  const incompletePartnerCampaign = await evaluateResolvedCampaignRoutes(
-    'rival-has-squirtle',
-    initialCampaignState,
-    async () => { throw new Error('Simulation must not run with an incomplete required partner team'); },
-  );
-  assert.equal(incompletePartnerCampaign.ready, false,
-    'Campaign simulation must be blocked when a required partner team is not provided by the source');
-  if (!incompletePartnerCampaign.ready) {
-    assert.ok(incompletePartnerCampaign.routeIssues.west.partnerSourceLimitations.includes('rr41-044'),
-      'The missing Brendan partner-team source limitation must be surfaced for the west route');
-    assert.ok(incompletePartnerCampaign.routeIssues.east.partnerSourceLimitations.includes('rr41-044'),
-      'The missing Brendan partner-team source limitation must be surfaced for the east route');
-  }
+  const mainStoryTrainers = getMainStoryTrainerIndex('west');
+  assert.equal(mainStoryTrainers.some((trainer) => trainer.id === 'rr41-044'), false,
+    'Optional Grunt 3 partner battle is excluded from the real main-story campaign');
+  const resolvedMainStory = resolveCampaignOpponentRecords('rival-has-squirtle', 'west');
+  assert.equal(resolvedMainStory.records.some((entry) => entry.trainer.id === 'rr41-044'), false,
+    'Optional Grunt 3 partner battle must not enter the campaign simulation');
   assert.equal(initialCampaignState.pokemon[0].pp.thunderbolt, 4, 'Initial Team Check state should preserve decoded remaining PP');
   const firstTrainer = getMainStoryTrainerIndex('west')[0];
   const firstOpponent = getVerifiedOpponentRecords(firstTrainer.id)[0];
