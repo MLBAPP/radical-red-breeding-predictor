@@ -5081,3 +5081,61 @@ body { color:var(--rr-mock-text); }
   .rr-team-pc-box .rr-team-roster-card{padding:4px 1px}
   .rr-team-pc-box .rr-pokemon-sprite-small{width:38px;height:38px}
 }
+
+
+/* Team Check PC box mirrors the Breeding grid: sprites only until selected. */
+.rr-team-pc-box .rr-team-pc-slot{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:58px;
+  padding:0;
+  overflow:visible;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.rr-team-pc-box .rr-team-pc-slot>summary{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:58px;
+  padding:0;
+  list-style:none;
+  cursor:pointer;
+}
+.rr-team-pc-box .rr-team-pc-slot>summary::-webkit-details-marker{display:none}
+.rr-team-pc-box .rr-team-pc-slot>summary::marker{content:""}
+.rr-team-pc-box .rr-team-pc-slot>summary .rr-pokemon-sprite-box{
+  width:48px;
+  height:48px;
+  object-fit:contain;
+}
+.rr-team-pc-box .rr-team-pc-slot.is-dead>summary{opacity:.42;filter:grayscale(1)}
+.rr-team-pc-box .rr-team-pc-slot[open]{
+  z-index:4;
+  background:#263a58;
+  border:1px solid #7186a6;
+  border-radius:9px;
+}
+.rr-team-pc-slot-actions{
+  position:absolute;
+  z-index:8;
+  top:calc(100% - 2px);
+  left:50%;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  width:150px;
+  max-width:70vw;
+  padding:8px;
+  transform:translateX(-50%);
+  border:1px solid #526783;
+  border-radius:8px;
+  background:#142239;
+  box-shadow:0 8px 22px rgba(0,0,0,.38);
+}
+.rr-team-pc-slot-actions .rr-team-roster-remove{font-size:11px}
