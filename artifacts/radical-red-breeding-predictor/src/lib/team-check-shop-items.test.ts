@@ -8,6 +8,7 @@ const saffron = getTeamCheckShopHeldItemInventory(51, true);
 for (const item of ['cheriberry', 'chestoberry', 'rawstberry', 'aspearberry', 'persimberry']) {
   assert.equal(saffron[item], 99, item + ' should be renewable after reaching Saffron');
 }
+assert.equal(saffron.abilitypatch, 99, 'Ability Patches should be repeat-purchasable in Saffron');
 assert.equal(saffron.lumberry, undefined);
 assert.equal(saffron.abilitypill, undefined, 'Ability Pills remain finite save-tracked resources');
 
