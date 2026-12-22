@@ -11,6 +11,9 @@ import {
   parseRadicalRedSave,
   type RadicalRedSaveAnalysis,
 } from '@/lib/save-parser';
+import { getAbilityPrediction, type AbilityPrediction } from '@/lib/ability-randomizer';
+import { speciesById } from '@/lib/run-data';
+import itemIdData from '@/data/radical-red-item-id-map.json';
 
 export type LoadedSave = {
   fileName: string;
@@ -20,8 +23,20 @@ export type LoadedSave = {
   uploadId?: string;
 };
 
+export type TeamCheckRunData = {
+  runId: string;
+  ready: boolean;
+  trainerId: number;
+  learnsetRandomizer: boolean;
+  restricted: boolean;
+  hardcore: boolean;
+  itemInventory: Record<string, number>;
+  getAbilityPredictionForSpecies: (speciesId: number) => AbilityPrediction | null;
+};
+
 type SaveContextValue = {
   save: LoadedSave | null;
+  teamCheckRunData: TeamCheckRunData | null;
   uploading: boolean;
   uploadError: string | null;
   openSavePicker: () => void;
@@ -172,10 +187,37 @@ export function SaveProvider({ children }: { children: ReactNode }) {
     [save],
   );
 
+  const teamCheckRunData: TeamCheckRunData | null = save ? {
+    runId: save.uploadId ?? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}`,
+    ready: save.versionConfirmed,
+    trainerId: save.analysis.trainerId,
+    learnsetRandomizer: save.analysis.flags.learnsetRandomizer,
+    restricted: save.analysis.flags.restricted,
+    hardcore: save.analysis.flags.hardcore,
+    itemInventory: (() => {
+      const namesById = new Map<number, string>(Object.entries((itemIdData as { itemKeysById: Record<string, string> }).itemKeysById).map(([id, key]) => [Number(id), key]));
+      const counts: Record<string, number> = {};
+      for (const item of save.analysis.inventoryItems ?? []) {
+        const name = namesById.get(item.itemId);
+        if (name) counts[name] = (counts[name] ?? 0) + item.quantity;
+      }
+      for (const pokemon of [...(save.analysis.partyPokemon ?? []), ...(save.analysis.pcPokemon ?? [])]) {
+        const name = namesById.get(pokemon.heldItemId);
+        if (name) counts[name] = (counts[name] ?? 0) + 1;
+      }
+      return counts;
+    })(),
+    getAbilityPredictionForSpecies: (speciesId: number) => {
+      const species = speciesById.get(speciesId);
+      return species ? getAbilityPrediction(species, save) : null;
+    },
+  } : null;
+
   return (
     <SaveContext.Provider
       value={{
         save,
+        teamCheckRunData,
         uploading,
         uploadError,
         openSavePicker,
