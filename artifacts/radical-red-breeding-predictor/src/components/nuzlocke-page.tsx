@@ -415,7 +415,7 @@ export default function NuzlockePage() {
   const earlyExpRecommendation = useMemo(() => {
     if (!save || !activePool) return null;
     const earlyNames = new Set(['Route 1', 'Route 21 North', 'Route 2', 'Route 22', 'Viridian City', 'Viridian Forest', 'Pallet Town (Fishing / Surfing)']);
-    const options: Array<{ name: string; method: string; exp: number }> = [];
+    const options: Array<{ name: string; method: string; exp: number; targetSpeciesId: number | null; targetLevel: number | null }> = [];
     for (const route of routes) {
       if (!earlyNames.has(route.name)) continue;
       const candidates: Array<{ method: string; time: 'Day' | 'Night' | 'Other'; methodFilter?: string; exp: number | null }> = [];
