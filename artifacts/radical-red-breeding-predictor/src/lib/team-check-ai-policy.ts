@@ -312,6 +312,80 @@ function scoreMove(
   return { score, maxDamage };
 }
 
+type RadicalRedDoublesRole =
+  | 'all-out-attacker' | 'setup-attacker' | 'trick-room-attacker'
+  | 'trick-room-setter' | 'utility' | 'phazer' | 'team-support';
+
+function getRadicalRedDoublesAiRole(attacker: any): RadicalRedDoublesRole {
+  const moves = (attacker?.moveSlots ?? []).map((slot: any) => rrDex.moves.get(slot.id))
+    .filter((move: any) => move?.exists);
+  const moveIds = new Set(moves.map((move: any) => move.id));
+  const attacks = moves.filter((move: any) =>
+    move.category !== 'Status' && move.basePower > 0 && !['fakeout', 'nuzzle'].includes(move.id),
+  );
+  const hasProtect = moveIds.has('protect');
+  const offensiveBoosts = moves.filter((move: any) =>
+    move.boosts && ['atk', 'spa', 'spe'].some((stat) => Number(move.boosts[stat] ?? 0) > 0),
+  ).length;
+  const hasTrickRoom = moveIds.has('trickroom');
+  const hasRedirection = moveIds.has('followme') || moveIds.has('ragepowder');
+  const hasPivot = moves.some((move: any) => Boolean(move.selfSwitch));
+  const hasIntimidate = id(String(attacker?.ability ?? '')) === 'intimidate';
+  const hasPhaze = ['roar', 'whirlwind', 'haze', 'clearsmog'].some((move) => moveIds.has(move));
+  const hasTeamSupport = moves.some((move: any) =>
+    ['reflect', 'lightscreen', 'auroraveil', 'tailwind', 'safeguard', 'healbell'].includes(move.id),
+  );
+
+  if (hasTrickRoom && attacks.length <= 1) return 'trick-room-setter';
+  if (hasTrickRoom && (attacks.length >= 2 || ['roomservice', 'ironball', 'machobrace'].includes(id(String(attacker?.item ?? '')))) return 'trick-room-attacker';
+  if (hasRedirection || (moveIds.has('fakeout') && (hasIntimidate || hasPivot))) return 'utility';
+  if (hasPhaze && !(attacks.length >= 3 || (attacks.length >= 2 && hasProtect))) return 'phazer';
+  if (attacks.length >= 4 || (attacks.length >= 3 && hasProtect)) return 'all-out-attacker';
+  if (offensiveBoosts > 0 && attacks.length + offensiveBoosts === 3 ||
+      hasProtect && offensiveBoosts > 0 && attacks.length + offensiveBoosts === 2) return 'setup-attacker';
+  if (hasTeamSupport) return 'team-support';
+  return 'utility';
+}
+
+const DOUBLES_DAMAGE_LADDERS: Record<RadicalRedDoublesRole, number[]> = {
+  'all-out-attacker': [0, 1, 2, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19],
+  'setup-attacker': [0, 1, 2, 3, 4, 9, 11, 11, 12, 13, 15, 16, 19],
+  'trick-room-attacker': [0, 1, 2, 3, 3, 9, 10, 10, 11, 14, 15, 16, 18],
+  'trick-room-setter': [0, 0, 0, 0, 0, 1, 2, 2, 3, 4, 5, 6, 18],
+  utility: [0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 8, 9, 18],
+  phazer: [0, 0, 0, 0, 0, 0, 4, 4, 5, 6, 7, 8, 18],
+  'team-support': [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 9, 16],
+};
+
+function getDoublesDamagePoints(
+  attacker: any,
+  target: any,
+  moveName: string,
+  battle: any,
+  strongestDamage: number,
+  livingFoeCount: number,
+): number {
+  const damage = getDamage(attacker, target, moveName, battle);
+  if (!damage || damage.effectiveness === 0 || damage.max <= 0) return -30;
+  const aiDamage = estimateRadicalRedTrainerAiDamage(damage.max);
+  let points = 4;
+  if (aiDamage >= Number(target?.hp ?? 0) && Number(target?.hp ?? 0) > 0) points += 2;
+  else if (damage.max >= strongestDamage && strongestDamage > 0) points += 1;
+  const targetMaxHp = Math.max(1, Number(target?.maxhp ?? target?.hp ?? 1));
+  if (livingFoeCount > 1 && damage.max < targetMaxHp * 0.25) points = 1;
+  else if (livingFoeCount > 1 && damage.max < targetMaxHp / 3) points = 2;
+  const move = rrDex.moves.get(moveName);
+  if (move?.secondary?.chance >= 50 && (move.secondary.status || move.secondary.boosts)) {
+    points = Math.max(points, 4);
+  }
+  return points;
+}
+
+function doublesRoleBonus(role: RadicalRedDoublesRole, points: number): number {
+  const bounded = Math.max(0, Math.min(12, Math.floor(points)));
+  return DOUBLES_DAMAGE_LADDERS[role][bounded] ?? 0;
+}
+
 function bestMoveCandidates(
   request: any,
   side: RadicalRedBattleSide,
@@ -326,6 +400,9 @@ function bestMoveCandidates(
   const foeActiveSlots = (foeSide?.active ?? []).map((pokemon: any, slotIndex: number) => ({ pokemon, slotIndex }))
     .filter((entry: any) => entry.pokemon && !entry.pokemon.fainted);
   const foeActives = foeActiveSlots.map((entry: any) => entry.pokemon);
+  const allyActives = (sideObject?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
+  const isDoublesTrainer = isTrainer && battle?.gameType === 'doubles' && allyActives.length > 1 && foeActives.length > 1;
+  const doublesRole = isDoublesTrainer ? getRadicalRedDoublesAiRole(attacker) : null;
   const activeRequest = request.active?.[activeIndex];
   const legalMoves = (activeRequest?.moves ?? []).map((move: any, index: number) => ({ move, index }))
     .filter((entry: any) => !entry.move.disabled);
@@ -345,11 +422,40 @@ function bestMoveCandidates(
       const targetScores = targetsToScore.map((target: any) =>
         target ? scoreMove(attacker, target, moveData.name, battle, isTrainer, battle?.turn <= 1) : { score: 100, maxDamage: 0 },
       );
-      const score = spreadTarget
+      let score = spreadTarget
         ? targetScores.reduce((sum: number, item: any) => sum + item.score, 0) / Math.max(1, targetScores.length) + 3
         : targetIndex === null && moveData.category === 'Status'
           ? moveStatusScore(moveData, attacker, attacker, battle)
           : targetScores[0]?.score ?? 100;
+
+      if (isDoublesTrainer && doublesRole) {
+        if (moveData.category === 'Status') {
+          score = moveStatusScore(moveData, attacker, targetsToScore[0] ?? attacker, battle);
+          if (moveData.id === 'trickroom' && doublesRole.startsWith('trick-room')) score += 19;
+          if (moveData.id === 'fakeout') score += battle?.turn <= 1
+            ? (doublesRole === 'utility' || doublesRole === 'phazer' ? 19 : doublesRole === 'team-support' ? 17 : 15)
+            : -20;
+        } else {
+          let damagePoints = 0;
+          for (const target of targetsToScore) {
+            if (!target) continue;
+            const strongestDamage = Math.max(0, ...(attacker?.moveSlots ?? []).map((slot: any) => {
+              const candidateMove = rrDex.moves.get(slot.id);
+              if (!candidateMove?.exists || candidateMove.category === 'Status' || candidateMove.basePower <= 0) return 0;
+              return getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0;
+            }));
+            damagePoints += getDoublesDamagePoints(
+              attacker, target, moveData.name, battle, strongestDamage, foeActives.length,
+            );
+          }
+          score = damagePoints < 0
+            ? 70
+            : 100 + doublesRoleBonus(doublesRole, damagePoints);
+          if (moveData.id === 'fakeout') score = 100 + (battle?.turn <= 1
+            ? (doublesRole === 'utility' || doublesRole === 'phazer' ? 19 : doublesRole === 'team-support' ? 17 : 15)
+            : -20);
+        }
+      }
       const maxDamage = targetScores.reduce((best: number, item: any) => Math.max(best, item.maxDamage), 0);
       let choice = 'move ' + (slotIndex + 1);
       // randomNormal moves (for example Thrash) select their target inside
