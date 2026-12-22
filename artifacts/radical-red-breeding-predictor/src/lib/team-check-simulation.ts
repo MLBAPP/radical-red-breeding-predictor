@@ -27,7 +27,7 @@ import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './t
 import { getTeamCheckTypeEffectiveness } from './team-check-move-data';
 import { getLegalMoveCandidates, type TeamCheckMoveCandidate } from './team-check-move-legality';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
-import { getTeamCheckShopHeldItemInventory } from './team-check-shop-items';
+import { getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource } from './team-check-shop-items';
 
 export type TeamCheckSimulationRosterEntry = {
   id: string;
@@ -1160,6 +1160,7 @@ export function createCampaignTrialRunner(
         choiceLog: outcome.choiceLog,
         playerTeam: playerSets.map(({ name, species, level, nature, ability, item, moves }) => ({
           name, species, level, nature, ability, item, moves,
+          shopSource: item ? getTeamCheckShopHeldItemSource(moveId(item), battle.trainer.order) : null,
         })),
         opponentTeam: opponentTeam.map(({ species, level, nature, ability, item, moves }) => ({
           species, level, nature, ability, item, moves,
