@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
-import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
+import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
 import { randomizeLearnsetMove } from './move-randomizer';
@@ -313,6 +313,17 @@ async function main() {
   assert.equal(campaignResult.replay?.carryoverState.after[0]?.hp, campaignResult.nextState.pokemon[0].hp, 'Replay after-state HP should match persistent campaign state');
   assert.deepEqual(campaignResult.replay?.carryoverState.after[0]?.pp, campaignResult.nextState.pokemon[0].pp, 'Replay after-state PP should match persistent campaign state');
   assert.ok(campaignResult.nextState.pokemon[0].maxHp > 0, 'Campaign runner should retain player max HP');
+
+  assert.equal(shouldRecoverBeforeCampaignBattle({ isTrueBackToBackBattle: false, isEliteFourBattle: false, previousWasEliteFour: false, hasRecoveryNeed: true }), true,
+    'An ordinary battle must recover the living party before it begins');
+  assert.equal(shouldRecoverBeforeCampaignBattle({ isTrueBackToBackBattle: true, isEliteFourBattle: false, previousWasEliteFour: false, hasRecoveryNeed: true }), false,
+    'A true back-to-back battle must carry damage, PP and status forward');
+  assert.equal(shouldRecoverBeforeCampaignBattle({ isTrueBackToBackBattle: false, isEliteFourBattle: true, previousWasEliteFour: false, hasRecoveryNeed: true }), true,
+    'The first Elite Four battle must use normal pre-battle recovery when needed');
+  assert.equal(shouldRecoverBeforeCampaignBattle({ isTrueBackToBackBattle: false, isEliteFourBattle: true, previousWasEliteFour: true, hasRecoveryNeed: true }), false,
+    'Elite Four battles after the first rely on the game healing after the previous fight');
+  assert.equal(shouldRecoverBeforeCampaignBattle({ isTrueBackToBackBattle: false, isEliteFourBattle: false, previousWasEliteFour: false, hasRecoveryNeed: false }), false,
+    'A full party must not waste a Poké Vial charge');
 
   // Persistent-state regression checks: normal recovery, B2B carryover, vials and consumed items.
   const persistentState = {
