@@ -55,8 +55,7 @@ export default function SiteHeader() {
                 <tab.Icon size={18} strokeWidth={2.2} aria-hidden="true"/><span>{tab.label}</span>
               </Link>)}
             </nav>}
-          </div>
-        <div className="rr-save-control">
+            <div className="rr-save-control">
           <button
             className="rr-upload-button"
             type="button"
@@ -73,7 +72,7 @@ export default function SiteHeader() {
             title="Settings"
             aria-current={location === '/settings' ? 'page' : undefined}
           ><Settings size={19} /></Link>
-        </div>
+          </div>
         </div>
       </div>
       {uploadError && location === '/' && (
@@ -87,7 +86,6 @@ export default function SiteHeader() {
           </span>
         </div>
       )}
-}
     </header>
   );
 }
