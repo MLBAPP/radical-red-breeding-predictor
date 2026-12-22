@@ -5369,3 +5369,7 @@ body { color:var(--rr-mock-text); }
 .rr-early-exp-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rr-dexnav-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--rr-muted,#aebbd0);white-space:nowrap}
 .rr-dexnav-toggle input{width:17px;height:17px;accent-color:#8b5cf6;margin:0}
+
+/* Keep the header dropdown anchored to the hamburger's left edge so its
+   full width opens into the page instead of being clipped off-screen. */
+.rr-header-menu{left:0;right:auto;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
