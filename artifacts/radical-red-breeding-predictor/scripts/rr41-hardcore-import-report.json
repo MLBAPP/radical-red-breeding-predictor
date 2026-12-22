@@ -2,13 +2,349 @@
   "sourceCharacters": 466820,
   "sourceTrainerBlocks": 736,
   "campaignTrainerRecords": 105,
-  "matchedTrainerRecords": 105,
-  "matchedPokemon": 539,
+  "matchedTrainerRecords": 104,
+  "matchedPokemon": 473,
   "newlyAddedIvSpreads": 0,
-  "existingIvMatches": 539,
+  "existingIvMatches": 473,
   "ivConflicts": [],
   "correctedMoveSets": [],
-  "missingPokemon": [],
+  "missingPokemon": [
+    {
+      "trainer": "Lt. Surge",
+      "trainerId": "rr41-027",
+      "species": "Ampharos-Mega"
+    },
+    {
+      "trainer": "Erika",
+      "trainerId": "rr41-035",
+      "species": "Sceptile-Mega"
+    },
+    {
+      "trainer": "Sabrina",
+      "trainerId": "rr41-052",
+      "species": "Camerupt-Mega"
+    },
+    {
+      "trainer": "Biker Jared",
+      "trainerId": "rr41-062",
+      "species": "Camerupt-Mega"
+    },
+    {
+      "trainer": "Cue Ball Koji",
+      "trainerId": "rr41-066",
+      "species": "Kingler-Mega"
+    },
+    {
+      "trainer": "Biker Ruben",
+      "trainerId": "rr41-068",
+      "species": "Lopunny-Mega"
+    },
+    {
+      "trainer": "Cue Ball Camron",
+      "trainerId": "rr41-069",
+      "species": "Scizor-Mega"
+    },
+    {
+      "trainer": "Biker Hideo",
+      "trainerId": "rr41-070",
+      "species": "Beedrill-Mega"
+    },
+    {
+      "trainer": "Brock (Rematch)",
+      "trainerId": "rr41-076",
+      "species": "Zygarde-C"
+    },
+    {
+      "trainer": "Brock (Rematch)",
+      "trainerId": "rr41-076",
+      "species": "Aerodactyl-Mega"
+    },
+    {
+      "trainer": "Misty (Rematch)",
+      "trainerId": "rr41-077",
+      "species": "Gyarados-Mega"
+    },
+    {
+      "trainer": "Lt. Surge (Rematch)",
+      "trainerId": "rr41-078",
+      "species": "Manectric-Mega"
+    },
+    {
+      "trainer": "Koga",
+      "trainerId": "rr41-081",
+      "species": "Toxtricity-Mega"
+    },
+    {
+      "trainer": "May",
+      "trainerId": "rr41-084",
+      "species": "Blaziken-Mega"
+    },
+    {
+      "trainer": "Burglar Lewis",
+      "trainerId": "rr41-087",
+      "species": "Lopunny-Mega"
+    },
+    {
+      "trainer": "Ace Trainer Derek",
+      "trainerId": "rr41-088",
+      "species": "Centiskorch-Mega"
+    },
+    {
+      "trainer": "Ace Trainer Zac",
+      "trainerId": "rr41-090",
+      "species": "Salamence-Mega"
+    },
+    {
+      "trainer": "Blaine",
+      "trainerId": "rr41-091",
+      "species": "Charizard-MegaX"
+    },
+    {
+      "trainer": "Cerulean Cave Grunt 1",
+      "trainerId": "rr41-092",
+      "species": "Garbodor-Mega"
+    },
+    {
+      "trainer": "Cerulean Cave Grunt 2",
+      "trainerId": "rr41-093",
+      "species": "Sharpedo-Mega"
+    },
+    {
+      "trainer": "Archer",
+      "trainerId": "rr41-094",
+      "species": "Houndoom-Mega"
+    },
+    {
+      "trainer": "Ariana",
+      "trainerId": "rr41-095",
+      "species": "Mawile-Mega"
+    },
+    {
+      "trainer": "Giovanni",
+      "trainerId": "rr41-096",
+      "species": "Mewtwo-MegaY"
+    },
+    {
+      "trainer": "Clair",
+      "trainerId": "rr41-098",
+      "species": "Necrozma-Ultra"
+    },
+    {
+      "trainer": "Brendan",
+      "trainerId": "rr41-102",
+      "species": "Sceptile-Mega"
+    },
+    {
+      "trainer": "Ace Naomi",
+      "trainerId": "rr41-103",
+      "species": "Absol-Mega"
+    },
+    {
+      "trainer": "Ace Rolando",
+      "trainerId": "rr41-104",
+      "species": "Kingler-Mega"
+    },
+    {
+      "trainer": "Ace George",
+      "trainerId": "rr41-105",
+      "species": "Pinsir-Mega"
+    },
+    {
+      "trainer": "Ace Caroline",
+      "trainerId": "rr41-106",
+      "species": "Lopunny-Mega"
+    },
+    {
+      "trainer": "Ace Colby",
+      "trainerId": "rr41-107",
+      "species": "Diancie-Mega"
+    },
+    {
+      "trainer": "Ray & Tyra",
+      "trainerId": "rr41-109",
+      "species": "Copperajah-Mega"
+    },
+    {
+      "trainer": "Lorelei",
+      "trainerId": "rr41-111",
+      "species": "Swampert-Mega"
+    },
+    {
+      "trainer": "Lorelei",
+      "trainerId": "rr41-111",
+      "species": "Abomasnow-Mega"
+    },
+    {
+      "trainer": "Bruno",
+      "trainerId": "rr41-112",
+      "species": "Lucario-Mega"
+    },
+    {
+      "trainer": "Bruno",
+      "trainerId": "rr41-112",
+      "species": "Medicham-Mega"
+    },
+    {
+      "trainer": "Agatha",
+      "trainerId": "rr41-113",
+      "species": "Mewtwo-Mega-X"
+    },
+    {
+      "trainer": "Agatha",
+      "trainerId": "rr41-113",
+      "species": "Mewtwo-Mega-X"
+    },
+    {
+      "trainer": "Lance",
+      "trainerId": "rr41-114",
+      "species": "Dialga-Primal"
+    },
+    {
+      "trainer": "Lance",
+      "trainerId": "rr41-114",
+      "species": "Rayquaza-Mega"
+    },
+    {
+      "trainer": "Lance",
+      "trainerId": "rr41-114",
+      "species": "Dialga-Primal"
+    },
+    {
+      "trainer": "Lance",
+      "trainerId": "rr41-114",
+      "species": "Rayquaza-Mega"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Kyogre-Primal"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Swampert-Mega"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Eternatus-Eternamax"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Necrozma-Ultra"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Arceus"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Walking Wake"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Groudon-Primal"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Eternatus-Eternamax"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Kyogre-Primal"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Swampert-Mega"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115",
+      "species": "Eternatus-Eternamax"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-101",
+      "species": "Blastoise-Mega"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-101",
+      "species": "Charizard-Mega-Y"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-101",
+      "species": "Venusaur-Mega"
+    },
+    {
+      "trainer": "Giovanni",
+      "trainerId": "rr41-039",
+      "species": "Kangaskhan-Mega"
+    },
+    {
+      "trainer": "Ariana & Archer",
+      "trainerId": "rr41-046",
+      "species": "Mawile-Mega"
+    },
+    {
+      "trainer": "Ariana & Archer",
+      "trainerId": "rr41-046",
+      "species": "Houndoom-Mega"
+    },
+    {
+      "trainer": "Giovanni",
+      "trainerId": "rr41-047",
+      "species": "Garchomp-Mega"
+    },
+    {
+      "trainer": "Rocker Luca",
+      "trainerId": "rr41-054",
+      "species": "Blastoise-Mega"
+    },
+    {
+      "trainer": "Bird Keeper Sebastian",
+      "trainerId": "rr41-057",
+      "species": "Charizard-Mega-X"
+    },
+    {
+      "trainer": "Picnicker Susie",
+      "trainerId": "rr41-058",
+      "species": "Alcremie-Mega"
+    },
+    {
+      "trainer": "Picnicker Alma",
+      "trainerId": "rr41-059",
+      "species": "Altaria-Mega"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-045",
+      "species": "Blastoise-Mega"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-045",
+      "species": "Charizard-MegaX"
+    },
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-045",
+      "species": "Venusaur-Mega"
+    }
+  ],
   "ambiguousTrainerMatches": [],
-  "unmatchedTrainerRecords": []
+  "unmatchedTrainerRecords": [
+    {
+      "trainer": "Rival",
+      "trainerId": "rr41-115"
+    }
+  ]
 }
