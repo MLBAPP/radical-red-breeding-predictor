@@ -306,11 +306,11 @@ export default function TeamCheckPage() {
   }, [save, saveId, revision]);
 
   const coverage = getCampaignTrainerTeamDataCoverage(routeChoice === 'auto' ? undefined : routeChoice);
-  const westCampaign = getMainStoryTrainerIndex('west');
-  const eastCampaign = getMainStoryTrainerIndex('east');
+  const westCampaign = getMainStoryTrainerIndex('west') ?? [];
+  const eastCampaign = getMainStoryTrainerIndex('east') ?? [];
   const campaignIndex = routeChoice === 'auto'
     ? westCampaign.filter((trainer) => eastCampaign.some((candidate) => candidate.id === trainer.id))
-    : getMainStoryTrainerIndex(routeChoice);
+    : getMainStoryTrainerIndex(routeChoice) ?? [];
   const selectedRoute = routeChoice === 'auto' ? null : CAMPAIGN_ROUTE_CHOICES[routeChoice];
   const campaignMissingTrainerIds = coverage.missingTrainerIds;
   const campaignIdsForPartnerCheck = new Set(
