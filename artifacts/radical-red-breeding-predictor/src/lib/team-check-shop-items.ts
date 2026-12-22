@@ -85,8 +85,29 @@ export function getTeamCheckNewlyUnlockedAbilityShopStock(
  * Hardcore progression gates for terrain seeds. The boss must be defeated
  * before the corresponding seed can be used or farmed for Team Check.
  */
-export function isTeamCheckHeldItemUnlocked(itemKey: string, trainerOrder: number): boolean {
+const HARDCORE_UNOBTAINABLE_HELD_ITEMS = new Set([
+  'weaknesspolicy',
+  'throatspray',
+  'airballoon',
+  'lightclay',
+  'damprock',
+  'heatrock',
+  'icyrock',
+  'smoothrock',
+]);
+
+/**
+ * Enforce Hardcore-specific availability without restricting ordinary-mode
+ * runs. Terrain seeds become legal only after their corresponding boss.
+ */
+export function isTeamCheckHeldItemUnlocked(
+  itemKey: string,
+  trainerOrder: number,
+  hardcore = false,
+): boolean {
   const key = itemKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!hardcore) return true;
+  if (HARDCORE_UNOBTAINABLE_HELD_ITEMS.has(key)) return false;
   if (key === 'electricseed') return trainerOrder > 27;
   if (key === 'mistyseed') return trainerOrder > 52;
   if (key === 'psychicseed') return trainerOrder > 81;
