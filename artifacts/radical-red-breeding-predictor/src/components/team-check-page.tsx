@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
-import { useLoadedSave } from '@/contexts/save-context';
+import { useTeamCheckRunData } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
 import { getTeamCheckMoveAvailability } from '@/lib/team-check-move-pool';
@@ -236,8 +236,7 @@ function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary;
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 
 export default function TeamCheckPage() {
-  const { teamCheckRunData } = useLoadedSave();
-  const runData = teamCheckRunData;
+  const runData = useTeamCheckRunData();
   const saveId = runData?.runId ?? '';
   const [revision, setRevision] = useState(0);
   const [excludedRosterIds, setExcludedRosterIds] = useState<string[]>([]);
