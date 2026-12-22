@@ -41,6 +41,7 @@ export type TeamCheckRandomizerContext = {
   trainerId: number;
   learnsetRandomizer: boolean;
   restricted: boolean;
+  hardcore: boolean;
   starterBranch: string;
   itemInventory?: Record<string, number>;
   getAbilityPredictionForSpecies?: (speciesId: number) => AbilityPrediction | null;
@@ -1012,7 +1013,7 @@ export function createCampaignTrialRunner(
     let heldItemLoadout = partyKey ? heldItemLocks.get(partyKey) : undefined;
     if (!heldItemLoadout) {
       const ownedInventory = randomizerContext.itemInventory ?? {};
-      const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, true);
+      const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore);
       const availableInventory = { ...ownedInventory };
       for (const [item, count] of Object.entries(shopInventory)) {
         availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
