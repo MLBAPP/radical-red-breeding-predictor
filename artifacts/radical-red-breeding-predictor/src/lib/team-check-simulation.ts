@@ -27,6 +27,7 @@ import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './t
 import { getTeamCheckTypeEffectiveness } from './team-check-move-data';
 import { getLegalMoveCandidates, type TeamCheckMoveCandidate } from './team-check-move-legality';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
+import { getTeamCheckShopHeldItemInventory } from './team-check-shop-items';
 
 export type TeamCheckSimulationRosterEntry = {
   id: string;
@@ -609,8 +610,14 @@ function scoreHeldItem(
   }));
   const opponentPhysical = opponentTeam.some((foe) => foe.moves.some((name) => rrDex.moves.get(name)?.category === 'Physical'));
   let score = 0;
+  const opponentHasStatusMove = opponentTeam.some((foe) => foe.moves.some((name) => {
+    const move = rrDex.moves.get(name);
+    return move?.exists && move.category === 'Status';
+  }));
   if (key === 'oranberry') score = 14;
   else if (key === 'focussash') score = 26;
+  else if (['lumberry', 'cheriberry', 'chestoberry', 'rawstberry', 'aspearberry', 'persimberry'].includes(key)) score = opponentHasStatusMove ? 17 : 2;
+  else if (key === 'whiteherb') score = 8;
   else if (key === 'lifeorb') score = damaging ? 38 : -20;
   else if (key === 'choiceband') score = physical === damaging && damaging ? 32 : -12;
   else if (key === 'choicespecs') score = special === damaging && damaging ? 32 : -12;
@@ -1004,9 +1011,15 @@ export function createCampaignTrialRunner(
       : preparedState;
     let heldItemLoadout = partyKey ? heldItemLocks.get(partyKey) : undefined;
     if (!heldItemLoadout) {
+      const ownedInventory = randomizerContext.itemInventory ?? {};
+      const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, true);
+      const availableInventory = { ...ownedInventory };
+      for (const [item, count] of Object.entries(shopInventory)) {
+        availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
+      }
       heldItemLoadout = chooseHeldItemLoadout(
         movePreparedState, partyIds, profiles, speciesNames, selectedMovesByPokemon,
-        opponentTeam, randomizerContext.itemInventory ?? {},
+        opponentTeam, availableInventory,
       );
       if (partyKey) heldItemLocks.set(partyKey, heldItemLoadout);
     }
