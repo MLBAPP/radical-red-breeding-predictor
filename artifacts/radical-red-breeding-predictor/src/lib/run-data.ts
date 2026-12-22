@@ -183,8 +183,12 @@ export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night
   const sourceSpeciesIds = areaId !== undefined
     ? getExpEncounterSlots(areaId, time, methodFilter).map((slot) => slot.speciesId)
     : speciesIds;
-  for (const originalSpeciesId of sourceSpeciesIds) {
-    const speciesId = mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool);
+  for (const sourceSpeciesId of sourceSpeciesIds) {
+    // Area encounter slots contain original IDs; grouped route species are
+    // already randomized IDs. Do not apply the save mapping twice.
+    const speciesId = areaId !== undefined
+      ? mapSpeciesFromRandomizerPool(sourceSpeciesId, trainerId, pool)
+      : sourceSpeciesId;
     if (excludedSpeciesIds.has(speciesId)) continue;
     const baseLevel = getDexNavEncounterLevelForSpecies(routeName, time, trainerId, pool, speciesId, methodFilter, areaId);
     const baseExp = baseExpById[String(speciesId)];
