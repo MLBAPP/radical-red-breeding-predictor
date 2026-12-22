@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, Check, ChevronDown, ChevronRight, Circle, Skull, X, Menu } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, encounterSourceRecords, getBestWildExpForRoute, getExpectedWildExpForArea, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, encounterSourceRecords, getBestWildExpForRoute, getExpectedWildExpForArea, getWildEncounterLevelForSpecies, speciesById, type BestWildExp, type RunLocation } from '@/lib/run-data';
 import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool, type RandomizerMetadata, type SpeciesPool } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
@@ -432,7 +432,7 @@ export default function NuzlockePage() {
       }
       const valid = candidates.filter((candidate): candidate is typeof candidate & { exp: number } => candidate.exp !== null);
       if (valid.length) {
-        const ranked: Array<typeof valid[number] & { target: NonNullable<ReturnType<typeof getBestWildExpForRoute> extends Map<number, infer T> ? T : never> }> = valid.flatMap((candidate) => {
+        const ranked: Array<typeof valid[number] & { target: BestWildExp }> = valid.flatMap((candidate) => {
           const targets = getBestWildExpForRoute(route.name, candidate.time, save.analysis.trainerId, activePool, candidate.methodFilter, new Set(), route.id);
           const target = [...targets.values()][0];
           return target ? [{ ...candidate, target }] : [];
