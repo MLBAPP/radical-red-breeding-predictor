@@ -8,9 +8,11 @@ const saffron = getTeamCheckShopHeldItemInventory(51, true);
 for (const item of ['cheriberry', 'chestoberry', 'rawstberry', 'aspearberry', 'persimberry']) {
   assert.equal(saffron[item], 99, item + ' should be renewable after reaching Saffron');
 }
+assert.equal(saffron.abilitycapsule, 99, 'Ability Pills should be repeat-purchasable in the Saffron Fan Club');
 assert.equal(saffron.abilitypatch, 99, 'Ability Patches should be repeat-purchasable in Saffron');
 assert.equal(saffron.lumberry, undefined);
-assert.equal(saffron.abilitypill, undefined, 'Ability Pills remain finite save-tracked resources');
+assert.equal(getTeamCheckShopHeldItemSource('abilitycapsule', 50), null);
+assert.equal(getTeamCheckShopHeldItemSource('abilitycapsule', 51), 'Saffron City Fan Club');
 
 const cinnabar = getTeamCheckShopHeldItemInventory(85, true);
 assert.equal(cinnabar.whiteherb, 99);
