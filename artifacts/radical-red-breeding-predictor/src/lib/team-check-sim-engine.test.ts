@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
+import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
@@ -12,6 +12,16 @@ import { getPlayerProfileReadiness, matchTeamCheckSavedPokemon } from './team-ch
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  assert.equal(estimateRadicalRedTrainerAiDamage(100), 93,
+    'Radical Red trainer KO checks must use the maximum roll multiplied by 93%');
+  assert.equal(estimateRadicalRedTrainerAiDamage(1), 0,
+    'Radical Red trainer AI damage must floor after applying 93%');
+  assert.equal(estimateRadicalRedTrainerAiDamage(0), 0,
+    'A zero damage roll must remain zero in the trainer AI estimate');
+  assert.equal(RR_TRAINER_AI_MODEL.battleMode, 'Hardcore',
+    'Team Check must use the Hardcore opponent-AI ruleset');
+  assert.equal(RR_TRAINER_AI_MODEL.battleStyle, 'Set',
+    'Team Check must not offer free post-KO switch reactions');
   const automaticProfileReadiness = getPlayerProfileReadiness({
     rosterEntryId: 'automatic-capture',
     speciesId: 25,
