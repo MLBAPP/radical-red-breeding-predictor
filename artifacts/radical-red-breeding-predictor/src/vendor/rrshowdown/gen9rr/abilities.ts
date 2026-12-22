@@ -363,6 +363,9 @@ export const Abilities: {[k: string]: ModdedAbilityData} = {
 		desc: "This Pokemon's sound-based moves become Water-type moves and have their power multiplied by 1.2. This effect comes after other effects that change a move's type, but before Ion Deluge and Electrify's effects.",
 		shortDesc: "This Pokemon's sound-based moves become Water type and have 1.2x power.",
 	},
+	neutralizegas: {
+		inherit: true,
+	},
 	mountaineer: {
 		onDamage(damage, target, source, effect) {
 			if (effect && effect.id === 'stealthrock') {
