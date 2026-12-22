@@ -177,7 +177,8 @@ export function getDexNavEncounterLevelForSpecies(routeName: string, time: 'Day'
 
 export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, speciesIds: number[], methodFilter?: string, chain = 0, excludedSpeciesIds: ReadonlySet<number> = new Set(), areaId?: number): Map<number, BestWildExp> {
   const scored = new Map<number, BestWildExp>();
-  for (const speciesId of speciesIds) {
+  for (const originalSpeciesId of speciesIds) {
+    const speciesId = mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool);
     if (excludedSpeciesIds.has(speciesId)) continue;
     const baseLevel = getDexNavEncounterLevelForSpecies(routeName, time, trainerId, pool, speciesId, methodFilter, areaId);
     const baseExp = baseExpById[String(speciesId)];
