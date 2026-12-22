@@ -5364,3 +5364,8 @@ body { color:var(--rr-mock-text); }
   .rr-upload-button{min-height:48px;padding:0 10px;font-size:12px;gap:6px}
   .rr-save-control{gap:7px}
 }
+
+/* Compact EXP farm controls, including the optional DexNav estimate. */
+.rr-early-exp-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rr-dexnav-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--rr-muted,#aebbd0);white-space:nowrap}
+.rr-dexnav-toggle input{width:17px;height:17px;accent-color:#8b5cf6;margin:0}
