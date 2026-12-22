@@ -45,6 +45,7 @@ const SPECIES_ALIASES: Record<string, string> = {
   claunchersevii: 'Clauncher-Sevii',
   clawitzersevii: 'Clawitzer-Sevii',
   teddiursasevii: 'Teddiursa-Sevii',
+  miloticsevii: 'Milotic-Sevii',
   ursaringsevii: 'Ursaring-Sevii',
   'Darmanitan-GZ': 'Darmanitan-Galar',
   'Darmanitan-Z': 'Darmanitan-Zen',
