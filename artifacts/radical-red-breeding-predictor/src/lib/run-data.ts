@@ -177,7 +177,13 @@ export function getDexNavEncounterLevelForSpecies(routeName: string, time: 'Day'
 
 export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, speciesIds: number[], methodFilter?: string, chain = 0, excludedSpeciesIds: ReadonlySet<number> = new Set(), areaId?: number): Map<number, BestWildExp> {
   const scored = new Map<number, BestWildExp>();
-  for (const originalSpeciesId of speciesIds) {
+  // The Nuzlocke page supplies randomized IDs from its grouped route data.
+  // When an area is known, use its source encounter slots instead, so each
+  // original ID is mapped exactly once and the selected method stays exact.
+  const sourceSpeciesIds = areaId !== undefined
+    ? getExpEncounterSlots(areaId, time, methodFilter).map((slot) => slot.speciesId)
+    : speciesIds;
+  for (const originalSpeciesId of sourceSpeciesIds) {
     const speciesId = mapSpeciesFromRandomizerPool(originalSpeciesId, trainerId, pool);
     if (excludedSpeciesIds.has(speciesId)) continue;
     const baseLevel = getDexNavEncounterLevelForSpecies(routeName, time, trainerId, pool, speciesId, methodFilter, areaId);
