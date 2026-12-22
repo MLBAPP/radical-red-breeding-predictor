@@ -1,4 +1,5 @@
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
+import { getRadicalRedSpecies } from './team-check-sim-engine';
 import abilityDescriptionData from '@/data/ability-descriptions.json';
 import { getAbilityPrediction } from './ability-randomizer';
 import { speciesById } from './run-data';
@@ -122,14 +123,14 @@ function scorePlayerPokemon(
   moveCandidates: TeamCheckMoveCandidate[],
   natureName: string,
 ): number {
-  const species = rrDex.species.get(profile.form?.trim() || speciesName);
+  const species = getRadicalRedSpecies(profile.form?.trim() || speciesName);
   if (!species?.exists) return -Infinity;
   const playerTypes = species.types;
   let offense = 0;
   let defense = 0;
 
   for (const opponent of opponentTeam) {
-    const foe = rrDex.species.get(opponent.species);
+    const foe = getRadicalRedSpecies(opponent.species);
     if (!foe?.exists) continue;
     let bestMove = 0;
     for (const profileMove of moveCandidates) {
@@ -185,12 +186,12 @@ function selectPlayerParty(
       const bestMoves = optimizeMoveSet(
         moveCandidates, profile, speciesNames[member.id], natureOpponentTeam, levelCap,
       );
-      const species = rrDex.species.get(profile.form?.trim() || speciesNames[member.id]);
+      const species = getRadicalRedSpecies(profile.form?.trim() || speciesNames[member.id]);
       if (!species?.exists) return [];
       const moveTypes = new Set(bestMoves.map((entry) => rrDex.moves.get(entry.moveId)?.type).filter(Boolean) as string[]);
       const coveredOpponents = new Set<number>();
       opponentTeam.forEach((foe, index) => {
-        const target = rrDex.species.get(foe.species);
+        const target = getRadicalRedSpecies(foe.species);
         if (target?.exists && bestMoves.some((entry) => {
           const move = rrDex.moves.get(entry.moveId);
           return move?.exists && (getTeamCheckTypeEffectiveness(move.type, target.types) ?? 1) > 1;
@@ -209,7 +210,7 @@ function selectPlayerParty(
         profile, speciesNames[member.id], moveCandidates, natureOpponentTeam, levelCap,
       );
       const leadFoe = opponentTeam[0];
-      const leadFoeSpecies = leadFoe ? rrDex.species.get(leadFoe.species) : null;
+      const leadFoeSpecies = leadFoe ? getRadicalRedSpecies(leadFoe.species) : null;
       const leadDamage = leadFoe && leadFoeSpecies?.exists ? Math.max(0, ...bestMoves.map((entry) => {
         const move = rrDex.moves.get(entry.moveId);
         if (!move?.exists || move.category === 'Status' || move.basePower <= 0) return 0;
@@ -287,7 +288,7 @@ function calculatePlayerStats(
   level: number,
   natureName: string,
 ) {
-  const species = rrDex.species.get(profile.form?.trim() || speciesName);
+  const species = getRadicalRedSpecies(profile.form?.trim() || speciesName);
   if (!species?.exists) return null;
   const nature = rrDex.natures.get(natureName);
   const stat = (key: 'atk' | 'def' | 'spa' | 'spd' | 'spe') => {
@@ -307,7 +308,7 @@ function scoreNatureCandidate(
   opponentTeam: RadicalRedShowdownPokemonSet[],
   levelCap: number,
 ): number {
-  const species = rrDex.species.get(profile.form?.trim() || speciesName);
+  const species = getRadicalRedSpecies(profile.form?.trim() || speciesName);
   const stats = calculatePlayerStats(profile, speciesName, levelCap, natureName);
   if (!species?.exists || !stats) return -Infinity;
   const playerTypes = species.types;
@@ -316,7 +317,7 @@ function scoreNatureCandidate(
   let speedScore = 0;
 
   for (const opponent of opponentTeam) {
-    const foe = rrDex.species.get(opponent.species);
+    const foe = getRadicalRedSpecies(opponent.species);
     if (!foe?.exists) continue;
     let bestDamage = 0;
     for (const candidate of moveCandidates) {
@@ -396,7 +397,7 @@ function scoreAbilityCandidate(
   const key = abilityName.toLowerCase().replace(/[^a-z0-9]/g, '');
   const description = abilityDescriptions[key];
   const effect = ((description?.shortEffect ?? '') + ' ' + (description?.effect ?? '')).toLowerCase();
-  const species = rrDex.species.get(speciesName);
+  const species = getRadicalRedSpecies(speciesName);
   const playerTypes = species?.types ?? [];
   const moves = moveCandidates.map((candidate) => rrDex.moves.get(candidate.moveId)).filter((move) => move?.exists);
   let score = 0;
@@ -519,7 +520,7 @@ function scoreMoveCandidate(
   levelCap: number,
 ): number {
   const move = rrDex.moves.get(candidate.moveId);
-  const species = rrDex.species.get(profile.form?.trim() || speciesName);
+  const species = getRadicalRedSpecies(profile.form?.trim() || speciesName);
   if (!move?.exists || !species?.exists) return -Infinity;
   if (move.category === 'Status' || move.basePower <= 0) {
     const data = move as typeof move & Record<string, any>;
@@ -539,7 +540,7 @@ function scoreMoveCandidate(
   const stab = species.types.includes(move.type) ? 1.5 : 1;
   let total = 0;
   for (const opponent of opponentTeam) {
-    const foe = rrDex.species.get(opponent.species);
+    const foe = getRadicalRedSpecies(opponent.species);
     if (!foe?.exists) continue;
     const defenseKey = move.category === 'Physical' ? 'def' : 'spd';
     const defense = Math.max(1, foe.baseStats[defenseKey]);
@@ -598,7 +599,7 @@ function scoreHeldItem(
   opponentTeam: RadicalRedShowdownPokemonSet[],
 ): number {
   const key = itemName.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const species = rrDex.species.get(profile.form?.trim() || speciesName);
+  const species = getRadicalRedSpecies(profile.form?.trim() || speciesName);
   if (!species?.exists) return -Infinity;
   const moves = moveCandidates.map((entry) => rrDex.moves.get(entry.moveId)).filter((move) => move?.exists);
   const physical = moves.filter((move) => move.category === 'Physical').length;
@@ -606,7 +607,7 @@ function scoreHeldItem(
   const damaging = physical + special;
   const status = moves.length - damaging;
   const superEffective = moves.some((move) => opponentTeam.some((foe) => {
-    const target = rrDex.species.get(foe.species);
+    const target = getRadicalRedSpecies(foe.species);
     return target?.exists && (getTeamCheckTypeEffectiveness(move.type, target.types) ?? 1) > 1;
   }));
   const opponentPhysical = opponentTeam.some((foe) => foe.moves.some((name) => rrDex.moves.get(name)?.category === 'Physical'));
