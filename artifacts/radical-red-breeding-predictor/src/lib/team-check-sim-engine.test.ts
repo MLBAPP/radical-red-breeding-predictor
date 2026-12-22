@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
+import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
@@ -60,6 +60,29 @@ async function main() {
   });
   assert.equal(seviiClauncher.species, 'Clauncher-Sevii',
     'Lowercase saved Sevii form IDs must resolve to the real Radical Red form');
+
+  for (const [savedId, expectedName, ability] of [
+    ['teddiursasevii', 'Teddiursa-Sevii', 'Iron Fist'],
+    ['miloticsevii', 'Milotic-Sevii', 'Serene Grace'],
+  ] as const) {
+    const resolved = getRadicalRedSpecies(savedId);
+    assert.ok(resolved?.exists, `Saved species ID ${savedId} must resolve in the Radical Red battle dex`);
+    assert.equal(resolved.name, expectedName, `Saved species ID ${savedId} must resolve to its Sevii form`);
+    const playerSet = toRadicalRedPlayerSet({
+      id: `sevii-${savedId}-test`,
+      species: expectedName,
+      form: savedId,
+      level: 50,
+      nature: 'Hardy',
+      ability,
+      heldItem: null,
+      ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+      moves: [{ id: 'Tackle', maxPp: 35 }],
+    });
+    assert.equal(playerSet.species, expectedName,
+      `Team Check battle sets must preserve the ${expectedName} form`);
+  }
   for (const tmId of ['012', '017', '066', '072', '094', '095', '097', '103', '107', '112', '116', '118']) {
     const tm = itemData.tms.find((entry) => entry.num === tmId);
     assert.ok(tm, `TM ${tmId} should exist in the source item list`);
