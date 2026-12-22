@@ -5,8 +5,9 @@
  * These are renewable shop supplies, not claims that the player already owns
  * them. The simulator may equip them once the relevant shop is reachable.
  *
- * Ability Pills are intentionally excluded: Team Check tracks the finite
- * quantity confirmed in the loaded save rather than assuming unlimited use.
+ * Ability Pills and Bottle Caps are intentionally excluded: Team Check tracks
+ * their finite quantities confirmed in the loaded save. Ability Patches are
+ * repeat-purchasable in Saffron City and are modeled as renewable.
  */
 
 export type ShopHeldItem = {
@@ -22,6 +23,7 @@ const SHOP_HELD_ITEMS: ShopHeldItem[] = [
   { itemKey: 'rawstberry', availableFromTrainerOrder: 51, shop: 'Saffron City Fanclub' },
   { itemKey: 'aspearberry', availableFromTrainerOrder: 51, shop: 'Saffron City Fanclub' },
   { itemKey: 'persimberry', availableFromTrainerOrder: 51, shop: 'Saffron City Fanclub' },
+  { itemKey: 'abilitypatch', availableFromTrainerOrder: 51, shop: 'Saffron City' },
 
   // Cinnabar Pokémon Lab: repeat-purchase stock available after reaching the Lab.
   { itemKey: 'whiteherb', availableFromTrainerOrder: 85, shop: 'Cinnabar Pokémon Lab' },
