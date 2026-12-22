@@ -138,6 +138,8 @@ type CandidateMove = {
   maxDamage: number;
   targetIndex: number | null;
   targetedDamage: Array<{ targetIndex: number; damage: number }>;
+  moveId: string;
+  randomTarget: boolean;
 };
 
 function id(value: string): string {
@@ -496,6 +498,7 @@ function bestMoveCandidates(
   battle: any,
   activeIndex: number,
   isTrainer: boolean,
+  partnerDecision?: { attacker: any; candidate: CandidateMove },
 ): CandidateMove[] {
   const sideObject = battle?.sides?.[sideIndex(side)];
   const foeSide = battle?.sides?.[1 - sideIndex(side)];
@@ -505,7 +508,7 @@ function bestMoveCandidates(
     .filter((entry: any) => entry.pokemon && !entry.pokemon.fainted);
   const foeActives = foeActiveSlots.map((entry: any) => entry.pokemon);
   const allyActives = (sideObject?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
-  const isDoublesTrainer = isTrainer && battle?.gameType === 'doubles' && allyActives.length > 1 && foeActives.length > 1;
+  const isDoublesTrainer = isTrainer && side === 'p2' && battle?.gameType === 'doubles' && allyActives.length > 1 && foeActives.length > 1;
   const doublesRole = isDoublesTrainer ? getRadicalRedDoublesAiRole(attacker) : null;
   const activeRequest = request.active?.[activeIndex];
   const legalMoves = (activeRequest?.moves ?? []).map((move: any, index: number) => ({ move, index }))
@@ -575,11 +578,38 @@ function bestMoveCandidates(
       const targetedDamage = spreadTarget
         ? targetScores.map((item: any, index: number) => ({ targetIndex: index, damage: item.maxDamage }))
         : targetIndex === null ? [] : [{ targetIndex, damage: targetScores[0]?.maxDamage ?? 0 }];
-      candidates.push({ choice, score, maxDamage, targetIndex, targetedDamage });
+      candidates.push({
+        choice, score, maxDamage, targetIndex, targetedDamage,
+        moveId: moveData.id,
+        randomTarget: requestMove.target === 'randomNormal',
+      });
     }
   }
 
-  if (isTrainer) return candidates;
+  if (isTrainer) {
+    if (!isDoublesTrainer || !partnerDecision) return candidates;
+    const partnerHandledTargets = new Set<number>();
+    for (const hit of partnerDecision.candidate.targetedDamage) {
+      if (partnerDecision.candidate.randomTarget) continue;
+      const target = foeActives[hit.targetIndex];
+      if (!target) continue;
+      const partnerMovesFirst = pokemonStat(partnerDecision.attacker, 'spe') >= pokemonStat(target, 'spe');
+      if (partnerMovesFirst && estimateRadicalRedTrainerAiDamage(hit.damage) >= Number(target.hp ?? 0)) {
+        partnerHandledTargets.add(hit.targetIndex);
+      }
+    }
+    return candidates.map((candidate) => {
+      if (candidate.targetedDamage.length &&
+          candidate.targetedDamage.every((hit) => partnerHandledTargets.has(hit.targetIndex))) {
+        return { ...candidate, score: 100 };
+      }
+      if (candidate.moveId === 'fakeout' && partnerDecision.candidate.moveId === 'fakeout' &&
+          candidate.targetIndex !== null && candidate.targetIndex === partnerDecision.candidate.targetIndex) {
+        return { ...candidate, score: 80 };
+      }
+      return candidate;
+    });
+  }
 
   // Evaluate the likely opposing response for each candidate. A faster KO
   // removes that foe's attack; otherwise its best damaging response remains
@@ -746,24 +776,38 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
   const sideObject = battle?.sides?.[sideIndex(side)];
   const foeActives = (battle?.sides?.[1 - sideIndex(side)]?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   const usedSwitches = new Set<number>();
-  const choices = request.active.map((activeRequest: any, activeIndex: number) => {
+  const choices: Array<string | null> = Array(request.active.length).fill(null);
+  const activeOrder = request.active.map((_: any, index: number) => index).sort((a: number, b: number) =>
+    pokemonStat(sideObject?.active?.[b], 'spe') - pokemonStat(sideObject?.active?.[a], 'spe'),
+  );
+  let partnerDecision: { attacker: any; candidate: CandidateMove } | undefined;
+  for (const activeIndex of activeOrder) {
+    const activeRequest = request.active[activeIndex];
     const activePokemon = sideObject?.active?.[activeIndex];
     // Showdown includes stale active request slots for Pokémon that have just fainted.
-    // Those slots must not receive a choice: the parser expects choices only for living actives.
-    if (activePokemon?.fainted || (typeof activePokemon?.hp === 'number' && activePokemon.hp <= 0)) return null;
-    if (!activeRequest) return 'pass';
+    if (activePokemon?.fainted || (typeof activePokemon?.hp === 'number' && activePokemon.hp <= 0)) continue;
+    if (!activeRequest) {
+      choices[activeIndex] = 'pass';
+      continue;
+    }
     const partnerControlled = !isTrainer &&
       String(activePokemon?.set?.name ?? '').startsWith('partner-');
     const activeUsesTrainerPolicy = isTrainer || partnerControlled;
-    const candidates = bestMoveCandidates(request, side, battle, activeIndex, activeUsesTrainerPolicy);
+    const candidates = bestMoveCandidates(
+      request, side, battle, activeIndex, activeUsesTrainerPolicy,
+      activeUsesTrainerPolicy && side === 'p2' ? partnerDecision : undefined,
+    );
     const bestMove = candidates.sort((a, b) => b.score - a.score)[0];
     const currentScore = activeUsesTrainerPolicy
       ? bestMove?.score ?? -1000
       : playerSwitchInScore(activePokemon, foeActives, battle);
     const switchChoice = chooseSwitch(request, side, battle, activeIndex, activeUsesTrainerPolicy, currentScore, usedSwitches);
-    return switchChoice ?? bestMove?.choice ?? 'move 1';
-  });
-  return choices.filter((choice: string | null) => choice !== null).join(', ');
+    choices[activeIndex] = switchChoice ?? bestMove?.choice ?? 'move 1';
+    if (!switchChoice && activeUsesTrainerPolicy && side === 'p2' && bestMove) {
+      partnerDecision = { attacker: activePokemon, candidate: bestMove };
+    }
+  }
+  return choices.filter((choice): choice is string => choice !== null).join(', ');
 }
 
 export const chooseRadicalRedTrainerAction: RadicalRedChoicePolicy = (request, side, battle) => {
