@@ -407,6 +407,7 @@ export default function TeamCheckPage() {
         trainerId: runData!.trainerId,
         learnsetRandomizer: runData!.learnsetRandomizer,
         restricted: runData!.restricted,
+        hardcore: runData!.hardcore,
         starterBranch,
         itemInventory: availableHeldItemCounts,
         getAbilityPredictionForSpecies: runData!.getAbilityPredictionForSpecies,
