@@ -75,8 +75,8 @@ const normalizedSpeciesAliases = new Map(
  * display name. Save data commonly stores form IDs without punctuation, and
  * maintaining a hand-written alias for each regional/Sevii form is brittle.
  */
-const normalizedDexSpecies = new Map(
-  rrDex.species.all().flatMap((species: { id: string; name: string }) => [
+const normalizedDexSpecies = new Map<string, { id: string; name: string; exists: boolean }>(
+  rrDex.species.all().flatMap((species: { id: string; name: string; exists: boolean }) => [
     [normalizeSpeciesAlias(species.id), species] as const,
     [normalizeSpeciesAlias(species.name), species] as const,
   ]),
