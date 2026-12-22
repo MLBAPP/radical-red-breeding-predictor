@@ -27,6 +27,102 @@ export const RR_TRAINER_AI_MODEL = {
 } as const;
 
 const voluntarySwitchCooldown = new WeakMap<object, Map<string, number>>();
+type HardcoreSwitchState = {
+  counter: number;
+  lastTurn: number;
+  faintedCount: number;
+  lastSwitchedOut: any[];
+  lastSwitchTurn: number;
+};
+const hardcoreSwitchStates = new WeakMap<object, HardcoreSwitchState>();
+
+function countFaintedPokemon(battle: any): number {
+  return (battle?.sides ?? []).reduce((sum: number, side: any) =>
+    sum + (side?.pokemon ?? []).filter((pokemon: any) => pokemon?.fainted || pokemon?.hp <= 0).length, 0);
+}
+
+function hardcoreRepickChance(counter: number): [number, number] | null {
+  if (counter >= 16) return [1, 2];
+  if (counter >= 12) return [1, 3];
+  if (counter >= 9) return [1, 4];
+  return null;
+}
+
+/**
+ * Hardcore re-pick: after a player switch, RR may discard the trainer's
+ * preselected move and choose again against the incoming Pokemon. The
+ * counter/probability behavior is source-derived and remains beta because
+ * the public reverse-engineering notes have not validated it in late-game
+ * Hardcore boss battles.
+ */
+function maybeHardcoreRepick(
+  request: any,
+  side: RadicalRedBattleSide,
+  battle: any,
+  originalChoice: string | null,
+): string | null {
+  if (side !== 'p2' || !battle?.teamCheckHardcore || !Array.isArray(request.active)) return originalChoice;
+  const pendingPlayerChoice = String(battle?.teamCheckPendingPlayerChoice ?? '');
+  const playerSwitches = [...pendingPlayerChoice.matchAll(/switch\\s+(\\d+)/g)];
+  const turn = Number(battle?.turn ?? 0);
+  const faintedCount = countFaintedPokemon(battle);
+  let state = hardcoreSwitchStates.get(battle);
+  if (!state) {
+    state = { counter: 0, lastTurn: turn, faintedCount, lastSwitchedOut: [], lastSwitchTurn: -1 };
+    hardcoreSwitchStates.set(battle, state);
+  }
+  if (turn > state.lastTurn) state.counter = Math.max(0, state.counter - (turn - state.lastTurn));
+  if (faintedCount > state.faintedCount) {
+    state.counter = 0;
+    state.lastSwitchedOut = [];
+  }
+  state.lastTurn = turn;
+  state.faintedCount = faintedCount;
+  if (!playerSwitches.length || !originalChoice) return originalChoice;
+
+  // If the trainer itself is switching this turn, there is no chosen move to
+  // re-pick and the player's switch does not advance the Hardcore counter.
+  if (/\\bswitch\\s+\\d+/.test(originalChoice)) return originalChoice;
+
+  const playerSide = battle?.sides?.[0];
+  const replacements: Array<{ activeIndex: number; pokemon: any }> = [];
+  for (let activeIndex = 0; activeIndex < playerSwitches.length; activeIndex += 1) {
+    const slot = Number(playerSwitches[activeIndex][1]) - 1;
+    const incoming = playerSide?.pokemon?.[slot];
+    const outgoing = playerSide?.active?.[activeIndex];
+    if (!incoming || !outgoing || incoming.fainted || incoming.hp <= 0) continue;
+    replacements.push({ activeIndex, pokemon: incoming });
+  }
+  if (!replacements.length) return originalChoice;
+
+  const switchedBack = replacements.some(({ activeIndex, pokemon }) =>
+    state!.lastSwitchTurn === turn - 1 && state!.lastSwitchedOut[activeIndex] === pokemon,
+  );
+  state.counter += replacements.length * 3;
+  for (const { activeIndex } of replacements) {
+    state.lastSwitchedOut[activeIndex] = playerSide.active[activeIndex];
+  }
+  state.lastSwitchTurn = turn;
+
+  const chance = hardcoreRepickChance(state.counter);
+  let shouldRepick = switchedBack;
+  if (!shouldRepick && chance) {
+    const [numerator, denominator] = chance;
+    if (typeof battle.randomChance === 'function') shouldRepick = battle.randomChance(numerator, denominator);
+    else if (typeof battle.prng?.randomChance === 'function') shouldRepick = battle.prng.randomChance(numerator, denominator);
+    else shouldRepick = ((turn + state.counter + replacements.length) % denominator) < numerator;
+  }
+  if (!shouldRepick) return originalChoice;
+
+  const repickBattle = Object.create(Object.getPrototypeOf(battle));
+  Object.assign(repickBattle, battle);
+  repickBattle.sides = [...battle.sides];
+  repickBattle.sides[0] = { ...playerSide, active: [...playerSide.active] };
+  for (const { activeIndex, pokemon } of replacements) {
+    repickBattle.sides[0].active[activeIndex] = pokemon;
+  }
+  return chooseAction(request, 'p2', repickBattle, true);
+}
 
 type CandidateMove = {
   choice: string;
@@ -624,8 +720,10 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
   return choices.filter((choice: string | null) => choice !== null).join(', ');
 }
 
-export const chooseRadicalRedTrainerAction: RadicalRedChoicePolicy = (request, side, battle) =>
-  chooseAction(request, side, battle, true);
+export const chooseRadicalRedTrainerAction: RadicalRedChoicePolicy = (request, side, battle) => {
+  const originalChoice = chooseAction(request, side, battle, true);
+  return maybeHardcoreRepick(request, side, battle, originalChoice);
+};
 
 export const chooseRadicalRedPlayerAction: RadicalRedChoicePolicy = (request, side, battle) =>
   chooseAction(request, side, battle, false);
