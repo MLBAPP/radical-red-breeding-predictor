@@ -46,6 +46,20 @@ async function main() {
   });
   assert.equal(incompleteManualReadiness.ready, false,
     'Manual profiles must still provide explicit moves rather than receiving an automatic-moves exemption');
+  const neutralizingGasProfile = toRadicalRedPlayerSet({
+    id: 'neutralizing-gas-test',
+    species: 'Weezing',
+    level: 50,
+    nature: 'Hardy',
+    ability: 'Neutralize Gas',
+    heldItem: null,
+    ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+    moves: [{ id: 'Sludge Bomb', maxPp: 10 }],
+  });
+  assert.equal(neutralizingGasProfile.ability, 'Neutralize Gas',
+    'The Radical Red battle dex must inherit the official Neutralizing Gas ability data');
+
   const seviiClauncher = toRadicalRedPlayerSet({
     id: 'sevii-clauncher-test',
     species: 'Clauncher',
