@@ -432,13 +432,17 @@ export default function NuzlockePage() {
       }
       const valid = candidates.filter((candidate): candidate is typeof candidate & { exp: number } => candidate.exp !== null);
       if (valid.length) {
-        const ranked = valid.map((candidate) => {
+        const ranked: Array<typeof valid[number] & { target: NonNullable<ReturnType<typeof getBestWildExpForRoute> extends Map<number, infer T> ? T : never> }> = valid.flatMap((candidate) => {
           const targets = getBestWildExpForRoute(route.name, candidate.time, save.analysis.trainerId, activePool, candidate.methodFilter, new Set(), route.id);
           const target = [...targets.values()][0];
-          return { ...candidate, target };
-        }).filter((candidate) => candidate.target);
-        const best = (ranked.length ? ranked : valid).sort((a, b) => b.exp - a.exp)[0];
-        options.push({ name: route.name, method: best.method, exp: best.exp, targetSpeciesId: best.target?.speciesId ?? null, targetLevel: best.target?.level ?? null });
+          return target ? [{ ...candidate, target }] : [];
+        });
+        // Only show a farming recommendation when its exact randomized target
+        // can be resolved. Never render a location/method without a Pokémon to attack.
+        const best = ranked.sort((a, b) => b.exp - a.exp)[0];
+        if (best) {
+          options.push({ name: route.name, method: best.method, exp: best.exp, targetSpeciesId: best.target.speciesId, targetLevel: best.target.level });
+        }
       }
     }
     return options.sort((a, b) => b.exp - a.exp)[0] ?? null;
