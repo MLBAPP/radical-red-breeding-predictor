@@ -1,9 +1,6 @@
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getRadicalRedSpecies } from './team-check-sim-engine';
 import abilityDescriptionData from '@/data/ability-descriptions.json';
-import { getAbilityPrediction } from './ability-randomizer';
-import { speciesById } from './run-data';
-import type { LoadedSave } from '@/contexts/save-context';
 import {
   applyBattlePartyState,
   createBattleState,
@@ -17,6 +14,7 @@ import {
 import { getCampaignOpponentForTrial, type CampaignBattle, type CampaignTrialRunner } from './team-check-campaign-runner';
 import { resolveCampaignOpponentRecords, type CampaignRouteChoice, type HardcoreOpponentPokemon } from './team-check-data';
 import type { TeamCheckPlayerProfile } from './team-check-player-data';
+import type { AbilityPrediction } from './ability-randomizer';
 import {
   calculateRadicalRedMaxHp,
   simulateRadicalRedBattle,
@@ -43,8 +41,8 @@ export type TeamCheckRandomizerContext = {
   learnsetRandomizer: boolean;
   restricted: boolean;
   starterBranch: string;
-  save?: LoadedSave | null;
   itemInventory?: Record<string, number>;
+  getAbilityPredictionForSpecies?: (speciesId: number) => AbilityPrediction | null;
 };
 
 function moveId(value: string): string {
@@ -370,13 +368,11 @@ function getAbilityCandidates(
   context: TeamCheckRandomizerContext,
   _trainerOrder: number,
 ): string[] {
-  if (!context.save) return [profile.ability];
-  const species = speciesById.get(profile.speciesId);
-  if (!species) return [profile.ability];
-  const prediction = getAbilityPrediction(species, context.save);
+  const prediction = context.getAbilityPredictionForSpecies?.(profile.speciesId);
+  if (!prediction) return [profile.ability];
   if (!prediction.isVerifiedForSave) return [profile.ability];
   const currentSlot = profile.abilitySlot ?? 'Primary';
-  const canSwapRegular = (context.itemInventory?.abilitycapsule ?? 0) > 0;
+  const canSwapRegular = (context.itemInventory?.abilitypill ?? context.itemInventory?.abilitycapsule ?? 0) > 0;
   const allowedSlots = currentSlot === 'Hidden'
     ? ['Hidden']
     : canSwapRegular ? ['Primary', 'Secondary'] : [currentSlot];
