@@ -816,7 +816,6 @@ export function createCampaignTrialRunner(
   const lastSequenceByTrial = new Map<number, string | null>();
   const partySelections = new Map<string, string[]>();
   const partnerStates = new Map<string, RadicalRedBattlePokemonState[]>();
-  const eliteFourMoveLocks = new Map<string, Map<string, TeamCheckMoveCandidate[]>>();
   const heldItemLocks = new Map<string, Map<string, string | null>>();
   const natureAbilityLocks = new Map<string, { natures: Map<string, string>; abilities: Map<string, string> }>();
   const e4Resolved = resolveCampaignOpponentRecords(randomizerContext.starterBranch, 'west');
@@ -835,7 +834,6 @@ export function createCampaignTrialRunner(
       const prefix = trialNumber + ':';
       for (const key of partySelections.keys()) if (key.startsWith(prefix)) partySelections.delete(key);
       for (const key of partnerStates.keys()) if (key.startsWith(prefix)) partnerStates.delete(key);
-      for (const key of eliteFourMoveLocks.keys()) if (key.startsWith(prefix)) eliteFourMoveLocks.delete(key);
       for (const key of natureAbilityLocks.keys()) if (key.startsWith(prefix)) natureAbilityLocks.delete(key);
       for (const key of heldItemLocks.keys()) if (key.startsWith(prefix)) heldItemLocks.delete(key);
       lastSequenceByTrial.delete(trialNumber);
