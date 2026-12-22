@@ -31,6 +31,7 @@ assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(undefined, 1, true), 
 assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(50, 51, false), {});
 assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 27), false);
 assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 28), true);
+assert.equal(isTeamCheckHeldItemUnlocked('Electric Seed', 27), false);
 assert.equal(isTeamCheckHeldItemUnlocked('mistyseed', 52), false);
 assert.equal(isTeamCheckHeldItemUnlocked('mistyseed', 53), true);
 assert.equal(isTeamCheckHeldItemUnlocked('psychicseed', 81), false);
