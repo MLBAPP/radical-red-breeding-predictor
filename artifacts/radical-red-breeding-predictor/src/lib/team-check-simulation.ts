@@ -8,6 +8,8 @@ import {
   applyBattlePartyState,
   createBattleState,
   recoverBattleState,
+  refillPokeVialsAtPokemonCenter,
+  usePokeVial,
   restoreHeldItemsForOrdinaryBattle,
   type TeamCheckBattleState,
   type TeamCheckPokemonState,
@@ -821,16 +823,36 @@ export function createCampaignTrialRunner(
 
     const previousSequence = lastSequenceByTrial.get(trialNumber);
     const previousWasEliteFour = previousOrder !== undefined && previousOrder >= 111 && previousOrder <= 115;
-    const sameBackToBackSequence = Boolean(battle.sequenceGroup && previousSequence === battle.sequenceGroup) ||
-      (isEliteFourBattle(battle) && previousWasEliteFour);
-    const cap = levelCapForBattle(battle);
     const isTrueBackToBackBattle = Boolean(battle.sequenceGroup && previousSequence === battle.sequenceGroup);
-    const recovered = isTrueBackToBackBattle
-      ? incomingState
-      : recoverBattleState(incomingState, { restoreHp: true, restorePp: true, clearStatus: true });
+    const isE4Battle = isEliteFourBattle(battle);
+    const sameBackToBackSequence = isTrueBackToBackBattle || (isE4Battle && previousWasEliteFour);
+    const cap = levelCapForBattle(battle);
+
+    // Campaign recovery follows Radical Red's six-charge Poké Vial system.
+    // A normal checkpoint uses one vial only when the living party needs care.
+    // If all six charges have been used, the player can retreat to the nearest
+    // Pokémon Center; that visit heals the party and refills all six charges.
+    // E4 battles are the exception: the game restores the party after each E4
+    // battle, without consuming a vial. True consecutive trainer sequences
+    // never permit recovery between their battles.
+    const hasRecoveryNeed = incomingState.pokemon.some((member) =>
+      !member.fainted && (member.hp < member.maxHp || Boolean(member.status) ||
+        Object.entries(member.pp).some(([move, pp]) => pp < (member.maxPp[move] ?? pp))),
+    );
+    let recovered = incomingState;
+    if (!isTrueBackToBackBattle && !isE4Battle && hasRecoveryNeed) {
+      if (incomingState.usedVials < 6) {
+        recovered = usePokeVial(incomingState);
+      } else {
+        recovered = refillPokeVialsAtPokemonCenter(
+          recoverBattleState(incomingState, { restoreHp: true, restorePp: true, clearStatus: true }),
+        );
+      }
+    }
     const preparedState = preparePlayerStateForCap(
-      recovered, profiles, speciesNames, cap, !sameBackToBackSequence,
-      !sameBackToBackSequence && !isEliteFourBattle(battle),
+      recovered, profiles, speciesNames, cap,
+      !isTrueBackToBackBattle,
+      !sameBackToBackSequence && !isE4Battle,
     );
     // TM and Move Relearner access is available between consecutive Elite Four battles,
     // including the transition from Lance to the Champion. Other B2B sequences stay locked.
@@ -974,7 +996,12 @@ export function createCampaignTrialRunner(
     });
 
     const playerParty = outcome.playerParty.filter((member) => !member.id.startsWith('partner-'));
-    const nextState = applyBattlePartyState(battleState, playerParty);
+    const battleResultState = applyBattlePartyState(battleState, playerParty);
+    // The game fully heals the party after every Elite Four battle, including
+    // the transition from Lance to the Champion. Fainted Pokémon stay fainted.
+    const nextState = isE4 ? recoverBattleState(
+      battleResultState, { restoreHp: true, restorePp: true, clearStatus: true },
+    ) : battleResultState;
     const snapshotState = (state: TeamCheckBattleState) => state.pokemon.map((member) => ({
       id: member.id,
       species: profiles[member.id]?.form?.trim() || speciesNames[member.id] || 'N/A',
