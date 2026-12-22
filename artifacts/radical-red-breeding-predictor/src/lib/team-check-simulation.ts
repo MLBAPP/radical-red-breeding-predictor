@@ -370,17 +370,22 @@ function getAbilityCandidates(
   context: TeamCheckRandomizerContext,
   _trainerOrder: number,
   abilityPillAvailable: boolean,
+  hiddenAbilityChangeAvailable: boolean,
 ): string[] {
   const prediction = context.getAbilityPredictionForSpecies?.(profile.speciesId);
   if (!prediction) return [profile.ability];
   if (!prediction.isVerifiedForSave) return [profile.ability];
   const currentSlot = profile.abilitySlot ?? 'Primary';
-  const canSwapRegular = abilityPillAvailable;
+  const regularSlots = prediction.slots.filter((slot) => slot.slot !== 'Hidden' && Boolean(slot.originalName));
+  const canSwapRegular = abilityPillAvailable && regularSlots.length > 1;
   const allowedSlots = currentSlot === 'Hidden'
-    ? ['Hidden']
-    : canSwapRegular ? ['Primary', 'Secondary'] : [currentSlot];
+    ? (hiddenAbilityChangeAvailable ? regularSlots.map((slot) => slot.slot) : ['Hidden'])
+    : [
+        ...(canSwapRegular ? regularSlots.map((slot) => slot.slot) : [currentSlot]),
+        ...(hiddenAbilityChangeAvailable && prediction.slots.some((slot) => slot.slot === 'Hidden') ? ['Hidden'] : []),
+      ];
   const options = [...new Set(prediction.slots
-    .filter((slot) => allowedSlots.includes(slot.slot))
+    .filter((slot) => allowedSlots.includes(slot.slot) && Boolean(slot.originalName))
     .map((slot) => slot.randomizedName)
     .filter((name): name is string => Boolean(name)))];
   return options.length ? options : [profile.ability];
@@ -880,6 +885,8 @@ export function createCampaignTrialRunner(
   // Switching a Pokémon between regular ability slots consumes one capsule and
   // the resulting slot remains its active slot for the rest of that trial.
   const abilityPillsRemainingByTrial = new Map<number, number>();
+  const abilityPatchesRemainingByTrial = new Map<number, number>();
+  const bottleCapsRemainingByTrial = new Map<number, number>();
   const abilitySlotsByTrial = new Map<number, Map<string, 'Primary' | 'Secondary' | 'Hidden'>>();
   const e4Resolved = resolveCampaignOpponentRecords(randomizerContext.starterBranch, 'west');
   const eliteFourRecords = e4Resolved.records.filter((entry) => entry.trainer.order >= 111 && entry.trainer.order <= 115);
@@ -900,6 +907,8 @@ export function createCampaignTrialRunner(
       for (const key of natureAbilityLocks.keys()) if (key.startsWith(prefix)) natureAbilityLocks.delete(key);
       for (const key of heldItemLocks.keys()) if (key.startsWith(prefix)) heldItemLocks.delete(key);
       abilityPillsRemainingByTrial.delete(trialNumber);
+      abilityPatchesRemainingByTrial.delete(trialNumber);
+      bottleCapsRemainingByTrial.delete(trialNumber);
       abilitySlotsByTrial.delete(trialNumber);
       lastSequenceByTrial.delete(trialNumber);
     }
@@ -1038,6 +1047,14 @@ export function createCampaignTrialRunner(
         )));
       }
       let pillsRemaining = abilityPillsRemainingByTrial.get(trialNumber) ?? 0;
+      if (!abilityPatchesRemainingByTrial.has(trialNumber)) {
+        abilityPatchesRemainingByTrial.set(trialNumber, getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore).abilitypatch ?? 0);
+      }
+      if (!bottleCapsRemainingByTrial.has(trialNumber)) {
+        bottleCapsRemainingByTrial.set(trialNumber, Math.max(0, Math.floor(randomizerContext.itemInventory?.bottlecap ?? 0)));
+      }
+      let patchesRemaining = abilityPatchesRemainingByTrial.get(trialNumber) ?? 0;
+      let bottleCapsRemaining = bottleCapsRemainingByTrial.get(trialNumber) ?? 0;
       let activeAbilitySlots = abilitySlotsByTrial.get(trialNumber);
       if (!activeAbilitySlots) {
         activeAbilitySlots = new Map<string, 'Primary' | 'Secondary' | 'Hidden'>();
@@ -1053,8 +1070,11 @@ export function createCampaignTrialRunner(
         const nature = chooseBestNature(profile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap);
         const currentSlot = activeAbilitySlots.get(playerId) ?? profile.abilitySlot ?? 'Primary';
         const abilityProfile = { ...profile, abilitySlot: currentSlot };
+        const saffronUnlocked = battle.trainer.order >= 51;
+        const hiddenAbilityChangeAvailable = saffronUnlocked && (patchesRemaining > 0 || bottleCapsRemaining > 0);
         const abilityCandidates = getAbilityCandidates(
-          abilityProfile, randomizerContext, isE4 ? 110 : battle.trainer.order, pillsRemaining > 0,
+          abilityProfile, randomizerContext, isE4 ? 110 : battle.trainer.order,
+          pillsRemaining > 0, hiddenAbilityChangeAvailable,
         );
         const ability = chooseBestAbility(
           abilityCandidates, abilityProfile, moveSet, speciesName, optimizationOpponentTeam, optimizationEffects,
@@ -1062,7 +1082,11 @@ export function createCampaignTrialRunner(
         const prediction = randomizerContext.getAbilityPredictionForSpecies?.(profile.speciesId);
         const selectedSlot = prediction?.slots.find((slot) => slot.slot === currentSlot && slot.randomizedName === ability)?.slot ??
           prediction?.slots.find((slot) => slot.randomizedName === ability)?.slot ?? currentSlot;
-        if (selectedSlot !== currentSlot && selectedSlot !== 'Hidden' && currentSlot !== 'Hidden' && pillsRemaining > 0) {
+        if (selectedSlot !== currentSlot && (selectedSlot === 'Hidden' || currentSlot === 'Hidden')) {
+          if (patchesRemaining > 0) patchesRemaining -= 1;
+          else if (bottleCapsRemaining > 0) bottleCapsRemaining -= 1;
+          activeAbilitySlots.set(playerId, selectedSlot);
+        } else if (selectedSlot !== currentSlot && pillsRemaining > 0) {
           pillsRemaining -= 1;
           activeAbilitySlots.set(playerId, selectedSlot);
         } else if (!activeAbilitySlots.has(playerId)) {
@@ -1072,6 +1096,8 @@ export function createCampaignTrialRunner(
         abilities.set(playerId, ability);
       }
       abilityPillsRemainingByTrial.set(trialNumber, pillsRemaining);
+      abilityPatchesRemainingByTrial.set(trialNumber, patchesRemaining);
+      bottleCapsRemainingByTrial.set(trialNumber, bottleCapsRemaining);
       lockedNatureAbility = { natures, abilities };
       if (partyKey) natureAbilityLocks.set(partyKey, lockedNatureAbility);
     }
