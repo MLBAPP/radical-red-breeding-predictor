@@ -422,7 +422,14 @@ export default function NuzlockePage() {
       for (const time of ['Day', 'Night'] as const) {
         if ((time === 'Day' ? route.daySpecies : route.nightSpecies).length) candidates.push({ method: time, exp: getExpectedWildExpForArea(route.id, time, save.analysis.trainerId, activePool) });
       }
-      for (const group of route.methodGroups ?? []) candidates.push({ method: group.label, exp: getExpectedWildExpForArea(route.id, 'Other', save.analysis.trainerId, activePool, group.method) });
+      for (const group of route.methodGroups ?? []) {
+        // Before the Vermilion/Fuchsia rod upgrades, only Old Rod fishing is
+        // available. Surfing is also unavailable during the early level-16 grind.
+        const isEarlyFishing = group.method === 'Fishing · Old Rod';
+        const isUnavailableFishing = group.method.startsWith('Fishing · ') && !isEarlyFishing;
+        if (isUnavailableFishing || group.method === 'Surfing') continue;
+        candidates.push({ method: group.label, exp: getExpectedWildExpForArea(route.id, 'Other', save.analysis.trainerId, activePool, group.method) });
+      }
       const valid = candidates.filter((candidate): candidate is { method: string; exp: number } => candidate.exp !== null);
       if (valid.length) {
         const best = valid.sort((a, b) => b.exp - a.exp)[0];
