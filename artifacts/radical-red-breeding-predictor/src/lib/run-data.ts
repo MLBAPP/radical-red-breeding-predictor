@@ -183,7 +183,7 @@ export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night
     const baseExp = baseExpById[String(speciesId)];
     if (!baseLevel || !Number.isFinite(baseExp)) continue;
     const level = Math.min(100, baseLevel + Math.floor(chain / 5) + 10);
-    const score = baseExp * level * Math.pow(2 * level + 10, 2.5);
+    const score = baseExp * level;
     scored.set(speciesId, { speciesId, level, baseExp, score });
   }
   const highest = Math.max(-1, ...[...scored.values()].map((entry) => entry.score));
