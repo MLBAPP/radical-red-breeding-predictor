@@ -575,9 +575,13 @@ export async function simulateRadicalRedBattle(
       battleContext.teamCheckHardcore = true;
       battleContext.teamCheckBattleStyle = 'set';
       battleContext.teamCheckPendingPlayerChoice = side === 'p1' ? null : lastChoiceBySide.p1;
+      if (side === 'p1') battleContext.teamCheckPendingPlayerSwitchWasForced = Array.isArray(request.forceSwitch);
       const policy = side === 'p1' ? options.choosePlayerAction : options.chooseOpponentAction;
       const choice = policy ? policy(request, side, stream.battle) : chooseFirstLegalBattleAction(request);
-      if (side === 'p2') battleContext.teamCheckPendingPlayerChoice = null;
+      if (side === 'p2') {
+        battleContext.teamCheckPendingPlayerChoice = null;
+        battleContext.teamCheckPendingPlayerSwitchWasForced = false;
+      }
       lastChoiceBySide[side] = String(choice);
       lastRequestBySide[side] = JSON.stringify(request).slice(0, 5000);
       if (choice) choiceLog.push(side + ': ' + choice);
