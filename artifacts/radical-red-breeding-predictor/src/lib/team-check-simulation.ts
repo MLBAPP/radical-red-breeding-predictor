@@ -609,7 +609,9 @@ function scoreHeldItem(
   }));
   const opponentPhysical = opponentTeam.some((foe) => foe.moves.some((name) => rrDex.moves.get(name)?.category === 'Physical'));
   let score = 0;
-  if (key === 'lifeorb') score = damaging ? 38 : -20;
+  if (key === 'oranberry') score = 14;
+  else if (key === 'focussash') score = 26;
+  else if (key === 'lifeorb') score = damaging ? 38 : -20;
   else if (key === 'choiceband') score = physical === damaging && damaging ? 32 : -12;
   else if (key === 'choicespecs') score = special === damaging && damaging ? 32 : -12;
   else if (key === 'choicescarf') score = 24;
@@ -889,6 +891,8 @@ export function createCampaignTrialRunner(
       for (const key of partnerStates.keys()) if (key.startsWith(prefix)) partnerStates.delete(key);
       for (const key of natureAbilityLocks.keys()) if (key.startsWith(prefix)) natureAbilityLocks.delete(key);
       for (const key of heldItemLocks.keys()) if (key.startsWith(prefix)) heldItemLocks.delete(key);
+      abilityPillsRemainingByTrial.delete(trialNumber);
+      abilitySlotsByTrial.delete(trialNumber);
       lastSequenceByTrial.delete(trialNumber);
     }
 
@@ -1122,6 +1126,12 @@ export function createCampaignTrialRunner(
     }));
     if (groupKey) {
       partnerStates.set(groupKey, outcome.playerParty.filter((member) => member.id.startsWith('partner-')));
+    }
+    // Consumed trainer-battle items return to the bag, not directly to the
+    // Pokémon's held slot. Keep that state during locked sequences; ordinary
+    // checkpoints may equip another item from the restored inventory.
+    if (partyKey) {
+      heldItemLocks.set(partyKey, new Map(nextState.pokemon.map((member) => [member.id, member.heldItem])));
     }
     lastSequenceByTrial.set(trialNumber, battle.sequenceGroup);
     lastOrderByTrial.set(trialNumber, battle.trainer.order);
