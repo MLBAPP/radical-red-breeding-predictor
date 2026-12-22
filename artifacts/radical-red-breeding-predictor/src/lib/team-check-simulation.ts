@@ -802,9 +802,9 @@ function isEliteFourBattle(battle: CampaignBattle): boolean {
 
 /**
  * Build the real battle callback used by the ten-trial campaign runner.
- * Ordinary route battles spend limited Poké Vials when needed; Pokémon Center
- * checkpoints restore the party and refill vials. B2B and Elite Four sequences
- * carry HP, PP, status, held items and party selection without recovery.
+ * Ordinary battles receive free full recovery between fights. True B2B and
+ * Elite Four sequences carry HP, PP, status, held items and party selection
+ * without recovery.
  */
 export function createCampaignTrialRunner(
   roster: TeamCheckSimulationRosterEntry[],
@@ -846,13 +846,7 @@ export function createCampaignTrialRunner(
     const cap = levelCapForBattle(battle);
     const recovered = sameBackToBackSequence
       ? incomingState
-      : (hasPokemonCenter(battle.trainer.location) || (isEliteFourBattle(battle) && battle.trainer.order === 111))
-        ? refillPokeVialsAtPokemonCenter(recoverBattleState(
-            incomingState, { restoreHp: true, restorePp: true, clearStatus: true },
-          ))
-        : hasRecoveryNeed(incomingState) && incomingState.usedVials < 6
-          ? usePokeVial(incomingState)
-          : incomingState;
+      : recoverBattleState(incomingState, { restoreHp: true, restorePp: true, clearStatus: true });
     const preparedState = preparePlayerStateForCap(
       recovered, profiles, speciesNames, cap, !sameBackToBackSequence,
       !sameBackToBackSequence && !isEliteFourBattle(battle),
