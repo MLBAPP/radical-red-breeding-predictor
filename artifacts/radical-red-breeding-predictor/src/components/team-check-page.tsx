@@ -11,6 +11,7 @@ import { speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle, type CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from '@/lib/team-check-simulation';
+import { getRadicalRedSpecies } from '@/lib/team-check-sim-engine';
 import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-policy';
 import {
   canRunCampaignTeamCheck,
@@ -349,7 +350,7 @@ export default function TeamCheckPage() {
       // claims about the captured Pokémon's real IVs, EVs, nature or moves.
       // The battle runner chooses the legal randomized moves, best nature,
       // ability option and held-item loadout for each campaign checkpoint.
-      const baseStats = rrDex.species.get(entry.species.name)?.baseStats;
+      const baseStats = getRadicalRedSpecies(entry.species.name)?.baseStats;
       const offensiveStat = baseStats && baseStats.atk >= baseStats.spa ? 'atk' : 'spa';
       const optimizedEvs: TeamCheckPlayerProfile['evs'] = {
         hp: 4,
