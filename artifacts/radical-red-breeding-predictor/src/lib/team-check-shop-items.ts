@@ -5,10 +5,9 @@
  * These are renewable shop supplies, not claims that the player already owns
  * them. The simulator may equip them once the relevant shop is reachable.
  *
- * Ability Pills and Ability Patches are repeat-purchasable in Saffron City.
- * Bottle Caps remain finite and are tracked from the loaded save. The free
- * Route 2/Cerulean pickups and raid drops are not assumed: the loaded save's
- * inventory is the authority on whether those optional sources were obtained.
+ * Ability Pills and Dream Patches are repeat-purchasable in the Saffron City
+ * Fan Club. Radical Red 4.1 replaced the older Bottle Cap NPC mechanic with
+ * Dream Patch. Save-owned quantities remain separate from renewable shop stock.
  */
 
 export type ShopHeldItem = {
@@ -25,7 +24,18 @@ const SHOP_HELD_ITEMS: ShopHeldItem[] = [
   { itemKey: 'aspearberry', availableFromTrainerOrder: 51, shop: 'Saffron City Fanclub' },
   { itemKey: 'persimberry', availableFromTrainerOrder: 51, shop: 'Saffron City Fanclub' },
   { itemKey: 'abilitycapsule', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
-  { itemKey: 'abilitypatch', availableFromTrainerOrder: 51, shop: 'Saffron City' },
+  { itemKey: 'dreampatch', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'powerbracer', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'powerbelt', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'powerlens', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'powerband', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'poweranklet', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'powerweight', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'destinyknot', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'rednectar', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'yellownectar', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'pinknectar', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
+  { itemKey: 'purplenectar', availableFromTrainerOrder: 51, shop: 'Saffron City Fan Club' },
 
   // Cinnabar Pokémon Lab: repeat-purchase stock available after reaching the Lab.
   { itemKey: 'whiteherb', availableFromTrainerOrder: 85, shop: 'Cinnabar Pokémon Lab' },
