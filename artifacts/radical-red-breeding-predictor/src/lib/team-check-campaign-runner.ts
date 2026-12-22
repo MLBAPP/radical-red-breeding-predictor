@@ -268,7 +268,8 @@ export async function evaluateResolvedCampaignRoutes(
   };
   const blocked = [west, east].some((route) =>
     route.missingTrainerIds.length > 0 ||
-    route.ambiguousTrainerIds.length > 0
+    route.ambiguousTrainerIds.length > 0 ||
+    route.partnerSourceLimitations.length > 0
   );
   if (blocked) return { ready: false, routeIssues };
 
