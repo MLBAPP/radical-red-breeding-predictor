@@ -39,3 +39,5 @@ jobs:
         run: pnpm --filter @workspace/radical-red-breeding-predictor run test:shards
       - name: Smoke-test Radical Red battle engine
         run: pnpm --filter @workspace/radical-red-breeding-predictor run test:team-check-engine
+      - name: Test Team Check shop item availability
+        run: pnpm --filter @workspace/radical-red-breeding-predictor run test:team-check-shop-items
