@@ -486,7 +486,7 @@ export default function TeamCheckPage() {
             {activeRoster.length === 0 ? (
               <p className="rr-team-empty">No caught Pokémon recorded yet. Add captures on the Nuzlocke page.</p>
             ) : (
-              <div className="rr-team-roster-strip">
+              <div className="rr-team-roster-strip rr-team-pc-box">
                 {activeRoster.map((entry) => entry.species && (
                   <div key={entry.routeId} className={'rr-team-roster-card' + (entry.dead ? ' is-dead' : '')}>
                     <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
@@ -502,7 +502,7 @@ export default function TeamCheckPage() {
               <div className="rr-team-roster-excluded">
                 <strong>Removed from Team Check</strong>
                 <span>These Pokémon remain caught in your Nuzlocke log. Add any of them back whenever you want.</span>
-                <div className="rr-team-roster-strip">
+                <div className="rr-team-roster-strip rr-team-pc-box">
                   {excludedRoster.map((entry) => entry.species && (
                     <div key={entry.routeId} className="rr-team-roster-card">
                       <SpeciesSprite speciesId={entry.species.id} name={entry.species.name} size="medium" />
