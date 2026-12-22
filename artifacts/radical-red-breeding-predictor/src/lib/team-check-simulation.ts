@@ -700,7 +700,10 @@ function chooseHeldItemLoadout(
     Number.isInteger(count) && count > 0 && isTeamCheckHeldItemUnlocked(item, trainerOrder),
   ));
   const loadout = new Map<string, string | null>();
-  for (const id of partyIds) loadout.set(id, state.pokemon.find((member) => member.id === id)?.heldItem ?? null);
+  for (const id of partyIds) {
+    const heldItem = state.pokemon.find((member) => member.id === id)?.heldItem ?? null;
+    loadout.set(id, heldItem && isTeamCheckHeldItemUnlocked(heldItem, trainerOrder) ? heldItem : null);
+  }
   const pairs: Array<{ id: string; item: string; score: number }> = [];
   for (const id of partyIds) {
     const profile = profiles[id];
