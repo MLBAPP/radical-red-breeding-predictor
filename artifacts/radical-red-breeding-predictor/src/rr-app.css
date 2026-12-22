@@ -5027,3 +5027,57 @@ body { color:var(--rr-mock-text); }
 .rr-team-battle-events{max-width:100%;overflow-wrap:anywhere}
 .rr-team-run-layout{align-items:start}
 .rr-team-check-sidebar{min-width:0;align-self:start}
+
+
+/* Team Check captured roster: compact, scrollable PC-box grid. */
+.rr-team-pc-box{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:7px;
+  max-height:236px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  padding:10px;
+  border:1px solid #34445f;
+  border-radius:12px;
+  background:#0d1728;
+  scrollbar-width:thin;
+  scrollbar-color:#536785 #101a2d;
+}
+.rr-team-pc-box .rr-team-roster-card{
+  display:flex;
+  min-width:0;
+  max-width:none;
+  flex:none;
+  flex-direction:column;
+  justify-content:flex-start;
+  gap:3px;
+  padding:5px 2px;
+  border-radius:9px;
+  background:#192840;
+}
+.rr-team-pc-box .rr-team-roster-card>strong{
+  max-width:100%;
+  overflow-wrap:anywhere;
+  font-size:10px;
+  line-height:1.15;
+}
+.rr-team-pc-box .rr-team-roster-card>span{
+  font-size:9px;
+  line-height:1.2;
+}
+.rr-team-pc-box .rr-pokemon-sprite-small{
+  width:44px;
+  height:44px;
+  object-fit:contain;
+}
+.rr-team-pc-box .rr-team-roster-edit>summary,
+.rr-team-pc-box .rr-team-roster-remove{
+  font-size:9px;
+}
+@media(max-width:760px){
+  .rr-team-pc-box{grid-template-columns:repeat(6,minmax(0,1fr));max-height:218px;gap:5px;padding:7px}
+  .rr-team-pc-box .rr-team-roster-card{padding:4px 1px}
+  .rr-team-pc-box .rr-pokemon-sprite-small{width:38px;height:38px}
+}
