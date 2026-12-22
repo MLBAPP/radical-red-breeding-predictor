@@ -104,7 +104,8 @@ export function getExpectedWildExpForArea(areaId: number, time: 'Day' | 'Night' 
   if (dexNav && methodFilter?.startsWith('Fishing · ')) return null;
   const slots = getExpEncounterSlots(areaId, time, methodFilter);
   if (!slots.length) return null;
-  const chainBonus = dexNav ? Math.floor(chain / 5) : 0;
+  // The in-game DexNav chain caps at 100; each five-chain step adds one level.
+  const chainBonus = dexNav ? Math.floor(Math.min(100, Math.max(0, chain)) / 5) : 0;
   let expected = 0;
   for (const slot of slots) {
     const randomizedSpeciesId = mapSpeciesFromRandomizerPool(slot.speciesId, trainerId, pool);
@@ -184,7 +185,7 @@ export function getWildEncounterLevelForSpecies(routeName: string, time: 'Day' |
   return highestLevel > 0 ? highestLevel : null;
 }
 
-/** Wild level maximum is inclusive; DexNav's possible encounter roll adds ten levels. */
+/** Returns the base wild level; DexNav applies its chain bonus and 4% +10-level roll separately. */
 export function getDexNavEncounterLevelForSpecies(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, randomizedSpeciesId: number, methodFilter?: string, areaId?: number): number | null {
   return getWildEncounterLevelForSpecies(routeName, time, trainerId, pool, randomizedSpeciesId, methodFilter, areaId);
 }
@@ -211,7 +212,7 @@ export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night
     }
   }
 
-  const chainBonus = Math.floor(chain / 5);
+  const chainBonus = Math.floor(Math.min(100, Math.max(0, chain)) / 5);
   const scored = [...levelRangesBySpecies.entries()].flatMap(([speciesId, range]) => {
     const baseExp = baseExpById[String(speciesId)];
     if (!Number.isFinite(baseExp)) return [];
