@@ -881,9 +881,9 @@ export function createCampaignTrialRunner(
   const partnerStates = new Map<string, RadicalRedBattlePokemonState[]>();
   const heldItemLocks = new Map<string, Map<string, string | null>>();
   const natureAbilityLocks = new Map<string, { natures: Map<string, string>; abilities: Map<string, string> }>();
-  // Each simulation trial starts with the run's actual finite Ability Capsule count.
-  // Switching a Pokémon between regular ability slots consumes one capsule and
-  // the resulting slot remains its active slot for the rest of that trial.
+  // Each trial starts with save-owned Ability Pills, supplemented by renewable
+  // Saffron Fan Club stock once unlocked. Switching a Pokémon between regular
+  // ability slots consumes one pill and keeps that slot active for the trial.
   const abilityPillsRemainingByTrial = new Map<number, number>();
   const abilityPatchesRemainingByTrial = new Map<number, number>();
   const bottleCapsRemainingByTrial = new Map<number, number>();
