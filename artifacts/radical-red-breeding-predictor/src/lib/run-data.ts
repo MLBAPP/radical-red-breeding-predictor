@@ -102,17 +102,29 @@ export function hasWildEncounterMethodForArea(areaId: number, time: 'Day' | 'Nig
 export function getExpectedWildExpForArea(areaId: number, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, methodFilter?: string, dexNav = false, chain = 0): number | null {
   const slots = getExpEncounterSlots(areaId, time, methodFilter);
   if (!slots.length) return null;
-  const levelBonus = dexNav ? 10 + Math.floor(chain / 5) : 0;
+  const chainBonus = dexNav ? Math.floor(chain / 5) : 0;
   let expected = 0;
   for (const slot of slots) {
     const randomizedSpeciesId = mapSpeciesFromRandomizerPool(slot.speciesId, trainerId, pool);
     const baseExp = baseExpById[String(randomizedSpeciesId)];
     if (!Number.isFinite(baseExp)) return null;
-    const minLevel = Math.min(100, slot.minLevel + levelBonus);
-    const maxLevel = Math.min(100, slot.maxLevel + levelBonus);
+    // Radical Red's DexNav rolls minLevel + Random() % (maxLevel - minLevel),
+    // so maxLevel is exclusive unless the range is fixed.
+    const lastBaseLevel = dexNav && slot.minLevel !== slot.maxLevel ? slot.maxLevel - 1 : slot.maxLevel;
+    const firstLevel = Math.min(100, slot.minLevel + chainBonus);
+    const lastLevel = Math.min(100, lastBaseLevel + chainBonus);
     let slotExp = 0;
-    for (let level = minLevel; level <= maxLevel; level += 1) slotExp += Math.max(1, Math.floor((baseExp * level) / 7));
-    expected += (slot.rate / 100) * (slotExp / (maxLevel - minLevel + 1));
+    for (let level = firstLevel; level <= lastLevel; level += 1) {
+      const normalExp = Math.max(1, Math.floor((baseExp * level) / 7));
+      if (!dexNav) {
+        slotExp += normalExp;
+      } else {
+        const boostedExp = Math.max(1, Math.floor((baseExp * Math.min(100, level + 10)) / 7));
+        // The additional +10-level roll is 4%, not guaranteed.
+        slotExp += normalExp * 0.96 + boostedExp * 0.04;
+      }
+    }
+    expected += (slot.rate / 100) * (slotExp / (lastLevel - firstLevel + 1));
   }
   return Math.round(expected * 100) / 100;
 }
@@ -176,29 +188,45 @@ export function getDexNavEncounterLevelForSpecies(routeName: string, time: 'Day'
 }
 
 export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, speciesIds: number[], methodFilter?: string, chain = 0, excludedSpeciesIds: ReadonlySet<number> = new Set(), areaId?: number): Map<number, BestWildExp> {
-  const scored = new Map<number, BestWildExp>();
-  // The Nuzlocke page supplies randomized IDs from its grouped route data.
-  // When an area is known, use its source encounter slots instead, so each
-  // original ID is mapped exactly once and the selected method stays exact.
-  const sourceSpeciesIds = areaId !== undefined
-    ? getExpEncounterSlots(areaId, time, methodFilter).map((slot) => slot.speciesId)
-    : speciesIds;
-  for (const sourceSpeciesId of sourceSpeciesIds) {
-    // Area encounter slots contain original IDs; grouped route species are
-    // already randomized IDs. Do not apply the save mapping twice.
-    const speciesId = areaId !== undefined
-      ? mapSpeciesFromRandomizerPool(sourceSpeciesId, trainerId, pool)
-      : sourceSpeciesId;
-    if (excludedSpeciesIds.has(speciesId)) continue;
-    const baseLevel = getDexNavEncounterLevelForSpecies(routeName, time, trainerId, pool, speciesId, methodFilter, areaId);
-    const baseExp = baseExpById[String(speciesId)];
-    if (!baseLevel || !Number.isFinite(baseExp)) continue;
-    const level = Math.min(100, baseLevel + Math.floor(chain / 5) + 10);
-    const score = Math.max(1, Math.floor((baseExp * level) / 7));
-    scored.set(speciesId, { speciesId, level, baseExp, score });
+  const levelRangesBySpecies = new Map<number, { minLevel: number; maxLevel: number }>();
+  if (areaId !== undefined) {
+    for (const slot of getExpEncounterSlots(areaId, time, methodFilter)) {
+      const speciesId = mapSpeciesFromRandomizerPool(slot.speciesId, trainerId, pool);
+      if (excludedSpeciesIds.has(speciesId)) continue;
+      const current = levelRangesBySpecies.get(speciesId);
+      levelRangesBySpecies.set(speciesId, current
+        ? { minLevel: Math.min(current.minLevel, slot.minLevel), maxLevel: Math.max(current.maxLevel, slot.maxLevel) }
+        : { minLevel: slot.minLevel, maxLevel: slot.maxLevel });
+    }
+  } else {
+    // Grouped route data already contains randomized IDs. The legacy level
+    // lookup only exposes a maximum, so retain a fixed-level fallback here.
+    for (const speciesId of speciesIds) {
+      if (excludedSpeciesIds.has(speciesId)) continue;
+      const level = getDexNavEncounterLevelForSpecies(routeName, time, trainerId, pool, speciesId, methodFilter);
+      if (level) levelRangesBySpecies.set(speciesId, { minLevel: level, maxLevel: level });
+    }
   }
-  const highest = Math.max(-1, ...[...scored.values()].map((entry) => entry.score));
-  return new Map([...scored.entries()].filter(([, entry]) => entry.score === highest));
+
+  const chainBonus = Math.floor(chain / 5);
+  const scored = [...levelRangesBySpecies.entries()].flatMap(([speciesId, range]) => {
+    const baseExp = baseExpById[String(speciesId)];
+    if (!Number.isFinite(baseExp)) return [];
+    const lastBaseLevel = range.minLevel !== range.maxLevel ? range.maxLevel - 1 : range.maxLevel;
+    const firstLevel = Math.min(100, range.minLevel + chainBonus);
+    const lastLevel = Math.min(100, lastBaseLevel + chainBonus);
+    let expectedExp = 0;
+    for (let level = firstLevel; level <= lastLevel; level += 1) {
+      const normalExp = Math.max(1, Math.floor((baseExp * level) / 7));
+      const boostedExp = Math.max(1, Math.floor((baseExp * Math.min(100, level + 10)) / 7));
+      expectedExp += (normalExp * 0.96 + boostedExp * 0.04) / (lastLevel - firstLevel + 1);
+    }
+    // Show the rare maximum as an upper bound, while ranking by expected EXP.
+    const level = Math.min(100, lastBaseLevel + chainBonus + 10);
+    return [{ speciesId, level, baseExp, score: expectedExp }];
+  });
+  const highest = Math.max(-1, ...scored.map((entry) => entry.score));
+  return new Map(scored.filter((entry) => Math.abs(entry.score - highest) < 0.000001).map((entry) => [entry.speciesId, entry] as const));
 }
 
 export const speciesById = new Map(species.map((entry) => [entry.id, entry]));
