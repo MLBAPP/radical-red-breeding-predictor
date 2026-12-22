@@ -367,12 +367,13 @@ function getAbilityCandidates(
   profile: TeamCheckPlayerProfile,
   context: TeamCheckRandomizerContext,
   _trainerOrder: number,
+  abilityPillAvailable: boolean,
 ): string[] {
   const prediction = context.getAbilityPredictionForSpecies?.(profile.speciesId);
   if (!prediction) return [profile.ability];
   if (!prediction.isVerifiedForSave) return [profile.ability];
   const currentSlot = profile.abilitySlot ?? 'Primary';
-  const canSwapRegular = (context.itemInventory?.abilitypill ?? context.itemInventory?.abilitycapsule ?? 0) > 0;
+  const canSwapRegular = abilityPillAvailable;
   const allowedSlots = currentSlot === 'Hidden'
     ? ['Hidden']
     : canSwapRegular ? ['Primary', 'Secondary'] : [currentSlot];
@@ -865,6 +866,11 @@ export function createCampaignTrialRunner(
   const partnerStates = new Map<string, RadicalRedBattlePokemonState[]>();
   const heldItemLocks = new Map<string, Map<string, string | null>>();
   const natureAbilityLocks = new Map<string, { natures: Map<string, string>; abilities: Map<string, string> }>();
+  // Each simulation trial starts with the run's actual finite Ability Capsule count.
+  // Switching a Pokémon between regular ability slots consumes one capsule and
+  // the resulting slot remains its active slot for the rest of that trial.
+  const abilityPillsRemainingByTrial = new Map<number, number>();
+  const abilitySlotsByTrial = new Map<number, Map<string, 'Primary' | 'Secondary' | 'Hidden'>>();
   const e4Resolved = resolveCampaignOpponentRecords(randomizerContext.starterBranch, 'west');
   const eliteFourRecords = e4Resolved.records.filter((entry) => entry.trainer.order >= 111 && entry.trainer.order <= 115);
   const eliteFourOpponentTeams = eliteFourRecords
@@ -1008,6 +1014,17 @@ export function createCampaignTrialRunner(
     if (!lockedNatureAbility) {
       const natures = new Map<string, string>();
       const abilities = new Map<string, string>();
+      if (!abilityPillsRemainingByTrial.has(trialNumber)) {
+        abilityPillsRemainingByTrial.set(trialNumber, Math.max(0, Math.floor(
+          randomizerContext.itemInventory?.abilitycapsule ?? randomizerContext.itemInventory?.abilitypill ?? 0,
+        )));
+      }
+      let pillsRemaining = abilityPillsRemainingByTrial.get(trialNumber) ?? 0;
+      let activeAbilitySlots = abilitySlotsByTrial.get(trialNumber);
+      if (!activeAbilitySlots) {
+        activeAbilitySlots = new Map<string, 'Primary' | 'Secondary' | 'Hidden'>();
+        abilitySlotsByTrial.set(trialNumber, activeAbilitySlots);
+      }
       for (const playerId of partyIds) {
         const member = battleState.pokemon.find((entry) => entry.id === playerId);
         const profile = profiles[playerId];
@@ -1016,13 +1033,27 @@ export function createCampaignTrialRunner(
         const moveSet = selectedMovesByPokemon.get(playerId) ??
           Object.entries(member.maxPp).map(([moveId, maxPp]) => ({ moveId, maxPp, source: 'level-up' as const }));
         const nature = chooseBestNature(profile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap);
-        const abilityCandidates = getAbilityCandidates(profile, randomizerContext, isE4 ? 110 : battle.trainer.order);
-        const ability = chooseBestAbility(
-          abilityCandidates, profile, moveSet, speciesName, optimizationOpponentTeam, optimizationEffects,
+        const currentSlot = activeAbilitySlots.get(playerId) ?? profile.abilitySlot ?? 'Primary';
+        const abilityProfile = { ...profile, abilitySlot: currentSlot };
+        const abilityCandidates = getAbilityCandidates(
+          abilityProfile, randomizerContext, isE4 ? 110 : battle.trainer.order, pillsRemaining > 0,
         );
+        const ability = chooseBestAbility(
+          abilityCandidates, abilityProfile, moveSet, speciesName, optimizationOpponentTeam, optimizationEffects,
+        );
+        const prediction = randomizerContext.getAbilityPredictionForSpecies?.(profile.speciesId);
+        const selectedSlot = prediction?.slots.find((slot) => slot.slot === currentSlot && slot.randomizedName === ability)?.slot ??
+          prediction?.slots.find((slot) => slot.randomizedName === ability)?.slot ?? currentSlot;
+        if (selectedSlot !== currentSlot && selectedSlot !== 'Hidden' && currentSlot !== 'Hidden' && pillsRemaining > 0) {
+          pillsRemaining -= 1;
+          activeAbilitySlots.set(playerId, selectedSlot);
+        } else if (!activeAbilitySlots.has(playerId)) {
+          activeAbilitySlots.set(playerId, currentSlot);
+        }
         natures.set(playerId, nature);
         abilities.set(playerId, ability);
       }
+      abilityPillsRemainingByTrial.set(trialNumber, pillsRemaining);
       lockedNatureAbility = { natures, abilities };
       if (partyKey) natureAbilityLocks.set(partyKey, lockedNatureAbility);
     }
