@@ -70,6 +70,17 @@ const normalizeSpeciesAlias = (value: string) => value.toLowerCase().replace(/[^
 const normalizedSpeciesAliases = new Map(
   Object.entries(SPECIES_ALIASES).map(([alias, canonical]) => [normalizeSpeciesAlias(alias), canonical]),
 );
+/**
+ * Index every form in the Radical Red battle dex by both its internal ID and
+ * display name. Save data commonly stores form IDs without punctuation, and
+ * maintaining a hand-written alias for each regional/Sevii form is brittle.
+ */
+const normalizedDexSpecies = new Map(
+  rrDex.species.all().flatMap((species: { id: string; name: string }) => [
+    [normalizeSpeciesAlias(species.id), species] as const,
+    [normalizeSpeciesAlias(species.name), species] as const,
+  ]),
+);
 
 /**
  * Resolve canonical names and save-origin form IDs through one shared path.
@@ -78,13 +89,15 @@ const normalizedSpeciesAliases = new Map(
  */
 export function getRadicalRedSpecies(name: string) {
   const input = name.trim();
-  const alias = SPECIES_ALIASES[input] ?? normalizedSpeciesAliases.get(normalizeSpeciesAlias(input));
-  const candidates = [...new Set([alias, input, normalizeSpeciesAlias(input)].filter((value): value is string => Boolean(value)))];
+  const normalizedInput = normalizeSpeciesAlias(input);
+  const alias = SPECIES_ALIASES[input] ?? normalizedSpeciesAliases.get(normalizedInput);
+  const candidates = [...new Set([alias, input, normalizedInput].filter((value): value is string => Boolean(value)))];
   for (const candidate of candidates) {
     const species = rrDex.species.get(candidate);
     if (species?.exists) return species;
   }
-  return null;
+  const normalizedMatch = normalizedDexSpecies.get(normalizedInput);
+  return normalizedMatch?.exists ? normalizedMatch : null;
 }
 
 
