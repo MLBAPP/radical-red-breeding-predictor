@@ -577,6 +577,7 @@ export async function simulateRadicalRedBattle(
       battleContext.teamCheckPendingPlayerChoice = side === 'p1' ? null : lastChoiceBySide.p1;
       const policy = side === 'p1' ? options.choosePlayerAction : options.chooseOpponentAction;
       const choice = policy ? policy(request, side, stream.battle) : chooseFirstLegalBattleAction(request);
+      if (side === 'p2') battleContext.teamCheckPendingPlayerChoice = null;
       lastChoiceBySide[side] = String(choice);
       lastRequestBySide[side] = JSON.stringify(request).slice(0, 5000);
       if (choice) choiceLog.push(side + ': ' + choice);
