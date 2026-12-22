@@ -83,6 +83,21 @@ async function main() {
     assert.equal(playerSet.species, expectedName,
       `Team Check battle sets must preserve the ${expectedName} form`);
   }
+  const seviiFormIds = [
+    'doduosevii', 'dodriosevii', 'teddiursasevii', 'ursaringsevii',
+    'mantinesevii', 'feebassevii', 'miloticsevii', 'carnivinesevii',
+    'mantykesevii', 'blitzlesevii', 'zebstrikasevii', 'claunchersevii',
+    'clawitzersevii', 'wishiwashisevii', 'dhelmisesevii', 'sizzlipedesevii',
+    'centiskorchsevii', 'nymblesevii', 'lokixsevii', 'noibatsevii', 'noivernsevii',
+  ];
+  for (const formId of seviiFormIds) {
+    const species = getRadicalRedSpecies(formId);
+    assert.ok(species?.exists, `Every supported Sevii save form ID must resolve: ${formId}`);
+    assert.match(species.name, /-Sevii$/, `Sevii save ID ${formId} must not resolve to its base species`);
+  }
+  assert.equal(getRadicalRedSpecies('mantyke')?.name, 'Mantyke-Sevii',
+    'The Mantyke internal dex key must resolve to the Sevii form entry');
+
   for (const tmId of ['012', '017', '066', '072', '094', '095', '097', '103', '107', '112', '116', '118']) {
     const tm = itemData.tms.find((entry) => entry.num === tmId);
     assert.ok(tm, `TM ${tmId} should exist in the source item list`);
