@@ -65,3 +65,18 @@ export function getTeamCheckShopHeldItemSource(itemKey: string, trainerOrder: nu
   );
   return item?.shop ?? null;
 }
+
+/**
+ * Shop resources become renewable at the exact point the campaign first
+ * reaches Saffron. Return stock only on that unlock transition so a depleted
+ * trial balance is not refilled after every later battle.
+ */
+export function getTeamCheckNewlyUnlockedAbilityShopStock(
+  previousTrainerOrder: number | undefined,
+  currentTrainerOrder: number,
+  hardcore: boolean,
+): Record<string, number> {
+  const previouslyReachedSaffron = previousTrainerOrder !== undefined && previousTrainerOrder >= 51;
+  if (!hardcore || currentTrainerOrder < 51 || previouslyReachedSaffron) return {};
+  return { abilitycapsule: 99, dreampatch: 99 };
+}
