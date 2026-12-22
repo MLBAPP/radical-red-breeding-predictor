@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, Check, ChevronDown, ChevronRight, Circle, Skull, X, Menu } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, encounterSourceRecords, getExpectedWildExpForArea, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, encounterSourceRecords, getBestWildExpForRoute, getExpectedWildExpForArea, getWildEncounterLevelForSpecies, speciesById, type RunLocation } from '@/lib/run-data';
 import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool, type RandomizerMetadata, type SpeciesPool } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
@@ -418,9 +418,9 @@ export default function NuzlockePage() {
     const options: Array<{ name: string; method: string; exp: number }> = [];
     for (const route of routes) {
       if (!earlyNames.has(route.name)) continue;
-      const candidates: Array<{ method: string; exp: number | null }> = [];
+      const candidates: Array<{ method: string; time: 'Day' | 'Night' | 'Other'; methodFilter?: string; exp: number | null }> = [];
       for (const time of ['Day', 'Night'] as const) {
-        if ((time === 'Day' ? route.daySpecies : route.nightSpecies).length) candidates.push({ method: time, exp: getExpectedWildExpForArea(route.id, time, save.analysis.trainerId, activePool) });
+        if ((time === 'Day' ? route.daySpecies : route.nightSpecies).length) candidates.push({ method: time, time, exp: getExpectedWildExpForArea(route.id, time, save.analysis.trainerId, activePool) });
       }
       for (const group of route.methodGroups ?? []) {
         // Before the Vermilion/Fuchsia rod upgrades, only Old Rod fishing is
@@ -428,12 +428,17 @@ export default function NuzlockePage() {
         const isEarlyFishing = group.method === 'Fishing · Old Rod';
         const isUnavailableFishing = group.method.startsWith('Fishing · ') && !isEarlyFishing;
         if (isUnavailableFishing || group.method === 'Surfing') continue;
-        candidates.push({ method: group.label, exp: getExpectedWildExpForArea(route.id, 'Other', save.analysis.trainerId, activePool, group.method) });
+        candidates.push({ method: group.label, time: 'Other', methodFilter: group.method, exp: getExpectedWildExpForArea(route.id, 'Other', save.analysis.trainerId, activePool, group.method) });
       }
-      const valid = candidates.filter((candidate): candidate is { method: string; exp: number } => candidate.exp !== null);
+      const valid = candidates.filter((candidate): candidate is typeof candidate & { exp: number } => candidate.exp !== null);
       if (valid.length) {
-        const best = valid.sort((a, b) => b.exp - a.exp)[0];
-        options.push({ name: route.name, method: best.method, exp: best.exp });
+        const ranked = valid.map((candidate) => {
+          const targets = getBestWildExpForRoute(route.name, candidate.time, save.analysis.trainerId, activePool, candidate.methodFilter, new Set(), route.id);
+          const target = [...targets.values()][0];
+          return { ...candidate, target };
+        }).filter((candidate) => candidate.target);
+        const best = (ranked.length ? ranked : valid).sort((a, b) => b.exp - a.exp)[0];
+        options.push({ name: route.name, method: best.method, exp: best.exp, targetSpeciesId: best.target?.speciesId ?? null, targetLevel: best.target?.level ?? null });
       }
     }
     return options.sort((a, b) => b.exp - a.exp)[0] ?? null;
@@ -618,7 +623,7 @@ export default function NuzlockePage() {
         <h1>Nuzlocke Tracker</h1>
       </div>
     </header>
-    {earlyExpRecommendation && <div className="rr-early-exp-hint" title="Weighted average wild EXP per encounter for one participating Pokémon. This is not EXP per minute."><span>EXP farm</span><strong>{earlyExpRecommendation.name}</strong><small>{earlyExpRecommendation.method} · ~{Math.round(earlyExpRecommendation.exp)} EXP / encounter</small></div>}
+    {earlyExpRecommendation && <div className="rr-early-exp-hint" title="Weighted average wild EXP per encounter for one participating Pokémon. Target the listed Pokémon when it appears; this is not EXP per minute."><span>EXP farm</span><strong>{earlyExpRecommendation.name}</strong><small>{earlyExpRecommendation.method} · ~{Math.round(earlyExpRecommendation.exp)} EXP / encounter</small>{earlyExpRecommendation.targetSpeciesId != null && speciesById.get(earlyExpRecommendation.targetSpeciesId) && <div className="rr-early-exp-target"><span>Target</span><SpeciesSprite speciesId={earlyExpRecommendation.targetSpeciesId} name={speciesById.get(earlyExpRecommendation.targetSpeciesId)!.name} size="small"/><strong>{speciesById.get(earlyExpRecommendation.targetSpeciesId)!.name}</strong>{earlyExpRecommendation.targetLevel != null && <small>Up to Lv. {earlyExpRecommendation.targetLevel}</small>}</div>}</div>}
     <div className="rr-nuzlocke-toolbar">
       <div className="rr-tracker-menu-wrap">
         <button type="button" className="rr-tracker-menu-button" aria-label="Open tracker menu" aria-expanded={trackerMenuOpen} onClick={() => setTrackerMenuOpen((open) => !open)}><Menu size={21}/></button>
