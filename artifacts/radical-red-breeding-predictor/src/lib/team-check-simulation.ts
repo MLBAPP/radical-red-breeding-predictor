@@ -859,7 +859,9 @@ export function createCampaignTrialRunner(
       recovered, profiles, speciesNames, cap, !sameBackToBackSequence,
       !sameBackToBackSequence && !isEliteFourBattle(battle),
     );
-    const canChangeMoves = !sameBackToBackSequence && !isEliteFourBattle(battle);
+    // TM and Move Relearner access is available between consecutive Elite Four battles,
+    // including the transition from Lance to the Champion. Other B2B sequences stay locked.
+    const canChangeMoves = !sameBackToBackSequence || (isEliteFourBattle(battle) && previousWasEliteFour);
 
     const selectedOpponent = getCampaignOpponentForTrial(battle, trialNumber);
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
@@ -899,25 +901,12 @@ export function createCampaignTrialRunner(
     }
 
     let selectedMovesByPokemon = new Map<string, TeamCheckMoveCandidate[]>();
-    if (sameBackToBackSequence) {
-      // No move changes or relearner access during a back-to-back sequence.
+    if (sameBackToBackSequence && !isE4) {
+      // No TM or Move Relearner access during other back-to-back sequences.
       selectedMovesByPokemon = new Map();
-    } else if (isE4 && partyKey) {
-      let lockedMoves = eliteFourMoveLocks.get(partyKey);
-      if (!lockedMoves) {
-        lockedMoves = new Map();
-        for (const playerId of partyIds) {
-          const profile = profiles[playerId];
-          const candidates = moveCandidatesByPokemon.get(playerId) ?? [];
-          if (!profile) continue;
-          lockedMoves.set(playerId, optimizeMoveSet(
-            candidates, profile, speciesNames[playerId], eliteFourOpponentTeams, 85,
-          ));
-        }
-        eliteFourMoveLocks.set(partyKey, lockedMoves);
-      }
-      selectedMovesByPokemon = lockedMoves;
     } else if (canChangeMoves) {
+      // The E4 party stays fixed, but legal moves can be changed between each
+      // consecutive Elite Four battle and before the Champion.
       for (const playerId of partyIds) {
         const profile = profiles[playerId];
         const candidates = moveCandidatesByPokemon.get(playerId) ?? [];
