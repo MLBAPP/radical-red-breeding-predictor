@@ -859,8 +859,7 @@ export function createCampaignTrialRunner(
       recovered, profiles, speciesNames, cap, !sameBackToBackSequence,
       !sameBackToBackSequence && !isEliteFourBattle(battle),
     );
-    const canChangeMoves = previousOrder === undefined || hasPokemonCenter(battle.trainer.location) ||
-      (isEliteFourBattle(battle) && battle.trainer.order === 111);
+    const canChangeMoves = !sameBackToBackSequence && !isEliteFourBattle(battle);
 
     const selectedOpponent = getCampaignOpponentForTrial(battle, trialNumber);
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
