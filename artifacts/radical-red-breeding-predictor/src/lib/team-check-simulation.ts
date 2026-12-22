@@ -1042,9 +1042,17 @@ export function createCampaignTrialRunner(
       const natures = new Map<string, string>();
       const abilities = new Map<string, string>();
       if (!abilityPillsRemainingByTrial.has(trialNumber)) {
-        abilityPillsRemainingByTrial.set(trialNumber, Math.max(0, Math.floor(
+        const ownedAbilityPills = Math.max(0, Math.floor(
           randomizerContext.itemInventory?.abilitycapsule ?? randomizerContext.itemInventory?.abilitypill ?? 0,
-        )));
+        ));
+        const renewableSaffronAbilityPills = getTeamCheckShopHeldItemInventory(
+          battle.trainer.order, randomizerContext.hardcore,
+        ).abilitycapsule ?? 0;
+        // Saffron stock is repeat-purchasable; it supplements, but never alters,
+        // the actual save inventory. Before Saffron, only save-owned pills count.
+        abilityPillsRemainingByTrial.set(
+          trialNumber, Math.max(ownedAbilityPills, renewableSaffronAbilityPills),
+        );
       }
       let pillsRemaining = abilityPillsRemainingByTrial.get(trialNumber) ?? 0;
       if (!abilityPatchesRemainingByTrial.has(trialNumber)) {
