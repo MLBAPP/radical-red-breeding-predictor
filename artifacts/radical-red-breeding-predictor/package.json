@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:abilities": "node src/lib/radicalRedAbilities.test.mjs",
     "test:shards": "node src/lib/shard-randomization.test.mjs",
-    "test:team-check-engine": "tsx src/lib/team-check-sim-engine.test.ts"
+    "test:team-check-engine": "tsx src/lib/team-check-sim-engine.test.ts",
+    "test:team-check-shop-items": "tsx src/lib/team-check-shop-items.test.ts"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",
