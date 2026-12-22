@@ -3,10 +3,8 @@ import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
-import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { getTeamCheckMoveAvailability } from '@/lib/team-check-move-pool';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
-import itemIdData from '@/data/radical-red-item-id-map.json';
 import { speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle, type CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
@@ -238,8 +236,9 @@ function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary;
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 
 export default function TeamCheckPage() {
-  const { save } = useLoadedSave();
-  const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : '');
+  const { teamCheckRunData } = useLoadedSave();
+  const runData = teamCheckRunData;
+  const saveId = runData?.runId ?? '';
   const [revision, setRevision] = useState(0);
   const [excludedRosterIds, setExcludedRosterIds] = useState<string[]>([]);
   const [routeChoice, setRouteChoice] = useState<'auto' | CampaignRouteChoice>('auto');
@@ -298,12 +297,12 @@ export default function TeamCheckPage() {
   }, []);
 
   const roster = useMemo(() => {
-    if (!save || !saveId) return [];
+    if (!runData || !saveId) return [];
     return readNuzlockeRoster(window.localStorage.getItem(STORAGE_KEY), saveId)
       .map((entry) => ({ ...entry, species: speciesById.get(entry.speciesId) }))
       .filter((entry) => entry.species)
       .sort((a, b) => a.recordedAt - b.recordedAt);
-  }, [save, saveId, revision]);
+  }, [runData, saveId, revision]);
 
   const coverage = getCampaignTrainerTeamDataCoverage(routeChoice === 'auto' ? undefined : routeChoice);
   const westCampaign = getMainStoryTrainerIndex('west') ?? [];
@@ -338,7 +337,7 @@ export default function TeamCheckPage() {
     const savedOverrides = readTeamCheckPlayerProfiles(
       window.localStorage.getItem(TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY), saveId,
     );
-    if (!save) return {};
+    if (!runData?.ready) return {};
     const profiles: Record<string, TeamCheckPlayerProfile> = {};
 
     for (const entry of living) {
@@ -350,8 +349,8 @@ export default function TeamCheckPage() {
         continue;
       }
 
-      const prediction = getAbilityPrediction(entry.species, save);
-      const primary = prediction.slots.find((slot) => slot.slot === 'Primary');
+      const prediction = runData.getAbilityPredictionForSpecies(entry.species.id);
+      const primary = prediction?.slots.find((slot) => slot.slot === 'Primary');
       const ability = primary?.randomizedName ?? primary?.originalName;
       if (!ability) continue;
 
@@ -386,23 +385,8 @@ export default function TeamCheckPage() {
       };
     }
     return profiles;
-  }, [save, saveId, living, revision]);
-  const availableHeldItemCounts = useMemo(() => {
-    const namesById = new Map<number, string>(
-      Object.entries((itemIdData as { itemKeysById: Record<string, string> }).itemKeysById)
-        .map(([id, key]) => [Number(id), key]),
-    );
-    const counts: Record<string, number> = {};
-    for (const item of save?.analysis.inventoryItems ?? []) {
-      const name = namesById.get(item.itemId);
-      if (name) counts[name] = (counts[name] ?? 0) + item.quantity;
-    }
-    for (const pokemon of [...(save?.analysis.partyPokemon ?? []), ...(save?.analysis.pcPokemon ?? [])]) {
-      const name = namesById.get(pokemon.heldItemId);
-      if (name) counts[name] = (counts[name] ?? 0) + 1;
-    }
-    return counts;
-  }, [save]);
+  }, [runData, saveId, living, revision]);
+  const availableHeldItemCounts = runData?.itemInventory ?? {};
   const profileReadiness = living.map((entry) => ({ entry, readiness: getPlayerProfileReadiness(playerProfiles[String(entry.routeId)]) }));
   const readyProfiles = profileReadiness.filter((item) => item.readiness.ready).length;
   const canStartSimulation = ready && living.length > 0 && readyProfiles === living.length && Boolean(starterBranch) && !isRunning;
@@ -420,13 +404,11 @@ export default function TeamCheckPage() {
         dead: entry.dead,
       }));
       const initialState = buildInitialTeamCheckBattleState(simulationRoster, playerProfiles);
-      if (!save) throw new Error('Load and confirm the Radical Red save before running Team Check.');
       const runner = createCampaignTrialRunner(simulationRoster, playerProfiles, {
-        trainerId: save.analysis.trainerId,
-        learnsetRandomizer: save.analysis.flags.learnsetRandomizer,
-        restricted: save.analysis.flags.restricted,
+        trainerId: runData!.trainerId,
+        learnsetRandomizer: runData!.learnsetRandomizer,
+        restricted: runData!.restricted,
         starterBranch,
-        save,
         itemInventory: availableHeldItemCounts,
       });
       const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
@@ -474,15 +456,15 @@ export default function TeamCheckPage() {
         <span className="rr-team-check-scope">Main story · through Champion</span>
       </div>
 
-      {!save ? (
+      {!runData ? (
         <section className="rr-panel" style={{ padding: 18, marginTop: 16 }}>Load your Radical Red save to connect Team Check to the current run.</section>
-      ) : !save.versionConfirmed ? (
+      ) : !runData.ready ? (
         <section className="rr-panel" style={{ padding: 18, marginTop: 16 }}>Confirm the loaded save is Radical Red 4.1 before using Team Check.</section>
       ) : (
         <>
           <section className="rr-team-roster-panel">
             <div className="rr-team-roster-heading"><div><strong>Your captured team</strong><span>{living.length} living · {dead.length} dead</span></div><span>{readyProfiles}/{living.length} auto-built for simulation</span></div>
-            <p className="rr-team-run-hint">The uploaded save identifies this run's randomizer mapping. Captures and deaths update from your Nuzlocke log; Pokémon do not need to be in the saved party or PC.</p>
+            <p className="rr-team-run-hint">Team Check reads the run settings and randomized ability results already calculated by the app. Captures and deaths update from your Nuzlocke log.</p>
             {activeRoster.length === 0 ? (
               <p className="rr-team-empty">No caught Pokémon recorded yet. Add captures on the Nuzlocke page.</p>
             ) : (
