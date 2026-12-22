@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
@@ -22,6 +22,14 @@ async function main() {
     'Team Check must use the Hardcore opponent-AI ruleset');
   assert.equal(RR_TRAINER_AI_MODEL.battleStyle, 'Set',
     'Team Check must not offer free post-KO switch reactions');
+  assert.equal(getHardcoreRepickChance(8), null,
+    'Hardcore AI should not re-pick below a switch counter of 9');
+  assert.deepEqual(getHardcoreRepickChance(9), [1, 4],
+    'Hardcore AI should have a 25% re-pick chance at counter 9');
+  assert.deepEqual(getHardcoreRepickChance(12), [1, 3],
+    'Hardcore AI should have a 33% re-pick chance at counter 12');
+  assert.deepEqual(getHardcoreRepickChance(16), [1, 2],
+    'Hardcore AI should have a 50% re-pick chance at counter 16');
   const automaticProfileReadiness = getPlayerProfileReadiness({
     rosterEntryId: 'automatic-capture',
     speciesId: 25,
