@@ -55,7 +55,8 @@ export default function SiteHeader() {
                 <tab.Icon size={18} strokeWidth={2.2} aria-hidden="true"/><span>{tab.label}</span>
               </Link>)}
             </nav>}
-            <div className="rr-save-control">
+          </div>
+          <div className="rr-save-control">
           <button
             className="rr-upload-button"
             type="button"
