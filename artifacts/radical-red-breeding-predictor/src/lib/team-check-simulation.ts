@@ -695,14 +695,15 @@ function chooseHeldItemLoadout(
   inventory: Record<string, number>,
   battleEffects: string[],
   trainerOrder: number,
+  hardcore: boolean,
 ): Map<string, string | null> {
   const counts = new Map(Object.entries(inventory).filter(([item, count]) =>
-    Number.isInteger(count) && count > 0 && isTeamCheckHeldItemUnlocked(item, trainerOrder, randomizerContext.hardcore),
+    Number.isInteger(count) && count > 0 && isTeamCheckHeldItemUnlocked(item, trainerOrder, hardcore),
   ));
   const loadout = new Map<string, string | null>();
   for (const id of partyIds) {
     const heldItem = state.pokemon.find((member) => member.id === id)?.heldItem ?? null;
-    loadout.set(id, heldItem && isTeamCheckHeldItemUnlocked(heldItem, trainerOrder, randomizerContext.hardcore) ? heldItem : null);
+    loadout.set(id, heldItem && isTeamCheckHeldItemUnlocked(heldItem, trainerOrder, hardcore) ? heldItem : null);
   }
   const pairs: Array<{ id: string; item: string; score: number }> = [];
   for (const id of partyIds) {
@@ -1046,6 +1047,7 @@ export function createCampaignTrialRunner(
       heldItemLoadout = chooseHeldItemLoadout(
         movePreparedState, partyIds, profiles, speciesNames, selectedMovesByPokemon,
         opponentTeam, availableInventory, selectedOpponent.battleEffects ?? [], battle.trainer.order,
+        randomizerContext.hardcore,
       );
       if (partyKey) heldItemLocks.set(partyKey, heldItemLoadout);
     }
