@@ -23,6 +23,8 @@ export function getCampaignOpponentForTrial(battle: CampaignBattle, trialNumber:
 }
 
 export type CampaignBattleReplay = {
+  /** Recovery performed before this battle, including the Center used when Vials were exhausted. */
+  recovery?: { method: 'none' | 'poke-vial' | 'pokemon-center' | 'elite-four-auto-heal'; center: string | null };
   turns: number;
   winner: string | null;
   battleLog: string[];
