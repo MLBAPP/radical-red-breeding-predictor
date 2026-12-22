@@ -27,7 +27,7 @@ import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './t
 import { getTeamCheckTypeEffectiveness } from './team-check-move-data';
 import { getLegalMoveCandidates, type TeamCheckMoveCandidate } from './team-check-move-legality';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
-import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource } from './team-check-shop-items';
+import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
 
 export type TeamCheckSimulationRosterEntry = {
   id: string;
@@ -601,6 +601,8 @@ function scoreHeldItem(
   speciesName: string,
   moveCandidates: TeamCheckMoveCandidate[],
   opponentTeam: RadicalRedShowdownPokemonSet[],
+  battleEffects: string[],
+  trainerOrder: number,
 ): number {
   const key = itemName.toLowerCase().replace(/[^a-z0-9]/g, '');
   const species = getRadicalRedSpecies(profile.form?.trim() || speciesName);
@@ -615,6 +617,9 @@ function scoreHeldItem(
     return target?.exists && (getTeamCheckTypeEffectiveness(move.type, target.types) ?? 1) > 1;
   }));
   const opponentPhysical = opponentTeam.some((foe) => foe.moves.some((name) => rrDex.moves.get(name)?.category === 'Physical'));
+  const opponentSpecial = opponentTeam.some((foe) => foe.moves.some((name) => rrDex.moves.get(name)?.category === 'Special'));
+  const terrainText = (battleEffects ?? []).join(' ').toLowerCase();
+  const playerAbility = profile.ability.toLowerCase().replace(/[^a-z0-9]/g, '');
   let score = 0;
   const opponentHasStatusMove = opponentTeam.some((foe) => foe.moves.some((name) => {
     const move = rrDex.moves.get(name);
@@ -624,6 +629,9 @@ function scoreHeldItem(
   else if (key === 'focussash') score = 26;
   else if (['lumberry', 'cheriberry', 'chestoberry', 'rawstberry', 'aspearberry', 'persimberry'].includes(key)) score = opponentHasStatusMove ? 17 : 2;
   else if (key === 'whiteherb') score = 8;
+  else if (key === 'electricseed' && trainerOrder > 27 && (terrainText.includes('electric terrain') || playerAbility === 'electricsurge')) score = opponentPhysical ? 24 : 10;
+  else if (key === 'mistyseed' && trainerOrder > 52 && (terrainText.includes('misty terrain') || playerAbility === 'mistysurge')) score = opponentSpecial ? 24 : 10;
+  else if (key === 'psychicseed' && trainerOrder > 81 && (terrainText.includes('psychic terrain') || playerAbility === 'psychicsurge')) score = opponentSpecial ? 24 : 10;
   else if (key === 'lifeorb') score = damaging ? 38 : -20;
   else if (key === 'choiceband') score = physical === damaging && damaging ? 32 : -12;
   else if (key === 'choicespecs') score = special === damaging && damaging ? 32 : -12;
@@ -685,8 +693,12 @@ function chooseHeldItemLoadout(
   moveCandidatesByPokemon: Map<string, TeamCheckMoveCandidate[]>,
   opponentTeam: RadicalRedShowdownPokemonSet[],
   inventory: Record<string, number>,
+  battleEffects: string[],
+  trainerOrder: number,
 ): Map<string, string | null> {
-  const counts = new Map(Object.entries(inventory).filter(([, count]) => Number.isInteger(count) && count > 0));
+  const counts = new Map(Object.entries(inventory).filter(([item, count]) =>
+    Number.isInteger(count) && count > 0 && isTeamCheckHeldItemUnlocked(item, trainerOrder),
+  ));
   const loadout = new Map<string, string | null>();
   for (const id of partyIds) loadout.set(id, state.pokemon.find((member) => member.id === id)?.heldItem ?? null);
   const pairs: Array<{ id: string; item: string; score: number }> = [];
@@ -695,7 +707,10 @@ function chooseHeldItemLoadout(
     if (!profile) continue;
     for (const [item, count] of counts) {
       if (count <= 0 || !rrDex.items.get(item)?.exists) continue;
-      const score = scoreHeldItem(item, profile, speciesNames[id], moveCandidatesByPokemon.get(id) ?? [], opponentTeam);
+      const score = scoreHeldItem(
+        item, profile, speciesNames[id], moveCandidatesByPokemon.get(id) ?? [],
+        opponentTeam, battleEffects, trainerOrder,
+      );
       if (score > 0) pairs.push({ id, item, score });
     }
   }
@@ -1027,7 +1042,7 @@ export function createCampaignTrialRunner(
       }
       heldItemLoadout = chooseHeldItemLoadout(
         movePreparedState, partyIds, profiles, speciesNames, selectedMovesByPokemon,
-        opponentTeam, availableInventory,
+        opponentTeam, availableInventory, selectedOpponent.battleEffects ?? [], battle.trainer.order,
       );
       if (partyKey) heldItemLocks.set(partyKey, heldItemLoadout);
     }
