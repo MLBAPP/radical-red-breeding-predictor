@@ -80,9 +80,10 @@ function maybeHardcoreRepick(
   state.faintedCount = faintedCount;
   if (!playerChoices.some((choice: string) => /^switch\s+\d+/.test(choice)) || !originalChoice) return originalChoice;
 
-  // If the trainer itself is switching this turn, there is no chosen move to
-  // re-pick and the player's switch does not advance the Hardcore counter.
-  if (/\bswitch\s+\d+/.test(originalChoice)) return originalChoice;
+  const trainerChoices = originalChoice.split(',').map((choice) => choice.trim());
+  const trainerAlsoSwitches = trainerChoices.some((choice) => /^switch\s+\d+/.test(choice));
+  const trainerHasMoveToRepick = trainerChoices.some((choice) => /^move\s+\d+/.test(choice));
+  if (!trainerHasMoveToRepick) return originalChoice;
 
   const playerSide = battle?.sides?.[0];
   const replacements: Array<{ activeIndex: number; pokemon: any }> = [];
@@ -100,7 +101,7 @@ function maybeHardcoreRepick(
   const switchedBack = replacements.some(({ activeIndex, pokemon }) =>
     state!.lastSwitchTurn === turn - 1 && state!.lastSwitchedOut[activeIndex] === pokemon,
   );
-  state.counter += replacements.length * 3;
+  if (!trainerAlsoSwitches) state.counter += replacements.length * 3;
   for (const { activeIndex } of replacements) {
     state.lastSwitchedOut[activeIndex] = playerSide.active[activeIndex];
   }
@@ -123,7 +124,12 @@ function maybeHardcoreRepick(
   for (const { activeIndex, pokemon } of replacements) {
     repickBattle.sides[0].active[activeIndex] = pokemon;
   }
-  return chooseAction(request, 'p2', repickBattle, true);
+  const repickedChoice = chooseAction(request, 'p2', repickBattle, true);
+  if (!trainerAlsoSwitches) return repickedChoice;
+  const repickedParts = String(repickedChoice ?? '').split(',').map((choice) => choice.trim());
+  return trainerChoices.map((choice, index) =>
+    /^switch\s+\d+/.test(choice) ? choice : (repickedParts[index] ?? choice),
+  ).join(', ');
 }
 
 type CandidateMove = {
