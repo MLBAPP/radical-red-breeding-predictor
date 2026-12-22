@@ -54,8 +54,10 @@ function replayEventText(line: string, actorNames: Map<string, string>): string 
   const parts = line.split('|');
   const tag = parts[1];
   const actor = (value: string) => {
-    const slot = value?.trim();
-    return actorNames.get(slot) || slot?.replace(/^p[12][a-z]:\s*/, '') || 'Pokémon';
+    const slot = value?.trim() ?? '';
+    const side = /^p1[a-z]?:/.test(slot) ? 'YOUR TEAM' : /^p2[a-z]?:/.test(slot) ? 'OPPONENT' : '';
+    const name = actorNames.get(slot) || slot.replace(/^p[12][a-z]?:\\s*/, '') || 'Pokémon';
+    return side ? side + ' · ' + name : name;
   };
   switch (tag) {
     case 'turn': return 'Turn ' + parts[2];
@@ -166,9 +168,15 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                   </details>
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Turn-by-turn battle events</div>
                   <ol style={{ margin: 0, paddingLeft: 22, fontSize: 12, lineHeight: 1.55 }}>
-                    {replayEvents(battle.replay.battleLog).map((event, eventIndex) => (
-                      <li key={eventIndex}>{event}</li>
-                    ))}
+                    {replayEvents(battle.replay.battleLog).map((event, eventIndex) => {
+                      const playerEvent = event.startsWith('YOUR TEAM · ');
+                      const opponentEvent = event.startsWith('OPPONENT · ');
+                      return <li key={eventIndex} style={{
+                        padding: '4px 7px', margin: '2px 0', borderRadius: 5,
+                        background: playerEvent ? 'rgba(54, 145, 220, .13)' : opponentEvent ? 'rgba(218, 125, 65, .13)' : 'transparent',
+                        borderLeft: playerEvent ? '3px solid #3995dc' : opponentEvent ? '3px solid #dc8a49' : '3px solid transparent',
+                      }}>{event}</li>;
+                    })}
                   </ol>
                   {battle.replay.choiceLog.length > 0 && (
                     <details style={{ marginTop: 10, fontSize: 12 }}>
@@ -202,7 +210,15 @@ function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary;
         <summary><span>{index + 1}. {trainer?.name ?? outcome.trainerId}</span><b>{outcome.wins}/{outcome.attempts}</b></summary>
         <div className="rr-team-battle-detail">
           <p>{outcome.attempts === 0 ? 'Not reached in any trial' : `${outcome.wins} wins from ${outcome.attempts} attempts · ${outcome.qualifies ? 'Meets 8/10 threshold' : 'Below 8/10 threshold'}`}</p>
-          {replay?.replay ? <><div className="rr-team-battle-events">{replayEvents(replay.replay.battleLog).map((event, eventIndex) => <div key={eventIndex}>{event}</div>)}</div><details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p><strong>Opponent team</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p></div></details></> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
+          {replay?.replay ? <><div className="rr-team-battle-events">{replayEvents(replay.replay.battleLog).map((event, eventIndex) => {
+            const playerEvent = event.startsWith('YOUR TEAM · ');
+            const opponentEvent = event.startsWith('OPPONENT · ');
+            return <div key={eventIndex} style={{
+              padding: '4px 7px', margin: '2px 0', borderRadius: 5,
+              background: playerEvent ? 'rgba(54, 145, 220, .13)' : opponentEvent ? 'rgba(218, 125, 65, .13)' : 'transparent',
+              borderLeft: playerEvent ? '3px solid #3995dc' : opponentEvent ? '3px solid #dc8a49' : '3px solid transparent',
+            }}>{event}</div>;
+          })}</div><details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p><strong>Opponent team</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p></div></details></> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
         </div>
       </details>;
     })}
