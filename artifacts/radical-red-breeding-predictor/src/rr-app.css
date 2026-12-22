@@ -5139,3 +5139,22 @@ body { color:var(--rr-mock-text); }
   box-shadow:0 8px 22px rgba(0,0,0,.38);
 }
 .rr-team-pc-slot-actions .rr-team-roster-remove{font-size:11px}
+
+/* Compact Nuzlocke menus and early EXP recommendation. */
+.rr-tracker-menu-wrap{position:relative;flex:0 0 auto}
+.rr-nuzlocke-toolbar .rr-tracker-menu-button{width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #40536f;border-radius:9px;color:#edf4ff;background:#142239}
+.rr-tracker-menu{position:absolute;z-index:20;top:calc(100% + 7px);right:0;min-width:190px;padding:5px;border:1px solid #40536f;border-radius:9px;background:#1b2b44;box-shadow:0 12px 28px #0008}
+.rr-nuzlocke-toolbar .rr-tracker-menu button{width:100%;justify-content:flex-start;padding:10px;border:0;border-radius:6px;text-align:left}
+.rr-early-exp-hint{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 10px;padding:7px 10px;border:1px solid #344762;border-radius:8px;color:#c8d5e8;background:#142239;font-size:10px;line-height:1.3}
+.rr-early-exp-hint>span{flex:0 0 auto;color:#f0a05f;font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.rr-early-exp-hint strong{color:#fff;font-size:11px}
+.rr-early-exp-hint small{margin-left:auto;color:#aebbd0;font-size:9px;text-align:right}
+.rr-route-tab-menu{position:relative;display:flex;justify-content:flex-end;padding:8px 12px 0}
+.rr-route-tab-menu>summary{width:36px;height:34px;display:grid;place-items:center;list-style:none;border:1px solid #405574;border-radius:7px;color:#dbe6f5;background:#1b2b45;cursor:pointer}
+.rr-route-tab-menu>summary::-webkit-details-marker{display:none}
+.rr-route-tab-menu[open]>summary{border-color:#f0a05f;color:#fff}
+.rr-route-tab-menu-list{position:absolute;z-index:15;top:calc(100% + 5px);right:12px;min-width:165px;display:grid;gap:3px;padding:5px;border:1px solid #405574;border-radius:9px;background:#1b2b44;box-shadow:0 12px 28px #0008}
+.rr-route-tab-menu-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border:0;border-radius:6px;color:#dbe6f5;background:transparent;font-size:11px;text-align:left}
+.rr-route-tab-menu-list button.is-active{color:#fff;background:#304665}
+.rr-route-tab-menu-list button span{color:#f0a05f;font-size:10px}
+@media(max-width:700px){.rr-early-exp-hint{flex-wrap:wrap;gap:4px 8px}.rr-early-exp-hint small{width:100%;margin-left:0;text-align:left}}
