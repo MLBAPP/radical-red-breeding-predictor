@@ -569,6 +569,12 @@ export async function simulateRadicalRedBattle(
         continue;
       }
       const request = JSON.parse(requestLine.slice('|request|'.length));
+      const battleContext = stream.battle as any;
+      // Team Check campaign battles use Hardcore + Set. Forced replacements are
+      // selected automatically; no Shift-style free switch is offered after a KO.
+      battleContext.teamCheckHardcore = true;
+      battleContext.teamCheckBattleStyle = 'set';
+      battleContext.teamCheckPendingPlayerChoice = side === 'p1' ? null : lastChoiceBySide.p1;
       const policy = side === 'p1' ? options.choosePlayerAction : options.chooseOpponentAction;
       const choice = policy ? policy(request, side, stream.battle) : chooseFirstLegalBattleAction(request);
       lastChoiceBySide[side] = String(choice);
