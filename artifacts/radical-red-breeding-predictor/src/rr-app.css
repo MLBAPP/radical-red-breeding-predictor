@@ -5187,3 +5187,74 @@ body { color:var(--rr-mock-text); }
  .rr-nav{display:none}
 }
 @media(max-width:430px){.rr-brand{gap:8px}.rr-brand-copy strong{font-size:12px}.rr-brand-copy small{font-size:10px}.rr-header-actions{gap:6px}.rr-save-control{gap:6px}.rr-upload-button{max-width:128px;font-size:11px}}
+
+
+/* Stable mobile header: brand left, menu in the former status slot, save/settings right. */
+.rr-header-inner{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"brand actions";
+  grid-template-columns:auto minmax(0,1fr);
+  gap:18px;
+  flex-wrap:nowrap;
+}
+.rr-header-inner>.rr-brand{grid-area:brand;min-width:0}
+.rr-header-actions{
+  grid-area:actions;
+  display:grid;
+  grid-template-columns:minmax(42px,1fr) auto;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  width:100%;
+  margin-left:0;
+}
+.rr-header-menu-wrap{justify-self:start}
+.rr-save-control{justify-self:end;min-width:0}
+.rr-nuzlocke-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  width:100%;
+}
+.rr-nuzlocke-toolbar>.rr-tracker-menu-wrap{margin-left:auto}
+.rr-nuzlocke-toolbar .rr-tracker-menu-button{margin-left:auto}
+@media(max-width:760px){
+  .rr-header-inner{
+    width:calc(100% - 32px);
+    min-height:74px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"brand actions";
+    grid-template-columns:minmax(0,auto) minmax(0,1fr);
+    gap:10px;
+    padding:10px 0;
+    flex-wrap:nowrap;
+  }
+  .rr-header-inner>.rr-brand{gap:8px}
+  .rr-brand-mark{width:42px;height:42px;flex:0 0 42px}
+  .rr-brand-copy{white-space:nowrap}
+  .rr-brand-copy strong{font-size:12px;letter-spacing:.04em}
+  .rr-brand-copy small{font-size:10px}
+  .rr-header-actions{
+    display:grid;
+    grid-template-columns:minmax(34px,1fr) auto;
+    gap:7px;
+    width:100%;
+    min-width:0;
+  }
+  .rr-header-menu-button{width:42px;height:42px}
+  .rr-save-control{gap:6px}
+  .rr-upload-button{min-width:0;max-width:132px;min-height:42px;padding:0 9px;font-size:11px;white-space:nowrap}
+  .rr-upload-button span{overflow:hidden;text-overflow:ellipsis}
+  .rr-settings-gear{width:42px;height:42px;flex:0 0 42px}
+  .rr-nav{display:none}
+}
+@media(max-width:380px){
+  .rr-header-inner{grid-template-columns:minmax(0,1fr)}
+  .rr-brand-copy strong{font-size:11px}
+  .rr-brand-copy small{font-size:9px}
+  .rr-header-actions{gap:5px}
+  .rr-upload-button{max-width:112px;padding:0 7px;font-size:10px}
+  .rr-save-control{gap:5px}
+}
