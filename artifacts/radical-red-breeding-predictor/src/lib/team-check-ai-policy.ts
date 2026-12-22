@@ -318,7 +318,11 @@ function bestMoveCandidates(
           : targetScores[0]?.score ?? 100;
       const maxDamage = targetScores.reduce((best: number, item: any) => Math.max(best, item.maxDamage), 0);
       let choice = 'move ' + (slotIndex + 1);
-      if (needsTarget && targetIndex !== null && battle?.gameType === 'doubles') {
+      // randomNormal moves (for example Thrash) select their target inside
+      // Showdown. They must never include an explicit target position, even
+      // though we score each possible foe to estimate their expected value.
+      if (needsTarget && requestMove.target !== 'randomNormal' &&
+          targetIndex !== null && battle?.gameType === 'doubles') {
         const targetPosition = targetIndex + 1;
         choice += ' ' + targetPosition;
       }
