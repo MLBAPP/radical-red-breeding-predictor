@@ -248,6 +248,12 @@ export function useLoadedSave() {
   return context;
 }
 
+export function useTeamCheckRunData() {
+  const context = useContext(SaveContext);
+  if (!context) throw new Error('useTeamCheckRunData must be used inside SaveProvider.');
+  return context.teamCheckRunData;
+}
+
 export function isSupportedSave(save: LoadedSave | null) {
   return Boolean(
     save?.versionConfirmed &&
