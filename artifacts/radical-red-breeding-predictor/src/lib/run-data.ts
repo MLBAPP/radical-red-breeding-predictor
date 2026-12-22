@@ -143,7 +143,7 @@ export function getBestWildExpForRoute(routeName: string, time: 'Day' | 'Night' 
   }
   const scored = [...maxLevelByRandomizedSpecies.entries()].flatMap(([speciesId, level]) => {
     const baseExp = baseExpById[String(speciesId)];
-    return Number.isFinite(baseExp) ? [{ speciesId, level, baseExp, score: baseExp * level }] : [];
+    return Number.isFinite(baseExp) ? [{ speciesId, level, baseExp, score: Math.max(1, Math.floor((baseExp * level) / 7)) }] : [];
   });
   const highest = Math.max(-1, ...scored.map((entry) => entry.score));
   return new Map(scored.filter((entry) => entry.score === highest).map((entry) => [entry.speciesId, entry] as const));
@@ -194,7 +194,7 @@ export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night
     const baseExp = baseExpById[String(speciesId)];
     if (!baseLevel || !Number.isFinite(baseExp)) continue;
     const level = Math.min(100, baseLevel + Math.floor(chain / 5) + 10);
-    const score = baseExp * level;
+    const score = Math.max(1, Math.floor((baseExp * level) / 7));
     scored.set(speciesId, { speciesId, level, baseExp, score });
   }
   const highest = Math.max(-1, ...[...scored.values()].map((entry) => entry.score));
