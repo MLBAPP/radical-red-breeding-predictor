@@ -631,6 +631,38 @@ function switchInScore(candidate: any, foes: any[], battle: any): number {
   return total;
 }
 
+function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
+  let score = 100;
+  for (const foe of foes.filter(Boolean)) {
+    let bestOutgoing = 0;
+    let bestEffectiveness = 1;
+    for (const slot of candidate?.moveSlots ?? []) {
+      const move = rrDex.moves.get(slot.id);
+      if (!move?.exists || move.category === 'Status' || move.basePower <= 0 || slot.pp <= 0) continue;
+      const damage = getDamage(candidate, foe, move.name, battle);
+      if (!damage || damage.max <= 0) continue;
+      if (damage.max > bestOutgoing) {
+        bestOutgoing = damage.max;
+        bestEffectiveness = damage.effectiveness;
+      }
+    }
+    const foeHp = Math.max(1, Number(foe?.hp ?? 1));
+    score += Math.min(24, bestOutgoing / foeHp * 18);
+    if (bestEffectiveness > 1) score += 7;
+    else if (bestEffectiveness < 1) score -= 4;
+    if (pokemonStat(candidate, 'spe') >= pokemonStat(foe, 'spe')) score += 4;
+
+    const bestIncoming = Math.max(0, ...(foe?.moveSlots ?? []).map((slot: any) => {
+      const move = rrDex.moves.get(slot.id);
+      if (!move?.exists || move.category === 'Status' || move.basePower <= 0 || slot.pp <= 0) return 0;
+      return getDamage(foe, candidate, move.name, battle)?.max ?? 0;
+    }));
+    const candidateHp = Math.max(1, Number(candidate?.hp ?? 1));
+    score -= Math.min(30, bestIncoming / candidateHp * 22);
+  }
+  return score;
+}
+
 function chooseSwitch(
   request: any,
   side: RadicalRedBattleSide,
@@ -654,7 +686,7 @@ function chooseSwitch(
   if (!bench.length) return null;
   const scored = bench.map((pokemon: any) => ({
     pokemon,
-    score: switchInScore(pokemon, foes, battle),
+    score: isTrainer ? switchInScore(pokemon, foes, battle) : playerSwitchInScore(pokemon, foes, battle),
   })).sort((a: any, b: any) => b.score - a.score);
   const best = scored[0];
   if (!best) return null;
@@ -665,8 +697,11 @@ function chooseSwitch(
   const hpRatio = active.hp / Math.max(1, active.maxhp);
   const activeInDanger = hpRatio <= 0.35;
   const noUsefulMove = currentMoveScore < 90;
-  if ((best.score > currentMoveScore + 15 && (activeInDanger || noUsefulMove)) ||
-      (hpRatio <= 0.25 && best.score > currentMoveScore - 5)) {
+  const shouldSwitch = isTrainer
+    ? ((best.score > currentMoveScore + 15 && (activeInDanger || noUsefulMove)) ||
+      (hpRatio <= 0.25 && best.score > currentMoveScore - 5))
+    : best.score > currentMoveScore + 10 && (hpRatio <= 0.3 || best.score > currentMoveScore + 25);
+  if (shouldSwitch) {
     const index = (sideObject.pokemon as any[]).indexOf(best.pokemon);
     if (index < 0) return null;
     usedSwitches.add(index);
@@ -691,7 +726,7 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
     if (!candidates.length) return 'pass';
     const best = candidates.map(({ pokemon, index }: any) => ({
       index,
-      score: switchInScore(pokemon, foes, battle),
+      score: side === 'p1' ? playerSwitchInScore(pokemon, foes, battle) : switchInScore(pokemon, foes, battle),
     })).sort((a: any, b: any) => b.score - a.score)[0];
     selected.push(best.index);
     return 'switch ' + (best.index + 1);
@@ -709,6 +744,7 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
   if (!Array.isArray(request.active)) return null;
 
   const sideObject = battle?.sides?.[sideIndex(side)];
+  const foeActives = (battle?.sides?.[1 - sideIndex(side)]?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   const usedSwitches = new Set<number>();
   const choices = request.active.map((activeRequest: any, activeIndex: number) => {
     const activePokemon = sideObject?.active?.[activeIndex];
@@ -721,7 +757,9 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
     const activeUsesTrainerPolicy = isTrainer || partnerControlled;
     const candidates = bestMoveCandidates(request, side, battle, activeIndex, activeUsesTrainerPolicy);
     const bestMove = candidates.sort((a, b) => b.score - a.score)[0];
-    const currentScore = bestMove?.score ?? -1000;
+    const currentScore = activeUsesTrainerPolicy
+      ? bestMove?.score ?? -1000
+      : playerSwitchInScore(activePokemon, foeActives, battle);
     const switchChoice = chooseSwitch(request, side, battle, activeIndex, activeUsesTrainerPolicy, currentScore, usedSwitches);
     return switchChoice ?? bestMove?.choice ?? 'move 1';
   });
