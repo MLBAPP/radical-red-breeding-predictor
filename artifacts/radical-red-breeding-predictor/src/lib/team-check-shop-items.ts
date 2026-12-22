@@ -37,7 +37,7 @@ export function getTeamCheckShopHeldItemInventory(
   trainerOrder: number,
   hardcore: boolean,
 ): Record<string, number> {
-  if (!Number.isFinite(trainerOrder)) return {};
+  if (!Number.isFinite(trainerOrder) || !hardcore) return {};
   return Object.fromEntries(
     SHOP_HELD_ITEMS
       .filter((item) => trainerOrder >= item.availableFromTrainerOrder)
