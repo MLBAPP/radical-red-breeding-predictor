@@ -80,3 +80,14 @@ export function getTeamCheckNewlyUnlockedAbilityShopStock(
   if (!hardcore || currentTrainerOrder < 51 || previouslyReachedSaffron) return {};
   return { abilitycapsule: 99, dreampatch: 99 };
 }
+
+/**
+ * Hardcore progression gates for terrain seeds. The boss must be defeated
+ * before the corresponding seed can be used or farmed for Team Check.
+ */
+export function isTeamCheckHeldItemUnlocked(itemKey: string, trainerOrder: number): boolean {
+  if (itemKey === 'electricseed') return trainerOrder > 27;
+  if (itemKey === 'mistyseed') return trainerOrder > 52;
+  if (itemKey === 'psychicseed') return trainerOrder > 81;
+  return true;
+}
