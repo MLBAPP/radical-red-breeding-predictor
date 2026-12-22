@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource } from './team-check-shop-items';
+
+const beforeSaffron = getTeamCheckShopHeldItemInventory(50, true);
+assert.deepEqual(beforeSaffron, {});
+
+const saffron = getTeamCheckShopHeldItemInventory(51, true);
+for (const item of ['cheriberry', 'chestoberry', 'rawstberry', 'aspearberry', 'persimberry']) {
+  assert.equal(saffron[item], 99, item + ' should be renewable after reaching Saffron');
+}
+assert.equal(saffron.lumberry, undefined);
+assert.equal(saffron.abilitypill, undefined, 'Ability Pills remain finite save-tracked resources');
+
+const cinnabar = getTeamCheckShopHeldItemInventory(85, true);
+assert.equal(cinnabar.whiteherb, 99);
+assert.equal(cinnabar.lumberry, 99);
+assert.equal(getTeamCheckShopHeldItemSource('lumberry', 84), null);
+assert.equal(getTeamCheckShopHeldItemSource('lumberry', 85), 'Cinnabar Pokémon Lab');
+
+assert.deepEqual(getTeamCheckShopHeldItemInventory(115, false), {}, 'non-Hardcore runs must not use this Hardcore shop list');
+
+console.log('Team Check shop-held-item tests passed.');
