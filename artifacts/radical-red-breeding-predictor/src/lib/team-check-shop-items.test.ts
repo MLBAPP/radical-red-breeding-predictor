@@ -29,14 +29,19 @@ assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(50, 51, true), { abil
 assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(51, 52, true), {}, 'shop stock must not refill after each battle');
 assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(undefined, 1, true), {});
 assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(50, 51, false), {});
-assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 27), false);
-assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 28), true);
-assert.equal(isTeamCheckHeldItemUnlocked('Electric Seed', 27), false);
-assert.equal(isTeamCheckHeldItemUnlocked('mistyseed', 52), false);
-assert.equal(isTeamCheckHeldItemUnlocked('mistyseed', 53), true);
-assert.equal(isTeamCheckHeldItemUnlocked('psychicseed', 81), false);
-assert.equal(isTeamCheckHeldItemUnlocked('psychicseed', 82), true);
+assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 27, true), false);
+assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 28, true), true);
+assert.equal(isTeamCheckHeldItemUnlocked('Electric Seed', 27, true), false);
+assert.equal(isTeamCheckHeldItemUnlocked('mistyseed', 52, true), false);
+assert.equal(isTeamCheckHeldItemUnlocked('mistyseed', 53, true), true);
+assert.equal(isTeamCheckHeldItemUnlocked('psychicseed', 81, true), false);
+assert.equal(isTeamCheckHeldItemUnlocked('psychicseed', 82, true), true);
 assert.equal(isTeamCheckHeldItemUnlocked('oranberry', 1), true);
+for (const item of ['weaknesspolicy', 'throatspray', 'airballoon', 'lightclay', 'damprock', 'heatrock', 'icyrock', 'smoothrock']) {
+  assert.equal(isTeamCheckHeldItemUnlocked(item, 115, true), false, item + ' is unobtainable in Hardcore');
+  assert.equal(isTeamCheckHeldItemUnlocked(item, 115, false), true, item + ' must not be blocked in ordinary mode');
+}
+assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 1, false), true, 'terrain seed gates are Hardcore-only');
 assert.deepEqual(getTeamCheckShopHeldItemInventory(115, false), {}, 'non-Hardcore runs must not use this Hardcore shop list');
 
 console.log('Team Check shop-held-item tests passed.');
