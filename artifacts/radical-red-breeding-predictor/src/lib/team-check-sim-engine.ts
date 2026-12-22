@@ -78,7 +78,7 @@ const normalizedSpeciesAliases = new Map(
 export function getRadicalRedSpecies(name: string) {
   const input = name.trim();
   const alias = SPECIES_ALIASES[input] ?? normalizedSpeciesAliases.get(normalizeSpeciesAlias(input));
-  const candidates = [...new Set([alias, input, normalizeSpeciesAlias(input)].filter(Boolean))];
+  const candidates = [...new Set([alias, input, normalizeSpeciesAlias(input)].filter((value): value is string => Boolean(value)))];
   for (const candidate of candidates) {
     const species = rrDex.species.get(candidate);
     if (species?.exists) return species;
