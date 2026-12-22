@@ -840,7 +840,7 @@ export function createCampaignTrialRunner(
         Object.entries(member.pp).some(([move, pp]) => pp < (member.maxPp[move] ?? pp))),
     );
     let recovered = incomingState;
-    if (!isTrueBackToBackBattle && !isE4Battle && hasRecoveryNeed) {
+    if (!isTrueBackToBackBattle && (!isE4Battle || !previousWasEliteFour) && hasRecoveryNeed) {
       if (incomingState.usedVials < 6) {
         recovered = usePokeVial(incomingState);
       } else {
