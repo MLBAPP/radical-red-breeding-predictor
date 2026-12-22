@@ -328,6 +328,8 @@ async function main() {
   assert.ok(fullBattle.turns >= 1, 'The full battle runner should advance at least one turn');
   assert.ok(fullBattle.battleLog.length > 0, 'The full battle runner should capture actual battle protocol events');
   assert.ok(fullBattle.choiceLog.length > 0, 'The full battle runner should capture the actions selected by both decision policies');
+  assert.ok(fullBattle.choiceLog.some((choice) => choice.startsWith('p1: move 2')),
+    'The player policy should avoid Thunderbolt into Swampert’s Ground immunity and choose the available neutral response');
   assert.equal(fullBattle.playerParty.length, 1, 'Battle outcome should return the player party state');
   assert.equal(fullBattle.opponentParty.length, 1, 'Battle outcome should return the opponent party state');
   const seviiBattle = await simulateRadicalRedBattle([
