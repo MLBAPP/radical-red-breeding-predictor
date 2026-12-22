@@ -441,6 +441,9 @@ export default function TeamCheckPage() {
         if (resolved.missingTrainerIds.length || resolved.ambiguousTrainerIds.length) {
           throw new Error('This route still has unresolved required trainer or Rival variant data. No missing battle will be guessed.');
         }
+        if (resolved.partnerSourceLimitations.length) {
+          throw new Error('This route cannot be simulated accurately because a required NPC partner team is NOT AVAILABLE in the verified source data. No partner Pokémon will be invented or omitted from the battle.');
+        }
         const campaign: CampaignBattle[] = resolved.records.map(({ trainer, opponent, opponentVariants }) => ({
           trainer,
           opponent,
@@ -567,7 +570,7 @@ export default function TeamCheckPage() {
               <div><span>Auto-build data</span><b>{readyProfiles}/{living.length}</b></div>
               <details><summary>Simulation assumptions and data notes</summary>
                 <p>{ready ? 'Required trainer records and opponent IV spreads are verified. The trainer decision model is source-based and later-game/doubles decisions remain estimates.' : 'Required campaign records or opponent IV spreads are incomplete. Team Check will not guess missing battles or stats.'}</p>
-                {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Those fights are estimated without the NPC ally.</p>}
+                {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Campaign simulation is blocked until the required NPC partner team can be verified.</p>}
                 <p>The uploaded save supplies the run identity and randomizer settings. Pokémon profiles are built from the app's Radical Red species data and the run's randomized ability and learnset mappings. The simulator uses an explicit optimized-build baseline (31 IVs and an offensive/speed EV spread), then selects legal moves, nature, ability, team composition and held items for each upcoming opponent. These are simulation assumptions, not claims about each captured Pokémon's exact in-game stats.</p>
                 <p>Decision model: {RR_TRAINER_AI_MODEL.label}. Results are estimates, not a byte-for-byte ROM emulation.</p>
               </details>
