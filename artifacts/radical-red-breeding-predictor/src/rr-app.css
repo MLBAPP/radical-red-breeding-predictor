@@ -5158,3 +5158,32 @@ body { color:var(--rr-mock-text); }
 .rr-route-tab-menu-list button.is-active{color:#fff;background:#304665}
 .rr-route-tab-menu-list button span{color:#f0a05f;font-size:10px}
 @media(max-width:700px){.rr-early-exp-hint{flex-wrap:wrap;gap:4px 8px}.rr-early-exp-hint small{width:100%;margin-left:0;text-align:left}}
+
+/* Header navigation is consolidated beside save upload and settings. */
+.rr-header-actions{position:relative;display:flex;align-items:center;gap:10px;margin-left:auto}
+.rr-header-menu-wrap{position:relative;flex:0 0 auto}
+.rr-header-menu-button{width:42px;height:42px;display:grid;place-items:center;padding:0;border:1px solid #40536f;border-radius:10px;color:#edf4ff;background:#142239;cursor:pointer}
+.rr-header-menu-button:hover{border-color:#a78bfa;background:#1d2d49}
+.rr-header-menu{position:absolute;top:calc(100% + 9px);right:0;z-index:50;display:grid;gap:4px;min-width:190px;padding:6px;border:1px solid #40536f;border-radius:11px;background:#17263d;box-shadow:0 14px 32px #0009}
+.rr-header-menu-link{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:7px;color:#d5dfed;text-decoration:none;font-size:13px;font-weight:700}
+.rr-header-menu-link:hover,.rr-header-menu-link.is-active{color:#fff;background:#34466a}
+.rr-save-control{gap:10px}
+.rr-upload-button{min-height:42px;padding:0 14px;border:1px solid #40536f;border-radius:10px;color:#edf4ff;background:#1b2b44;font-size:12px}
+.rr-upload-button:hover:not(:disabled){background:#2a3d5b}
+.rr-settings-gear{width:42px;height:42px;display:grid;place-items:center;border:1px solid #40536f;border-radius:10px;color:#edf4ff;background:#142239}
+.rr-route-choice-toolbar{display:flex;align-items:center;gap:9px;padding:8px 12px 0}
+.rr-route-choice-toolbar .rr-best-choice-row{margin-bottom:0!important}
+.rr-route-choice-toolbar .rr-route-tab-menu{padding:0;flex:0 0 auto}
+@media(max-width:760px){
+ .rr-header-inner{width:calc(100% - 32px);min-height:74px;gap:10px;flex-wrap:wrap;padding:10px 0}
+ .rr-brand-mark{width:40px;height:40px}
+ .rr-brand-copy strong{font-size:14px}
+ .rr-brand-copy small{font-size:11px}
+ .rr-header-actions{gap:8px}
+ .rr-save-control{gap:7px}
+ .rr-upload-button{width:auto;min-height:42px;padding:0 10px}
+ .rr-upload-button svg{display:none}
+ .rr-settings-gear,.rr-header-menu-button{width:42px;height:42px}
+ .rr-nav{display:none}
+}
+@media(max-width:430px){.rr-brand{gap:8px}.rr-brand-copy strong{font-size:12px}.rr-brand-copy small{font-size:10px}.rr-header-actions{gap:6px}.rr-save-control{gap:6px}.rr-upload-button{max-width:128px;font-size:11px}}
