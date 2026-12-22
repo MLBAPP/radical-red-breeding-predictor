@@ -138,7 +138,7 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                         <strong>{member.species} · Lv. {member.level}</strong>
                         <div>Nature: {member.nature}</div>
                         <div>Ability: {member.ability}</div>
-                        <div>Item: {member.item || 'None'}</div>
+                        <div>Item: {member.item || 'None'}{member.shopSource ? ` · Buy at ${member.shopSource} if not owned` : ''}</div>
                         <div>Moves: {member.moves.join(', ')}</div>
                       </div>
                     ))}
