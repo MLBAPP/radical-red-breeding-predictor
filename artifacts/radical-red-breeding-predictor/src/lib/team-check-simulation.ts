@@ -782,11 +782,21 @@ function isEliteFourBattle(battle: CampaignBattle): boolean {
   return battle.trainer.order >= 111 && battle.trainer.order <= 115;
 }
 
+/** Recovery is required before every ordinary battle and the first E4 fight, but never inside a true B2B or E4 sequence. */
+export function shouldRecoverBeforeCampaignBattle(input: {
+  isTrueBackToBackBattle: boolean;
+  isEliteFourBattle: boolean;
+  previousWasEliteFour: boolean;
+  hasRecoveryNeed: boolean;
+}): boolean {
+  return input.hasRecoveryNeed && !input.isTrueBackToBackBattle &&
+    (!input.isEliteFourBattle || !input.previousWasEliteFour);
+}
+
 /**
  * Build the real battle callback used by the ten-trial campaign runner.
- * Ordinary battles receive free full recovery between fights. True B2B and
- * Elite Four sequences carry HP, PP, status, held items and party selection
- * without recovery.
+ * Ordinary checkpoints use the six-charge Poké Vial system. True B2B battles
+ * carry HP, PP and status; the game heals between Elite Four battles.
  */
 export function createCampaignTrialRunner(
   roster: TeamCheckSimulationRosterEntry[],
@@ -840,7 +850,12 @@ export function createCampaignTrialRunner(
         Object.entries(member.pp).some(([move, pp]) => pp < (member.maxPp[move] ?? pp))),
     );
     let recovered = incomingState;
-    if (!isTrueBackToBackBattle && (!isE4Battle || !previousWasEliteFour) && hasRecoveryNeed) {
+    if (shouldRecoverBeforeCampaignBattle({
+      isTrueBackToBackBattle,
+      isEliteFourBattle: isE4Battle,
+      previousWasEliteFour,
+      hasRecoveryNeed,
+    })) {
       if (incomingState.usedVials < 6) {
         recovered = usePokeVial(incomingState);
       } else {
