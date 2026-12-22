@@ -782,6 +782,65 @@ function isEliteFourBattle(battle: CampaignBattle): boolean {
   return battle.trainer.order >= 111 && battle.trainer.order <= 115;
 }
 
+/** Nearest accessible Pokémon Center for each verified campaign trainer location. */
+const NEAREST_POKEMON_CENTER_BY_LOCATION: Record<string, string> = {
+  'Route 22': 'Viridian City',
+  'Viridian Forest': 'Pewter City',
+  'Pewter City': 'Pewter City',
+  'Route 3': 'Pewter City',
+  'Mt. Moon': 'Pewter City',
+  'Cerulean City': 'Cerulean City',
+  'Nugget Bridge': 'Cerulean City',
+  'Route 25': 'Cerulean City',
+  'Dig House': 'Cerulean City',
+  'Route 6': 'Vermilion City',
+  'S.S. Anne': 'Vermilion City',
+  'Route 11': 'Vermilion City',
+  'Vermillion City Gym': 'Vermilion City',
+  'Vermillion City': 'Vermilion City',
+  'Route 9': 'Cerulean City',
+  'Rock Tunnel': 'Lavender Town',
+  'Route 10': 'Lavender Town',
+  'Lavender Town': 'Lavender Town',
+  'Route 8': 'Lavender Town',
+  'Celadon City Gym': 'Celadon City',
+  'Celadon City': 'Celadon City',
+  'Game Corner': 'Celadon City',
+  'Rocket Hideout': 'Celadon City',
+  'Pokemon Tower': 'Lavender Town',
+  'Silph Co.': 'Saffron City',
+  'Celadon City Hotel': 'Celadon City',
+  'Saffron City': 'Saffron City',
+  'Route 12': 'Lavender Town',
+  'Route 13': 'Fuchsia City',
+  'Route 15': 'Fuchsia City',
+  'Route 16': 'Celadon City',
+  'Route 18': 'Fuchsia City',
+  'Safari Zone': 'Fuchsia City',
+  'Fuchsia City Gym': 'Fuchsia City',
+  'Fuchsia City': 'Fuchsia City',
+  'Power Plant': 'Cerulean City',
+  'Seafoam Islands': 'Fuchsia City',
+  'Cinnabar Island': 'Cinnabar Island',
+  'Cinnabar Island Lab': 'Cinnabar Island',
+  'Pokemon Mansion': 'Cinnabar Island',
+  'Cinnabar Island Gym': 'Cinnabar Island',
+  'Cerulean Cave': 'Cerulean City',
+  'Viridian City': 'Viridian City',
+  'Route 23': 'Indigo Plateau',
+  'Victory Road': 'Indigo Plateau',
+  'Indigo Plateau': 'Indigo Plateau',
+  'Elite Four': 'Indigo Plateau',
+  'Champion': 'Indigo Plateau',
+};
+
+/** Return a source-index location's nearest modeled Center; unknown locations are never guessed. */
+export function getNearestPokemonCenter(location: string): string {
+  const center = NEAREST_POKEMON_CENTER_BY_LOCATION[location];
+  if (!center) throw new Error('Nearest Pokémon Center is not verified for campaign location: ' + location);
+  return center;
+}
+
 /** Recovery is required before every ordinary battle and the first E4 fight, but never inside a true B2B or E4 sequence. */
 export function shouldRecoverBeforeCampaignBattle(input: {
   isTrueBackToBackBattle: boolean;
@@ -850,6 +909,8 @@ export function createCampaignTrialRunner(
         Object.entries(member.pp).some(([move, pp]) => pp < (member.maxPp[move] ?? pp))),
     );
     let recovered = incomingState;
+    let recoveryMethod: 'none' | 'poke-vial' | 'pokemon-center' | 'elite-four-auto-heal' = 'none';
+    let recoveryCenter: string | null = null;
     if (shouldRecoverBeforeCampaignBattle({
       isTrueBackToBackBattle,
       isEliteFourBattle: isE4Battle,
@@ -858,11 +919,16 @@ export function createCampaignTrialRunner(
     })) {
       if (incomingState.usedVials < 6) {
         recovered = usePokeVial(incomingState);
+        recoveryMethod = 'poke-vial';
       } else {
+        recoveryCenter = getNearestPokemonCenter(battle.trainer.location);
         recovered = refillPokeVialsAtPokemonCenter(
           recoverBattleState(incomingState, { restoreHp: true, restorePp: true, clearStatus: true }),
         );
+        recoveryMethod = 'pokemon-center';
       }
+    } else if (isE4Battle && previousWasEliteFour) {
+      recoveryMethod = 'elite-four-auto-heal';
     }
     const preparedState = preparePlayerStateForCap(
       recovered, profiles, speciesNames, cap,
@@ -1037,6 +1103,7 @@ export function createCampaignTrialRunner(
       won: outcome.winner === outcome.p1,
       nextState,
       replay: {
+        recovery: { method: recoveryMethod, center: recoveryCenter },
         turns: outcome.turns,
         winner: outcome.winner,
         battleLog: outcome.battleLog,
