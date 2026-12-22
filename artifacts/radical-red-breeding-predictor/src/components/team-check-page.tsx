@@ -166,10 +166,9 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                   </details>
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Turn-by-turn battle events</div>
                   <ol style={{ margin: 0, paddingLeft: 22, fontSize: 12, lineHeight: 1.55 }}>
-                    {battle.replay.battleLog.map((line, eventIndex) => {
-                      const text = replayEventText(line, replayActorNames(battle.replay!.battleLog));
-                      return text ? <li key={eventIndex}>{text}</li> : null;
-                    })}
+                    {replayEvents(battle.replay.battleLog).map((event, eventIndex) => (
+                      <li key={eventIndex}>{event}</li>
+                    ))}
                   </ol>
                   {battle.replay.choiceLog.length > 0 && (
                     <details style={{ marginTop: 10, fontSize: 12 }}>
