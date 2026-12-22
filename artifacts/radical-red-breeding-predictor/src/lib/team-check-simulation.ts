@@ -697,12 +697,12 @@ function chooseHeldItemLoadout(
   trainerOrder: number,
 ): Map<string, string | null> {
   const counts = new Map(Object.entries(inventory).filter(([item, count]) =>
-    Number.isInteger(count) && count > 0 && isTeamCheckHeldItemUnlocked(item, trainerOrder),
+    Number.isInteger(count) && count > 0 && isTeamCheckHeldItemUnlocked(item, trainerOrder, randomizerContext.hardcore),
   ));
   const loadout = new Map<string, string | null>();
   for (const id of partyIds) {
     const heldItem = state.pokemon.find((member) => member.id === id)?.heldItem ?? null;
-    loadout.set(id, heldItem && isTeamCheckHeldItemUnlocked(heldItem, trainerOrder) ? heldItem : null);
+    loadout.set(id, heldItem && isTeamCheckHeldItemUnlocked(heldItem, trainerOrder, randomizerContext.hardcore) ? heldItem : null);
   }
   const pairs: Array<{ id: string; item: string; score: number }> = [];
   for (const id of partyIds) {
