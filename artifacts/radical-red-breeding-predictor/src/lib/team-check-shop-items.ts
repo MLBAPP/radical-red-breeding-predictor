@@ -86,8 +86,9 @@ export function getTeamCheckNewlyUnlockedAbilityShopStock(
  * before the corresponding seed can be used or farmed for Team Check.
  */
 export function isTeamCheckHeldItemUnlocked(itemKey: string, trainerOrder: number): boolean {
-  if (itemKey === 'electricseed') return trainerOrder > 27;
-  if (itemKey === 'mistyseed') return trainerOrder > 52;
-  if (itemKey === 'psychicseed') return trainerOrder > 81;
+  const key = itemKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (key === 'electricseed') return trainerOrder > 27;
+  if (key === 'mistyseed') return trainerOrder > 52;
+  if (key === 'psychicseed') return trainerOrder > 81;
   return true;
 }
