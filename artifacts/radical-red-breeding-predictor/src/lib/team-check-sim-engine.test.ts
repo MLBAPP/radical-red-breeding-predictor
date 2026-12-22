@@ -342,6 +342,56 @@ async function main() {
   assert.equal(seviiBattle.playerParty[0].species, 'Teddiursa-Sevii',
     'The battle engine must preserve the canonical Teddiursa-Sevii form');
 
+  const randomTargetDoublesBattle = await simulateRadicalRedBattle([
+    toRadicalRedPlayerSet({
+      id: 'test-rillaboom-random-target',
+      species: 'Rillaboom',
+      level: 36,
+      nature: 'Hardy',
+      ability: 'Overgrow',
+      heldItem: null,
+      ivs: testStats,
+      evs: zeroEvs,
+      moves: [
+        { id: 'Fly', maxPp: 15 },
+        { id: 'Poison Jab', maxPp: 20 },
+        { id: 'Thrash', maxPp: 10 },
+        { id: 'Psyblade', maxPp: 15 },
+      ],
+    }),
+    toRadicalRedPlayerSet({
+      id: 'test-aggron-partner',
+      species: 'Aggron',
+      level: 36,
+      nature: 'Hardy',
+      ability: 'Sturdy',
+      heldItem: null,
+      ivs: testStats,
+      evs: zeroEvs,
+      moves: [{ id: 'Tackle', maxPp: 35 }],
+    }),
+  ], [
+    toRadicalRedOpponentSet({
+      species: 'Swampert', level: 36, nature: 'Hardy', ability: 'Torrent',
+      item: null, moves: ['Tackle'], ivs: testStats, evs: zeroEvs,
+    }, 36),
+    toRadicalRedOpponentSet({
+      species: 'Golem', level: 36, nature: 'Hardy', ability: 'Sturdy',
+      item: null, moves: ['Tackle'], ivs: testStats, evs: zeroEvs,
+    }, 36),
+  ], {
+    gameType: 'doubles',
+    seed: [9, 10, 11, 12],
+    choosePlayerAction: chooseRadicalRedPlayerAction,
+    chooseOpponentAction: chooseRadicalRedTrainerAction,
+  });
+  assert.ok(randomTargetDoublesBattle.winner,
+    'Doubles battle must complete when the player has a random-target move such as Thrash');
+  assert.ok(randomTargetDoublesBattle.choiceLog.some((choice) => choice.includes('move 3')),
+    'Doubles AI should still be able to select Thrash');
+  assert.ok(!randomTargetDoublesBattle.choiceLog.some((choice) => /move 3 [12]/.test(choice)),
+    'Random-target moves must never receive an explicit doubles target position');
+
   assert.equal(fullBattle.playerParty[0].id, 'test-pika', 'Player party state should retain the stable roster ID');
   assert.ok(fullBattle.playerParty[0].maxHp > 0, 'Battle outcome should preserve calculated max HP');
   assert.equal(fullBattle.playerParty[0].moves.find((move) => move.id === 'thunderbolt')?.maxPp, 15, 'Battle should apply exact profile maximum PP');
