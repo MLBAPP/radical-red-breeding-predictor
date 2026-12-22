@@ -95,8 +95,10 @@ async function main() {
     assert.ok(species?.exists, `Every supported Sevii save form ID must resolve: ${formId}`);
     assert.match(species.name, /-Sevii$/, `Sevii save ID ${formId} must not resolve to its base species`);
   }
-  assert.equal(getRadicalRedSpecies('mantyke')?.name, 'Mantyke-Sevii',
-    'The Mantyke internal dex key must resolve to the Sevii form entry');
+  assert.equal(getRadicalRedSpecies('mantykesevii')?.name, 'Mantyke-Sevii',
+    'The Mantyke-Sevii internal dex key must resolve to the Sevii form entry');
+  assert.equal(getRadicalRedSpecies('mantyke')?.name, 'Mantyke',
+    'The base Mantyke ID must remain distinct from the Sevii form');
 
   for (const tmId of ['012', '017', '066', '072', '094', '095', '097', '103', '107', '112', '116', '118']) {
     const tm = itemData.tms.find((entry) => entry.num === tmId);
@@ -304,6 +306,28 @@ async function main() {
   assert.ok(fullBattle.choiceLog.length > 0, 'The full battle runner should capture the actions selected by both decision policies');
   assert.equal(fullBattle.playerParty.length, 1, 'Battle outcome should return the player party state');
   assert.equal(fullBattle.opponentParty.length, 1, 'Battle outcome should return the opponent party state');
+  const seviiBattle = await simulateRadicalRedBattle([
+    toRadicalRedPlayerSet({
+      id: 'test-teddiursa-sevii',
+      species: 'Teddiursa',
+      form: 'teddiursasevii',
+      level: 50,
+      nature: 'Hardy',
+      ability: 'Iron Fist',
+      heldItem: null,
+      ivs: testStats,
+      evs: zeroEvs,
+      moves: [{ id: 'Tackle', maxPp: 35 }],
+    }),
+  ], opponentTeam, {
+    seed: [5, 6, 7, 8],
+    choosePlayerAction: chooseRadicalRedPlayerAction,
+    chooseOpponentAction: chooseRadicalRedTrainerAction,
+  });
+  assert.ok(seviiBattle.winner, 'The full battle runner must accept a captured Teddiursa-Sevii form');
+  assert.equal(seviiBattle.playerParty[0].species, 'Teddiursa-Sevii',
+    'The battle engine must preserve the canonical Teddiursa-Sevii form');
+
   assert.equal(fullBattle.playerParty[0].id, 'test-pika', 'Player party state should retain the stable roster ID');
   assert.ok(fullBattle.playerParty[0].maxHp > 0, 'Battle outcome should preserve calculated max HP');
   assert.equal(fullBattle.playerParty[0].moves.find((move) => move.id === 'thunderbolt')?.maxPp, 15, 'Battle should apply exact profile maximum PP');
