@@ -586,7 +586,10 @@ export async function simulateRadicalRedBattle(
     }, timeoutMs);
   });
   const executionTask = (async () => {
-    await stream.write('>start ' + JSON.stringify({ formatid: format.id, seed: options.seed }) + '\n');
+    // Pass the resolved format object, not only its base format ID. The custom
+    // Radical Red Dex is supplied to BattleStream, and the format object keeps
+    // the gen9rr mod attached when the battle is constructed.
+    await stream.write('>start ' + JSON.stringify({ format, seed: options.seed }) + '\n');
     const playerSets = playerTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
     const opponentSets = opponentTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
     await stream.write('>player p1 ' + JSON.stringify({ name: 'Team Check Player', team: playerSets }) + '\n');
