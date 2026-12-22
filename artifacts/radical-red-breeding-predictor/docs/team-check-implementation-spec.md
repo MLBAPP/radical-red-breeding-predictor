@@ -91,8 +91,10 @@ Do not deploy through Vercel or introduce Vercel configuration. Work on the spec
 
 - Treat the E4 plus Champion as one consecutive five-battle gauntlet.
 - Before entering, choose the strongest six Pokémon from the living captured roster and lock the team for the entire gauntlet.
-- No PC access, Poké Vials, move relearning, move changes, nature changes or ability changes during the gauntlet.
-- TMs can be used to prepare movesets before entering. Movesets, natures and abilities are then locked.
+- No PC access, Poké Vials, nature changes or ability changes during the gauntlet.
+- The six-Pokémon roster remains locked throughout the gauntlet.
+- TM use and Move Relearner access are available between each consecutive Elite Four battle, including between Lance and the Champion. The simulator may legally re-optimize moves for the next opponent at those transition points.
+- Movesets are locked only for the duration of each individual battle; do not carry an E4-wide move lock from one battle to the next.
 - The four in-game toggles Auto Run, Infinite Repel, Poké Vials and Time Changer are disabled during the E4.
 - The Bag is disabled during each battle, as it is throughout the game.
 - Regular in-game items (healing, status and PP restoration) are allowed between E4 battles. Assume sufficient quantities are available; no inventory tracking is required for the E4.
