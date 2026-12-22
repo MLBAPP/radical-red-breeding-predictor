@@ -24,6 +24,9 @@ assert.equal(cinnabar.whiteherb, 99);
 assert.equal(cinnabar.lumberry, 99);
 assert.equal(getTeamCheckShopHeldItemSource('lumberry', 84), null);
 assert.equal(getTeamCheckShopHeldItemSource('lumberry', 85), 'Cinnabar Pokémon Lab');
+for (const oneTimeReward of ['focussash', 'expertbelt', 'choiceband', 'choicespecs', 'choicescarf']) {
+  assert.equal(getTeamCheckShopHeldItemSource(oneTimeReward, 115), null, oneTimeReward + ' must remain save-owned rather than being treated as repeatable shop stock');
+}
 
 assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(50, 51, true), { abilitycapsule: 99, dreampatch: 99 });
 assert.deepEqual(getTeamCheckNewlyUnlockedAbilityShopStock(51, 52, true), {}, 'shop stock must not refill after each battle');
