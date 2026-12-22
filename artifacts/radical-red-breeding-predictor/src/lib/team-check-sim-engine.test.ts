@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from './team-check-simulation';
-import { getCampaignOpponentForTrial } from './team-check-campaign-runner';
+import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
 import { randomizeLearnsetMove } from './move-randomizer';
 import learnsetData from '../data/radical-red-learnsets.json';
@@ -290,6 +290,19 @@ async function main() {
     },
   };
   const initialCampaignState = buildInitialTeamCheckBattleState(campaignRoster, campaignProfiles);
+  const incompletePartnerCampaign = await evaluateResolvedCampaignRoutes(
+    'rival-has-squirtle',
+    initialCampaignState,
+    async () => { throw new Error('Simulation must not run with an incomplete required partner team'); },
+  );
+  assert.equal(incompletePartnerCampaign.ready, false,
+    'Campaign simulation must be blocked when a required partner team is not provided by the source');
+  if (!incompletePartnerCampaign.ready) {
+    assert.ok(incompletePartnerCampaign.routeIssues.west.partnerSourceLimitations.includes('rr41-044'),
+      'The missing Brendan partner-team source limitation must be surfaced for the west route');
+    assert.ok(incompletePartnerCampaign.routeIssues.east.partnerSourceLimitations.includes('rr41-044'),
+      'The missing Brendan partner-team source limitation must be surfaced for the east route');
+  }
   assert.equal(initialCampaignState.pokemon[0].pp.thunderbolt, 4, 'Initial Team Check state should preserve decoded remaining PP');
   const firstTrainer = getMainStoryTrainerIndex('west')[0];
   const firstOpponent = getVerifiedOpponentRecords(firstTrainer.id)[0];
