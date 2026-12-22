@@ -100,6 +100,8 @@ export function hasWildEncounterMethodForArea(areaId: number, time: 'Day' | 'Nig
 
 /** Expected wild EXP per encounter for one participating Pokémon, before modifiers. */
 export function getExpectedWildExpForArea(areaId: number, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, methodFilter?: string, dexNav = false, chain = 0): number | null {
+  // Radical Red's DexNav only generates land and water targets, never fishing encounters.
+  if (dexNav && methodFilter?.startsWith('Fishing · ')) return null;
   const slots = getExpEncounterSlots(areaId, time, methodFilter);
   if (!slots.length) return null;
   const chainBonus = dexNav ? Math.floor(chain / 5) : 0;
@@ -188,6 +190,7 @@ export function getDexNavEncounterLevelForSpecies(routeName: string, time: 'Day'
 }
 
 export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, speciesIds: number[], methodFilter?: string, chain = 0, excludedSpeciesIds: ReadonlySet<number> = new Set(), areaId?: number): Map<number, BestWildExp> {
+  if (methodFilter?.startsWith('Fishing · ')) return new Map();
   const levelRangesBySpecies = new Map<number, { minLevel: number; maxLevel: number }>();
   if (areaId !== undefined) {
     for (const slot of getExpEncounterSlots(areaId, time, methodFilter)) {
