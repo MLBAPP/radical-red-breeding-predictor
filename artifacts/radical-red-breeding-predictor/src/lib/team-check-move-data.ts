@@ -39,11 +39,18 @@ const generation = Generations.get(DATA_GENERATION);
 /** Unknown or unsupported move names return null rather than guessed metadata. */
 export function getTeamCheckMoveMetadata(name: string): TeamCheckMoveMetadata | null {
   if (!name.trim()) return null;
-  const move = generation.moves.get(toID(name)) ?? rrDex.moves.get(name);
+  const dexMove = rrDex.moves.get(name);
+  const move = generation.moves.get(toID(name)) ?? dexMove;
   if (!move || ('exists' in move && !move.exists) || !move.type || !move.category || !Number.isFinite(move.basePower)) return null;
 
   const category = move.category.toLowerCase();
   if (category !== 'physical' && category !== 'special' && category !== 'status') return null;
+  // RRCalc's calculation records can omit display metadata such as accuracy
+  // and PP. Keep its mechanics data, but fill those fields from the canonical
+  // Radical Red Showdown dex instead of treating ordinary moves as unknown.
+  const accuracyValue = move.accuracy ?? dexMove?.accuracy;
+  const ppValue = move.pp ?? dexMove?.pp;
+  const flags = move.flags ?? dexMove?.flags;
 
   return {
     id: move.id,
@@ -51,18 +58,18 @@ export function getTeamCheckMoveMetadata(name: string): TeamCheckMoveMetadata | 
     type: move.type,
     category,
     power: move.basePower,
-    accuracy: typeof move.accuracy === 'number' ? move.accuracy : move.accuracy === true ? 100 : null,
-    pp: Number.isInteger(move.pp) && (move.pp ?? 0) > 0 ? move.pp! : null,
-    priority: Number.isFinite(move.priority) ? move.priority! : 0,
-    multihit: move.multihit ?? null,
-    drain: move.drain ?? null,
-    recoil: move.recoil ?? null,
-    contact: Boolean(move.flags?.contact),
-    punch: Boolean(move.flags?.punch),
-    bite: Boolean(move.flags?.bite),
-    sound: Boolean(move.flags?.sound),
-    pulse: Boolean(move.flags?.pulse),
-    slicing: Boolean(move.flags?.slicing),
+    accuracy: typeof accuracyValue === 'number' ? accuracyValue : accuracyValue === true ? 100 : null,
+    pp: Number.isInteger(ppValue) && (ppValue ?? 0) > 0 ? ppValue! : null,
+    priority: Number.isFinite(move.priority) ? move.priority! : (dexMove?.priority ?? 0),
+    multihit: move.multihit ?? dexMove?.multihit ?? null,
+    drain: move.drain ?? dexMove?.drain ?? null,
+    recoil: move.recoil ?? dexMove?.recoil ?? null,
+    contact: Boolean(flags?.contact),
+    punch: Boolean(flags?.punch),
+    bite: Boolean(flags?.bite),
+    sound: Boolean(flags?.sound),
+    pulse: Boolean(flags?.pulse),
+    slicing: Boolean(flags?.slicing),
   };
 }
 
