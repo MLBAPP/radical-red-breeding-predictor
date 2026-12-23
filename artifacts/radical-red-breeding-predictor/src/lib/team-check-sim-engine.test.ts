@@ -860,6 +860,16 @@ async function main() {
     side: { sideConditions: { stealthrock: true } },
   }, {}), 50, 'Magic Guard must prevent entry-hazard damage');
   assert.equal(getSwitchInHpAfterEntry({
+    hp: 100, maxhp: 160, item: '', ability: 'Shield Dust',
+    getTypes: () => ['Fire', 'Flying'],
+    side: { sideConditions: { stealthrock: true } },
+  }, {}), 100, 'Radical Red Shield Dust must prevent entry-hazard damage');
+  assert.equal(getSwitchInHpAfterEntry({
+    hp: 100, maxhp: 160, item: '', ability: 'Frozen Mist',
+    getTypes: () => ['Ice', 'Flying'],
+    side: { sideConditions: { stealthrock: true } },
+  }, {}), 100, 'Frozen Mist must prevent entry-hazard damage');
+  assert.equal(getSwitchInHpAfterEntry({
     hp: 100, maxhp: 160, item: 'Black Sludge',
     getTypes: () => ['Normal'],
     side: { sideConditions: {} },
