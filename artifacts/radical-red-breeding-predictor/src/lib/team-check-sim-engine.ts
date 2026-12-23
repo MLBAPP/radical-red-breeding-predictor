@@ -273,7 +273,9 @@ export function toRadicalRedOpponentSet(
 
   const level = resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
   if (!input.ivs) throw new Error('Verified trainer IV spread is unavailable: ' + input.species);
-  const ivs = input.ivs;
+  // Radical Red Hardcore forces Minimal Grinding Mode: all trainer
+  // Pokémon have 31 IVs in every stat.
+  const ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
   const ivValues = Object.values(ivs);
   if (ivValues.length !== 6 || ivValues.some((value) => !Number.isInteger(value) || value < 0 || value > 31)) {
     throw new RangeError('Trainer IV spread is invalid: ' + input.species);
@@ -303,16 +305,15 @@ export function toRadicalRedOpponentSet(
     return move.name;
   });
 
-  const evs = { ...ZERO_EVS, ...(input.evs ?? {}) };
+  // MGM disables trainer EV spreads in Hardcore. The Pokémon Tower
+  // Ghost Marowak boss is the sole exception: 252 HP EVs.
+  const isGhostMarowak = trainerIndexId === 'rr41-041' && /marowak/i.test(species.name);
+  const evs = isGhostMarowak ? { ...ZERO_EVS, hp: 252 } : { ...ZERO_EVS };
   const evValues = Object.values(evs);
   if (evValues.length !== 6 || evValues.some((value) => !Number.isInteger(value) || value < 0 || value > 252) ||
       evValues.reduce((sum, value) => sum + value, 0) > 510) {
     throw new RangeError('Trainer EV spread is invalid: ' + input.species);
   }
-  if (trainerIndexId === 'rr41-041' && /marowak/i.test(species.name) && evs.hp !== 252) {
-    throw new Error('Ghost Marowak must retain its documented 252 HP EVs');
-  }
-
   return {
     species: species.name,
     level,
