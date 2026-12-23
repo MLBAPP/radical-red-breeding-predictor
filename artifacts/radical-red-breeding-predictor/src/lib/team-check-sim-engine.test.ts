@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { actsBefore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
@@ -22,6 +23,41 @@ async function main() {
     'Team Check must use the Hardcore opponent-AI ruleset');
   assert.equal(RR_TRAINER_AI_MODEL.battleStyle, 'Set',
     'Team Check must not offer free post-KO switch reactions');
+  const tackleMove = rrDex.moves.get('Tackle');
+  const quickAttackMove = rrDex.moves.get('Quick Attack');
+  const statusMove = rrDex.moves.get('Will-O-Wisp');
+  const drainMove = rrDex.moves.get('Giga Drain');
+  assert.ok(tackleMove?.exists && quickAttackMove?.exists && statusMove?.exists && drainMove?.exists,
+    'Priority regression tests require canonical Radical Red move data');
+  assert.equal(getEffectiveMovePriority({ ability: 'Prankster' }, statusMove, {}), 1,
+    'Prankster must raise the priority of status moves');
+  assert.equal(getEffectiveMovePriority({ ability: 'Gale Wings', hp: 100, maxhp: 100 }, {
+    ...tackleMove, type: 'Flying',
+  }, {}), 1,
+    'Gale Wings must raise Flying move priority at full HP');
+  assert.equal(getEffectiveMovePriority({ ability: 'Gale Wings', hp: 99, maxhp: 100 }, {
+    ...tackleMove, type: 'Flying',
+  }, {}), 0,
+    'Gale Wings must not raise Flying move priority below full HP');
+  assert.equal(getEffectiveMovePriority({ ability: 'Triage' }, drainMove, {}), 3,
+    'Triage must raise healing and draining move priority by three');
+  const quickAttacker = {
+    ability: 'Static', hp: 100, maxhp: 100, stats: { spe: 140 },
+    moveSlots: [{ id: quickAttackMove.id, pp: 20 }],
+  };
+  const slowTarget = {
+    ability: 'Static', hp: 100, maxhp: 100, stats: { spe: 40 },
+    moveSlots: [{ id: tackleMove.id, pp: 35 }],
+  };
+  assert.equal(actsBefore(quickAttacker, tackleMove, slowTarget, {}), false,
+    'A slower target with a higher-priority move can act before a faster attacker');
+  assert.equal(actsBefore(quickAttacker, tackleMove, slowTarget, {
+    field: { pseudoWeather: { trickroom: true } },
+  }), true,
+    'Trick Room must reverse Speed order only after priority brackets tie');
+  const tiedTarget = { ...slowTarget, stats: { spe: 140 } };
+  assert.equal(actsBefore(quickAttacker, tackleMove, tiedTarget, {}), null,
+    'Equal priority and Speed must remain an unresolved speed tie');
   assert.equal(getHardcoreRepickChance(8), null,
     'Hardcore AI should not re-pick below a switch counter of 9');
   assert.deepEqual(getHardcoreRepickChance(9), [1, 4],
