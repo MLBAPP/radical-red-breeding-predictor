@@ -611,7 +611,7 @@ type RadicalRedDoublesRole =
   | 'all-out-attacker' | 'setup-attacker' | 'trick-room-attacker'
   | 'trick-room-setter' | 'utility' | 'phazer' | 'team-support';
 
-function getRadicalRedDoublesAiRole(attacker: any, battle: any): RadicalRedDoublesRole {
+export function getRadicalRedDoublesAiRole(attacker: any, battle: any): RadicalRedDoublesRole {
   const moves = getUsableMoveSlots(attacker).map((slot: any) => rrDex.moves.get(slot.id))
     .filter((move: any) => move?.exists);
   const moveIds = new Set(moves.map((move: any) => move.id));
@@ -634,7 +634,9 @@ function getRadicalRedDoublesAiRole(attacker: any, battle: any): RadicalRedDoubl
   if (hasTrickRoom && attacks.length <= 1) return 'trick-room-setter';
   if (hasTrickRoom && (attacks.length >= 2 || ['roomservice', 'ironball', 'machobrace'].includes(id(String(attacker?.item ?? ''))))) return 'trick-room-attacker';
   if (hasRedirection || (moveIds.has('fakeout') && (hasIntimidate || hasPivot))) return 'utility';
-  if (hasPhaze && !(attacks.length >= 3 || (attacks.length >= 2 && hasProtect))) return 'phazer';
+  if (hasPhaze) return attacks.length >= 3 || (attacks.length >= 2 && hasProtect)
+    ? 'setup-attacker'
+    : 'phazer';
   if (attacks.length >= 4 || (attacks.length >= 3 && hasProtect)) return 'all-out-attacker';
   if (offensiveBoosts > 0 && attacks.length + offensiveBoosts === 3 ||
       hasProtect && offensiveBoosts > 0 && attacks.length + offensiveBoosts === 2) return 'setup-attacker';
@@ -697,7 +699,8 @@ function bestMoveCandidates(
     .filter((entry: any) => entry.pokemon && !entry.pokemon.fainted);
   const foeActives = foeActiveSlots.map((entry: any) => entry.pokemon);
   const allyActives = (sideObject?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
-  const isDoublesTrainer = isTrainer && side === 'p2' && battle?.gameType === 'doubles' && allyActives.length > 1 && foeActives.length > 1;
+  const isDoublesTrainer = isTrainer && side === 'p2' && battle?.gameType === 'doubles' &&
+    (allyActives.length > 1 || foeActives.length > 1);
   const doublesRole = isDoublesTrainer ? getRadicalRedDoublesAiRole(attacker, battle) : null;
   const activeRequest = request.active?.[activeIndex];
   const legalMoves = (activeRequest?.moves ?? []).map((move: any, index: number) => ({ move, index }))
