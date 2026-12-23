@@ -1048,9 +1048,13 @@ export function createCampaignTrialRunner(
       // Location access or earlier campaign order is not proof of a win.
       const trainerRewardGates: Record<string, string> = {
         eviolite: 'rr41-025',
+        normalgem: 'rr41-025',
+        shedshell: 'rr41-032',
+        expertbelt: 'rr41-051',
+        focussash: 'rr41-051',
         choicescarf: 'rr41-083',
         choiceband: 'rr41-085',
-        focussash: 'rr41-051',
+        assaultvest: 'rr41-085',
         lifeorb: 'rr41-081',
         choicespecs: 'rr41-091',
       };
@@ -1066,6 +1070,7 @@ export function createCampaignTrialRunner(
         focussash: { stat: 'atk', minimum: 150 },
         lifeorb: { stat: 'spe', minimum: 150 },
         choicespecs: { stat: 'spa', minimum: 150 },
+        assaultvest: { stat: 'def', minimum: 150 },
       };
       for (const [itemKey, requirement] of Object.entries(evGiftRequirements)) {
         const qualifies = Object.values(profiles).some((profile) =>
@@ -1073,6 +1078,12 @@ export function createCampaignTrialRunner(
         );
         if (!qualifies) delete availableInventory[itemKey];
       }
+      // These pickup records name a generic trainer or boss, not a stable
+      // victory ID in the tracker. Do not infer that their reward was earned.
+      // If one is already in the uploaded save, the owned inventory below keeps it.
+      delete availableInventory.rockyhelmet;
+      delete availableInventory.powerherb;
+      delete availableInventory.thickclub;
       for (const [item, count] of Object.entries(ownedInventory)) {
         availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
       }
