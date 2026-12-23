@@ -12,11 +12,16 @@ const normalize = (value: string) => value.toLowerCase().replace(/\s*\[[^\]]*\]/
 const aliases: Record<string, string> = { dreammist: 'dreampatch' };
 const canonical = (value: string) => aliases[normalize(value)] ?? normalize(value);
 
-const sourceAreas = new Map<string, Set<string>>();
-const addSourceArea = (key: string, area: string) => {
-  const areas = sourceAreas.get(key) ?? new Set<string>();
-  areas.add(area);
-  sourceAreas.set(key, areas);
+type FieldMoveName = 'Cut' | 'Surf' | 'Rock Smash' | 'Strength';
+const overworldSourceRequirements = new Map<string, Array<{ area: string; requiredFieldMoves: FieldMoveName[] }>>();
+const wildSourceAreas = new Map<string, Set<string>>();
+const requiredFieldMovesForLocation = (location: string): FieldMoveName[] => {
+  const required: FieldMoveName[] = [];
+  if (/\\bCut HM\\b/i.test(location)) required.push('Cut');
+  if (/\\bSurf HM\\b/i.test(location)) required.push('Surf');
+  if (/\\bRock Smash HM\\b/i.test(location)) required.push('Rock Smash');
+  if (/\\bStrength HM\\b/i.test(location)) required.push('Strength');
+  return required;
 };
 
 const overworldSources = new Map<string, string[]>();
@@ -25,7 +30,9 @@ for (const area of (itemLocationData as ItemLocationData).overworld) {
     const key = canonical(item.name);
     if (!key) continue;
     const label = item.location ? area.area + ' — ' + item.location : area.area;
-    addSourceArea(key, area.area);
+    const requirements = overworldSourceRequirements.get(key) ?? [];
+    requirements.push({ area: area.area, requiredFieldMoves: requiredFieldMovesForLocation(item.location ?? '') });
+    overworldSourceRequirements.set(key, requirements);
     const sources = overworldSources.get(key) ?? [];
     if (!sources.includes(label)) sources.push(label);
     overworldSources.set(key, sources);
@@ -44,7 +51,9 @@ for (const held of (heldItemData as HeldItemData).records) {
   const key = canonical(held.itemName);
   if (!key) continue;
   for (const encounter of encountersBySpecies.get(held.speciesId) ?? []) {
-    addSourceArea(key, encounter.areaName);
+    const wildAreas = wildSourceAreas.get(key) ?? new Set<string>();
+    wildAreas.add(encounter.areaName);
+    wildSourceAreas.set(key, wildAreas);
     const label = 'Wild-held by ' + held.speciesName + ' — ' + encounter.areaName +
       (encounter.timeOfDay ? ' (' + encounter.timeOfDay + ')' : '') +
       (encounter.method ? ' · ' + encounter.method : '');
@@ -71,10 +80,11 @@ for (const held of (heldItemData as HeldItemData).records) {
  * acquisition source. This is a collectible pool, not save-owned inventory;
  * the battle engine filters out entries that are not legal held items.
  */
-export function getTeamCheckCollectibleHeldItemInventory(trainerOrder = 0, reachedLocations: string[] = []): Record<string, number> {
-  // These are fixed pickup/encounter sources, but a future source must not be
-  // treated as available at an earlier campaign checkpoint. Life Orb's
-  // documented pickup is only reachable after the Koga battle (order 55).
+export function getTeamCheckCollectibleHeldItemInventory(
+  trainerOrder = 0,
+  reachedLocations: string[] = [],
+  availableFieldMoves: string[] = [],
+): Record<string, number> {
   const firstAvailableOrder: Record<string, number> = {
     focussash: 52,
     lifeorb: 82,
@@ -82,22 +92,31 @@ export function getTeamCheckCollectibleHeldItemInventory(trainerOrder = 0, reach
   };
   const normalizeArea = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   const reached = reachedLocations.map(normalizeArea);
+  const fieldMoves = new Set(availableFieldMoves.map(normalizeArea));
+  const areaReached = (area: string) => {
+    const source = normalizeArea(area);
+    return reached.some((location) => {
+      if (location === source) return true;
+      const sourceRoute = source.match(/^route(\\d+)/);
+      const reachedRoute = location.match(/^route(\\d+)/);
+      if (sourceRoute || reachedRoute) {
+        return Boolean(sourceRoute && reachedRoute &&
+          sourceRoute[1] === reachedRoute[1] && location.startsWith(source));
+      }
+      return location.startsWith(source);
+    });
+  };
   return Object.fromEntries(
     [...collectibleHeldItemKeys]
       .filter((key) => trainerOrder >= (firstAvailableOrder[key] ?? 0))
-      .filter((key) => reached.some((location) => [...(sourceAreas.get(key) ?? [])].some((area) => {
-        const source = normalizeArea(area);
-        if (location === source) return true;
-        // Route 1 must never match Route 10, while Route 21 may match a
-        // named sub-area such as Route 21 North.
-        const sourceRoute = source.match(/^route(\d+)/);
-        const reachedRoute = location.match(/^route(\d+)/);
-        if (sourceRoute || reachedRoute) {
-          return Boolean(sourceRoute && reachedRoute &&
-            sourceRoute[1] === reachedRoute[1] && location.startsWith(source));
-        }
-        return location.startsWith(source);
-      })))
+      .filter((key) => {
+        const overworldAvailable = (overworldSourceRequirements.get(key) ?? []).some((source) =>
+          areaReached(source.area) &&
+          source.requiredFieldMoves.every((move) => fieldMoves.has(normalizeArea(move))),
+        );
+        const wildAvailable = [...(wildSourceAreas.get(key) ?? [])].some(areaReached);
+        return overworldAvailable || wildAvailable;
+      })
       .map((key) => [key, 1]),
   );
 }
