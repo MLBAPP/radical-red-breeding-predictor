@@ -439,7 +439,8 @@ function scoreMove(
   let score = 100;
 
   if (maxDamage <= 0 || damage.effectiveness === 0) {
-    score -= 15;
+    // A move that cannot damage this target is not a viable tactical choice.
+    return { score: -1000, maxDamage: 0 };
   } else if (isTrainer) {
     // RR 4.1's trainer AI estimates KOs as floor(max roll × 93%), then
     // prioritizes a KO it gets before the target. Otherwise it prefers its
