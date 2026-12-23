@@ -702,6 +702,68 @@ function bestMoveCandidates(
   });
 }
 
+function isPokemonGroundedForSwitch(pokemon: any, battle: any): boolean {
+  if (battle?.field?.pseudoWeather?.gravity) return true;
+  if (typeof pokemon?.isGrounded === 'function') return pokemon.isGrounded();
+  const types = pokemon?.getTypes?.() ?? pokemon?.species?.types ?? [];
+  const ability = id(String(pokemon?.ability ?? ''));
+  const item = id(String(pokemon?.item ?? ''));
+  return !types.includes('Flying') && ability !== 'levitate' && item !== 'airballoon' &&
+    !pokemon?.volatiles?.magnetrise && !pokemon?.volatiles?.telekinesis;
+}
+
+export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
+  const maxHp = Math.max(1, Number(candidate?.maxhp ?? candidate?.hp ?? 1));
+  let hp = Math.max(0, Number(candidate?.hp ?? 0));
+  const conditions = candidate?.side?.sideConditions ?? {};
+  const types = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
+  const rockEffectiveness = getTeamCheckTypeEffectiveness('Rock', types);
+  if (conditions.stealthrock && rockEffectiveness !== null && rockEffectiveness > 0) {
+    hp -= Math.max(1, Math.floor(maxHp * rockEffectiveness / 8));
+  }
+  if (isPokemonGroundedForSwitch(candidate, battle)) {
+    const layers = Math.max(0, Math.min(3, Number(conditions.spikes?.layers ?? conditions.spikes ?? 0)));
+    const fraction = layers === 1 ? 1 / 8 : layers === 2 ? 1 / 6 : layers === 3 ? 1 / 4 : 0;
+    if (fraction > 0) hp -= Math.max(1, Math.floor(maxHp * fraction));
+  }
+  if (hp <= 0) return 0;
+
+  let recovery = 0;
+  const item = id(String(candidate?.item ?? ''));
+  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
+  if (!magicRoom && (item === 'leftovers' ||
+      (item === 'blacksludge' && types.includes('Poison')))) {
+    recovery += Math.max(1, Math.floor(maxHp / 16));
+  }
+  if (id(String(battle?.field?.terrain ?? '')) === 'grassyterrain' &&
+      isPokemonGroundedForSwitch(candidate, battle)) {
+    recovery += Math.max(1, Math.floor(maxHp / 16));
+  }
+  const wish = conditions.wish;
+  if (wish) recovery += Math.max(0, Number(wish.hp ?? Math.floor(maxHp / 2)));
+  return Math.min(maxHp, hp + recovery);
+}
+
+function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
+  let speed = pokemonStat(candidate, 'spe');
+  const conditions = candidate?.side?.sideConditions ?? {};
+  const grounded = isPokemonGroundedForSwitch(candidate, battle);
+  if (grounded && conditions.stickyweb) speed = Math.floor(speed * 2 / 3);
+  const ability = id(String(candidate?.ability ?? ''));
+  const weather = id(String(battle?.field?.weather ?? ''));
+  const terrain = id(String(battle?.field?.terrain ?? ''));
+  if ((ability === 'swiftswim' && ['raindance', 'primordialsea'].includes(weather)) ||
+      (ability === 'chlorophyll' && ['sunnyday', 'desolateland'].includes(weather)) ||
+      (ability === 'sandrush' && weather === 'sandstorm') ||
+      (ability === 'slushrush' && ['hail', 'snowscape'].includes(weather)) ||
+      (ability === 'surgesurfer' && terrain === 'electricterrain')) speed *= 2;
+  if (ability === 'quickfeet' && candidate?.status) speed = Math.floor(speed * 1.5);
+  if (ability === 'unburden' && !candidate?.item) speed *= 2;
+  if (candidate?.status === 'par') speed = Math.floor(speed / 2);
+  if (conditions.tailwind) speed *= 2;
+  return Math.floor(speed);
+}
+
 export function switchInScore(candidate: any, foes: any[], battle: any): number {
   // RR's observed bench-damage cache bug means a replacement's own damage
   // and KO potential do not contribute to its switch-in score.
@@ -714,6 +776,9 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
 
   const opponents = foes.filter(Boolean);
   if (!opponents.length) return 0;
+  const candidateHp = getSwitchInHpAfterEntry(candidate, battle);
+  if (candidateHp <= 0) return -1;
+
   let total = 0;
   for (const foe of opponents) {
     const foeMoves = (foe?.moveSlots ?? [])
@@ -727,93 +792,45 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
       .filter((value: number | null): value is number => value !== null);
     const resistsAll = effectiveness.length > 0 && effectiveness.every((value: number) => value < 1);
     const hasSuperEffectiveHit = effectiveness.some((value: number) => value > 1);
-    if (pokemonStat(candidate, 'spe') >= pokemonStat(foe, 'spe')) score += 14;
+
+    // The game calculates the player's damage to a benched switch-in. Its
+    // bench estimate is documented as 96% of max roll, but that multiplier is
+    // still a hypothesis; keep it isolated here rather than changing move KOs.
+    const damageResults = foeMoves.map((move: any) => ({
+      move,
+      damage: getDamage(foe, candidate, move.name, battle),
+    })).filter((entry: any) => entry.damage);
+    const bestBenchDamage = Math.max(0, ...damageResults.map((entry: any) =>
+      Math.floor(entry.damage.max * 0.96),
+    ));
+    const canKo = bestBenchDamage >= candidateHp;
+    const canTwoHko = !canKo && bestBenchDamage * 2 >= candidateHp;
+    const priorityKo = damageResults.some((entry: any) =>
+      getEffectiveMovePriority(foe, entry.move, battle) > 0 &&
+      !isMovePriorityBlocked(foe, entry.move, candidate, battle) &&
+      Math.floor(entry.damage.max * 0.96) >= candidateHp,
+    );
+
+    const candidateSpeed = getSwitchInEffectiveSpeed(candidate, battle);
+    const foeSpeed = getSwitchInEffectiveSpeed(foe, battle);
+    if (candidateSpeed >= foeSpeed && !priorityKo) score += 14;
     if (resistsAll) score += 17;
     if (hasSuperEffectiveHit) score -= 1;
+    if (canKo) score -= candidateSpeed >= foeSpeed ? 15 : 39;
+    else if (canTwoHko) score -= 1;
 
     const hasPhysical = foeMoves.some((move: any) => move.category === 'Physical');
     const hasSpecial = foeMoves.some((move: any) => move.category === 'Special');
     const wallsPhysical = !hasPhysical || pokemonStat(candidate, 'def') > pokemonStat(foe, 'atk');
     const wallsSpecial = !hasSpecial || pokemonStat(candidate, 'spd') > pokemonStat(foe, 'spa');
     // Walling is only a separate bonus when it is not already resisting every
-    // move and the opponent has no super-effective option.
-    if (effectiveness.length && !resistsAll && !hasSuperEffectiveHit &&
-        wallsPhysical && wallsSpecial) score += 2;
+    // move and the opponent has no super-effective option or 2HKO.
+    if (!canKo && !canTwoHko && effectiveness.length && !resistsAll &&
+        !hasSuperEffectiveHit && wallsPhysical && wallsSpecial) score += 2;
     total += Math.max(0, score);
   }
   return total;
 }
-
-const ABSORB_ABILITIES_BY_TYPE: Record<string, string[]> = {
-  Fire: ['flashfire', 'wellbakedbody'],
-  Electric: ['voltabsorb', 'lightningrod', 'motordrive'],
-  Water: ['waterabsorb', 'dryskin', 'stormdrain'],
-  Grass: ['sapsipper'],
-  Ground: ['eartheater'],
-};
-
-export function isMoveAbsorbedByAbility(candidate: any, move: any, battle: any): boolean {
-  const ability = id(String(candidate?.ability ?? ''));
-  if ((ABSORB_ABILITIES_BY_TYPE[move?.type] ?? []).includes(ability)) return true;
-  if (move?.type === 'Ground' && ability === 'levitate' &&
-      !battle?.field?.pseudoWeather?.gravity && move?.id !== 'thousandarrows') return true;
-  if (move?.flags?.powder && ability === 'overcoat') return true;
-  if (move?.flags?.sound && ability === 'soundproof') return true;
-  if (move?.flags?.bullet && ability === 'bulletproof') return true;
-  return false;
-}
-
-function predictPlayerAttack(attacker: any, target: any, battle: any): any | null {
-  let bestMove: any = null;
-  let bestScore = -1000;
-  for (const slot of attacker?.moveSlots ?? []) {
-    if (Number(slot?.pp ?? 0) <= 0) continue;
-    const move = rrDex.moves.get(slot.id);
-    if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
-    const score = scoreMove(
-      attacker, target, move.name, battle, true, Number(battle?.turn ?? 0) <= 1,
-    ).score;
-    if (score > bestScore) {
-      bestScore = score;
-      bestMove = move;
-    }
-  }
-  return bestScore >= 100 ? bestMove : null;
-}
-
-function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
-  for (const slot of attacker?.moveSlots ?? []) {
-    if (Number(slot?.pp ?? 0) <= 0) continue;
-    const move = rrDex.moves.get(slot.id);
-    if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
-    const damage = getDamage(attacker, target, move.name, battle);
-    if (!damage || estimateRadicalRedTrainerAiDamage(damage.max) < Number(target?.hp ?? 0)) continue;
-    if (actsBefore(attacker, move, target, battle) === true) return true;
-  }
-  return false;
-}
-
-export function chooseHighestSwitchScore<T extends { score: number }>(
-  scored: T[],
-  battle: any,
-  useTrainerTieBreak: boolean,
-): T | undefined {
-  if (!scored.length) return undefined;
-  if (!useTrainerTieBreak) return [...scored].sort((a, b) => b.score - a.score)[0];
-  let best = scored[0];
-  // RR walks party order; an equal-scoring later slot replaces the current
-  // pick on a 50% Random2 roll, which favors later slots in multi-way ties.
-  for (let index = 1; index < scored.length; index += 1) {
-    const candidate = scored[index];
-    if (candidate.score > best.score ||
-        (candidate.score === best.score &&
-          (typeof battle?.randomChance === 'function' ? battle.randomChance(1, 2) : false))) {
-      best = candidate;
-    }
-  }
-  return best;
-}
-
 function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
   let score = 100;
   for (const foe of foes.filter(Boolean)) {
