@@ -1021,6 +1021,28 @@ export function chooseSwitch(
     }
   }
 
+  // A pending Wish can be passed to a teammate below half HP before the
+  // ordinary low-move-score and emergency-switch checks.
+  const pendingWish = isTrainer ? sideObject?.sideConditions?.wish : null;
+  if (pendingWish) {
+    const wishTargets = scored.filter((entry) =>
+      Number(entry.pokemon?.hp ?? 0) / Math.max(1, Number(entry.pokemon?.maxhp ?? 1)) < 0.5,
+    );
+    const wishTarget = chooseHighestSwitchScore<{ pokemon: any; score: number }>(
+      wishTargets, battle, true,
+    );
+    if (wishTarget) {
+      const index = (sideObject.pokemon as any[]).indexOf(wishTarget.pokemon);
+      if (index >= 0) {
+        usedSwitches.add(index);
+        const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
+        history.set(side, Number(battle?.turn ?? 0));
+        voluntarySwitchCooldown.set(battle, history);
+        return 'switch ' + (index + 1);
+      }
+    }
+  }
+
   const hpRatio = active.hp / Math.max(1, active.maxhp);
   const predictedPlayerDamage = predictedPlayerMove
     ? getDamage(foes[0], active, predictedPlayerMove.name, battle)
