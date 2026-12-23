@@ -1041,7 +1041,10 @@ export function createCampaignTrialRunner(
     if (!heldItemLoadout) {
       const ownedInventory = randomizerContext.itemInventory ?? {};
       const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore);
-      const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(), ...ownedInventory };
+      const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory() };
+      for (const [item, count] of Object.entries(ownedInventory)) {
+        availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
+      }
       for (const [item, count] of Object.entries(shopInventory)) {
         availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
       }
