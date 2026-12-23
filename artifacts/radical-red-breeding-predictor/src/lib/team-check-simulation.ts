@@ -28,7 +28,7 @@ import { getTeamCheckTypeEffectiveness } from './team-check-move-data';
 import { getLegalMoveCandidates, type TeamCheckMoveCandidate } from './team-check-move-legality';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
 import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
-import { getTeamCheckCollectibleHeldItemInventory } from './team-check-item-sources';
+import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckMgmStatEligibleHeldItems, TEAM_CHECK_MGM_STAT_ITEM_REQUIREMENTS } from './team-check-item-sources';
 
 export type TeamCheckSimulationRosterEntry = {
   id: string;
@@ -1055,6 +1055,20 @@ export function createCampaignTrialRunner(
       const ownedInventory = randomizerContext.itemInventory ?? {};
       const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore);
       const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(battle.trainer.order, randomizerContext.reachedLocations ?? []) };
+      // MGM gift checks use a living caught Pokémon's base stat (125+), not EVs.
+      // A Pokémon in the box still qualifies; dead/failed encounters do not.
+      if (randomizerContext.hardcore) {
+        const qualifyingBaseStats = roster.flatMap((entry) => {
+          if (entry.dead) return [];
+          const profile = profiles[entry.id];
+          const species = getRadicalRedSpecies(profile?.form?.trim() || entry.speciesName);
+          return species?.exists ? [species.baseStats] : [];
+        });
+        const eligibleStatItems = getTeamCheckMgmStatEligibleHeldItems(qualifyingBaseStats);
+        for (const itemKey of Object.keys(TEAM_CHECK_MGM_STAT_ITEM_REQUIREMENTS)) {
+          if (!eligibleStatItems.has(itemKey)) delete availableInventory[itemKey];
+        }
+      }
       // Trainer-gift held items require that exact victory to be recorded.
       // Location access or earlier campaign order is not proof of a win.
       const trainerRewardGates: Record<string, string> = {
@@ -1063,11 +1077,16 @@ export function createCampaignTrialRunner(
         shedshell: 'rr41-032',
         expertbelt: 'rr41-051',
         focussash: 'rr41-051',
+        galladite: 'rr41-051',
         choicescarf: 'rr41-083',
         choiceband: 'rr41-085',
         assaultvest: 'rr41-085',
+        steelixite: 'rr41-085',
         lifeorb: 'rr41-081',
+        toxtricitite: 'rr41-081',
         choicespecs: 'rr41-091',
+        charizarditex: 'rr41-091',
+        charizarditey: 'rr41-091',
       };
       for (const [itemKey, trainerId] of Object.entries(trainerRewardGates)) {
         if (!randomizerContext.trainerVictories?.[trainerId]) delete availableInventory[itemKey];
@@ -1086,10 +1105,8 @@ export function createCampaignTrialRunner(
           }
         }
       }
-      // The Life Orb gift requires a Speed-EV threshold. Hardcore MGM
-      // fixes all player EVs at zero, so it cannot be earned in this mode.
-      // A Life Orb already present in the uploaded save is restored below.
-      if (randomizerContext.hardcore) delete availableInventory.lifeorb;
+      // MGM base-stat qualification for Life Orb and the other stat-check gifts
+      // was applied above; save-owned copies are merged below regardless.
       // These pickup records name a generic trainer or boss, not a stable
       // victory ID in the tracker. Do not infer that their reward was earned.
       // If one is already in the uploaded save, the owned inventory below keeps it.
