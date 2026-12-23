@@ -46,7 +46,7 @@ export type TeamCheckPlayerProfiles = Record<string, TeamCheckPlayerProfile>;
 export type TeamCheckRandomizerContext = {
   trainerId: number;
   learnsetRandomizer: boolean;
-  speciesRandomizer: boolean;
+  speciesRandomizer?: boolean;
   restricted: boolean;
   hardcore: boolean;
   starterBranch: string;
