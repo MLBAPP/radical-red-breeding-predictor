@@ -77,6 +77,8 @@ async function main() {
     getTypes: () => ['Fire'],
   }, {}), -1000,
     'Fire-type targets must be immune to burn');
+  const sporeMove = rrDex.moves.get('Spore');
+  assert.ok(sporeMove?.exists, 'Sleep immunity tests require Spore data');
   const toxicMove = rrDex.moves.get('Toxic');
   assert.ok(toxicMove?.exists, 'Poison immunity tests require Toxic data');
   assert.equal(moveStatusScore(toxicMove, {}, {
@@ -95,8 +97,6 @@ async function main() {
     getTypes: () => ['Normal'],
   }, { field: { terrain: 'mistyterrain' } }), -1000,
     'Misty Terrain must prevent status conditions on grounded targets');
-  const sporeMove = rrDex.moves.get('Spore');
-  assert.ok(sporeMove?.exists, 'Sleep immunity tests require Spore data');
   assert.equal(moveStatusScore(sporeMove, {}, {
     getTypes: () => ['Normal'],
   }, { field: { terrain: 'electricterrain' } }), -1000,
