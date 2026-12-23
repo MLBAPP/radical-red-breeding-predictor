@@ -1816,7 +1816,7 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
     const scoredPokemon = candidates.map(({ pokemon, index }: any) => ({
       pokemon, index, score: scored.find((entry: { index: number; score: number }) => entry.index === index)?.score ?? 0,
     }));
-    const bestPokemon = scoredPokemon.find((entry) => entry.index === best.index);
+    const bestPokemon = scoredPokemon.find((entry: { pokemon: any; index: number; score: number }) => entry.index === best.index);
     const hazardChoice = side === 'p2'
       ? chooseSwitchInWithHazardOverride(
           scoredPokemon, bestPokemon, sideObject, foes, battle,
