@@ -797,7 +797,7 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
   return score;
 }
 
-function chooseSwitch(
+export function chooseSwitch(
   request: any,
   side: RadicalRedBattleSide,
   battle: any,
