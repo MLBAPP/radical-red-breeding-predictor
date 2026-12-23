@@ -167,6 +167,7 @@ export type RrCalcDamageRequest = {
     evs: Required<StatsTable>;
     boosts?: Partial<StatsTable>;
     status?: string;
+    curHP?: number;
   };
   defender: {
     species: string;
@@ -178,6 +179,7 @@ export type RrCalcDamageRequest = {
     evs: Required<StatsTable>;
     boosts?: Partial<StatsTable>;
     status?: string;
+    curHP?: number;
   };
   moveName: string;
   field?: FieldOptions;
@@ -229,6 +231,7 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
     evs: attacker.evs,
     boosts: attacker.boosts,
     status: attacker.status,
+    curHP: attacker.curHP,
   });
   const defendingPokemon = new Pokemon(generation, defender.species, {
     level: defender.level,
@@ -239,6 +242,7 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
     evs: defender.evs,
     boosts: defender.boosts,
     status: defender.status,
+    curHP: defender.curHP,
   });
   const move = new Move(generation, request.moveName, {
     ability: attacker.ability,
