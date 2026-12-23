@@ -485,7 +485,7 @@ export default function TeamCheckPage() {
         speciesName: entry.species?.name ?? 'N/A',
         dead: entry.dead,
       }));
-      const initialState = buildInitialTeamCheckBattleState(simulationRoster, playerProfiles);
+      const initialState = buildInitialTeamCheckBattleState(simulationRoster, playerProfiles, runData!.hardcore);
       const runner = createCampaignTrialRunner(simulationRoster, playerProfiles, {
         trainerId: runData!.trainerId,
         learnsetRandomizer: runData!.learnsetRandomizer,
