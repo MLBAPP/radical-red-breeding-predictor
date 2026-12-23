@@ -1255,7 +1255,7 @@ export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score
   });
   if (bestResistsEverything) return best;
 
-  const hazardCandidates = scored.filter((entry) => {
+  const hazardCandidates = scored.filter((entry: T) => {
     const pokemon = entry.pokemon;
     const knowsRemovalMove = getUsableMoveSlots(pokemon).some((slot: any) =>
       ['rapidspin', 'defog', 'mortalspin'].includes(id(slot.id)),
