@@ -94,6 +94,20 @@ async function main() {
   }, { field: { terrain: 'electricterrain' } }), -1000,
     'Sleep moves must be rejected against grounded targets under Electric Terrain');
   assert.equal(moveStatusScore(sporeMove, {}, {
+    getTypes: () => ['Grass'],
+  }, {}), -1000,
+    'Powder-based sleep moves must be rejected against Grass types');
+  assert.equal(moveStatusScore(sporeMove, {}, {
+    ability: 'Overcoat', getTypes: () => ['Normal'],
+  }, {}), -1000,
+    'Powder-based sleep moves must be rejected against Overcoat');
+  const tauntMove = rrDex.moves.get('Taunt');
+  assert.ok(tauntMove?.exists, 'Taunt immunity tests require Taunt data');
+  assert.equal(moveStatusScore(tauntMove, {}, {
+    ability: 'Oblivious', getTypes: () => ['Normal'],
+  }, {}), -1000,
+    'Taunt must be rejected against Oblivious');
+  assert.equal(moveStatusScore(sporeMove, {}, {
     getTypes: () => ['Normal'], side: { sideConditions: { safeguard: true } },
   }, {}), -1000,
     'Status moves must be rejected while the target side is protected by Safeguard');
