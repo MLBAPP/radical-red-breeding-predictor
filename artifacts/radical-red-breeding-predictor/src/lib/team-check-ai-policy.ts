@@ -26,7 +26,6 @@ export const RR_TRAINER_AI_MODEL = {
   source: 'https://github.com/senorale/radical-red-battle-ai',
 } as const;
 
-const voluntarySwitchCooldown = new WeakMap<object, Map<string, number>>();
 type HardcoreSwitchState = {
   counter: number;
   lastTurn: number;
@@ -82,7 +81,12 @@ function maybeHardcoreRepick(
 
   const trainerChoices = originalChoice.split(',').map((choice) => choice.trim());
   const trainerAlsoSwitches = trainerChoices.some((choice) => /^switch\s+\d+/.test(choice));
-  const trainerHasMoveToRepick = trainerChoices.some((choice) => /^move\s+\d+/.test(choice));
+  const pursuitChoices = new Set<number>(
+    trainerChoices.flatMap((choice, index) => isPursuitMoveChoice(request, choice, index) ? [index] : []),
+  );
+  const trainerHasMoveToRepick = trainerChoices.some((choice, index) =>
+    /^move\s+\d+/.test(choice) && !pursuitChoices.has(index),
+  );
   if (!trainerHasMoveToRepick) return originalChoice;
 
   const playerSide = battle?.sides?.[0];
@@ -125,10 +129,12 @@ function maybeHardcoreRepick(
     repickBattle.sides[0].active[activeIndex] = pokemon;
   }
   const repickedChoice = chooseAction(request, 'p2', repickBattle, true);
-  if (!trainerAlsoSwitches) return repickedChoice;
+  if (!trainerAlsoSwitches) return pursuitChoices.has(0) ? originalChoice : repickedChoice;
   const repickedParts = String(repickedChoice ?? '').split(',').map((choice) => choice.trim());
   return trainerChoices.map((choice, index) =>
-    /^switch\s+\d+/.test(choice) ? choice : (repickedParts[index] ?? choice),
+    /^switch\s+\d+/.test(choice) || pursuitChoices.has(index)
+      ? choice
+      : (repickedParts[index] ?? choice),
   ).join(', ');
 }
 
@@ -144,6 +150,14 @@ type CandidateMove = {
 
 function id(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/** Identify a selected Pursuit move so Hardcore anti-switch logic leaves it intact. */
+export function isPursuitMoveChoice(request: any, choice: string, activeIndex = 0): boolean {
+  const match = choice.match(/^move\s+(\d+)/i);
+  if (!match) return false;
+  const selectedMove = request?.active?.[activeIndex]?.moves?.[Number(match[1]) - 1];
+  return id(String(selectedMove?.id ?? '')) === 'pursuit';
 }
 
 function sideIndex(side: RadicalRedBattleSide): number {
@@ -976,9 +990,6 @@ function recordVoluntarySwitch(
   const index = (sideObject?.pokemon ?? []).indexOf(pokemon);
   if (index < 0) return null;
   usedSwitches.add(index);
-  const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
-  history.set(side, Number(battle?.turn ?? 0));
-  voluntarySwitchCooldown.set(battle, history);
   return 'switch ' + (index + 1);
 }
 
@@ -1041,8 +1052,6 @@ export function chooseSwitch(
   const active = sideObject?.active?.[activeIndex];
   const foes = (foeSide?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   if (!active || !foes.length || request.active?.[activeIndex]?.trapped) return null;
-  const sideCooldown = voluntarySwitchCooldown.get(battle)?.get(side) ?? -Infinity;
-  if (Number(battle?.turn ?? 0) - sideCooldown === 1) return null;
   const activePartyMembers = new Set((sideObject?.active ?? []).filter(Boolean));
   const bench = (sideObject?.pokemon ?? []).filter((pokemon: any, index: number) =>
     !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !usedSwitches.has(index),
@@ -1140,9 +1149,6 @@ export function chooseSwitch(
     const index = (sideObject.pokemon as any[]).indexOf(best.pokemon);
     if (index < 0) return null;
     usedSwitches.add(index);
-    const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
-    history.set(side, Number(battle?.turn ?? 0));
-    voluntarySwitchCooldown.set(battle, history);
     return 'switch ' + (index + 1);
   }
   return null;
