@@ -781,19 +781,43 @@ function bestMoveCandidates(
   if (isTrainer) {
     if (!isDoublesTrainer || !partnerDecision) return candidates;
     const partnerHandledTargets = new Set<number>();
+    const partnerMove = rrDex.moves.get(partnerDecision.candidate.moveId);
     for (const hit of partnerDecision.candidate.targetedDamage) {
-      if (partnerDecision.candidate.randomTarget) continue;
+      if (partnerDecision.candidate.randomTarget || !partnerMove) continue;
       const target = foeActives[hit.targetIndex];
       if (!target) continue;
-      const partnerMovesFirst = pokemonStat(partnerDecision.attacker, 'spe') >= pokemonStat(target, 'spe');
+      const partnerMovesFirst = actsBefore(partnerDecision.attacker, partnerMove, target, battle) === true;
       if (partnerMovesFirst && estimateRadicalRedTrainerAiDamage(hit.damage) >= Number(target.hp ?? 0)) {
         partnerHandledTargets.add(hit.targetIndex);
       }
     }
     return candidates.map((candidate) => {
-      if (candidate.targetedDamage.length &&
-          candidate.targetedDamage.every((hit) => partnerHandledTargets.has(hit.targetIndex))) {
+      const candidateMove = rrDex.moves.get(candidate.moveId);
+      if (candidateMove?.category === 'Status' &&
+          candidate.targetIndex !== null && partnerHandledTargets.has(candidate.targetIndex)) {
         return { ...candidate, score: 100 };
+      }
+      if (candidate.targetedDamage.length && candidateMove && candidateMove.category !== 'Status') {
+        let remainingDamagePoints = 0;
+        for (const hit of candidate.targetedDamage) {
+          if (partnerHandledTargets.has(hit.targetIndex)) continue;
+          const target = foeActives[hit.targetIndex];
+          if (!target) continue;
+          const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
+            const move = rrDex.moves.get(slot.id);
+            if (!isRrCalcDamageMove(move)) return 0;
+            return getDamage(attacker, target, move.name, battle)?.max ?? 0;
+          }));
+          remainingDamagePoints += getDoublesDamagePoints(
+            attacker, target, candidateMove.name, battle, strongestDamage, foeActives.length,
+          );
+        }
+        return {
+          ...candidate,
+          score: remainingDamagePoints < 0
+            ? 70
+            : 100 + doublesRoleBonus(doublesRole!, remainingDamagePoints),
+        };
       }
       if (candidate.moveId === 'fakeout' && partnerDecision.candidate.moveId === 'fakeout' &&
           candidate.targetIndex !== null && candidate.targetIndex === partnerDecision.candidate.targetIndex) {
