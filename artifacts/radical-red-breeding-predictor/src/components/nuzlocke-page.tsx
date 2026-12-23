@@ -579,7 +579,7 @@ export default function NuzlockePage() {
   const reachedLocations = routes.filter((route) => Object.values(log).some((entry) => entry.routeId === route.id && entry.status === 'caught')).map((route) => route.name);
   const locationKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   const reachedTrainerLocations = new Set(reachedLocations.map(locationKey));
-  const trainerRecords = [...rr41HardcoreTrainerIndex.trainers.filter((trainer) => trainer.id === 'rr41-001'), ...getMainStoryTrainerIndex()]
+  const trainerRecords = rr41HardcoreTrainerIndex.trainers.filter((trainer) => trainer.order <= 115 && trainer.id !== 'rr41-044')
     .filter((trainer) => [...reachedTrainerLocations].some((reached) => {
       const trainerKey = locationKey(trainer.location);
       if (reached === trainerKey) return true;
