@@ -50,7 +50,7 @@ assert.deepEqual(getTeamCheckShopHeldItemInventory(115, false), {}, 'non-Hardcor
 
 console.log('Team Check shop-held-item tests passed.');
 
-import { getTeamCheckMgmStatEligibleHeldItems } from './team-check-item-sources';
+import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckMgmStatEligibleHeldItems } from './team-check-item-sources';
 
 const eligibleStatItems = getTeamCheckMgmStatEligibleHeldItems([
   { atk: 129, spe: 90, def: 80, spa: 70 },
@@ -66,3 +66,12 @@ assert.equal(getTeamCheckMgmStatEligibleHeldItems([{ spa: 125 }]).has('choicespe
 assert.equal(getTeamCheckMgmStatEligibleHeldItems([{ spa: 124 }]).has('choicespecs'), false, '124 base stat must not qualify');
 assert.equal(getTeamCheckMgmStatEligibleHeldItems([{ spe: 125 }]).has('lifeorb'), true);
 assert.equal(getTeamCheckMgmStatEligibleHeldItems([{ spe: 124 }]).has('lifeorb'), false);
+
+const mtMoonBeforeRockSmash = getTeamCheckCollectibleHeldItemInventory(115, ['Mt. Moon']);
+assert.equal(mtMoonBeforeRockSmash.scopelens, undefined, 'Rock Smash pickups stay locked before Rock Smash is unlocked');
+const mtMoonAfterRockSmash = getTeamCheckCollectibleHeldItemInventory(115, ['Mt. Moon'], ['Rock Smash']);
+assert.equal(mtMoonAfterRockSmash.scopelens, 1, 'Rock Smash pickups unlock after the field move is recorded');
+const fuchsiaWithoutStrength = getTeamCheckCollectibleHeldItemInventory(115, ['Fuchsia City']);
+assert.equal(fuchsiaWithoutStrength.rarecandy, undefined, 'Strength-gated pickups stay locked without Strength');
+const fuchsiaWithStrength = getTeamCheckCollectibleHeldItemInventory(115, ['Fuchsia City'], ['Strength']);
+assert.equal(fuchsiaWithStrength.rarecandy, 1, 'Strength-gated pickups unlock when Strength is recorded');
