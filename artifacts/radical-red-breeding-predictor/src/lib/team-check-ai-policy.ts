@@ -849,10 +849,24 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
     const fraction = layers === 1 ? 1 / 8 : layers === 2 ? 1 / 6 : layers === 3 ? 1 / 4 : 0;
     if (fraction > 0) hp -= Math.max(1, Math.floor(maxHp * fraction));
   }
-  if (hp <= 0) return 0;
+  return Math.max(0, hp);
+}
 
-  let recovery = 0;
+/** Recovery happens at the end of the turn, after the switch-in can be hit. */
+export function getSwitchInEndOfTurnRecovery(
+  candidate: any,
+  battle: any,
+  hpAfterEntry = Number(candidate?.hp ?? 0),
+): number {
+  if (hpAfterEntry <= 0) return 0;
+  const maxHp = Math.max(1, Number(candidate?.maxhp ?? candidate?.hp ?? 1));
+  const conditions = candidate?.side?.sideConditions ?? {};
+  const types = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
+  const item = id(String(candidate?.item ?? ''));
+  const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
+  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
   const healBlocked = Boolean(candidate?.volatiles?.healblock);
+  let recovery = 0;
   if (!magicRoom && !healBlocked && (item === 'leftovers' ||
       (item === 'blacksludge' && types.includes('Poison')))) {
     recovery += Math.max(1, Math.floor(maxHp / 16));
@@ -866,7 +880,7 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
   }
   const wish = conditions.wish;
   if (!healBlocked && wish) recovery += Math.max(0, Number(wish.hp ?? Math.floor(maxHp / 2)));
-  return Math.min(maxHp, hp + recovery);
+  return recovery;
 }
 
 export function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
@@ -904,6 +918,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
   if (!opponents.length) return 0;
   if (candidate?.status === 'slp' && Number(candidate?.statusState?.time ?? 99) > 1) return -1;
   const candidateHp = getSwitchInHpAfterEntry(candidate, battle);
+  const endTurnRecovery = getSwitchInEndOfTurnRecovery(candidate, battle, candidateHp);
   if (candidateHp <= 0) return -1;
 
   let total = 0;
@@ -931,7 +946,11 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
       Math.floor(entry.damage.max * 0.96),
     ));
     const canKo = bestBenchDamage >= candidateHp;
-    const canTwoHko = !canKo && bestBenchDamage * 2 >= candidateHp;
+    const hpAfterFirstHitAndRecovery = Math.min(
+      Math.max(1, Number(candidate?.maxhp ?? candidateHp)),
+      Math.max(0, candidateHp - bestBenchDamage + endTurnRecovery),
+    );
+    const canTwoHko = !canKo && bestBenchDamage >= hpAfterFirstHitAndRecovery;
     const priorityKo = damageResults.some((entry: any) =>
       getEffectiveMovePriority(foe, entry.move, battle) > 0 &&
       !isMovePriorityBlocked(foe, entry.move, candidate, battle) &&
