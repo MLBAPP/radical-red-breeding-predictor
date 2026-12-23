@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { getBestDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { shouldSwitchForResidualDamage, getBestDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -360,6 +360,22 @@ async function main() {
   assert.equal(shouldTrainerEmergencySwitch(
     emergencyTarget, { ...emergencyAttacker, getStat: () => 40 }, tackleMove, { max: 40 }, 14, {},
   ), false, 'Trainer AI must not use the emergency-switch rule when the player does not move first');
+  assert.equal(shouldSwitchForResidualDamage({
+    volatiles: { curse: true },
+  }, {}), true, 'Curse residual damage should trigger a switch');
+  assert.equal(shouldSwitchForResidualDamage({
+    volatiles: { nightmare: true },
+  }, {}), true, 'Nightmare residual damage should trigger a switch');
+  assert.equal(shouldSwitchForResidualDamage({
+    status: 'tox', statusState: { time: 6 },
+  }, {}), true, 'Six turns of toxic damage should trigger a switch');
+  assert.equal(shouldSwitchForResidualDamage({
+    volatiles: { leechseed: true },
+  }, { randomChance: () => true }), true, 'Leech Seed should use a 25% switch roll');
+  assert.equal(shouldSwitchForResidualDamage({
+    volatiles: { leechseed: true },
+  }, { randomChance: () => false }), false, 'Leech Seed should not always force a switch');
+
   assert.equal(shouldSwitchForNaturalCureOrRegenerator({
     ability: 'Natural Cure', status: 'brn', hp: 60, maxhp: 100,
   }, 14, false), true, 'Natural Cure should switch out a statused Pokemon at 50% HP or higher');
