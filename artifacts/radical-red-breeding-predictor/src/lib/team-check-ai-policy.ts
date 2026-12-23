@@ -948,6 +948,9 @@ export function getSwitchInEndOfTurnRecovery(
       ability !== 'magicguard') {
     recovery -= Math.max(1, Math.floor(maxHp / 8));
   }
+  if (!healBlocked && ability === 'selfsufficient') {
+    recovery += Math.max(1, Math.floor(maxHp / 16));
+  }
   if (!healBlocked && id(String(battle?.field?.terrain ?? '')) === 'grassyterrain' &&
       isPokemonGroundedForSwitch(candidate, battle)) {
     recovery += Math.max(1, Math.floor(maxHp / 16));
