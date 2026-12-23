@@ -1207,6 +1207,52 @@ function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
   return false;
 }
 
+export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score: number }>(
+  scored: T[],
+  best: T | undefined,
+  sideObject: any,
+  foes: any[],
+  battle: any,
+  predictedMoves: Array<{ attacker: any; move: any }> = [],
+): T | undefined {
+  if (!best) return undefined;
+  const conditions = sideObject?.sideConditions ?? {};
+  const hasToxicSpikes = Boolean(conditions.toxicspikes);
+  const hazardsPresent = Boolean(
+    conditions.stealthrock || conditions.spikes || conditions.toxicspikes || conditions.stickyweb,
+  );
+  if (!hazardsPresent) return best;
+
+  const bestResistsEverything = foes.length > 0 && foes.every((foe) => {
+    const moves = getUsableMoveSlots(foe)
+      .map((slot: any) => rrDex.moves.get(slot.id))
+      .filter((move: any) => isRrCalcDamageMove(move));
+    const types = best.pokemon?.getTypes?.() ?? best.pokemon?.species?.types ?? [];
+    const effectiveness = moves.map((move: any) =>
+      getTeamCheckTypeEffectiveness(move.type, types),
+    );
+    return effectiveness.length > 0 &&
+      effectiveness.every((value: number | null) => value !== null && value < 1);
+  });
+  if (bestResistsEverything) return best;
+
+  const hazardCandidates = scored.filter((entry) => {
+    const pokemon = entry.pokemon;
+    const knowsRemovalMove = getUsableMoveSlots(pokemon).some((slot: any) =>
+      ['rapidspin', 'defog', 'mortalspin'].includes(id(slot.id)),
+    );
+    const types = pokemon?.getTypes?.() ?? pokemon?.species?.types ?? [];
+    const absorbsToxicSpikes = hasToxicSpikes && types.includes('Poison') &&
+      isPokemonGroundedForSwitch(pokemon, battle);
+    if (!knowsRemovalMove && !absorbsToxicSpikes) return false;
+    if (getSwitchInHpAfterEntry(pokemon, battle) <= 0) return false;
+    return predictedMoves.every(({ attacker, move }) =>
+      doesSwitchInSurvivePredictedMove(pokemon, attacker, move, battle),
+    );
+  });
+  return chooseHighestSwitchScore<T>(hazardCandidates, battle, true) ?? best;
+}
+
 export function chooseHighestSwitchScore<T extends { score: number }>(
   scored: T[],
   battle: any,
@@ -1484,8 +1530,14 @@ export function chooseSwitch(
     ? predictPlayerAttack(foes[0], active, battle)
     : null;
   const bestSwitchInSurvives = isTrainer
-    ? doesSwitchInSurvivePredictedMove(best.pokemon, foes[0], predictedPlayerMove, battle)
+    ? doesSwitchInSurvivePredictedMove(switchInChoice?.pokemon ?? best.pokemon, foes[0], predictedPlayerMove, battle)
     : true;
+  const switchInChoice = isTrainer
+    ? chooseSwitchInWithHazardOverride(
+        scored, best, sideObject, foes, battle,
+        predictedPlayerMove ? [{ attacker: foes[0], move: predictedPlayerMove }] : [],
+      ) ?? best
+    : best;
   const playerCanKoActiveFirst = isTrainer
     ? foes.some((foe: any) => trainerCanKoBefore(foe, active, battle))
     : false;
@@ -1552,7 +1604,7 @@ export function chooseSwitch(
 
   // 4. Leave before Perish Song reaches its final count.
   if (isTrainer && shouldSwitchForPerishSong(active, best.score)) {
-    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon, active);
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, switchInChoice.pokemon, active);
     if (action) return action;
   }
 
@@ -1673,10 +1725,20 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
     }));
     const best = chooseHighestSwitchScore<{ index: number; score: number }>(scored, battle, side === 'p2');
     if (!best) return 'pass';
-    selected.push(best.index);
-    const incoming = party[best.index];
+    const scoredPokemon = candidates.map(({ pokemon, index }: any) => ({
+      pokemon, index, score: scored.find((entry) => entry.index === index)?.score ?? 0,
+    }));
+    const bestPokemon = scoredPokemon.find((entry) => entry.index === best.index);
+    const hazardChoice = side === 'p2'
+      ? chooseSwitchInWithHazardOverride(
+          scoredPokemon, bestPokemon, sideObject, foes, battle,
+        )
+      : bestPokemon;
+    const selectedIndex = hazardChoice?.index ?? best.index;
+    selected.push(selectedIndex);
+    const incoming = party[selectedIndex];
     if (incoming) incoming.teamCheckSwitchCooldown = 1;
-    return 'switch ' + (best.index + 1);
+    return 'switch ' + (selectedIndex + 1);
   });
   return switches.join(', ');
 }
