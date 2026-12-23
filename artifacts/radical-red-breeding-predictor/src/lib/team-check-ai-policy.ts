@@ -605,7 +605,7 @@ type RadicalRedDoublesRole =
   | 'all-out-attacker' | 'setup-attacker' | 'trick-room-attacker'
   | 'trick-room-setter' | 'utility' | 'phazer' | 'team-support';
 
-function getRadicalRedDoublesAiRole(attacker: any): RadicalRedDoublesRole {
+function getRadicalRedDoublesAiRole(attacker: any, battle: any): RadicalRedDoublesRole {
   const moves = getUsableMoveSlots(attacker).map((slot: any) => rrDex.moves.get(slot.id))
     .filter((move: any) => move?.exists);
   const moveIds = new Set(moves.map((move: any) => move.id));
@@ -692,7 +692,7 @@ function bestMoveCandidates(
   const foeActives = foeActiveSlots.map((entry: any) => entry.pokemon);
   const allyActives = (sideObject?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   const isDoublesTrainer = isTrainer && side === 'p2' && battle?.gameType === 'doubles' && allyActives.length > 1 && foeActives.length > 1;
-  const doublesRole = isDoublesTrainer ? getRadicalRedDoublesAiRole(attacker) : null;
+  const doublesRole = isDoublesTrainer ? getRadicalRedDoublesAiRole(attacker, battle) : null;
   const activeRequest = request.active?.[activeIndex];
   const legalMoves = (activeRequest?.moves ?? []).map((move: any, index: number) => ({ move, index }))
     .filter((entry: any) => !entry.move.disabled);
