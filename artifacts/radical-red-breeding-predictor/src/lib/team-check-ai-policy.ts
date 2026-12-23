@@ -1230,7 +1230,6 @@ export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score
   sideObject: any,
   foes: any[],
   battle: any,
-  _predictedMoves: Array<{ attacker: any; move: any }> = [],
 ): T | undefined {
   if (!best) return undefined;
   const conditions = sideObject?.sideConditions ?? {};
@@ -1546,7 +1545,6 @@ export function chooseSwitch(
   const switchInChoice = isTrainer
     ? chooseSwitchInWithHazardOverride(
         scored, best, sideObject, foes, battle,
-        predictedPlayerMove ? [{ attacker: foes[0], move: predictedPlayerMove }] : [],
       ) ?? best
     : best;
   const bestSwitchInSurvives = isTrainer
