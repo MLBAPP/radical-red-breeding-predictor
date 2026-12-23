@@ -62,8 +62,18 @@ for (const held of (heldItemData as HeldItemData).records) {
  * acquisition source. This is a collectible pool, not save-owned inventory;
  * the battle engine filters out entries that are not legal held items.
  */
-export function getTeamCheckCollectibleHeldItemInventory(): Record<string, number> {
-  return Object.fromEntries([...collectibleHeldItemKeys].map((key) => [key, 1]));
+export function getTeamCheckCollectibleHeldItemInventory(trainerOrder = 0): Record<string, number> {
+  // These are fixed pickup/encounter sources, but a future source must not be
+  // treated as available at an earlier campaign checkpoint. Life Orb's
+  // documented pickup is only reachable after the Koga battle (order 55).
+  const firstAvailableOrder: Record<string, number> = {
+    lifeorb: 56,
+  };
+  return Object.fromEntries(
+    [...collectibleHeldItemKeys]
+      .filter((key) => trainerOrder >= (firstAvailableOrder[key] ?? 0))
+      .map((key) => [key, 1]),
+  );
 }
 
 /**
