@@ -688,7 +688,12 @@ function getDoublesDamagePoints(
   if (livingFoeCount > 1 && damage.max < targetMaxHp * 0.25) points = 1;
   else if (livingFoeCount > 1 && damage.max < targetMaxHp / 3) points = 2;
   const move = rrDex.moves.get(moveName);
-  if (move?.secondary?.chance >= 50 && (move.secondary.status || move.secondary.boosts)) {
+  const targetAbility = id(getEffectiveAbility(target, battle, [target]));
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  const abilityIgnoresTarget = ['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility);
+  const targetBlocksAddedEffects = ['shielddust', 'frozenmist'].includes(targetAbility) && !abilityIgnoresTarget;
+  if (!targetBlocksAddedEffects && move?.secondary?.chance >= 50 &&
+      (move.secondary.status || move.secondary.boosts)) {
     points = Math.max(points, 4);
   }
   return points;
@@ -913,7 +918,8 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
   const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
   const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
   const bootsActive = item === 'heavydutyboots' && !magicRoom;
-  const hazardDamageBlocked = bootsActive || ability === 'magicguard';
+  const hazardDamageBlocked = bootsActive ||
+    ['magicguard', 'shielddust', 'frozenmist'].includes(ability);
   const rockEffectiveness = getTeamCheckTypeEffectiveness('Rock', types);
   if (!hazardDamageBlocked && conditions.stealthrock && rockEffectiveness !== null && rockEffectiveness > 0) {
     hp -= Math.max(1, Math.floor(maxHp * rockEffectiveness / 8));
