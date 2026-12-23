@@ -54,6 +54,20 @@ export function getHardcoreRepickChance(counter: number): [number, number] | nul
  * the public reverse-engineering notes have not validated it in late-game
  * Hardcore boss battles.
  */
+export function mergeHardcoreRepickChoices(
+  originalChoice: string,
+  repickedChoice: string,
+  pursuitChoices: Set<number>,
+): string {
+  const originalParts = originalChoice.split(',').map((choice) => choice.trim());
+  const repickedParts = repickedChoice.split(',').map((choice) => choice.trim());
+  return originalParts.map((choice, index) =>
+    /^switch\s+\d+/.test(choice) || pursuitChoices.has(index)
+      ? choice
+      : (repickedParts[index] ?? choice),
+  ).join(', ');
+}
+
 function maybeHardcoreRepick(
   request: any,
   side: RadicalRedBattleSide,
@@ -129,13 +143,7 @@ function maybeHardcoreRepick(
     repickBattle.sides[0].active[activeIndex] = pokemon;
   }
   const repickedChoice = chooseAction(request, 'p2', repickBattle, true);
-  if (!trainerAlsoSwitches) return pursuitChoices.has(0) ? originalChoice : repickedChoice;
-  const repickedParts = String(repickedChoice ?? '').split(',').map((choice) => choice.trim());
-  return trainerChoices.map((choice, index) =>
-    /^switch\s+\d+/.test(choice) || pursuitChoices.has(index)
-      ? choice
-      : (repickedParts[index] ?? choice),
-  ).join(', ');
+  return mergeHardcoreRepickChoices(originalChoice, String(repickedChoice ?? ''), pursuitChoices);
 }
 
 type CandidateMove = {
