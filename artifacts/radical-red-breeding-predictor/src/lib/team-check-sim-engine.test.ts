@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -129,6 +129,22 @@ async function main() {
     'Two-turn moves must be visible to switch-in scoring');
   assert.equal(getForcedMoveId({ volatiles: { choicelock: { move: 'U-turn' } } }), 'uturn',
     'Choice lock must be visible to switch-in scoring');
+  assert.equal(getLockedMoveSwitchMatch({
+    ability: 'Levitate', getTypes: () => ['Normal'],
+  }, { volatiles: { lockedmove: { move: 'Earthquake' } } }, {}), 'immune',
+  'A switch-in immune to a locked Ground move should be preferred');
+  assert.equal(getLockedMoveSwitchMatch({
+    ability: 'Water Absorb', getTypes: () => ['Normal'],
+  }, { volatiles: { lockedmove: { move: 'Surf' } } }, {}), 'immune',
+  'A switch-in ability that absorbs a locked Water move should count as an immunity');
+  assert.equal(getLockedMoveSwitchMatch({
+    ability: 'None', getTypes: () => ['Rock'],
+  }, { volatiles: { lockedmove: { move: 'Flamethrower' } } }, {}), 'resist',
+  'A switch-in that resists the locked move should be a secondary counter choice');
+  assert.equal(getLockedMoveSwitchMatch({
+    ability: 'Water Absorb', getTypes: () => ['Normal'],
+  }, { ability: 'Mold Breaker', volatiles: { lockedmove: { move: 'Surf' } } }, {}), null,
+  'Mold Breaker must bypass an ability-based locked-move immunity');
 
   const fixedDamageIvs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
   const fixedDamageEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
