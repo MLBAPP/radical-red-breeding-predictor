@@ -1330,6 +1330,10 @@ export function shouldSwitchForYawnOrSleep(
     : false;
 }
 
+export function hasRadicalRedRecentSwitchInCooldown(active: any, battle: any): boolean {
+  return battle?.gameType === 'doubles' && Number(active?.activeTurns ?? 2) <= 1;
+}
+
 export function shouldSwitchForResidualDamage(active: any, battle: any): boolean {
   const volatiles = active?.volatiles ?? {};
   if (volatiles.curse || volatiles.nightmare) return true;
@@ -1436,6 +1440,8 @@ export function chooseSwitch(
   const liveTrainerActives = (sideObject?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   const liveDoubles = battle?.gameType === 'doubles' &&
     (liveTrainerActives.length > 1 || foes.length > 1);
+  const recentlySwitchedIn = isTrainer && liveDoubles &&
+    hasRadicalRedRecentSwitchInCooldown(active, battle);
 
   // The 25% skip roll is the first voluntary-switch check, before switch-in
   // scoring and its tie-break rolls.
@@ -1478,7 +1484,7 @@ export function chooseSwitch(
 
   // 1. Absorb the player's predicted attack. This check is singles-only;
   // doubles uses a separate partner-aware condition.
-  if (isTrainer && !liveDoubles && foes.length === 1 && !activeIsBoosted &&
+  if (isTrainer && !recentlySwitchedIn && !liveDoubles && foes.length === 1 && !activeIsBoosted &&
       !active?.volatiles?.substitute && !activeCanKoFirst && !activeSurvivesThreeHits && predictedPlayerMove) {
     const absorber = [...scored]
       .sort((a, b) => b.score - a.score)
@@ -1561,7 +1567,7 @@ export function chooseSwitch(
   // 6. If no move is useful, switch to a good and survivable answer in
   // singles. Doubles uses its separate two-target check and no extra score gate.
   const canSwitchForOnlyBadMoves = liveDoubles
-    ? !active?.volatiles?.destinybond
+    ? !recentlySwitchedIn && !active?.volatiles?.destinybond
     : best.score > 0 && bestSwitchInSurvives;
   if (isTrainer && noUsefulMove && canSwitchForOnlyBadMoves) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
@@ -1591,6 +1597,10 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
+
+  // Doubles: the switching cooldown stops the remaining emergency/stat-drop
+  // checks after the ordinary status and residual checks have run.
+  if (recentlySwitchedIn) return null;
 
   // 11. Singles-only emergency switch when the predicted attack KOs first.
   if (isTrainer && playerWillKoActiveFirst && trainerHasGoodSwitchIn && bestSwitchInSurvives) {
