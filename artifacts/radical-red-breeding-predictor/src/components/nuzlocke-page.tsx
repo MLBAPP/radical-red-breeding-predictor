@@ -69,7 +69,11 @@ function readTrainerVictories(saveId: string): Record<string, boolean> {
     const raw = window.localStorage.getItem(trainerProgressKey(saveId));
     const parsed = raw ? JSON.parse(raw) : {};
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    return Object.fromEntries(Object.entries(parsed).filter(([id, value]) => /^rr41-\d{3}$/.test(id) && value === true));
+    const valid: Record<string, boolean> = {};
+    for (const [id, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (/^rr41-\d{3}$/.test(id) && value === true) valid[id] = true;
+    }
+    return valid;
   } catch { return {}; }
 }
 
