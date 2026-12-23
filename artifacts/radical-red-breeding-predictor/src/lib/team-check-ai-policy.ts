@@ -1089,6 +1089,22 @@ const ABSORB_ABILITIES_BY_TYPE: Record<string, string[]> = {
   Ground: ['eartheater'],
 };
 
+export function getLockedMoveSwitchMatch(
+  candidate: any,
+  opposingPokemon: any,
+  battle: any,
+): 'immune' | 'resist' | null {
+  const forcedMoveId = getForcedMoveId(opposingPokemon);
+  if (!forcedMoveId) return null;
+  const move = rrDex.moves.get(forcedMoveId);
+  if (!move?.exists || move.category === 'Status') return null;
+  if (isMoveAbsorbedByAbility(candidate, move, battle, opposingPokemon)) return 'immune';
+  const types = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
+  const effectiveness = getTeamCheckTypeEffectiveness(move.type, types);
+  if (effectiveness === 0) return 'immune';
+  return effectiveness !== null && effectiveness > 0 && effectiveness < 1 ? 'resist' : null;
+}
+
 export function isMoveAbsorbedByAbility(candidate: any, move: any, battle: any, attacker?: any): boolean {
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
   if (['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility)) return false;
@@ -1318,6 +1334,27 @@ export function chooseSwitch(
   const bestSwitchInSurvives = isTrainer
     ? doesSwitchInSurvivePredictedMove(best.pokemon, foes[0], predictedPlayerMove, battle)
     : true;
+  if (isTrainer && battle?.gameType !== 'doubles' && foes.length === 1 && !activeCanKoFirst) {
+    const immuneCounters = scored.filter((entry) =>
+      getLockedMoveSwitchMatch(entry.pokemon, foes[0], battle) === 'immune',
+    );
+    const resistantCounters = scored.filter((entry) =>
+      getLockedMoveSwitchMatch(entry.pokemon, foes[0], battle) === 'resist',
+    );
+    const lockedMoveCounter = chooseHighestSwitchScore<{ pokemon: any; score: number }>(
+      immuneCounters.length ? immuneCounters : resistantCounters,
+      battle,
+      true,
+    );
+    if (lockedMoveCounter) {
+      const action = recordVoluntarySwitch(
+        sideObject, side, battle, usedSwitches, lockedMoveCounter.pokemon,
+      );
+      if (action) return action;
+    }
+  }
+
+
   if (isTrainer && foes.length === 1 && !activeIsBoosted &&
       !active?.volatiles?.substitute && !activeCanKoFirst && predictedPlayerMove) {
     const absorber = [...scored]
