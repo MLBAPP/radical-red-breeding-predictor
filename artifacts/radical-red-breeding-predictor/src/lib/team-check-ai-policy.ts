@@ -818,16 +818,18 @@ export function chooseSwitch(
     !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !usedSwitches.has(index),
   );
   if (!bench.length) return null;
+  // RR's 25% voluntary-switch skip is the first switch check. Roll it before
+  // switch-in tie breaks so Random2 consumption stays in the correct order.
+  const skipChance = isTrainer && (typeof battle?.randomChance === 'function'
+    ? battle.randomChance(1, 4)
+    : ((Number(battle?.turn ?? 0) + activeIndex + sideIndex(side)) % 4 === 0));
+  if (skipChance) return null;
   const scored = bench.map((pokemon: any) => ({
     pokemon,
     score: isTrainer ? switchInScore(pokemon, foes, battle) : playerSwitchInScore(pokemon, foes, battle),
   }));
   const best = chooseHighestSwitchScore(scored, battle, isTrainer);
   if (!best) return null;
-  const skipChance = isTrainer && (typeof battle?.randomChance === 'function'
-    ? battle.randomChance(1, 4)
-    : ((Number(battle?.turn ?? 0) + activeIndex + sideIndex(side)) % 4 === 0));
-  if (skipChance) return null;
   const hpRatio = active.hp / Math.max(1, active.maxhp);
   const activeInDanger = hpRatio <= 0.35;
   // Trainer move scores start at 100. If every move is below that, RR
