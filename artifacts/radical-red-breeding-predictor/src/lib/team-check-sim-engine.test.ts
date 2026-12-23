@@ -332,6 +332,19 @@ async function main() {
   assert.ok((halfHpEruption?.max ?? Infinity) < (fullHpEruption?.max ?? 1) * 0.6,
     'Eruption power should fall substantially when its user is near half HP');
 
+  const weatherBallGhost = {
+    ...eruptionDefender, species: { name: 'Gengar' },
+    getTypes: () => ['Ghost', 'Poison'],
+  };
+  const sunnyWeatherBall = getDamage(
+    eruptionAttacker(135), weatherBallGhost, 'Weather Ball',
+    { field: { weather: 'sunnyday' } },
+  );
+  assert.ok((sunnyWeatherBall?.max ?? 0) > 0,
+    'Weather Ball must use its sunlight-boosted Fire typing instead of remaining Normal-type');
+  assert.equal(sunnyWeatherBall?.effectiveness, 1,
+    'Weather Ball effectiveness must use RRCalc resolved type when weather changes its type');
+
   const protoAttacker = {
     ...eruptionAttacker(135), ability: 'Protosynthesis', item: '',
   };
