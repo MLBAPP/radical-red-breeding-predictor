@@ -93,6 +93,7 @@ export interface FieldOptions {
 
 export class Field {
   constructor(options?: FieldOptions);
+  turnOrder?: 'first' | 'last';
 }
 
 export interface Result {
