@@ -211,7 +211,12 @@ export function getUsableMoveSlots(pokemon: any): any[] {
   return slots.filter((slot: any) => id(String(slot?.id ?? slot?.move ?? '')) === forcedMoveId);
 }
 
-function getFieldOptions(battle: any, attacker: any, defender: any): any {
+function getFieldOptions(
+  battle: any,
+  attacker: any,
+  defender: any,
+  defenderIsSwitching = false,
+): any {
   const weatherNames: Record<string, string> = {
     raindance: 'Rain',
     primordialsea: 'Rain',
@@ -227,17 +232,34 @@ function getFieldOptions(battle: any, attacker: any, defender: any): any {
     mistyterrain: 'Misty',
     psychicterrain: 'Psychic',
   };
-  const sideOptions = (side: any) => {
+  const hasAbility = (pokemon: any, ability: string) =>
+    Boolean(pokemon && !pokemon.fainted && Number(pokemon.hp ?? 1) > 0 &&
+      id(String(pokemon.ability ?? '')) === id(ability));
+  const hasActiveAllyAbility = (side: any, actor: any, ability: string) =>
+    (side?.active ?? []).some((pokemon: any) => pokemon !== actor && hasAbility(pokemon, ability));
+  const allActive = [
+    ...(attacker?.side?.active ?? []),
+    ...(defender?.side?.active ?? []),
+  ].filter((pokemon: any, index: number, all: any[]) => pokemon && all.indexOf(pokemon) === index);
+  const anyActiveAbility = (ability: string) => allActive.some((pokemon: any) => hasAbility(pokemon, ability));
+  const sideOptions = (side: any, actor: any, isDefenderSide: boolean) => {
     const conditions = side?.sideConditions ?? {};
     return {
+      isSR: Boolean(conditions.stealthrock),
+      spikes: Number(conditions.spikes?.layers ?? conditions.spikes ?? 0),
       isReflect: Boolean(conditions.reflect),
       isLightScreen: Boolean(conditions.lightscreen),
       isAuroraVeil: Boolean(conditions.auroraveil),
       isTailwind: Boolean(conditions.tailwind),
-      isStealthRock: Boolean(conditions.stealthrock),
-      spikes: Number(conditions.spikes?.layers ?? conditions.spikes ?? 0),
-      toxicSpikes: Number(conditions.toxicspikes?.layers ?? conditions.toxicspikes ?? 0),
-      isStickyWeb: Boolean(conditions.stickyweb),
+      isHelpingHand: !isDefenderSide && Boolean(actor?.volatiles?.helpinghand),
+      isFlowerGift: !isDefenderSide && hasActiveAllyAbility(side, actor, 'Flower Gift'),
+      isBattery: !isDefenderSide && hasActiveAllyAbility(side, actor, 'Battery'),
+      isPowerSpot: !isDefenderSide && hasActiveAllyAbility(side, actor, 'Power Spot'),
+      isFriendGuard: isDefenderSide && hasActiveAllyAbility(side, actor, 'Friend Guard'),
+      isForesight: isDefenderSide && Boolean(actor?.volatiles?.foresight || actor?.volatiles?.miracleeye),
+      isProtected: isDefenderSide && Boolean(actor?.volatiles?.protect),
+      isSeeded: Boolean(actor?.volatiles?.leechseed),
+      isSwitching: isDefenderSide && defenderIsSwitching ? 'out' : undefined,
     };
   };
   return {
@@ -247,13 +269,26 @@ function getFieldOptions(battle: any, attacker: any, defender: any): any {
     isGravity: Boolean(battle?.field?.pseudoWeather?.gravity),
     isMagicRoom: Boolean(battle?.field?.pseudoWeather?.magicroom),
     isWonderRoom: Boolean(battle?.field?.pseudoWeather?.wonderroom),
-    attackerSide: sideOptions(attacker?.side),
-    defenderSide: sideOptions(defender?.side),
+    isAuraBreak: anyActiveAbility('Aura Break'),
+    isFairyAura: anyActiveAbility('Fairy Aura'),
+    isDarkAura: anyActiveAbility('Dark Aura'),
+    isBeadsOfRuin: anyActiveAbility('Beads of Ruin'),
+    isSwordOfRuin: anyActiveAbility('Sword of Ruin'),
+    isTabletsOfRuin: anyActiveAbility('Tablets of Ruin'),
+    isVesselOfRuin: anyActiveAbility('Vessel of Ruin'),
+    attackerSide: sideOptions(attacker?.side, attacker, false),
+    defenderSide: sideOptions(defender?.side, defender, true),
   };
 }
 
 /** Approximate fallback damage is intentionally not used for strategic decisions. */
-export function getDamage(attacker: any, defender: any, moveName: string, battle: any): {
+export function getDamage(
+  attacker: any,
+  defender: any,
+  moveName: string,
+  battle: any,
+  options: { defenderIsSwitching?: boolean } = {},
+): {
   min: number; max: number; accuracy: number; effectiveness: number;
 } | null {
   const metadata = getTeamCheckMoveMetadata(moveName);
@@ -290,7 +325,7 @@ export function getDamage(attacker: any, defender: any, moveName: string, battle
         curHP: typeof defender?.hp === 'number' ? defender.hp : undefined,
       },
       moveName,
-      field: getFieldOptions(battle, attacker, defender),
+      field: getFieldOptions(battle, attacker, defender, Boolean(options.defenderIsSwitching)),
     });
     const attackerTypes = attacker?.getTypes?.() ?? attacker?.species?.types ?? [];
     const defenderTypes = defender?.getTypes?.() ?? defender?.species?.types ?? [];
@@ -866,7 +901,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     // still a hypothesis; keep it isolated here rather than changing move KOs.
     const damageResults = foeMoves.map((move: any) => ({
       move,
-      damage: getDamage(foe, candidate, move.name, battle),
+      damage: getDamage(foe, candidate, move.name, battle, { defenderIsSwitching: true }),
     })).filter((entry: any) => entry.damage);
     const bestBenchDamage = Math.max(0, ...damageResults.map((entry: any) =>
       Math.floor(entry.damage.max * 0.96),
