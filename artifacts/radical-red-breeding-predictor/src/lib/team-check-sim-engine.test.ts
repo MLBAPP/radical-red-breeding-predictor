@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -392,6 +392,21 @@ async function main() {
     'Team Check must use the Hardcore opponent-AI ruleset');
   assert.equal(RR_TRAINER_AI_MODEL.battleStyle, 'Set',
     'Team Check must not offer free post-KO switch reactions');
+  assert.equal(getRadicalRedDoublesAiRole({
+    moveSlots: [
+      { id: 'roar', pp: 20 }, { id: 'tackle', pp: 35 },
+      { id: 'quickattack', pp: 30 }, { id: 'thunderbolt', pp: 15 },
+    ],
+  }, {}), 'setup-attacker',
+  'A phazer with three attacking moves must use the Radical Red doubles Setup Attacker role');
+  assert.equal(getRadicalRedDoublesAiRole({
+    moveSlots: [
+      { id: 'roar', pp: 20 }, { id: 'tackle', pp: 35 },
+      { id: 'protect', pp: 10 }, { id: 'growl', pp: 40 },
+    ],
+  }, {}), 'setup-attacker',
+  'A phazer with two attacks and Protect must use the doubles Setup Attacker role');
+
   const quickAttackMove = rrDex.moves.get('Quick Attack');
   const statusMove = rrDex.moves.get('Will-O-Wisp');
   const drainMove = rrDex.moves.get('Giga Drain');
