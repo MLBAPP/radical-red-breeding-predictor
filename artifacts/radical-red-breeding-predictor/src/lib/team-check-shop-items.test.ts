@@ -49,3 +49,20 @@ assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 1, false), true, 'terra
 assert.deepEqual(getTeamCheckShopHeldItemInventory(115, false), {}, 'non-Hardcore runs must not use this Hardcore shop list');
 
 console.log('Team Check shop-held-item tests passed.');
+
+import { getTeamCheckMgmStatEligibleHeldItems } from './team-check-item-sources';
+
+const eligibleStatItems = getTeamCheckMgmStatEligibleHeldItems([
+  { atk: 129, spe: 90, def: 80, spa: 70 },
+  { atk: 80, spe: 130, def: 125, spa: 124 },
+]);
+for (const item of ['focussash', 'galladite', 'lifeorb', 'toxtricitite', 'assaultvest', 'steelixite']) {
+  assert.equal(eligibleStatItems.has(item), true, item + ' should unlock from a living Pokémon with the required 125+ base stat');
+}
+for (const item of ['choicespecs', 'charizarditex', 'charizarditey']) {
+  assert.equal(eligibleStatItems.has(item), false, item + ' should remain locked without 125+ base Special Attack');
+}
+assert.equal(getTeamCheckMgmStatEligibleHeldItems([{ spa: 125 }]).has('choicespecs'), true);
+assert.equal(getTeamCheckMgmStatEligibleHeldItems([{ spa: 124 }]).has('choicespecs'), false, '124 base stat must not qualify');
+assert.equal(getTeamCheckMgmStatEligibleHeldItems([{ spe: 125 }]).has('lifeorb'), true);
+assert.equal(getTeamCheckMgmStatEligibleHeldItems([{ spe: 124 }]).has('lifeorb'), false);
