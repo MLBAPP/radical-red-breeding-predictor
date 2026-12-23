@@ -402,7 +402,7 @@ async function main() {
   assert.equal(getRadicalRedDoublesAiRole({
     moveSlots: [
       { id: 'roar', pp: 20 }, { id: 'tackle', pp: 35 },
-      { id: 'protect', pp: 10 }, { id: 'growl', pp: 40 },
+      { id: 'protect', pp: 10 }, { id: 'thunderbolt', pp: 15 },
     ],
   }, {}), 'setup-attacker',
   'A phazer with two attacks and Protect must use the doubles Setup Attacker role');
