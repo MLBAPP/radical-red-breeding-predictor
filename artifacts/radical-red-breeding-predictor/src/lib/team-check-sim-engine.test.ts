@@ -52,6 +52,33 @@ async function main() {
     restricted: true, hardcore: true, starterBranch: 'rival-has-squirtle',
   }), rivalSquirtleVariant, 'Species randomization must not run when the save flag is off');
 
+  for (const rivalCase of [
+    { id: 'rr41-045', branch: 'rival-has-squirtle', label: 'Rival has Squirtle' },
+    { id: 'rr41-045', branch: 'rival-has-charmander', label: 'Rival has Charmander' },
+    { id: 'rr41-045', branch: 'rival-has-bulbasaur', label: 'Rival has Bulbasaur' },
+    { id: 'rr41-101', branch: 'rival-has-squirtle', label: 'Rival has Squirtle' },
+    { id: 'rr41-101', branch: 'rival-has-charmander', label: 'Rival has Charmander' },
+    { id: 'rr41-101', branch: 'rival-has-bulbasaur', label: 'Rival has Bulbasaur' },
+  ]) {
+    const record = getVerifiedOpponentRecords(rivalCase.id)
+      .find((entry) => entry.teamVariant === rivalCase.label);
+    assert.ok(record, 'Rival variant must exist: ' + rivalCase.id + ' ' + rivalCase.label);
+    const originalStarter = [...speciesById.values()].find((species) => species.name === record!.team[5].species);
+    assert.ok(originalStarter, 'Rival starter form must resolve: ' + record!.team[5].species);
+    const expectedId = mapSpeciesFromRandomizerPool(originalStarter.id, 3680165854, normalSpeciesPool);
+    const expectedSpecies = speciesById.get(expectedId);
+    assert.ok(expectedSpecies, 'Mapped Rival form must resolve for ' + record!.team[5].species);
+    const randomized = randomizeRivalStarterSlot(record!, 'Rival', {
+      trainerId: 3680165854, speciesRandomizer: true, learnsetRandomizer: true,
+      restricted: true, hardcore: true, starterBranch: rivalCase.branch,
+      getAbilityPredictionForSpecies: () => ({
+        slots: [{ slot: 'Primary', originalName: 'Original Ability', randomizedName: 'Randomized Primary Ability' }],
+      }) as any,
+    });
+    assert.equal(randomized.team[5].species, expectedSpecies.name,
+      'Rival starter mapping must remain correct across progression and starter branches');
+  }
+
   assert.equal(inferTeamCheckAbilitySlot({ ability: 'Chlorophyll' }, {
     slots: [
       { slot: 'Primary', originalName: 'Overgrow', randomizedName: 'Overgrow' },
