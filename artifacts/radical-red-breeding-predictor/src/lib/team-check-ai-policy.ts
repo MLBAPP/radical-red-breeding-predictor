@@ -192,6 +192,11 @@ const RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS = new Set([
 const RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS = new Set([
   'superfang', 'endeavor', 'psywave', 'counter', 'mirrorcoat', 'metalburst', 'bide',
   'fissure', 'guillotine', 'horndrill', 'sheercold', 'naturesmadness', 'ruination',
+  // These require party state, hit history, PP, turn history, or random power
+  // that is not supplied to the single-action RRCalc resolver.
+  'beatup', 'rollout', 'iceball', 'furycutter', 'echoedvoice', 'ragefist', 'lastrespects',
+  'trumpcard', 'spitup', 'magnitude', 'revenge', 'avalanche', 'retaliate', 'round',
+  'fusionbolt', 'fusionflare', 'assurance', 'waterpledge', 'firepledge', 'grasspledge',
 ]);
 
 export function isRrCalcDamageMove(move: any): boolean {
