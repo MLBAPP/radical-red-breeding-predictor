@@ -316,6 +316,27 @@ async function main() {
     'A later tied trainer switch-in should be selected when its 50% replacement roll succeeds');
   assert.deepEqual(switchRolls, ['1/4', '1/2'],
     'The 25% trainer switch-skip roll must occur before the 50% switch-in tie break');
+  const wishCandidate = {
+    ...switchCandidate,
+    hp: 40, maxhp: 100,
+    side: { sideConditions: { wish: { hp: 50 } } },
+  };
+  const wishBattle = {
+    turn: 1,
+    randomChance: () => false,
+    sides: [
+      { active: [switchFoe], pokemon: [switchFoe] },
+      {
+        active: [switchActive],
+        pokemon: [switchActive, wishCandidate],
+        sideConditions: { wish: { hp: 50 } },
+      },
+    ],
+  };
+  assert.equal(chooseSwitch(
+    { active: [{ trapped: false }] }, 'p2', wishBattle, 0, true, 100, new Set(),
+  ), 'switch 2',
+    'Trainer AI should pass a pending Wish to a teammate below half HP even when its active move is useful');
   const quickAttacker = {
     ability: 'Static', hp: 100, maxhp: 100, stats: { spe: 140 },
     moveSlots: [{ id: tackleMove.id, pp: 35 }],
