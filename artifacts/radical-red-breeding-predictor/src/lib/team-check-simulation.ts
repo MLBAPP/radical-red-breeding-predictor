@@ -1061,9 +1061,20 @@ export function createCampaignTrialRunner(
       for (const [itemKey, trainerId] of Object.entries(trainerRewardGates)) {
         if (!randomizerContext.trainerVictories?.[trainerId]) delete availableInventory[itemKey];
       }
-      // The Mega Ring is obtained after Giovanni in Silph Co.; Chuck's
-      // Focus Sash gift stays locked until that exact victory is recorded.
-      if (!randomizerContext.trainerVictories?.['rr41-047']) delete availableInventory.focussash;
+      // The save inventory is authoritative for owned Mega Rings; otherwise
+      // the tracker can confirm the Silph Co. Giovanni victory.
+      const hasMegaRing = Number(ownedInventory.megaring ?? 0) > 0 ||
+        Boolean(randomizerContext.trainerVictories?.['rr41-047']);
+      if (!hasMegaRing) {
+        delete availableInventory.focussash;
+        // Mega Stones are not collectible before the Mega Ring checkpoint.
+        // Eviolite is an ordinary held item and is deliberately excluded.
+        for (const itemKey of Object.keys(availableInventory)) {
+          if (itemKey !== 'eviolite' && /ite(?:x|y)?$/.test(itemKey)) {
+            delete availableInventory[itemKey];
+          }
+        }
+      }
       // These trainer gifts require showing the trainer a Pokémon meeting the
       // documented EV threshold. Use the active simulation profiles, not a guess.
       const evGiftRequirements: Record<string, { stat: keyof TeamCheckPlayerProfile['evs']; minimum: number }> = {
