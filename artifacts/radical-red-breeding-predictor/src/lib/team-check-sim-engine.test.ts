@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { getRivalStarterSlotIndex, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -63,8 +63,10 @@ async function main() {
     const record = getVerifiedOpponentRecords(rivalCase.id)
       .find((entry) => entry.teamVariant === rivalCase.label);
     assert.ok(record, 'Rival variant must exist: ' + rivalCase.id + ' ' + rivalCase.label);
-    const originalStarter = [...speciesById.values()].find((species) => species.name.toLowerCase().replace(/[^a-z0-9]/g, '') === record!.team[5].species.toLowerCase().replace(/[^a-z0-9]/g, ''));
-    assert.ok(originalStarter, 'Rival starter form must resolve: ' + record!.team[5].species);
+    const starterIndex = getRivalStarterSlotIndex(record!.team, rivalCase.branch);
+    assert.ok(starterIndex >= 0, 'Rival starter slot must be identified: ' + rivalCase.label);
+    const originalStarter = [...speciesById.values()].find((species) => species.name.toLowerCase().replace(/[^a-z0-9]/g, '') === record!.team[starterIndex].species.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    assert.ok(originalStarter, 'Rival starter form must resolve: ' + record!.team[starterIndex].species);
     const expectedId = mapSpeciesFromRandomizerPool(originalStarter.id, 3680165854, normalSpeciesPool);
     const expectedSpecies = speciesById.get(expectedId);
     assert.ok(expectedSpecies, 'Mapped Rival form must resolve for ' + record!.team[5].species);
@@ -75,7 +77,7 @@ async function main() {
         slots: [{ slot: 'Primary', originalName: 'Original Ability', randomizedName: 'Randomized Primary Ability' }],
       }) as any,
     });
-    assert.equal(randomized.team[5].species, expectedSpecies.name,
+    assert.equal(randomized.team[starterIndex].species, expectedSpecies.name,
       'Rival starter mapping must remain correct across progression and starter branches');
   }
 
