@@ -430,7 +430,7 @@ async function main() {
     ability: 'None', hp: 100, maxhp: 100, boosts: { atk: -3 },
     moveSlots: [
       { id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
-      { id: 'return', pp: 20 }, { id: 'bodyslam', pp: 15 },
+      { id: 'bodyslam', pp: 15 }, { id: 'protect', pp: 10 },
     ],
   };
   const doublesStatDropFoe = {
