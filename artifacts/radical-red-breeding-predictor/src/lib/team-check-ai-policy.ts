@@ -375,11 +375,14 @@ function scoreMove(
     // The player's policy is deliberately different: reward actual damage,
     // good type matchups and KOs instead of copying the trainer's score ladder.
     const targetMaxHp = Math.max(1, Number(target?.maxhp ?? hp));
-    score += Math.min(24, (maxDamage / targetMaxHp) * 24);
+    const expectedDamage = ((damage.min + damage.max) / 2) * damage.accuracy / 100;
+    score += Math.min(24, (expectedDamage / targetMaxHp) * 24);
     if (damage.effectiveness > 1) score += 5;
     else if (damage.effectiveness < 1) score -= 6;
     if (damage.accuracy < 100) score -= (100 - damage.accuracy) / 10;
-    if (maxDamage >= hp && hp > 0) {
+    // A max roll alone is not a dependable KO plan. Only award the decisive
+    // KO bonus when the minimum roll is lethal; otherwise retain expected damage.
+    if (damage.min >= hp && hp > 0) {
       const movesFirst = actsBefore(attacker, move, target, battle);
       score += movesFirst === true ? 12 : movesFirst === null ? 8 : 4;
     }
