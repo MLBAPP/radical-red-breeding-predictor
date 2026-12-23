@@ -186,7 +186,7 @@ export type RrCalcDamageResult = {
 
 /**
  * Run one damage matchup through the vendored Radical Red calculator engine.
- * IVs and EVs are mandatory because this run has Minimal Grinding Mode OFF.
+ * Explicit IVs and EVs are mandatory; this Hardcore run forces MGM ON (31 IVs, 0 EVs).
  * This is a single-action damage resolver, not an opponent-AI battle simulator.
  */
 export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcDamageResult {
