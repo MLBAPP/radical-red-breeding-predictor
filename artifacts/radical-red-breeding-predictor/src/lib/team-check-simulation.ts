@@ -1057,8 +1057,9 @@ export function createCampaignTrialRunner(
       for (const [itemKey, trainerId] of Object.entries(trainerRewardGates)) {
         if (!randomizerContext.trainerVictories?.[trainerId]) delete availableInventory[itemKey];
       }
-      // Chuck's Focus Sash requires the Mega Ring, awarded after Sabrina.
-      if (battle.trainer.order <= 52) delete availableInventory.focussash;
+      // The Mega Ring is obtained after Giovanni in Silph Co.; Chuck's
+      // Focus Sash gift stays locked until that exact victory is recorded.
+      if (!randomizerContext.trainerVictories?.['rr41-047']) delete availableInventory.focussash;
       // These trainer gifts require showing the trainer a Pokémon meeting the
       // documented EV threshold. Use the active simulation profiles, not a guess.
       const evGiftRequirements: Record<string, { stat: keyof TeamCheckPlayerProfile['evs']; minimum: number }> = {
