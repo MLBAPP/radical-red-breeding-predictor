@@ -249,7 +249,10 @@ function getDamage(attacker: any, defender: any, moveName: string, battle: any):
       accuracy: metadata.accuracy,
       effectiveness,
     };
-  } catch {
+  } catch (error) {
+    if (pokemonName(attacker) === 'Pikachu' && pokemonName(defender) === 'Swampert') {
+      console.log('[Team Check diagnostic] RRCalc error', moveName, error);
+    }
     // Unknown RRCalc interactions must not be replaced with an approximate result.
     return null;
   }
