@@ -222,6 +222,8 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
   if (moveData.category === 'status') throw new Error('Status moves do not have direct damage rolls');
 
   const generation = Generations.get(DATA_GENERATION);
+  const rrCalcBoostedStat = (ability: string): 'auto' | undefined =>
+    ['protosynthesis', 'quarkdrive'].includes(toID(ability)) ? 'auto' : undefined;
   const attackingPokemon = new Pokemon(generation, attacker.species, {
     level: attacker.level,
     ability: attacker.ability,
@@ -232,6 +234,7 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
     boosts: attacker.boosts,
     status: attacker.status,
     curHP: attacker.curHP,
+    boostedStat: rrCalcBoostedStat(attacker.ability),
   });
   const defendingPokemon = new Pokemon(generation, defender.species, {
     level: defender.level,
@@ -243,6 +246,7 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
     boosts: defender.boosts,
     status: defender.status,
     curHP: defender.curHP,
+    boostedStat: rrCalcBoostedStat(defender.ability),
   });
   const move = new Move(generation, request.moveName, {
     ability: attacker.ability,
