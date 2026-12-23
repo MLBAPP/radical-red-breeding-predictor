@@ -698,16 +698,19 @@ export function getBestDoublesDamagePoints(
     .filter((move: any) => isRrCalcDamageMove(move));
   let best = 0;
   for (const move of moves) {
-    let points = 0;
-    for (const target of targets) {
+    const targetPoints = targets.map((target) => {
       const strongestDamage = Math.max(0, ...moves.map((candidateMove: any) =>
         getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0,
       ));
-      points += getDoublesDamagePoints(
+      return getDoublesDamagePoints(
         attacker, target, move.name, battle, strongestDamage, targets.length,
       );
-    }
-    best = Math.max(best, points);
+    });
+    const isSpreadMove = ['allAdjacent', 'allAdjacentFoes', 'all'].includes(String(move.target));
+    const movePoints = isSpreadMove
+      ? targetPoints.reduce((sum, points) => sum + points, 0)
+      : Math.max(0, ...targetPoints);
+    best = Math.max(best, movePoints);
   }
   return best;
 }
