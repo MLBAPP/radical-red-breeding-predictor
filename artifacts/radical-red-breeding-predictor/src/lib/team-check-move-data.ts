@@ -191,6 +191,7 @@ export type RrCalcDamageResult = {
   minPercent: number;
   maxPercent: number;
   description: string;
+  moveType: string;
 };
 
 /**
