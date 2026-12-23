@@ -64,6 +64,17 @@ const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 const RESET_EVENT = 'rr-nuzlocke-reset';
 const TRAINER_PROGRESS_EVENT = 'rr-nuzlocke-trainer-progress-updated';
 const trainerProgressKey = (saveId: string) => `rr-nuzlocke-trainer-victories-${saveId}`;
+const FIELD_MOVE_OPTIONS = ['Cut', 'Surf', 'Rock Smash', 'Strength'] as const;
+const FIELD_MOVE_PROGRESS_EVENT = 'rr-nuzlocke-field-moves-updated';
+const fieldMoveProgressKey = (saveId: string) => `rr-nuzlocke-field-moves-${saveId}`;
+function readFieldMoveProgress(saveId: string): string[] {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(fieldMoveProgressKey(saveId)) || '[]');
+    return Array.isArray(parsed) ? parsed.filter((value): value is string =>
+      FIELD_MOVE_OPTIONS.includes(value as typeof FIELD_MOVE_OPTIONS[number]),
+    ) : [];
+  } catch { return []; }
+}
 function readTrainerVictories(saveId: string): Record<string, boolean> {
   try {
     const raw = window.localStorage.getItem(trainerProgressKey(saveId));
@@ -387,6 +398,7 @@ export default function NuzlockePage() {
   const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : 'no-active-save');
   const [log, setLog] = useState<Log>(() => readLog(saveId));
   const [trainerVictories, setTrainerVictories] = useState<Record<string, boolean>>(() => readTrainerVictories(saveId));
+  const [availableFieldMoves, setAvailableFieldMoves] = useState<string[]>(() => readFieldMoveProgress(saveId));
   const [trainerProgressOpen, setTrainerProgressOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [collapsing, setCollapsing] = useState<number[]>([]);
@@ -534,6 +546,7 @@ export default function NuzlockePage() {
   useEffect(() => {
     setLog(readLog(saveId));
     setTrainerVictories(readTrainerVictories(saveId));
+    setAvailableFieldMoves(readFieldMoveProgress(saveId));
     setTrainerProgressOpen(false);
     setExpanded({});
     setCollapsing([]);
@@ -560,7 +573,11 @@ export default function NuzlockePage() {
     const reset = () => {
       setLog({});
       setTrainerVictories({});
-      try { window.localStorage.removeItem(trainerProgressKey(saveId)); } catch { /* ignore storage failures */ }
+      setAvailableFieldMoves([]);
+      try {
+        window.localStorage.removeItem(trainerProgressKey(saveId));
+        window.localStorage.removeItem(fieldMoveProgressKey(saveId));
+      } catch { /* ignore storage failures */ }
       setExpanded({});
       setCollapsing([]);
       setSelectedSpeciesId(null);
@@ -599,6 +616,14 @@ export default function NuzlockePage() {
   const toggleTrainerVictory = (trainerId: string, checked: boolean) => setTrainerVictories((current) => {
     const next = { ...current };
     if (checked) next[trainerId] = true; else delete next[trainerId];
+    return next;
+  });
+  const toggleFieldMove = (move: string, checked: boolean) => setAvailableFieldMoves((current) => {
+    const next = checked ? [...new Set([...current, move])] : current.filter((entry) => entry !== move);
+    try {
+      window.localStorage.setItem(fieldMoveProgressKey(saveId), JSON.stringify(next));
+      window.dispatchEvent(new Event(FIELD_MOVE_PROGRESS_EVENT));
+    } catch { /* session state remains active */ }
     return next;
   });
   const deadTeamCheckRoster = teamCheckRoster.filter((entry) => entry.dead);
@@ -704,6 +729,16 @@ export default function NuzlockePage() {
       </button>
       {trainerProgressOpen && <div style={{marginTop:12}}>
         <p style={{fontSize:12,opacity:.72,margin:"0 0 10px"}}>Only trainers in locations with a recorded encounter are shown. Mark each victory yourself; reaching a location does not mark its trainers defeated. The optional Route 22 Rival is independent.</p>
+        <div style={{margin:"10px 0 14px",padding:"9px 10px",border:"1px solid var(--rr-border, rgba(127,127,127,.22))",borderRadius:9}}>
+          <strong style={{fontSize:12}}>Field moves unlocked</strong>
+          <p style={{fontSize:11,opacity:.7,margin:"3px 0 6px"}}>Check these when you obtain the HM/field move. They unlock pickups that require that move.</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:"2px 12px"}}>
+            {FIELD_MOVE_OPTIONS.map((move) => <label key={move} style={{display:"flex",alignItems:"center",gap:7,padding:"4px 0",fontSize:12}}>
+              <input type="checkbox" checked={availableFieldMoves.includes(move)} onChange={(event) => toggleFieldMove(move,event.target.checked)}/>
+              <span>{move}</span>
+            </label>)}
+          </div>
+        </div>
         {trainerGroups.length ? trainerGroups.map((group) => <div key={group.location} style={{marginTop:10}}>
           <strong style={{display:"block",fontSize:12,opacity:.78,paddingBottom:4}}>{group.location}</strong>
           {group.trainers.map((trainer) => <label key={trainer.id} style={{display:"flex",alignItems:"center",gap:9,padding:"7px 2px",borderTop:"1px solid var(--rr-border, rgba(127,127,127,.16))",fontSize:13}}>
