@@ -223,8 +223,8 @@ async function main() {
   const ordinaryAttacker = {
     ...eruptionAttacker(135), ability: 'Cursed Body', item: '',
   };
-  const protoDamage = getDamage(protoAttacker, eruptionDefender, 'Shadow Ball', { field: { weather: 'sunnyday' } });
-  const ordinaryDamage = getDamage(ordinaryAttacker, eruptionDefender, 'Shadow Ball', { field: { weather: 'sunnyday' } });
+  const protoDamage = getDamage(protoAttacker, eruptionDefender, 'Thunderbolt', { field: { weather: 'sunnyday' } });
+  const ordinaryDamage = getDamage(ordinaryAttacker, eruptionDefender, 'Thunderbolt', { field: { weather: 'sunnyday' } });
   assert.ok((protoDamage?.max ?? 0) > (ordinaryDamage?.max ?? 0),
     'Protosynthesis must boost its automatically selected highest stat in RRCalc');
 
