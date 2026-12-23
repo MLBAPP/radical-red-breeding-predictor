@@ -281,6 +281,15 @@ function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary;
 }
 
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
+const readReachedRouteIds = (saveId: string): number[] => {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!parsed || parsed.saveId !== saveId || !parsed.entries || typeof parsed.entries !== 'object') return [];
+    return Object.values(parsed.entries as Record<string, any>)
+      .filter((entry) => entry && Number.isFinite(entry.routeId) && (entry.status === 'caught' || entry.status === 'failed'))
+      .map((entry) => Number(entry.routeId));
+  } catch { return []; }
+};
 const readTrainerVictoryProgress = (saveId: string): Record<string, boolean> => {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(`rr-nuzlocke-trainer-victories-${saveId}`) || '{}');
@@ -364,7 +373,8 @@ export default function TeamCheckPage() {
       .sort((a, b) => a.recordedAt - b.recordedAt);
   }, [runData, saveId, revision]);
 
-  const reachedLocations = useMemo(() => [...new Set(encounterSourceRecords.filter((record) => roster.some((entry) => entry.routeId === record.areaId)).map((record) => record.areaName))], [roster]);
+  const reachedRouteIds = useMemo(() => readReachedRouteIds(saveId), [saveId, revision]);
+  const reachedLocations = useMemo(() => [...new Set(encounterSourceRecords.filter((record) => reachedRouteIds.includes(record.areaId)).map((record) => record.areaName))], [reachedRouteIds]);
 
   const coverage = getCampaignTrainerTeamDataCoverage(routeChoice === 'auto' ? undefined : routeChoice);
   const westCampaign = getMainStoryTrainerIndex('west') ?? [];
