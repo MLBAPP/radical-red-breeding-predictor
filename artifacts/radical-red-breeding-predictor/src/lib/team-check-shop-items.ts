@@ -60,8 +60,10 @@ export function getTeamCheckShopHeldItemInventory(
 }
 
 export function getTeamCheckShopHeldItemSource(itemKey: string, trainerOrder: number): string | null {
+  const normalizedKey = itemKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const canonicalKey = normalizedKey === 'dreammist' ? 'dreampatch' : normalizedKey;
   const item = SHOP_HELD_ITEMS.find((entry) =>
-    entry.itemKey === itemKey && trainerOrder >= entry.availableFromTrainerOrder,
+    entry.itemKey === canonicalKey && trainerOrder >= entry.availableFromTrainerOrder,
   );
   return item?.shop ?? null;
 }
@@ -94,6 +96,8 @@ const HARDCORE_UNOBTAINABLE_HELD_ITEMS = new Set([
   'heatrock',
   'icyrock',
   'smoothrock',
+  'ejectbutton',
+  'boosterenergy',
 ]);
 
 /**
