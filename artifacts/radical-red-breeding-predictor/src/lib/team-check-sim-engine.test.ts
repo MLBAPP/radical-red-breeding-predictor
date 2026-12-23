@@ -314,6 +314,16 @@ async function main() {
     'RRCalc-supported fixed-damage moves must remain eligible');
   assert.equal(isRrCalcDamageMove(rrDex.moves.get('Super Fang')), false,
     'Unsupported half-HP damage must not be treated as a one-power attack');
+  for (const moveName of [
+    'Beat Up', 'Rollout', 'Ice Ball', 'Fury Cutter', 'Echoed Voice', 'Rage Fist',
+    'Last Respects', 'Trump Card', 'Spit Up', 'Magnitude', 'Revenge', 'Avalanche',
+    'Retaliate', 'Round', 'Fusion Bolt', 'Fusion Flare', 'Assurance',
+    'Water Pledge', 'Fire Pledge', 'Grass Pledge',
+  ]) {
+    const move = rrDex.moves.get(moveName);
+    if (move?.exists) assert.equal(isRrCalcDamageMove(move), false,
+      moveName + ' must remain unresolved until its battle-history conditions are modeled');
+  }
 
   const eruptionAttacker = (hp: number) => ({
     species: { name: 'Gengar' }, level: 50, hp, ability: 'Cursed Body', item: '',
