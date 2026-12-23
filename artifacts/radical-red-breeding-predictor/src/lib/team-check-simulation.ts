@@ -1,4 +1,7 @@
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
+import randomizerMetadata from '@/data/randomizer-metadata.json';
+import { speciesById } from './run-data';
+import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool, type RandomizerMetadata } from './breeding-engine';
 import { getRadicalRedSpecies } from './team-check-sim-engine';
 import {
   applyBattlePartyState,
@@ -11,7 +14,7 @@ import {
   type TeamCheckPokemonState,
 } from './team-check-battle-state';
 import { getCampaignOpponentForTrial, type CampaignBattle, type CampaignTrialRunner } from './team-check-campaign-runner';
-import { resolveCampaignOpponentRecords, type CampaignRouteChoice, type HardcoreOpponentPokemon } from './team-check-data';
+import { resolveCampaignOpponentRecords, type CampaignRouteChoice, type HardcoreOpponentPokemon, type HardcoreOpponentRecord } from './team-check-data';
 import type { TeamCheckPlayerProfile } from './team-check-player-data';
 import type { AbilityPrediction } from './ability-randomizer';
 import {
@@ -43,6 +46,7 @@ export type TeamCheckPlayerProfiles = Record<string, TeamCheckPlayerProfile>;
 export type TeamCheckRandomizerContext = {
   trainerId: number;
   learnsetRandomizer: boolean;
+  speciesRandomizer: boolean;
   restricted: boolean;
   hardcore: boolean;
   starterBranch: string;
@@ -57,6 +61,62 @@ export type TeamCheckRandomizerContext = {
 function moveId(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
+const normalSpeciesRandomizerPool =
+  selectRandomizerSpeciesPool(randomizerMetadata as RandomizerMetadata)?.pool ?? null;
+
+const speciesByNormalizedName = new Map(
+  [...speciesById.values()].map((species) => [moveId(species.name), species] as const),
+);
+
+const RIVAL_STARTER_FAMILIES: Record<string, Set<string>> = {
+  'rival-has-squirtle': new Set(['squirtle', 'wartortle', 'blastoise', 'blastoisemega']),
+  'rival-has-charmander': new Set(['charmander', 'charmeleon', 'charizard', 'charizardmegax', 'charizardmegay']),
+  'rival-has-bulbasaur': new Set(['bulbasaur', 'ivysaur', 'venusaur', 'venusaurmega']),
+};
+
+/**
+ * Rival battles keep their documented team except for the starter slot that
+ * follows the save's randomized starter mapping. Boss/miniboss teammates stay
+ * untouched; only the matching starter-family member is replaced.
+ */
+export function randomizeRivalStarterSlot(
+  opponent: HardcoreOpponentRecord,
+  trainerName: string,
+  context: TeamCheckRandomizerContext,
+): HardcoreOpponentRecord {
+  if (!context.speciesRandomizer || moveId(trainerName) !== 'rival') return opponent;
+  const branch = opponent.starterBranch ?? context.starterBranch;
+  const starterFamily = RIVAL_STARTER_FAMILIES[branch];
+  if (!starterFamily) return opponent;
+
+  const starterIndex = opponent.team.findIndex((pokemon) => starterFamily.has(moveId(pokemon.species)));
+  // Some late Champion variants no longer contain a starter-family species.
+  if (starterIndex < 0) return opponent;
+
+  const sourcePokemon = opponent.team[starterIndex];
+  const sourceSpecies = speciesByNormalizedName.get(moveId(sourcePokemon.species));
+  if (!sourceSpecies) throw new Error('Rival starter species ID is unavailable: ' + sourcePokemon.species);
+  if (!normalSpeciesRandomizerPool) throw new Error('The verified normal species-randomizer pool is unavailable.');
+
+  const mappedSpeciesId = mapSpeciesFromRandomizerPool(
+    sourceSpecies.id,
+    context.trainerId,
+    normalSpeciesRandomizerPool,
+  );
+  const mappedSpecies = speciesById.get(mappedSpeciesId);
+  if (!mappedSpecies) throw new Error('Randomized Rival starter species is unavailable for ID ' + mappedSpeciesId);
+
+  const abilityPrediction = context.getAbilityPredictionForSpecies?.(mappedSpeciesId);
+  const primaryAbility = abilityPrediction?.slots.find((slot) => slot.slot === 'Primary');
+  const ability = primaryAbility?.randomizedName ?? primaryAbility?.originalName ?? mappedSpecies.regularAbilities?.[0];
+  if (!ability) throw new Error('Randomized Rival starter ability is unavailable for ' + mappedSpecies.name);
+
+  const team = opponent.team.map((pokemon, index) => index === starterIndex
+    ? { ...pokemon, species: mappedSpecies.name, ability }
+    : pokemon);
+  return { ...opponent, team };
+}
+
 
 function levelCapForBattle(battle: CampaignBattle): number {
   const cap = Number.parseInt(battle.trainer.levelCapLabel, 10);
@@ -1119,7 +1179,9 @@ export function createCampaignTrialRunner(
     // including the transition from Lance to the Champion. Other B2B sequences stay locked.
     const canChangeMoves = !sameBackToBackSequence || (isEliteFourBattle(battle) && previousWasEliteFour);
 
-    const selectedOpponent = getCampaignOpponentForTrial(battle, trialNumber);
+    const selectedOpponent = randomizeRivalStarterSlot(
+      getCampaignOpponentForTrial(battle, trialNumber), battle.trainer.name, randomizerContext,
+    );
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
       toRadicalRedOpponentSet(pokemon, cap, battle.trainer.id),
     );
