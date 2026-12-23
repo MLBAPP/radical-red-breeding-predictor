@@ -55,6 +55,24 @@ async function main() {
     ability: 'Water Veil', getTypes: () => ['Normal'],
   }, {}), -1000,
     'Will-O-Wisp must be rejected against Water Veil');
+  assert.equal(moveStatusScore(thunderWaveMove, {}, {
+    getTypes: () => ['Electric'],
+  }, {}), -1000,
+    'Electric-type targets must be immune to paralysis');
+  assert.equal(moveStatusScore(statusMove, {}, {
+    getTypes: () => ['Fire'],
+  }, {}), -1000,
+    'Fire-type targets must be immune to burn');
+  const toxicMove = rrDex.moves.get('Toxic');
+  assert.ok(toxicMove?.exists, 'Poison immunity tests require Toxic data');
+  assert.equal(moveStatusScore(toxicMove, {}, {
+    getTypes: () => ['Steel'],
+  }, {}), -1000,
+    'Steel-type targets must be immune to poison');
+  assert.equal(moveStatusScore(thunderWaveMove, {}, {
+    getTypes: () => ['Normal'],
+  }, { field: { terrain: 'mistyterrain' } }), -1000,
+    'Misty Terrain must prevent status conditions on grounded targets');
   const sporeMove = rrDex.moves.get('Spore');
   assert.ok(sporeMove?.exists, 'Sleep immunity tests require Spore data');
   assert.equal(moveStatusScore(sporeMove, {}, {
