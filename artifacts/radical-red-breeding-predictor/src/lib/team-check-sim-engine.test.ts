@@ -869,6 +869,18 @@ async function main() {
     getTypes: () => ['Ice', 'Flying'],
     side: { sideConditions: { stealthrock: true } },
   }, {}), 100, 'Frozen Mist must prevent entry-hazard damage');
+  const nuzzleAttacker = { ...eruptionAttacker(135), moveSlots: [{ id: 'nuzzle', pp: 20 }] };
+  const nuzzleTarget = { ...eruptionDefender, hp: 500, maxhp: 1000 };
+  const nuzzleVsOrdinaryTarget = getBestDoublesDamagePoints(
+    nuzzleAttacker, [nuzzleTarget, { ...nuzzleTarget }], { gameType: 'doubles' },
+  );
+  const nuzzleVsFrozenMist = getBestDoublesDamagePoints(
+    nuzzleAttacker,
+    [{ ...nuzzleTarget, ability: 'Frozen Mist' }, { ...nuzzleTarget, ability: 'Frozen Mist' }],
+    { gameType: 'doubles' },
+  );
+  assert.ok(nuzzleVsOrdinaryTarget > nuzzleVsFrozenMist,
+    'Frozen Mist must prevent the doubles AI from awarding secondary-effect value to Nuzzle');
   assert.equal(getSwitchInHpAfterEntry({
     hp: 100, maxhp: 160, item: 'Black Sludge',
     getTypes: () => ['Normal'],
