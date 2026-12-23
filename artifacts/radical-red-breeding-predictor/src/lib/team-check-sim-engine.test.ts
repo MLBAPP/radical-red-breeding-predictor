@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { actsBefore, chooseHighestSwitchScore, chooseSwitch, isMovePriorityBlocked, moveStatusScore, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { actsBefore, chooseHighestSwitchScore, chooseSwitch, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -148,6 +148,28 @@ async function main() {
     randomChance: () => { tieRolls += 1; return true; },
   }, true)?.name, 'third',
     'A later equal-scoring trainer switch-in must replace the current pick when the 50% tie roll succeeds');
+  const thunderboltMove = rrDex.moves.get('Thunderbolt');
+  const flamethrowerMove = rrDex.moves.get('Flamethrower');
+  const surfMove = rrDex.moves.get('Surf');
+  const energyBallMove = rrDex.moves.get('Energy Ball');
+  const earthquakeMove = rrDex.moves.get('Earthquake');
+  assert.ok(thunderboltMove?.exists && flamethrowerMove?.exists && surfMove?.exists &&
+    energyBallMove?.exists && earthquakeMove?.exists, 'Absorb switch tests require canonical move data');
+  assert.equal(isMoveAbsorbedByAbility({ ability: 'Volt Absorb' }, thunderboltMove, {}), true,
+    'Volt Absorb must be recognized as a switch-in for Electric attacks');
+  assert.equal(isMoveAbsorbedByAbility({ ability: 'Flash Fire' }, flamethrowerMove, {}), true,
+    'Flash Fire must be recognized as a switch-in for Fire attacks');
+  assert.equal(isMoveAbsorbedByAbility({ ability: 'Water Absorb' }, surfMove, {}), true,
+    'Water Absorb must be recognized as a switch-in for Water attacks');
+  assert.equal(isMoveAbsorbedByAbility({ ability: 'Sap Sipper' }, energyBallMove, {}), true,
+    'Sap Sipper must be recognized as a switch-in for Grass attacks');
+  assert.equal(isMoveAbsorbedByAbility({ ability: 'Levitate' }, earthquakeMove, {}), true,
+    'Levitate must be recognized as a switch-in for Ground attacks');
+  assert.equal(isMoveAbsorbedByAbility({ ability: 'Levitate' }, earthquakeMove, {
+    field: { pseudoWeather: { gravity: true } },
+  }), false, 'Gravity must disable Levitate absorption');
+  assert.equal(isMoveAbsorbedByAbility({ ability: 'Volt Absorb' }, flamethrowerMove, {}), false,
+    'An absorb ability must not match an unrelated move type');
   assert.equal(tieRolls, 2, 'Trainer switch-in ties must roll once for each later equal candidate');
   const switchActive = { hp: 100, maxhp: 100, fainted: false };
   const switchFoe = {
