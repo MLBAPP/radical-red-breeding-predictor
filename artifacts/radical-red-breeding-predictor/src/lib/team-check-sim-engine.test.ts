@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -97,6 +97,15 @@ async function main() {
     'A normal Water-type attack should be predicted as absorbed by Water Absorb');
   assert.equal(isMoveAbsorbedByAbility(waterAbsorber, waterMove, {}, { ability: 'Mold Breaker', hp: 100 }), false,
     'Mold Breaker must bypass the predicted absorption ability');
+
+  const dazzlingAlly = { ability: 'Dazzling', hp: 100, volatiles: {} };
+  const priorityTarget = {
+    ability: 'None', hp: 100, getTypes: () => ['Normal'],
+    side: { active: [{ ability: 'None', hp: 100 }, dazzlingAlly] },
+  };
+  assert.equal(isMovePriorityBlocked(
+    { ability: 'None', hp: 100 }, rrDex.moves.get('Quick Attack'), priorityTarget, {},
+  ), true, 'An allied Dazzling ability must block priority attacks in doubles');
 
   const neutralizingGas = { ability: 'Neutralizing Gas', hp: 100, volatiles: {} };
   const waterAbsorb = { ability: 'Water Absorb', hp: 100, volatiles: {} };
