@@ -342,6 +342,11 @@ async function main() {
     'Variable multi-hit damage must include both the two-hit minimum and five-hit maximum');
   assert.ok((skillLinkBulletSeed?.min ?? 0) > (bulletSeedDamage?.min ?? Infinity),
     'Skill Link must force the maximum hit count for Bullet Seed');
+  const loadedDiceBulletSeed = getDamage(
+    { ...eruptionAttacker(135), item: 'Loaded Dice' }, eruptionDefender, 'Bullet Seed', {},
+  );
+  assert.ok((loadedDiceBulletSeed?.min ?? 0) > (bulletSeedDamage?.min ?? Infinity),
+    'Loaded Dice must raise the minimum hit count for Bullet Seed to four');
 
   const weatherBallGhost = {
     ...eruptionDefender, species: { name: 'Gengar' },
