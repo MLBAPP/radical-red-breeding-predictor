@@ -61,12 +61,30 @@ export interface SideOptions {
   isAuroraVeil?: boolean;
   isSeeded?: boolean;
   isTailwind?: boolean;
+  isProtected?: boolean;
+  isForesight?: boolean;
+  isHelpingHand?: boolean;
+  isFlowerGift?: boolean;
+  isFriendGuard?: boolean;
+  isBattery?: boolean;
+  isPowerSpot?: boolean;
+  isSwitching?: 'out' | 'in' | boolean;
 }
 
 export interface FieldOptions {
   weather?: string;
   terrain?: string;
   gameType?: string;
+  isGravity?: boolean;
+  isMagicRoom?: boolean;
+  isWonderRoom?: boolean;
+  isAuraBreak?: boolean;
+  isFairyAura?: boolean;
+  isDarkAura?: boolean;
+  isBeadsOfRuin?: boolean;
+  isSwordOfRuin?: boolean;
+  isTabletsOfRuin?: boolean;
+  isVesselOfRuin?: boolean;
   attackerSide?: SideOptions;
   defenderSide?: SideOptions;
 }
