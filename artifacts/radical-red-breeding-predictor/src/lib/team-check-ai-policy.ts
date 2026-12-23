@@ -1345,10 +1345,21 @@ export function shouldSwitchForPerishSong(active: any, bestSwitchScore: number):
   return perishCount <= 1;
 }
 
-export function shouldSwitchForSevereStatDrop(active: any, bestSwitchScore: number): boolean {
-  if (bestSwitchScore <= 0) return false;
+export function shouldSwitchForSevereStatDrop(
+  active: any,
+  bestSwitchScore: number,
+  activeCanKoFirst = false,
+): boolean {
+  if (bestSwitchScore <= 0 || activeCanKoFirst) return false;
   const boosts = active?.boosts ?? {};
-  return Number(boosts.atk ?? 0) <= -3 || Number(boosts.spa ?? 0) <= -3;
+  const damagingMoves = getUsableMoveSlots(active)
+    .map((slot: any) => rrDex.moves.get(slot.id))
+    .filter((move: any) => isRrCalcDamageMove(move));
+  const hasPhysical = damagingMoves.some((move: any) => move.category === 'Physical');
+  const hasSpecial = damagingMoves.some((move: any) => move.category === 'Special');
+  const physicalAttackCollapsed = hasPhysical && !hasSpecial && Number(boosts.atk ?? 0) <= -3;
+  const specialAttackCollapsed = hasSpecial && !hasPhysical && Number(boosts.spa ?? 0) <= -3;
+  return physicalAttackCollapsed || specialAttackCollapsed;
 }
 
 export function chooseSwitch(
@@ -1519,7 +1530,7 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
-  if (isTrainer && shouldSwitchForSevereStatDrop(active, best.score)) {
+  if (isTrainer && shouldSwitchForSevereStatDrop(active, best.score, activeCanKoFirst)) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
