@@ -90,8 +90,8 @@ export function getTeamCheckCollectibleHeldItemInventory(trainerOrder = 0, reach
         if (location === source) return true;
         // Route 1 must never match Route 10, while Route 21 may match a
         // named sub-area such as Route 21 North.
-        const sourceRoute = source.match(/^route(\\d+)/);
-        const reachedRoute = location.match(/^route(\\d+)/);
+        const sourceRoute = source.match(/^route(\d+)/);
+        const reachedRoute = location.match(/^route(\d+)/);
         if (sourceRoute || reachedRoute) {
           return Boolean(sourceRoute && reachedRoute &&
             sourceRoute[1] === reachedRoute[1] && location.startsWith(source));
