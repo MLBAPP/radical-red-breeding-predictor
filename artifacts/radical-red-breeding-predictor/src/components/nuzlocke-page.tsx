@@ -357,7 +357,11 @@ function groupLocations(locations: Map<number, RunLocation[]>, selectedStarterRe
           method,
           label: method.replace('Fishing · ', ''),
           species: toSpecies(ids),
-        })).sort((a, b) => a.label.localeCompare(b.label)),
+        })).sort((a, b) => {
+          const rodOrder = (method: string) => method === 'Fishing · Old Rod' ? 0 : method === 'Fishing · Good Rod' ? 1 : method === 'Fishing · Super Rod' ? 2 : 3;
+          const priority = rodOrder(a.method) - rodOrder(b.method);
+          return priority || a.label.localeCompare(b.label);
+        }),
       };
     })
     .sort((a, b) => (order.get(a.name) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.name) ?? Number.MAX_SAFE_INTEGER) || a.id - b.id)
@@ -420,9 +424,8 @@ export default function NuzlockePage() {
     for (const route of routes) {
       if (!earlyNames.has(route.name)) continue;
       const candidates: Array<{ method: string; time: 'Day' | 'Night' | 'Other'; methodFilter?: string; exp: number | null }> = [];
-      for (const time of ['Day', 'Night'] as const) {
-        if ((time === 'Day' ? route.daySpecies : route.nightSpecies).length) candidates.push({ method: time, time, exp: getExpectedWildExpForArea(route.id, time, save.analysis.trainerId, activePool, undefined, dexNavFarmEnabled, 0) });
-      }
+      const time = deviceEncounterTime;
+      if ((time === 'Day' ? route.daySpecies : route.nightSpecies).length) candidates.push({ method: time, time, exp: getExpectedWildExpForArea(route.id, time, save.analysis.trainerId, activePool, undefined, dexNavFarmEnabled, 0) });
       for (const group of route.methodGroups ?? []) {
         // Before the Vermilion/Fuchsia rod upgrades, only Old Rod fishing is
         // available. Surfing is also unavailable during the early level-16 grind.
@@ -454,7 +457,7 @@ export default function NuzlockePage() {
       }
     }
     return options.sort((a, b) => b.exp - a.exp)[0] ?? null;
-  }, [routes, save, activePool, dexNavFarmEnabled]);
+  }, [routes, save, activePool, dexNavFarmEnabled, deviceEncounterTime]);
 
 
   // Recover the starter slot from an already-recorded Oak's Lab capture too,
@@ -600,7 +603,7 @@ export default function NuzlockePage() {
     window.dispatchEvent(new Event('rr-nuzlocke-log-updated'));
   };
 
-  const allExpanded = routes.length > 0 && routes.every((route) => expanded[route.id] !== false);
+  const allExpanded = routes.length > 0 && routes.every((route) => expanded[route.id] === true);
   const toggleAll = () => {
     setExpanded(Object.fromEntries(routes.map((route) => [route.id, !allExpanded])));
     setCollapsing([]);
@@ -666,7 +669,7 @@ export default function NuzlockePage() {
         <strong>Encounter data unavailable</strong>
         <p>The save profile is supported, but the encounter pool could not be loaded. Your saved Nuzlocke log has been preserved.</p>
       </section>
-    ) : routes.map((route) => {      const isExpanded = expanded[route.id] !== false;
+    ) : routes.map((route) => {      const isExpanded = expanded[route.id] === true;
       const statuses = routeStatus(route.id);
       return <section className={'rr-route-card' + (collapsing.includes(route.id) ? ' is-collapsing' : '')} key={route.id}>
         <button className="rr-route-header" type="button" onClick={() => setExpanded((current) => ({ ...current, [route.id]: !isExpanded }))}>
