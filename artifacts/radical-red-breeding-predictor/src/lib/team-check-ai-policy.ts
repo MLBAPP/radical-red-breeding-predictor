@@ -1084,6 +1084,21 @@ function predictPlayerAttack(attacker: any, target: any, battle: any): any | nul
   return bestScore >= 100 ? bestMove : null;
 }
 
+export function doesSwitchInSurvivePredictedMove(
+  candidate: any,
+  attacker: any,
+  predictedMove: any | null,
+  battle: any,
+): boolean {
+  if (!predictedMove) return true;
+  const damage = getDamage(attacker, candidate, predictedMove.name, battle, {
+    defenderSwitching: 'in',
+  });
+  if (!damage) return false;
+  const incomingDamage = Math.floor(damage.max * 0.96);
+  return incomingDamage < getSwitchInHpAfterEntry(candidate, battle);
+}
+
 function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
   for (const slot of getUsableMoveSlots(attacker)) {
     const move = rrDex.moves.get(slot.id);
@@ -1171,7 +1186,6 @@ export function shouldSwitchForNaturalCureOrRegenerator(
   battle?: any,
   incomingCandidate?: any,
 ): boolean {
-  if (bestSwitchScore <= 0) return false;
   if (incomingCandidate) {
     const maxHp = Math.max(1, Number(incomingCandidate?.maxhp ?? incomingCandidate?.hp ?? 1));
     const entryHp = getSwitchInHpAfterEntry(incomingCandidate, battle);
@@ -1192,7 +1206,6 @@ export function shouldSwitchForYawnOrSleep(
   activeCanKoFirst: boolean,
   battle: any,
 ): boolean {
-  if (bestSwitchScore <= 0) return false;
   if (active?.volatiles?.yawn) {
     if (activeCanKoFirst) return false;
     const ability = id(getEffectiveAbility(active, battle));
@@ -1213,7 +1226,6 @@ export function shouldSwitchForYawnOrSleep(
 }
 
 export function shouldSwitchForPerishSong(active: any, bestSwitchScore: number): boolean {
-  if (bestSwitchScore <= 0) return false;
   const perish = active?.volatiles?.perishsong;
   const perishCount = typeof perish === 'number'
     ? perish
@@ -1262,12 +1274,15 @@ export function chooseSwitch(
   // RR checks for an absorb switch before its other voluntary-switch reasons.
   // This is limited to singles until the doubles prediction/partner rules are modeled.
   const activeIsBoosted = Object.values(active?.boosts ?? {}).some((value: any) => Number(value) > 0);
-  const activeCanKoFirst = isTrainer && foes.length === 1
+  const activeCanKoFirst = isTrainer && battle?.gameType !== 'doubles' && foes.length === 1
     ? trainerCanKoBefore(active, foes[0], battle)
     : false;
-  const predictedPlayerMove = isTrainer && foes.length === 1
+  const predictedPlayerMove = isTrainer && battle?.gameType !== 'doubles' && foes.length === 1
     ? predictPlayerAttack(foes[0], active, battle)
     : null;
+  const bestSwitchInSurvives = isTrainer
+    ? doesSwitchInSurvivePredictedMove(best.pokemon, foes[0], predictedPlayerMove, battle)
+    : true;
   if (isTrainer && foes.length === 1 && !activeIsBoosted &&
       !active?.volatiles?.substitute && !activeCanKoFirst && predictedPlayerMove) {
     const absorber = [...scored]
@@ -1312,7 +1327,10 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
-  if (isTrainer && noUsefulMove && best.score > 0) {
+  const canSwitchForOnlyBadMoves = battle?.gameType === 'doubles'
+    ? !active?.volatiles?.destinybond
+    : best.score > 0 && bestSwitchInSurvives;
+  if (isTrainer && noUsefulMove && canSwitchForOnlyBadMoves) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
@@ -1324,7 +1342,7 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
-  if (isTrainer && playerWillKoActiveFirst && trainerHasGoodSwitchIn) {
+  if (isTrainer && playerWillKoActiveFirst && trainerHasGoodSwitchIn && bestSwitchInSurvives) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
