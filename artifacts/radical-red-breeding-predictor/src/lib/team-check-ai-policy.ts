@@ -241,11 +241,6 @@ function getDamage(attacker: any, defender: any, moveName: string, battle: any):
     const attackerTypes = attacker?.getTypes?.() ?? attacker?.species?.types ?? [];
     const defenderTypes = defender?.getTypes?.() ?? defender?.species?.types ?? [];
     const effectiveness = getTeamCheckTypeEffectiveness(metadata.type, defenderTypes);
-    if (pokemonName(attacker) === 'Pikachu' && pokemonName(defender) === 'Swampert') {
-      console.log('[Team Check diagnostic] metadata and matchup', {
-        moveName, metadata, attackerTypes, defenderTypes, effectiveness,
-      });
-    }
     // Missing chart/accuracy data is not neutral damage or guaranteed accuracy.
     if (effectiveness === null || metadata.accuracy === null) return null;
     return {
@@ -255,9 +250,6 @@ function getDamage(attacker: any, defender: any, moveName: string, battle: any):
       effectiveness,
     };
   } catch (error) {
-    if (pokemonName(attacker) === 'Pikachu' && pokemonName(defender) === 'Swampert') {
-      console.log('[Team Check diagnostic] RRCalc error', moveName, error);
-    }
     // Unknown RRCalc interactions must not be replaced with an approximate result.
     return null;
   }
@@ -441,9 +433,6 @@ function scoreMove(
   }
 
   const damage = getDamage(attacker, target, moveName, battle);
-  if (pokemonName(attacker) === 'Pikachu' && pokemonName(target) === 'Swampert') {
-    console.log('[Team Check diagnostic] damage', moveName, damage);
-  }
   if (!damage) return { score: -1000, maxDamage: 0 };
   const maxDamage = damage.max;
   const hp = Number(target?.hp ?? 0);
@@ -660,12 +649,6 @@ function bestMoveCandidates(
         randomTarget: requestMove.target === 'randomNormal',
       });
     }
-  }
-
-  if (side === 'p1' && pokemonName(attacker) === 'Pikachu' &&
-      foeActives.some((foe: any) => pokemonName(foe) === 'Swampert')) {
-    console.log('[Team Check diagnostic] request moves', activeRequest?.moves);
-    console.log('[Team Check diagnostic] scored candidates', candidates);
   }
 
   if (isTrainer) {
