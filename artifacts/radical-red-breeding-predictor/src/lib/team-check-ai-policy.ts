@@ -456,7 +456,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     else score += 8;
   }
   if (move.volatileStatus === 'taunt') {
-    const targetHasStatusMove = (target?.moveSlots ?? []).some((slot: any) =>
+    const targetHasStatusMove = getUsableMoveSlots(target).some((slot: any) =>
       rrDex.moves.get(slot.id)?.category === 'Status',
     );
     score += targetHasStatusMove ? 8 : -5;
@@ -518,8 +518,7 @@ export function actsBefore(
   battle: any,
 ): boolean | null {
   const attackerPriority = getEffectiveMovePriority(attacker, attackerMove, battle);
-  const defenderMoves = (defender?.moveSlots ?? [])
-    .filter((slot: any) => Number(slot?.pp ?? 0) > 0)
+  const defenderMoves = getUsableMoveSlots(defender)
     .map((slot: any) => rrDex.moves.get(slot.id))
     .filter((move: any) => move?.exists && !isMovePriorityBlocked(defender, move, attacker, battle));
   const defenderPriority = defenderMoves.length
@@ -893,11 +892,8 @@ export function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
 export function switchInScore(candidate: any, foes: any[], battle: any): number {
   // RR's observed bench-damage cache bug means a replacement's own damage
   // and KO potential do not contribute to its switch-in score.
-  const ownDamagingMoves = (candidate?.moveSlots ?? []).filter((slot: any) => {
-    if (Number(slot?.pp ?? 0) <= 0) return false;
-    const move = rrDex.moves.get(slot.id);
-    return isRrCalcDamageMove(move);
-  });
+  const ownDamagingMoves = getUsableMoveSlots(candidate)
+    .filter((slot: any) => isRrCalcDamageMove(rrDex.moves.get(slot.id)));
   if (!ownDamagingMoves.length) return -1;
 
   const opponents = foes.filter(Boolean);
@@ -962,9 +958,9 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
   for (const foe of foes.filter(Boolean)) {
     let bestOutgoing = 0;
     let bestEffectiveness = 1;
-    for (const slot of candidate?.moveSlots ?? []) {
+    for (const slot of getUsableMoveSlots(candidate)) {
       const move = rrDex.moves.get(slot.id);
-      if (!isRrCalcDamageMove(move) || slot.pp <= 0) continue;
+      if (!isRrCalcDamageMove(move)) continue;
       const damage = getDamage(candidate, foe, move.name, battle);
       if (!damage || damage.max <= 0) continue;
       if (damage.max > bestOutgoing) {
@@ -1026,8 +1022,7 @@ function predictPlayerAttack(attacker: any, target: any, battle: any): any | nul
 }
 
 function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
-  for (const slot of attacker?.moveSlots ?? []) {
-    if (Number(slot?.pp ?? 0) <= 0) continue;
+  for (const slot of getUsableMoveSlots(attacker)) {
     const move = rrDex.moves.get(slot.id);
     if (!isRrCalcDamageMove(move)) continue;
     const damage = getDamage(attacker, target, move.name, battle);
