@@ -961,6 +961,66 @@ export function shouldTrainerEmergencySwitch(
   );
 }
 
+function recordVoluntarySwitch(
+  sideObject: any,
+  side: string,
+  battle: any,
+  usedSwitches: Set<number>,
+  pokemon: any,
+): string | null {
+  const index = (sideObject?.pokemon ?? []).indexOf(pokemon);
+  if (index < 0) return null;
+  usedSwitches.add(index);
+  const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
+  history.set(side, Number(battle?.turn ?? 0));
+  voluntarySwitchCooldown.set(battle, history);
+  return 'switch ' + (index + 1);
+}
+
+export function shouldSwitchForNaturalCureOrRegenerator(
+  active: any,
+  bestSwitchScore: number,
+  playerWillKoActiveFirst: boolean,
+): boolean {
+  if (bestSwitchScore <= 0) return false;
+  const hpRatio = Number(active?.hp ?? 0) / Math.max(1, Number(active?.maxhp ?? 1));
+  const ability = id(String(active?.ability ?? ''));
+  if (ability === 'naturalcure' && Boolean(active?.status) && hpRatio >= 0.5) return true;
+  return ability === 'regenerator' && hpRatio <= 0.5 && playerWillKoActiveFirst;
+}
+
+export function shouldSwitchForYawnOrSleep(
+  active: any,
+  bestSwitchScore: number,
+  activeCanKoFirst: boolean,
+  battle: any,
+): boolean {
+  if (bestSwitchScore <= 0 || activeCanKoFirst) return false;
+  if (active?.volatiles?.yawn) return true;
+  if (active?.status !== 'slp') return false;
+  const boosts = active?.boosts ?? {};
+  const heavilyBoosted = Number(boosts.atk ?? 0) >= 2 ||
+    Number(boosts.spa ?? 0) >= 2 || Number(boosts.spe ?? 0) >= 2 ||
+    Number(boosts.evasion ?? 0) >= 3;
+  return typeof battle?.randomChance === 'function'
+    ? battle.randomChance(1, heavilyBoosted ? 4 : 2)
+    : false;
+}
+
+export function shouldSwitchForPerishSongOrStatDrop(
+  active: any,
+  bestSwitchScore: number,
+): boolean {
+  if (bestSwitchScore <= 0) return false;
+  const perish = active?.volatiles?.perishsong;
+  const perishCount = typeof perish === 'number'
+    ? perish
+    : Number(perish?.duration ?? perish?.count ?? Infinity);
+  if (perishCount <= 1) return true;
+  const boosts = active?.boosts ?? {};
+  return Number(boosts.atk ?? 0) <= -3 || Number(boosts.spa ?? 0) <= -3;
+}
+
 export function chooseSwitch(
   request: any,
   side: RadicalRedBattleSide,
@@ -1010,14 +1070,8 @@ export function chooseSwitch(
       .sort((a, b) => b.score - a.score)
       .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle));
     if (absorber) {
-      const index = (sideObject.pokemon as any[]).indexOf(absorber.pokemon);
-      if (index >= 0) {
-        usedSwitches.add(index);
-        const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
-        history.set(side, Number(battle?.turn ?? 0));
-        voluntarySwitchCooldown.set(battle, history);
-        return 'switch ' + (index + 1);
-      }
+      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, absorber.pokemon);
+      if (action) return action;
     }
   }
 
@@ -1032,14 +1086,8 @@ export function chooseSwitch(
       wishTargets, battle, true,
     );
     if (wishTarget) {
-      const index = (sideObject.pokemon as any[]).indexOf(wishTarget.pokemon);
-      if (index >= 0) {
-        usedSwitches.add(index);
-        const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
-        history.set(side, Number(battle?.turn ?? 0));
-        voluntarySwitchCooldown.set(battle, history);
-        return 'switch ' + (index + 1);
-      }
+      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, wishTarget.pokemon);
+      if (action) return action;
     }
   }
 
@@ -1056,10 +1104,28 @@ export function chooseSwitch(
   // predicts a switch; its switch-in scores use a separate 0–31 scale.
   const noUsefulMove = currentMoveScore < 100;
   const trainerHasGoodSwitchIn = best.score >= 14;
-  const shouldSwitch = isTrainer
-    ? ((noUsefulMove && best.score > 0) ||
-      (playerWillKoActiveFirst && trainerHasGoodSwitchIn))
-    : best.score > currentMoveScore + 10 && (hpRatio <= 0.3 || best.score > currentMoveScore + 25);
+  if (isTrainer && noUsefulMove && best.score > 0) {
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    if (action) return action;
+  }
+  if (isTrainer && shouldSwitchForNaturalCureOrRegenerator(active, best.score, playerWillKoActiveFirst)) {
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    if (action) return action;
+  }
+  if (isTrainer && shouldSwitchForYawnOrSleep(active, best.score, activeCanKoFirst, battle)) {
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    if (action) return action;
+  }
+  if (isTrainer && playerWillKoActiveFirst && trainerHasGoodSwitchIn) {
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    if (action) return action;
+  }
+  if (isTrainer && shouldSwitchForPerishSongOrStatDrop(active, best.score)) {
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    if (action) return action;
+  }
+  const shouldSwitch = !isTrainer &&
+    best.score > currentMoveScore + 10 && (hpRatio <= 0.3 || best.score > currentMoveScore + 25);
   if (shouldSwitch) {
     const index = (sideObject.pokemon as any[]).indexOf(best.pokemon);
     if (index < 0) return null;
