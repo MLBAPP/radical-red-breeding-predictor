@@ -13,14 +13,17 @@ const aliases: Record<string, string> = { dreammist: 'dreampatch' };
 const canonical = (value: string) => aliases[normalize(value)] ?? normalize(value);
 
 type FieldMoveName = 'Cut' | 'Surf' | 'Rock Smash' | 'Strength';
-const overworldSourceRequirements = new Map<string, Array<{ area: string; requiredFieldMoves: FieldMoveName[] }>>();
+const overworldSourceRequirements = new Map<string, Array<{ area: string; requiredFieldMoveOptions: FieldMoveName[][] }>>();
 const wildSourceAreas = new Map<string, Set<string>>();
-const requiredFieldMovesForLocation = (location: string): FieldMoveName[] => {
-  const required: FieldMoveName[] = [];
-  if (/\bCut HM\b/i.test(location)) required.push('Cut');
-  if (/\bSurf HM\b/i.test(location)) required.push('Surf');
-  if (/\bRock Smash HM\b/i.test(location)) required.push('Rock Smash');
-  if (/\bStrength HM\b/i.test(location)) required.push('Strength');
+const requiredFieldMoveOptionsForLocation = (location: string): FieldMoveName[][] => {
+  const normalized = location.toLowerCase();
+  // The source explicitly allows either move for this pickup.
+  if (/rock smash hm or surf hm required/.test(normalized)) return [['Rock Smash', 'Surf']];
+  const required: FieldMoveName[][] = [];
+  if (/\\bcut hm\\b/i.test(location) && !/viridian city or cut hm required/i.test(normalized)) required.push(['Cut']);
+  if (/\\bsurf hm\\b/i.test(location)) required.push(['Surf']);
+  if (/\\brock smash hm\\b/i.test(location)) required.push(['Rock Smash']);
+  if (/\\bstrength hm\\b/i.test(location)) required.push(['Strength']);
   return required;
 };
 
@@ -31,7 +34,7 @@ for (const area of (itemLocationData as ItemLocationData).overworld) {
     if (!key) continue;
     const label = item.location ? area.area + ' — ' + item.location : area.area;
     const requirements = overworldSourceRequirements.get(key) ?? [];
-    requirements.push({ area: area.area, requiredFieldMoves: requiredFieldMovesForLocation(item.location ?? '') });
+    requirements.push({ area: area.area, requiredFieldMoveOptions: requiredFieldMoveOptionsForLocation(item.location ?? '') });
     overworldSourceRequirements.set(key, requirements);
     const sources = overworldSources.get(key) ?? [];
     if (!sources.includes(label)) sources.push(label);
@@ -112,7 +115,7 @@ export function getTeamCheckCollectibleHeldItemInventory(
       .filter((key) => {
         const overworldAvailable = (overworldSourceRequirements.get(key) ?? []).some((source) =>
           areaReached(source.area) &&
-          source.requiredFieldMoves.every((move) => fieldMoves.has(normalizeArea(move))),
+          source.requiredFieldMoveOptions.every((options) => options.some((move) => fieldMoves.has(normalizeArea(move)))),
         );
         const wildAvailable = [...(wildSourceAreas.get(key) ?? [])].some(areaReached);
         return overworldAvailable || wildAvailable;
