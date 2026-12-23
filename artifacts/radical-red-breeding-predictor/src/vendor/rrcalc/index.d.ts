@@ -76,6 +76,7 @@ export interface FieldOptions {
   weather?: string;
   terrain?: string;
   gameType?: string;
+  turnOrder?: 'first' | 'last';
   isGravity?: boolean;
   isMagicRoom?: boolean;
   isWonderRoom?: boolean;
