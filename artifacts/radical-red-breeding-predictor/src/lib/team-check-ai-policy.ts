@@ -1269,6 +1269,18 @@ export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score
   return chooseHighestSwitchScore<T>(hazardCandidates, battle, true) ?? best;
 }
 
+export function chooseDoublesAbsorbPrediction<T extends { attacker: any; move: any }>(
+  predictions: T[],
+  battle: any,
+): T | undefined {
+  const available = predictions.filter((entry) => entry?.attacker && entry?.move);
+  if (!available.length) return undefined;
+  if (available.length === 1) return available[0];
+  return typeof battle?.randomChance === 'function' && battle.randomChance(1, 2)
+    ? available[0]
+    : available[1];
+}
+
 export function getAbsorbSwitchCandidateOrder<T extends { pokemon: any; score: number }>(
   scored: T[],
   battle: any,
@@ -1593,6 +1605,30 @@ export function chooseSwitch(
     if (absorber) {
       const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, absorber.pokemon, active);
       if (action) return action;
+    }
+  }
+
+  // Doubles absorb check: only when the active's best attack is weak against
+  // the live opposing pair; if both opponents are predicted to attack, RR
+  // samples one of those predictions for the absorber check.
+  if (isTrainer && !recentlySwitchedIn && liveDoubles && !activeIsBoosted &&
+      !active?.volatiles?.substitute && getBestDoublesDamagePoints(active, foes, battle) < 10) {
+    const predictions = foes.map((foe: any) => ({
+      attacker: foe,
+      move: predictPlayerAttack(foe, active, battle),
+    }));
+    const selectedPrediction = chooseDoublesAbsorbPrediction(predictions, battle);
+    if (selectedPrediction) {
+      const absorber = getAbsorbSwitchCandidateOrder(scored, battle)
+        .find((entry) => isMoveAbsorbedByAbility(
+          entry.pokemon, selectedPrediction.move, battle, selectedPrediction.attacker,
+        ));
+      if (absorber) {
+        const action = recordVoluntarySwitch(
+          sideObject, side, battle, usedSwitches, absorber.pokemon, active,
+        );
+        if (action) return action;
+      }
     }
   }
 
