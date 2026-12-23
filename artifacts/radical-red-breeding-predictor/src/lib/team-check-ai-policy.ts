@@ -1297,7 +1297,7 @@ export function chooseDoublesAbsorbPrediction<T extends { attacker: any; move: a
   predictions: T[],
   battle: any,
 ): T | undefined {
-  const available = predictions.filter((entry) => entry?.attacker && entry?.move);
+  const available = predictions.filter((entry: T) => entry?.attacker && entry?.move);
   if (!available.length) return undefined;
   if (available.length === 1) return available[0];
   return typeof battle?.randomChance === 'function' && battle.randomChance(1, 2)
