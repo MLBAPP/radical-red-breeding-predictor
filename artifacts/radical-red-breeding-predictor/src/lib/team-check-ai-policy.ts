@@ -496,7 +496,7 @@ export function isMovePriorityBlocked(
   const priority = getEffectiveMovePriority(attacker, move, battle);
   if (priority <= 0) return false;
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
-  const targetAbility = id(String(target?.ability ?? ''));
+  const targetAbility = id(getEffectiveAbility(target, battle));
   const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
   if (attackerAbility === 'prankster' && move?.category === 'Status' && targetTypes.includes('Dark')) {
     return true;
@@ -821,7 +821,7 @@ function isPokemonGroundedForSwitch(pokemon: any, battle: any): boolean {
   if (battle?.field?.pseudoWeather?.gravity) return true;
   if (typeof pokemon?.isGrounded === 'function') return pokemon.isGrounded();
   const types = pokemon?.getTypes?.() ?? pokemon?.species?.types ?? [];
-  const ability = id(String(pokemon?.ability ?? ''));
+  const ability = id(getEffectiveAbility(pokemon, battle, [pokemon]));
   const item = id(String(pokemon?.item ?? ''));
   return !types.includes('Flying') && ability !== 'levitate' && item !== 'airballoon' &&
     !pokemon?.volatiles?.magnetrise && !pokemon?.volatiles?.telekinesis;
@@ -872,7 +872,7 @@ export function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
   let speed = pokemonStat(candidate, 'spe');
   const conditions = candidate?.side?.sideConditions ?? {};
   const item = id(String(candidate?.item ?? ''));
-  const ability = id(String(candidate?.ability ?? ''));
+  const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
   const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
   const bootsActive = item === 'heavydutyboots' && !magicRoom;
   const clearAmuletActive = item === 'clearamulet' && !magicRoom;
