@@ -1529,15 +1529,15 @@ export function chooseSwitch(
   const predictedPlayerMove = isTrainer && !liveDoubles && foes.length === 1
     ? predictPlayerAttack(foes[0], active, battle)
     : null;
-  const bestSwitchInSurvives = isTrainer
-    ? doesSwitchInSurvivePredictedMove(switchInChoice?.pokemon ?? best.pokemon, foes[0], predictedPlayerMove, battle)
-    : true;
   const switchInChoice = isTrainer
     ? chooseSwitchInWithHazardOverride(
         scored, best, sideObject, foes, battle,
         predictedPlayerMove ? [{ attacker: foes[0], move: predictedPlayerMove }] : [],
       ) ?? best
     : best;
+  const bestSwitchInSurvives = isTrainer
+    ? doesSwitchInSurvivePredictedMove(switchInChoice.pokemon, foes[0], predictedPlayerMove, battle)
+    : true;
   const playerCanKoActiveFirst = isTrainer
     ? foes.some((foe: any) => trainerCanKoBefore(foe, active, battle))
     : false;
@@ -1647,7 +1647,7 @@ export function chooseSwitch(
 
   // 7. Natural Cure / Regenerator; entry-hazard losses can veto the switch.
   if (isTrainer && shouldSwitchForNaturalCureOrRegenerator(
-    active, best.score, playerCanKoActiveFirst, battle, best.pokemon,
+    active, best.score, playerCanKoActiveFirst, battle, switchInChoice.pokemon,
   )) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon, active);
     if (action) return action;
