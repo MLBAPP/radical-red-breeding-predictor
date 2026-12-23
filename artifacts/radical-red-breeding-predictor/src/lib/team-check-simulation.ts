@@ -84,6 +84,15 @@ const RIVAL_STARTER_FAMILIES: Record<string, Set<string>> = {
   'rival-has-bulbasaur': new Set(['bulbasaur', 'ivysaur', 'venusaur', 'venusaurmega']),
 };
 
+export function getRivalStarterSlotIndex(
+  team: Array<{ species: string }>,
+  starterBranch: string,
+): number {
+  const family = RIVAL_STARTER_FAMILIES[starterBranch];
+  if (!family) return -1;
+  return team.findIndex((member) => family.has(moveId(member.species)));
+}
+
 /**
  * Rival battles keep their documented team except for the starter slot that
  * follows the save's randomized starter mapping. Boss/miniboss teammates stay
@@ -96,10 +105,7 @@ export function randomizeRivalStarterSlot(
 ): HardcoreOpponentRecord {
   if (!context.speciesRandomizer || moveId(trainerName) !== 'rival') return opponent;
   const branch = opponent.starterBranch ?? context.starterBranch;
-  const starterFamily = RIVAL_STARTER_FAMILIES[branch];
-  if (!starterFamily) return opponent;
-
-  const starterIndex = opponent.team.findIndex((pokemon) => starterFamily.has(moveId(pokemon.species)));
+  const starterIndex = getRivalStarterSlotIndex(opponent.team, branch);
   // Some late Champion variants no longer contain a starter-family species.
   if (starterIndex < 0) return opponent;
 
