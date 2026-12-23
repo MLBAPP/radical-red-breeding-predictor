@@ -133,31 +133,67 @@ function scorePlayerPokemon(
   moveCandidates: TeamCheckMoveCandidate[],
   natureName: string,
 ): number {
-  const species = getRadicalRedSpecies(profile.form?.trim() || speciesName);
+  const playerSpecies = profile.form?.trim() || speciesName;
+  const species = getRadicalRedSpecies(playerSpecies);
   if (!species?.exists) return -Infinity;
-  const playerTypes = species.types;
   let offense = 0;
-  let defense = 0;
+  let typeDefense = 0;
+  let incomingDamage = 0;
 
   for (const opponent of opponentTeam) {
-    const foe = getRadicalRedSpecies(opponent.species);
-    if (!foe?.exists) continue;
-    let bestMove = 0;
-    for (const profileMove of moveCandidates) {
-      const move = rrDex.moves.get(profileMove.moveId);
+    let bestDamagePercent = 0;
+    for (const candidate of moveCandidates) {
+      const move = rrDex.moves.get(candidate.moveId);
       if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
-      const effectiveness = getTeamCheckTypeEffectiveness(move.type, foe.types) ?? 1;
-      const stab = playerTypes.includes(move.type) ? 1.5 : 1;
-      bestMove = Math.max(bestMove, move.basePower * effectiveness * stab);
+      try {
+        const result = calculateRrCalcMoveDamage({
+          attacker: {
+            species: playerSpecies, level: levelCap, ability: profile.ability,
+            item: profile.heldItem ?? undefined, nature: natureName,
+            ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+          },
+          defender: {
+            species: opponent.species, level: opponent.level, ability: opponent.ability,
+            item: opponent.item || undefined, nature: opponent.nature,
+            ivs: opponent.ivs, evs: opponent.evs,
+          },
+          moveName: candidate.moveId,
+        });
+        bestDamagePercent = Math.max(bestDamagePercent, result.maxPercent);
+      } catch {
+        // Unsupported/custom move interactions are unknown, never base-power guesses.
+      }
     }
-    offense += bestMove;
+    offense += Math.min(100, bestDamagePercent);
 
+    let worstIncomingPercent = 0;
     for (const foeMoveName of opponent.moves) {
       const foeMove = rrDex.moves.get(foeMoveName);
       if (!foeMove?.exists || foeMove.category === 'Status' || foeMove.basePower <= 0) continue;
-      const effectiveness = getTeamCheckTypeEffectiveness(foeMove.type, playerTypes) ?? 1;
-      defense += effectiveness === 0 ? 2 : effectiveness < 1 ? 1 : effectiveness > 1 ? -2 : 0;
+      try {
+        const result = calculateRrCalcMoveDamage({
+          attacker: {
+            species: opponent.species, level: opponent.level, ability: opponent.ability,
+            item: opponent.item || undefined, nature: opponent.nature,
+            ivs: opponent.ivs, evs: opponent.evs,
+          },
+          defender: {
+            species: playerSpecies, level: levelCap, ability: profile.ability,
+            item: profile.heldItem ?? undefined, nature: natureName,
+            ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+          },
+          moveName: foeMoveName,
+        });
+        worstIncomingPercent = Math.max(worstIncomingPercent, result.maxPercent);
+        const effectiveness = getTeamCheckTypeEffectiveness(foeMove.type, species.types);
+        if (effectiveness !== null) {
+          typeDefense += effectiveness === 0 ? 2 : effectiveness < 1 ? 1 : effectiveness > 1 ? -2 : 0;
+        }
+      } catch {
+        // Unsupported/custom move interactions remain unknown.
+      }
     }
+    incomingDamage += Math.min(200, worstIncomingPercent);
   }
 
   const base = species.baseStats;
@@ -173,8 +209,10 @@ function scorePlayerPokemon(
   const bulk = member.maxHp + calculatedStat('def') + calculatedStat('spd');
   const speed = calculatedStat('spe');
   const moveTypes = new Set(moveCandidates.map((entry) => rrDex.moves.get(entry.moveId)?.type).filter(Boolean));
-  return offense + defense * 35 + bulk * 0.15 + speed * 0.1 +
-    Math.max(attack, specialAttack) * 0.2 + moveTypes.size * 10;
+  const count = Math.max(1, opponentTeam.length);
+  return offense / count + typeDefense * 35 + bulk * 0.15 + speed * 0.1 +
+    Math.max(attack, specialAttack) * 0.2 + moveTypes.size * 10 -
+    (incomingDamage / count) * 0.35;
 }
 
 function selectPlayerParty(
