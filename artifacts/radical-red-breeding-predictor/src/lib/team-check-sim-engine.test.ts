@@ -77,6 +77,21 @@ async function main() {
   });
   assert.equal(neutralizingGasProfile.ability, 'neutralizegas',
     'The Radical Red battle set must resolve Neutralizing Gas to its canonical Showdown ability ID');
+  const hardcoreStatsProfile = toRadicalRedPlayerSet({
+    id: 'hardcore-mgm-stats-test',
+    species: 'Weezing',
+    level: 50,
+    nature: 'Hardy',
+    ability: 'Neutralize Gas',
+    heldItem: null,
+    ivs: { hp: 0, atk: 1, def: 2, spa: 3, spd: 4, spe: 5 },
+    evs: { hp: 252, atk: 252, def: 6, spa: 0, spd: 0, spe: 0 },
+    moves: [{ id: 'Sludge Bomb', maxPp: 10 }],
+  });
+  assert.deepEqual(hardcoreStatsProfile.ivs, { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    'Hardcore player battle sets must force 31 IVs in every stat');
+  assert.deepEqual(hardcoreStatsProfile.evs, { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+    'Hardcore player battle sets must force 0 EVs in every stat');
 
   const seviiClauncher = toRadicalRedPlayerSet({
     id: 'sevii-clauncher-test',
