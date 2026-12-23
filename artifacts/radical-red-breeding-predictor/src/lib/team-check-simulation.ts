@@ -1073,9 +1073,16 @@ export function createCampaignTrialRunner(
         );
       }
       if (!dreamPatchesRemainingByTrial.has(trialNumber)) {
+        const ownedDreamPatches = Math.max(0, Math.floor(
+          randomizerContext.itemInventory?.dreampatch ?? randomizerContext.itemInventory?.dreammist ?? 0,
+        ));
+        const renewableSaffronDreamPatches = getTeamCheckShopHeldItemInventory(
+          battle.trainer.order, randomizerContext.hardcore,
+        ).dreampatch ?? 0;
+        // The save parser's internal key is Dream Mist; Radical Red 4.1
+        // presents this item as Dream Patch. Owned copies work before Saffron.
         dreamPatchesRemainingByTrial.set(
-          trialNumber,
-          getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore).dreampatch ?? 0,
+          trialNumber, Math.max(ownedDreamPatches, renewableSaffronDreamPatches),
         );
       }
       const newlyUnlockedAbilityShopStock = getTeamCheckNewlyUnlockedAbilityShopStock(
@@ -1104,8 +1111,7 @@ export function createCampaignTrialRunner(
         const nature = chooseBestNature(profile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap);
         const currentSlot = activeAbilitySlots.get(playerId) ?? profile.abilitySlot ?? 'Primary';
         const abilityProfile = { ...profile, abilitySlot: currentSlot };
-        const saffronUnlocked = battle.trainer.order >= 51;
-        const hiddenAbilityChangeAvailable = saffronUnlocked && dreamPatchesRemaining > 0;
+        const hiddenAbilityChangeAvailable = dreamPatchesRemaining > 0;
         const abilityCandidates = getAbilityCandidates(
           abilityProfile, randomizerContext, isE4 ? 110 : battle.trainer.order,
           pillsRemaining > 0, hiddenAbilityChangeAvailable,
