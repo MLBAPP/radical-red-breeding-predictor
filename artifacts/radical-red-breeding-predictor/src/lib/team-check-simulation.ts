@@ -1047,15 +1047,18 @@ export function createCampaignTrialRunner(
       // Location access or earlier campaign order is not proof of a win.
       const trainerRewardGates: Record<string, string> = {
         eviolite: 'rr41-025',
-        focussash: 'rr41-051',
-        lifeorb: 'rr41-081',
         choicescarf: 'rr41-083',
         choiceband: 'rr41-085',
-        choicespecs: 'rr41-091',
       };
       for (const [itemKey, trainerId] of Object.entries(trainerRewardGates)) {
         if (!randomizerContext.trainerVictories?.[trainerId]) delete availableInventory[itemKey];
       }
+      // These gifts also require Mega Ring / specific EV checks, which are not
+      // represented by the current save-progress inputs. Keep them locked unless
+      // they are actually present in the uploaded save inventory.
+      delete availableInventory.focussash;
+      delete availableInventory.lifeorb;
+      delete availableInventory.choicespecs;
       for (const [item, count] of Object.entries(ownedInventory)) {
         availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
       }
