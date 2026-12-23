@@ -76,7 +76,7 @@ export function getTeamCheckCollectibleHeldItemInventory(trainerOrder = 0, reach
   // treated as available at an earlier campaign checkpoint. Life Orb's
   // documented pickup is only reachable after the Koga battle (order 55).
   const firstAvailableOrder: Record<string, number> = {
-    focussash: 53,
+    focussash: 52,
     lifeorb: 82,
     choicespecs: 92,
   };
