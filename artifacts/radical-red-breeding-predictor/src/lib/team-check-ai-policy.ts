@@ -981,37 +981,45 @@ export function chooseSwitch(
 
   // RR checks for an absorb switch before its other voluntary-switch reasons.
   // This is limited to singles until the doubles prediction/partner rules are modeled.
-  if (isTrainer && foes.length === 1 &&
-      !Object.values(active?.boosts ?? {}).some((value: any) => Number(value) > 0) &&
-      !active?.volatiles?.substitute &&
-      !trainerCanKoBefore(active, foes[0], battle)) {
-    const predictedMove = predictPlayerAttack(foes[0], active, battle);
-    if (predictedMove) {
-      const absorber = [...scored]
-        .sort((a, b) => b.score - a.score)
-        .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedMove, battle));
-      if (absorber) {
-        const index = (sideObject.pokemon as any[]).indexOf(absorber.pokemon);
-        if (index >= 0) {
-          usedSwitches.add(index);
-          const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
-          history.set(side, Number(battle?.turn ?? 0));
-          voluntarySwitchCooldown.set(battle, history);
-          return 'switch ' + (index + 1);
-        }
+  const activeIsBoosted = Object.values(active?.boosts ?? {}).some((value: any) => Number(value) > 0);
+  const activeCanKoFirst = isTrainer && foes.length === 1
+    ? trainerCanKoBefore(active, foes[0], battle)
+    : false;
+  const predictedPlayerMove = isTrainer && foes.length === 1
+    ? predictPlayerAttack(foes[0], active, battle)
+    : null;
+  if (isTrainer && foes.length === 1 && !activeIsBoosted &&
+      !active?.volatiles?.substitute && !activeCanKoFirst && predictedPlayerMove) {
+    const absorber = [...scored]
+      .sort((a, b) => b.score - a.score)
+      .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle));
+    if (absorber) {
+      const index = (sideObject.pokemon as any[]).indexOf(absorber.pokemon);
+      if (index >= 0) {
+        usedSwitches.add(index);
+        const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
+        history.set(side, Number(battle?.turn ?? 0));
+        voluntarySwitchCooldown.set(battle, history);
+        return 'switch ' + (index + 1);
       }
     }
   }
 
   const hpRatio = active.hp / Math.max(1, active.maxhp);
-  const activeInDanger = hpRatio <= 0.35;
+  const predictedPlayerDamage = predictedPlayerMove
+    ? getDamage(foes[0], active, predictedPlayerMove.name, battle)
+    : null;
+  const playerWillKoActiveFirst = isTrainer && foes.length === 1 && hpRatio > 0.2 &&
+    Boolean(predictedPlayerDamage &&
+      estimateRadicalRedTrainerAiDamage(predictedPlayerDamage.max) >= Number(active.hp ?? 0) &&
+      actsBefore(foes[0], predictedPlayerMove, active, battle) === true);
   // Trainer move scores start at 100. If every move is below that, RR
   // predicts a switch; its switch-in scores use a separate 0–31 scale.
   const noUsefulMove = currentMoveScore < 100;
   const trainerHasGoodSwitchIn = best.score >= 14;
   const shouldSwitch = isTrainer
     ? ((noUsefulMove && best.score > 0) ||
-      (activeInDanger && trainerHasGoodSwitchIn))
+      (playerWillKoActiveFirst && trainerHasGoodSwitchIn))
     : best.score > currentMoveScore + 10 && (hpRatio <= 0.3 || best.score > currentMoveScore + 25);
   if (shouldSwitch) {
     const index = (sideObject.pokemon as any[]).indexOf(best.pokemon);
