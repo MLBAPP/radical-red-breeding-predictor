@@ -819,10 +819,11 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const candidateTypes = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
     let score = 0;
     const effectiveness = foeMoves
-      .map((move: any) => getTeamCheckTypeEffectiveness(move.type, candidateTypes))
-      .filter((value: number | null): value is number => value !== null);
-    const resistsAll = effectiveness.length > 0 && effectiveness.every((value: number) => value < 1);
-    const hasSuperEffectiveHit = effectiveness.some((value: number) => value > 1);
+      .map((move: any) => getTeamCheckTypeEffectiveness(move.type, candidateTypes));
+    // "Resists all" requires a known matchup for every usable damaging move.
+    // An unknown type interaction must not earn the full resistance bonus.
+    const resistsAll = effectiveness.length > 0 &&
+      effectiveness.every((value: number | null) => value !== null && value < 1);
 
     // The game calculates the player's damage to a benched switch-in. Its
     // bench estimate is documented as 96% of max roll, but that multiplier is
@@ -856,8 +857,8 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const wallsSpecial = !hasSpecial || pokemonStat(candidate, 'spd') > pokemonStat(foe, 'spa');
     // Walling is only a separate bonus when it is not already resisting every
     // move and the opponent has no super-effective option or 2HKO.
-    if (!canKo && !canTwoHko && effectiveness.length && !resistsAll &&
-        !hasSuperEffectiveHit && wallsPhysical && wallsSpecial) score += 2;
+    if (!canKo && !canTwoHko && foeMoves.length > 0 && !resistsAll &&
+        wallsPhysical && wallsSpecial) score += 2;
     total += Math.max(0, score);
   }
   return total;
