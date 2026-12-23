@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSongOrStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -71,13 +71,13 @@ async function main() {
     randomChance: (n: number, d: number) => { sleepChance = n + '/' + d; return true; },
   }), true, 'A heavily boosted sleeping Pokemon should still have a reduced switch chance');
   assert.equal(sleepChance, '1/4', 'A boosted sleeping Pokemon should use a 25% roll');
-  assert.equal(shouldSwitchForPerishSongOrStatDrop({
+  assert.equal(shouldSwitchForPerishSong({
     volatiles: { perishsong: { duration: 1 } },
   }, 14), true, 'A Perish Song counter about to expire should trigger a switch');
-  assert.equal(shouldSwitchForPerishSongOrStatDrop({
+  assert.equal(shouldSwitchForSevereStatDrop({
     boosts: { atk: -3 },
   }, 14), true, 'A severe Attack drop should trigger a switch');
-  assert.equal(shouldSwitchForPerishSongOrStatDrop({
+  assert.equal(shouldSwitchForSevereStatDrop({
     boosts: { spa: -2 },
   }, 14), false, 'A two-stage Special Attack drop should not trigger the severe-drop rule');
   assert.equal(RR_TRAINER_AI_MODEL.battleMode, 'Hardcore',
