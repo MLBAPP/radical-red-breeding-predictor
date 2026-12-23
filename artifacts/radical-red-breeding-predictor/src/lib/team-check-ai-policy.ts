@@ -152,6 +152,21 @@ function id(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+// RRCalc implements these zero-base-power attacks directly. Other fixed/variable
+// damage families need their own battle-context handlers and must not be treated
+// as ordinary 1-power moves.
+const RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS = new Set(['finalgambit', 'guardianofalola']);
+const RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS = new Set([
+  'superfang', 'endeavor', 'psywave', 'counter', 'mirrorcoat', 'metalburst', 'bide',
+  'fissure', 'guillotine', 'horndrill', 'sheercold', 'naturesmadness', 'ruination',
+]);
+
+export function isRrCalcDamageMove(move: any): boolean {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  if (!isRrCalcDamageMove(move) || RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(moveId)) return false;
+  return Number(move.basePower ?? 0) > 0 || RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(moveId);
+}
+
 /** Identify a selected Pursuit move so Hardcore anti-switch logic leaves it intact. */
 export function isPursuitMoveChoice(request: any, choice: string, activeIndex = 0): boolean {
   const match = choice.match(/^move\s+(\d+)/i);
@@ -227,7 +242,10 @@ export function getDamage(attacker: any, defender: any, moveName: string, battle
   min: number; max: number; accuracy: number; effectiveness: number;
 } | null {
   const metadata = getTeamCheckMoveMetadata(moveName);
-  if (!metadata || metadata.category === 'status') return null;
+  const moveId = id(String(metadata?.id ?? moveName));
+  if (!metadata || metadata.category === 'status' ||
+      RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(moveId) ||
+      (metadata.power <= 0 && !RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(moveId))) return null;
   const attackerSet = attacker?.set ?? {};
   const defenderSet = defender?.set ?? {};
   try {
@@ -453,7 +471,9 @@ function scoreMove(
   const metadata = getTeamCheckMoveMetadata(moveName);
   if (!move?.exists || !metadata) return { score: -1000, maxDamage: 0 };
   if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
-  if (metadata.category === 'status') {
+  if (metadata.category === 'status' ||
+      RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(id(metadata.id)) ||
+      (metadata.power <= 0 && !RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(id(metadata.id)))) {
     return { score: moveStatusScore(move, attacker, target, battle), maxDamage: 0 };
   }
 
@@ -479,7 +499,7 @@ function scoreMove(
     } else {
       const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
         const candidateMove = rrDex.moves.get(slot.id);
-        if (!candidateMove?.exists || candidateMove.category === 'Status') return 0;
+        if (!isRrCalcDamageMove(candidateMove)) return 0;
         return getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0;
       }));
       if (maxDamage >= strongestDamage && strongestDamage > 0) score += 2;
@@ -517,7 +537,7 @@ function getRadicalRedDoublesAiRole(attacker: any): RadicalRedDoublesRole {
     .filter((move: any) => move?.exists);
   const moveIds = new Set(moves.map((move: any) => move.id));
   const attacks = moves.filter((move: any) =>
-    move.category !== 'Status' && !['fakeout', 'nuzzle'].includes(move.id),
+    isRrCalcDamageMove(move) && !['fakeout', 'nuzzle'].includes(move.id),
   );
   const hasProtect = moveIds.has('protect');
   const offensiveBoosts = moves.filter((move: any) =>
@@ -638,7 +658,7 @@ function bestMoveCandidates(
             if (!target) continue;
             const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
               const candidateMove = rrDex.moves.get(slot.id);
-              if (!candidateMove?.exists || candidateMove.category === 'Status') return 0;
+              if (!isRrCalcDamageMove(candidateMove)) return 0;
               return getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0;
             }));
             damagePoints += getDoublesDamagePoints(
@@ -714,7 +734,7 @@ function bestMoveCandidates(
       if (removesFoeBeforeAction) continue;
       const bestIncoming = Math.max(0, ...getUsableMoveSlots(foe).map((slot: any) => {
         const foeMove = rrDex.moves.get(slot.id);
-        if (!foeMove?.exists || foeMove.category === 'Status') return 0;
+        if (!isRrCalcDamageMove(foeMove)) return 0;
         return getDamage(foe, attacker, foeMove.name, battle)?.max ?? 0;
       }));
       incomingRisk += bestIncoming / Math.max(1, Number(attacker?.hp ?? 1)) * 16;
@@ -802,7 +822,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
   const ownDamagingMoves = (candidate?.moveSlots ?? []).filter((slot: any) => {
     if (Number(slot?.pp ?? 0) <= 0) return false;
     const move = rrDex.moves.get(slot.id);
-    return move?.exists && move.category !== 'Status';
+    return isRrCalcDamageMove(move);
   });
   if (!ownDamagingMoves.length) return -1;
 
@@ -817,7 +837,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const foeMoves = (foe?.moveSlots ?? [])
       .filter((slot: any) => Number(slot?.pp ?? 0) > 0)
       .map((slot: any) => rrDex.moves.get(slot.id))
-      .filter((move: any) => move?.exists && move.category !== 'Status');
+      .filter((move: any) => isRrCalcDamageMove(move));
     const candidateTypes = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
     let score = 0;
     const effectiveness = foeMoves
@@ -872,7 +892,7 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
     let bestEffectiveness = 1;
     for (const slot of candidate?.moveSlots ?? []) {
       const move = rrDex.moves.get(slot.id);
-      if (!move?.exists || move.category === 'Status' || slot.pp <= 0) continue;
+      if (!isRrCalcDamageMove(move) || slot.pp <= 0) continue;
       const damage = getDamage(candidate, foe, move.name, battle);
       if (!damage || damage.max <= 0) continue;
       if (damage.max > bestOutgoing) {
@@ -888,7 +908,7 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
 
     const bestIncoming = Math.max(0, ...getUsableMoveSlots(foe).map((slot: any) => {
       const move = rrDex.moves.get(slot.id);
-      if (!move?.exists || move.category === 'Status' || slot.pp <= 0) return 0;
+      if (!isRrCalcDamageMove(move) || slot.pp <= 0) return 0;
       return getDamage(foe, candidate, move.name, battle)?.max ?? 0;
     }));
     const candidateHp = Math.max(1, Number(candidate?.hp ?? 1));
@@ -922,7 +942,7 @@ function predictPlayerAttack(attacker: any, target: any, battle: any): any | nul
   for (const slot of attacker?.moveSlots ?? []) {
     if (Number(slot?.pp ?? 0) <= 0) continue;
     const move = rrDex.moves.get(slot.id);
-    if (!move?.exists || move.category === 'Status') continue;
+    if (!isRrCalcDamageMove(move)) continue;
     const score = scoreMove(
       attacker, target, move.name, battle, true, Number(battle?.turn ?? 0) <= 1,
     ).score;
@@ -938,7 +958,7 @@ function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
   for (const slot of attacker?.moveSlots ?? []) {
     if (Number(slot?.pp ?? 0) <= 0) continue;
     const move = rrDex.moves.get(slot.id);
-    if (!move?.exists || move.category === 'Status') continue;
+    if (!isRrCalcDamageMove(move)) continue;
     const damage = getDamage(attacker, target, move.name, battle);
     if (!damage || estimateRadicalRedTrainerAiDamage(damage.max) < Number(target?.hp ?? 0)) continue;
     if (actsBefore(attacker, move, target, battle) === true) return true;
