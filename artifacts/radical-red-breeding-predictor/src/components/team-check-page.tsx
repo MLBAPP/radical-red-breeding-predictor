@@ -504,6 +504,7 @@ export default function TeamCheckPage() {
       const runner = createCampaignTrialRunner(simulationRoster, playerProfiles, {
         trainerId: runData!.trainerId,
         learnsetRandomizer: runData!.learnsetRandomizer,
+        speciesRandomizer: runData!.speciesRandomizer,
         restricted: runData!.restricted,
         hardcore: runData!.hardcore,
         starterBranch,
