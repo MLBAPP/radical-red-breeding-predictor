@@ -993,7 +993,9 @@ const ABSORB_ABILITIES_BY_TYPE: Record<string, string[]> = {
   Ground: ['eartheater'],
 };
 
-export function isMoveAbsorbedByAbility(candidate: any, move: any, battle: any): boolean {
+export function isMoveAbsorbedByAbility(candidate: any, move: any, battle: any, attacker?: any): boolean {
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  if (['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility)) return false;
   const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
   if ((ABSORB_ABILITIES_BY_TYPE[move?.type] ?? []).includes(ability)) return true;
   if (move?.type === 'Ground' && ability === 'levitate' &&
@@ -1192,7 +1194,7 @@ export function chooseSwitch(
       !active?.volatiles?.substitute && !activeCanKoFirst && predictedPlayerMove) {
     const absorber = [...scored]
       .sort((a, b) => b.score - a.score)
-      .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle));
+      .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle, foes[0]));
     if (absorber) {
       const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, absorber.pokemon);
       if (action) return action;
