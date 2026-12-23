@@ -965,6 +965,25 @@ export function chooseHighestSwitchScore<T extends { score: number }>(
   return best;
 }
 
+/** Select the highest-scoring move; Radical Red breaks trainer-AI score ties randomly. */
+export function chooseHighestScoringCandidate<T extends { score: number }>(
+  candidates: T[],
+  battle: any,
+  useTrainerTieBreak: boolean,
+): T | undefined {
+  if (!candidates.length) return undefined;
+  let best = candidates[0];
+  for (let index = 1; index < candidates.length; index += 1) {
+    const candidate = candidates[index];
+    if (candidate.score > best.score ||
+        (useTrainerTieBreak && candidate.score === best.score &&
+          typeof battle?.randomChance === 'function' && battle.randomChance(1, 2))) {
+      best = candidate;
+    }
+  }
+  return best;
+}
+
 export function shouldTrainerEmergencySwitch(
   active: any,
   attacker: any,
@@ -1211,7 +1230,7 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
       request, side, battle, activeIndex, activeUsesTrainerPolicy,
       activeUsesTrainerPolicy && side === 'p2' ? partnerDecision : undefined,
     );
-    const bestMove = candidates.sort((a, b) => b.score - a.score)[0];
+    const bestMove = chooseHighestScoringCandidate(candidates, battle, activeUsesTrainerPolicy);
     const currentScore = activeUsesTrainerPolicy
       ? bestMove?.score ?? -1000
       : playerSwitchInScore(activePokemon, foeActives, battle);
