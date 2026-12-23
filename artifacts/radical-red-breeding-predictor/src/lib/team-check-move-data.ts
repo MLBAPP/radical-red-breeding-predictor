@@ -250,12 +250,34 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
     curHP: defender.curHP,
     boostedStat: rrCalcBoostedStat(defender.ability),
   });
-  const move = new Move(generation, request.moveName, {
-    ability: attacker.ability,
-    item: attacker.item,
-  });
-  const result = calculate(generation, attackingPokemon, defendingPokemon, move, new Field(request.field));
-  const [minDamage, maxDamage] = result.range();
+  // Preserve the full possible hit-count range for variable multi-hit moves.
+  // Skill Link fixes the count at the maximum; Loaded Dice raises the minimum to four.
+  const hitRange = Array.isArray(moveData.multihit) ? moveData.multihit : null;
+  const maximumHits = hitRange?.[1];
+  const skillLink = toID(attacker.ability) === 'skilllink';
+  const loadedDice = toID(attacker.item ?? '') === 'loadeddice';
+  const hitCounts = hitRange && maximumHits
+    ? [...new Set([
+      skillLink ? maximumHits : loadedDice ? Math.max(hitRange[0], 4) : hitRange[0],
+      maximumHits,
+    ])]
+    : [undefined];
+  const field = new Field(request.field);
+  const results = hitCounts.map((hits) => calculate(
+    generation,
+    attackingPokemon,
+    defendingPokemon,
+    new Move(generation, request.moveName, {
+      ability: attacker.ability,
+      item: attacker.item,
+      hits,
+    }),
+    field,
+  ));
+  const result = results[results.length - 1];
+  const ranges = results.map((entry) => entry.range());
+  const minDamage = Math.min(...ranges.map(([minimum]) => minimum));
+  const maxDamage = Math.max(...ranges.map(([, maximum]) => maximum));
   const defenderHp = defendingPokemon.maxHP();
   let description = 'Damage calculation completed';
   if (maxDamage === 0) {
