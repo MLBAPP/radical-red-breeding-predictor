@@ -52,7 +52,7 @@ async function main() {
     ability: 'Static', getTypes: () => ['Flying'],
   }, { field: { terrain: 'psychicterrain' } }), false,
     'Psychic Terrain must not block priority moves against airborne targets');
-  assert.equal(isMovePriorityBlocked({ ability: 'Prankster' }, thunderWaveMove ?? {}, {
+  assert.equal(isMovePriorityBlocked({ ability: 'Prankster' }, statusMove, {
     ability: 'Static', getTypes: () => ['Dark'],
   }, {}), true, 'Prankster-boosted status moves must fail against Dark types');
   const thunderWaveMove = rrDex.moves.get('Thunder Wave');
