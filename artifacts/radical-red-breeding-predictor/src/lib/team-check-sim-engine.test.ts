@@ -25,7 +25,7 @@ async function main() {
     'A zero damage roll must remain zero in the trainer AI estimate');
 
   const rivalSquirtleVariant = getVerifiedOpponentRecords('rr41-011')
-    .find((record) => record.starterBranch === 'rival-has-squirtle');
+    .find((record) => record.teamVariant === 'Rival has Squirtle');
   assert.ok(rivalSquirtleVariant, 'The documented Rival starter branch must be available');
   const normalSpeciesPool = selectRandomizerSpeciesPool(randomizerMetadata)?.pool;
   assert.ok(normalSpeciesPool, 'The normal species-randomizer pool must be available');
