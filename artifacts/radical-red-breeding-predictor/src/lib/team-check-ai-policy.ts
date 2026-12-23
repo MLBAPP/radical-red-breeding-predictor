@@ -333,6 +333,10 @@ export function getDamage(
   const attackerSet = attacker?.set ?? {};
   const defenderSet = defender?.set ?? {};
   try {
+    const rrField = getFieldOptions(battle, attacker, defender, options.defenderSwitching);
+    const rrMove = rrDex.moves.get(moveName);
+    const moveOrder = rrMove?.exists ? actsBefore(attacker, rrMove, defender, battle) : null;
+    if (moveOrder !== null) rrField.turnOrder = moveOrder ? 'first' : 'last';
     const result = calculateRrCalcMoveDamage({
       attacker: {
         species: pokemonName(attacker),
