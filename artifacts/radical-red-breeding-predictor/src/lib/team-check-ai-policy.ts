@@ -433,6 +433,9 @@ function scoreMove(
   }
 
   const damage = getDamage(attacker, target, moveName, battle);
+  if (pokemonName(attacker) === 'Pikachu' && pokemonName(target) === 'Swampert') {
+    console.log('[Team Check diagnostic] damage', moveName, damage);
+  }
   if (!damage) return { score: -1000, maxDamage: 0 };
   const maxDamage = damage.max;
   const hp = Number(target?.hp ?? 0);
@@ -649,6 +652,12 @@ function bestMoveCandidates(
         randomTarget: requestMove.target === 'randomNormal',
       });
     }
+  }
+
+  if (side === 'p1' && pokemonName(attacker) === 'Pikachu' &&
+      foeActives.some((foe: any) => pokemonName(foe) === 'Swampert')) {
+    console.log('[Team Check diagnostic] request moves', activeRequest?.moves);
+    console.log('[Team Check diagnostic] scored candidates', candidates);
   }
 
   if (isTrainer) {
