@@ -203,6 +203,26 @@ async function main() {
   assert.equal(doubleTargetScore, 26,
     'Doubles replacement scoring must sum +14 Speed and -1 super-effective type penalties per active foe, without combining damage rolls');
 
+  const lastPlayerPokemon = {
+    species: { name: 'Gengar' }, level: 50, hp: 40, maxhp: 135,
+    ability: 'Cursed Body', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ghost', 'Poison'], getStat: () => 100,
+    moveSlots: [{ id: 'seismictoss', pp: 20 }],
+    side: { pokemon: [] as any[] },
+  };
+  lastPlayerPokemon.side.pokemon = [lastPlayerPokemon];
+  const lastMonCandidate = {
+    species: { name: 'Blissey' }, level: 50, hp: 40, maxhp: 80,
+    ability: 'Natural Cure', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Normal'], getStat: () => 100,
+    moveSlots: [{ id: 'tackle', pp: 20 }],
+    side: { sideConditions: {} },
+  };
+  assert.equal(switchInScore(lastMonCandidate, [lastPlayerPokemon], { gameType: 'doubles' }), 13,
+    'When only one player Pokemon remains in doubles, a KOable incoming Pokemon loses only one point');
+
   const tackleMove = rrDex.moves.get('Tackle');
   const pursuitAttacker = {
     species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
