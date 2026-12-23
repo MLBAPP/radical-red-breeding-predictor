@@ -38,11 +38,41 @@ function replayActorNames(battleLog: string[]): Map<string, string> {
   return names;
 }
 
-function replayEvents(battleLog: string[]): string[] {
+type ReplayNatureMember = { species: string; nature: string };
+
+function natureAbbreviation(nature: string): string {
+  const abbreviations: Record<string, string> = {
+    Adamant: 'Adam', Bashful: 'Bash', Bold: 'Bold', Brave: 'Brav', Calm: 'Calm',
+    Careful: 'Care', Docile: 'Doci', Gentle: 'Gent', Hardy: 'Hard', Hasty: 'Hast',
+    Impish: 'Impi', Jolly: 'Joll', Lax: 'Lax', Lonely: 'Lone', Mild: 'Mild',
+    Modest: 'Mode', Naive: 'Naiv', Naughty: 'Naug', Quiet: 'Quie', Quirky: 'Quir',
+    Rash: 'Rash', Relaxed: 'Rela', Sassy: 'Sass', Serious: 'Seri', Timid: 'Timi',
+  };
+  return abbreviations[nature] ?? nature.slice(0, 4);
+}
+
+function replayEvents(
+  battleLog: string[],
+  playerTeam: ReplayNatureMember[] = [],
+  opponentTeam: ReplayNatureMember[] = [],
+): string[] {
   const actorNames = replayActorNames(battleLog);
+  const actorNatures = new Map<string, string>();
+  for (const line of battleLog) {
+    const parts = line.split('|');
+    if (parts[1] !== 'switch' && parts[1] !== 'drag') continue;
+    const slot = parts[2]?.trim();
+    const species = parts[3]?.split(',')[0]?.trim();
+    if (!slot || !species) continue;
+    const team = /^p1/.test(slot) ? playerTeam : opponentTeam;
+    const matches = team.filter((member) => member.species.toLowerCase() === species.toLowerCase());
+    const natures = [...new Set(matches.map((member) => member.nature).filter(Boolean))];
+    // If duplicate species have different natures, retain the gender rather than guess.
+    if (natures.length === 1) actorNatures.set(slot, natureAbbreviation(natures[0]));
+  }
   const events: string[] = [];
   for (const line of battleLog) {
-    const event = replayEventText(line, actorNames);
+    const event = replayEventText(line, actorNames, actorNatures);
     // The battle engine can emit the same protocol event twice in a row.
     // Keep one visible copy while preserving later, genuinely repeated actions.
     if (event && events[events.length - 1] !== event) events.push(event);
@@ -50,7 +80,7 @@ function replayEvents(battleLog: string[]): string[] {
   return events;
 }
 
-function replayEventText(line: string, actorNames: Map<string, string>): string | null {
+function replayEventText(line: string, actorNames: Map<string, string>, actorNatures: Map<string, string>): string | null {
   const parts = line.split('|');
   const tag = parts[1];
   const actor = (value: string) => {
@@ -63,7 +93,13 @@ function replayEventText(line: string, actorNames: Map<string, string>): string 
     case 'turn': return 'Turn ' + parts[2];
     case 'move': return actor(parts[2]) + ' used ' + parts[3] + (parts[4] ? ' on ' + actor(parts[4]) : '');
     case 'switch':
-    case 'drag': return actor(parts[2]) + ' entered the battle (' + parts[3] + ')';
+    case 'drag': {
+      const slot = parts[2]?.trim() ?? '';
+      const details = (parts[3] ?? '').split(',');
+      const nature = actorNatures.get(slot);
+      if (nature && details.length >= 3 && /^[MF]$/.test(details[2].trim())) details[2] = ' ' + nature;
+      return actor(slot) + ' entered the battle (' + details.join(',') + ')';
+    }
     case '-damage': return actor(parts[2]) + ' took damage · ' + parts[3];
     case '-heal': return actor(parts[2]) + ' recovered HP · ' + parts[3];
     case 'faint': return actor(parts[2]) + ' fainted';
@@ -177,7 +213,7 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                   </details>
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Turn-by-turn battle events</div>
                   <ol style={{ margin: 0, paddingLeft: 22, fontSize: 12, lineHeight: 1.55 }}>
-                    {replayEvents(battle.replay.battleLog).map((event, eventIndex) => {
+                    {replayEvents(battle.replay.battleLog, battle.replay.playerTeam, battle.replay.opponentTeam).map((event, eventIndex) => {
                       const playerEvent = event.startsWith('YOUR TEAM · ');
                       const opponentEvent = event.startsWith('OPPONENT · ');
                       return <li key={eventIndex} style={{
@@ -219,7 +255,7 @@ function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary;
         <summary><span>{index + 1}. {trainer?.name ?? outcome.trainerId}</span><b>{outcome.wins}/{outcome.attempts}</b></summary>
         <div className="rr-team-battle-detail">
           <p>{outcome.attempts === 0 ? 'Not reached in any trial' : `${outcome.wins} wins from ${outcome.attempts} attempts · ${outcome.qualifies ? 'Meets 8/10 threshold' : 'Below 8/10 threshold'}`}</p>
-          {replay?.replay ? <><div className="rr-team-battle-events">{replayEvents(replay.replay.battleLog).map((event, eventIndex) => {
+          {replay?.replay ? <><div className="rr-team-battle-events">{replayEvents(replay.replay.battleLog, replay.replay.playerTeam, replay.replay.opponentTeam).map((event, eventIndex) => {
             const playerEvent = event.startsWith('YOUR TEAM · ');
             const opponentEvent = event.startsWith('OPPONENT · ');
             return <div key={eventIndex} style={{
