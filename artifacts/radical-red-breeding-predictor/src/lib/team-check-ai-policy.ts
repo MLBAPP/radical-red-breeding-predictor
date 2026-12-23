@@ -1044,12 +1044,12 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
       Math.floor(entry.damage.max * 0.96) >= candidateHp,
     );
 
+    if (candidateSpeed >= foeSpeed && priorityKo) score -= 14;
     if (isDoublesLastPokemon) {
-      // With one usable player Pokemon left, RR switches to damage-based
-      // defense but only subtracts one point when the candidate is KOable.
-      if (canKo) score -= 1;
+      // The last-usable-Pokemon doubles branch uses singles damage checks,
+      // but reduces the KO penalty to one point.
+      if (canKo || canTwoHko) score -= 1;
     } else {
-      if (candidateSpeed >= foeSpeed && priorityKo) score -= 14;
       if (canKo) score -= candidateSpeed >= foeSpeed ? 15 : 39;
       else if (canTwoHko) score -= 1;
     }
