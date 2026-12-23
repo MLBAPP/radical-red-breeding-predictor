@@ -273,7 +273,7 @@ function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary;
               background: playerEvent ? 'rgba(54, 145, 220, .13)' : opponentEvent ? 'rgba(218, 125, 65, .13)' : 'transparent',
               borderLeft: playerEvent ? '3px solid #3995dc' : opponentEvent ? '3px solid #dc8a49' : '3px solid transparent',
             }}>{event}</div>;
-          })}</div><details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p><strong>Opponent team</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</p></div></details></> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
+          })}</div><details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team · nature and ability</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p><strong>Opponent team · nature and ability</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></div></details></> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
         </div>
       </details>;
     })}
