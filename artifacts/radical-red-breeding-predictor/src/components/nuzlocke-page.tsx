@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, Check, ChevronDown, ChevronRight, Circle, Skull, X, Menu } from 'lucide-react';
 import { useLoadedSave } from '@/contexts/save-context';
-import { buildRunAvailability, encounterSourceRecords, getBestWildExpForRoute, getBestDexNavExpForRoute, getExpectedWildExpForArea, getWildEncounterLevelForSpecies, speciesById, type BestWildExp, type RunLocation } from '@/lib/run-data';
+import { buildRunAvailability, encounterSourceRecords, getBestWildExpForRoute, getBestDexNavExpForRoute, getExpectedWildExpForArea, getDexNavExpByLevelForSpecies, getWildEncounterLevelForSpecies, speciesById, type DexNavLevelExp, type BestWildExp, type RunLocation } from '@/lib/run-data';
 import { evaluateWildThreat, recommendBestChoice } from '@/lib/nuzlocke-threat-analysis';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool, type RandomizerMetadata, type SpeciesPool } from '@/lib/breeding-engine';
 import randomizerMetadataData from '@/data/randomizer-metadata.json';
@@ -422,7 +422,7 @@ export default function NuzlockePage() {
   const earlyExpRecommendation = useMemo(() => {
     if (!save || !activePool) return null;
     const earlyNames = new Set(['Route 1', 'Route 21 North', 'Route 2', 'Route 22', 'Viridian City', 'Viridian Forest', 'Pallet Town (Fishing / Surfing)']);
-    const options: Array<{ name: string; method: string; exp: number; targetSpeciesId: number | null; targetLevel: number | null }> = [];
+    const options: Array<{ name: string; method: string; exp: number; targetSpeciesId: number | null; targetLevel: number | null; dexNavLevels: DexNavLevelExp[] }> = [];
     for (const route of routes) {
       if (!earlyNames.has(route.name)) continue;
       const candidates: Array<{ method: string; time: 'Day' | 'Night' | 'Other'; methodFilter?: string; exp: number | null }> = [];
@@ -454,7 +454,7 @@ export default function NuzlockePage() {
         // can be resolved. Never render a location/method without a Pokémon to attack.
         const best = ranked.sort((a, b) => b.exp - a.exp)[0];
         if (best) {
-          options.push({ name: route.name, method: best.method, exp: best.exp, targetSpeciesId: best.target.speciesId, targetLevel: best.target.level });
+          options.push({ name: route.name, method: best.method, exp: best.exp, targetSpeciesId: best.target.speciesId, targetLevel: best.target.level, dexNavLevels: dexNavFarmEnabled ? getDexNavExpByLevelForSpecies(route.id, best.time, save.analysis.trainerId, activePool, best.target.speciesId, best.methodFilter, 0) : [] });
         }
       }
     }
@@ -640,7 +640,7 @@ export default function NuzlockePage() {
         <h1>Nuzlocke Tracker</h1>
       </div>
     </header>
-    <div className="rr-early-exp-hint" title="Ranks available early-game methods by estimated average EXP per encounter for one participating Pokémon; it does not score safety or EXP per minute."><div className="rr-early-exp-heading"><span>EXP farm</span><label className="rr-dexnav-toggle" title="Models DexNav encounter EXP, including its 4% chance of a +10-level encounter. Current chain bonuses are not included."><input type="checkbox" checked={dexNavFarmEnabled} onChange={(event) => setDexNavFarmEnabled(event.target.checked)}/> DexNav</label></div>{earlyExpRecommendation ? <><strong>{earlyExpRecommendation.name}</strong><small>{earlyExpRecommendation.method} · ~{Math.round(earlyExpRecommendation.exp)} EXP / encounter</small>{earlyExpRecommendation.targetSpeciesId != null && speciesById.get(earlyExpRecommendation.targetSpeciesId) && <div className="rr-early-exp-target"><span>Target</span><SpeciesSprite speciesId={earlyExpRecommendation.targetSpeciesId} name={speciesById.get(earlyExpRecommendation.targetSpeciesId)!.name} size="small"/><strong>{speciesById.get(earlyExpRecommendation.targetSpeciesId)!.name}</strong>{earlyExpRecommendation.targetLevel != null && <small>{dexNavFarmEnabled ? "Rare max Lv." : "Up to Lv."} {earlyExpRecommendation.targetLevel}</small>}</div>}</> : <small>No verified early-game EXP recommendation is available for the current save.</small>}</div>
+    <div className="rr-early-exp-hint" title="Ranks available early-game methods by EXP yield for one participating Pokémon; it does not score safety or EXP per minute."><div className="rr-early-exp-heading"><span>EXP farm</span><label className="rr-dexnav-toggle" title="Shows the exact EXP yield for each normal DexNav level and its 4% +10-level bonus. Chain bonuses are not included."><input type="checkbox" checked={dexNavFarmEnabled} onChange={(event) => setDexNavFarmEnabled(event.target.checked)}/> DexNav</label></div>{earlyExpRecommendation ? <><strong>{earlyExpRecommendation.name}</strong><small>{earlyExpRecommendation.method}{!dexNavFarmEnabled ? ` · ~${Math.round(earlyExpRecommendation.exp)} EXP / encounter` : ""}</small>{earlyExpRecommendation.targetSpeciesId != null && speciesById.get(earlyExpRecommendation.targetSpeciesId) && <div className="rr-early-exp-target" style={{display:"flex",alignItems:"center",gap:"9px",rowGap:"6px",flexWrap:"wrap",marginTop:"7px"}}><span>Target</span><SpeciesSprite speciesId={earlyExpRecommendation.targetSpeciesId} name={speciesById.get(earlyExpRecommendation.targetSpeciesId)!.name} size="small"/><strong>{speciesById.get(earlyExpRecommendation.targetSpeciesId)!.name}</strong>{earlyExpRecommendation.targetLevel != null && <small style={{marginLeft:"3px"}}>{dexNavFarmEnabled ? "Rare max Lv." : "Up to Lv."} {earlyExpRecommendation.targetLevel}</small>}</div>}{dexNavFarmEnabled && earlyExpRecommendation.dexNavLevels.length > 0 && <div className="rr-dexnav-exp-list" aria-label="DexNav EXP by encounter level" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(105px,1fr))",gap:"5px",marginTop:"9px"}}>{earlyExpRecommendation.dexNavLevels.map((row) => <span key={`${row.level}-${row.isRareBonus ? "rare" : "normal"}`} style={{fontSize:"11px",padding:"5px 7px",borderRadius:"7px",background:"var(--rr-panel,rgba(127,127,127,.08))",border:"1px solid var(--rr-border,rgba(127,127,127,.2))"}}>Lv. {row.level} · {row.exp} EXP{row.isRareBonus ? " · 4% bonus" : ""}</span>)}</div>}</> : <small>No verified early-game EXP recommendation is available for the current save.</small>}</div>
     <div className="rr-nuzlocke-toolbar">
       <div className="rr-tracker-menu-wrap">
         <button type="button" className="rr-tracker-menu-button" aria-label="Open tracker menu" aria-expanded={trackerMenuOpen} onClick={() => setTrackerMenuOpen((open) => !open)}><Menu size={21}/></button>
