@@ -1428,12 +1428,14 @@ export function chooseSwitch(
   const liveTrainerActives = (sideObject?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   const liveDoubles = battle?.gameType === 'doubles' &&
     (liveTrainerActives.length > 1 || foes.length > 1);
-  // RR's 25% voluntary-switch skip is the first switch check. Roll it before
-  // switch-in tie breaks so Random2 consumption stays in the correct order.
+
+  // The 25% skip roll is the first voluntary-switch check, before switch-in
+  // scoring and its tie-break rolls.
   const skipChance = isTrainer && (typeof battle?.randomChance === 'function'
     ? battle.randomChance(1, 4)
     : ((Number(battle?.turn ?? 0) + activeIndex + sideIndex(side)) % 4 === 0));
   if (skipChance) return null;
+
   const scored: Array<{ pokemon: any; score: number }> = bench.map((pokemon: any) => ({
     pokemon,
     score: isTrainer ? switchInScore(pokemon, foes, battle) : playerSwitchInScore(pokemon, foes, battle),
@@ -1441,8 +1443,6 @@ export function chooseSwitch(
   const best = chooseHighestSwitchScore<{ pokemon: any; score: number }>(scored, battle, isTrainer);
   if (!best) return null;
 
-  // RR checks for an absorb switch before its other voluntary-switch reasons.
-  // This is limited to singles until the doubles prediction/partner rules are modeled.
   const activeIsBoosted = Object.values(active?.boosts ?? {}).some((value: any) => Number(value) > 0);
   const activeCanKoFirst = isTrainer && !liveDoubles && foes.length === 1
     ? trainerCanKoBefore(active, foes[0], battle)
@@ -1453,6 +1453,49 @@ export function chooseSwitch(
   const bestSwitchInSurvives = isTrainer
     ? doesSwitchInSurvivePredictedMove(best.pokemon, foes[0], predictedPlayerMove, battle)
     : true;
+  const playerCanKoActiveFirst = isTrainer
+    ? foes.some((foe: any) => trainerCanKoBefore(foe, active, battle))
+    : false;
+  const predictedPlayerDamage = predictedPlayerMove
+    ? getDamage(foes[0], active, predictedPlayerMove.name, battle)
+    : null;
+  const playerWillKoActiveFirst = isTrainer && !liveDoubles && foes.length === 1 && predictedPlayerMove
+    ? shouldTrainerEmergencySwitch(
+        active, foes[0], predictedPlayerMove, predictedPlayerDamage, best.score, battle,
+      )
+    : false;
+  const noUsefulMove = currentMoveScore < 100;
+  const trainerHasGoodSwitchIn = best.score >= 14;
+
+  // 1. Absorb the player's predicted attack. This check is singles-only;
+  // doubles uses a separate partner-aware condition.
+  if (isTrainer && !liveDoubles && foes.length === 1 && !activeIsBoosted &&
+      !active?.volatiles?.substitute && !activeCanKoFirst && predictedPlayerMove) {
+    const absorber = [...scored]
+      .sort((a, b) => b.score - a.score)
+      .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle, foes[0]));
+    if (absorber) {
+      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, absorber.pokemon);
+      if (action) return action;
+    }
+  }
+
+  // 2. Pass a pending Wish to a teammate below half HP.
+  const pendingWish = isTrainer ? sideObject?.sideConditions?.wish : null;
+  if (pendingWish) {
+    const wishTargets = scored.filter((entry) =>
+      Number(entry.pokemon?.hp ?? 0) / Math.max(1, Number(entry.pokemon?.maxhp ?? 1)) < 0.5,
+    );
+    const wishTarget = chooseHighestSwitchScore<{ pokemon: any; score: number }>(
+      wishTargets, battle, true,
+    );
+    if (wishTarget) {
+      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, wishTarget.pokemon);
+      if (action) return action;
+    }
+  }
+
+  // 3. Switch against a locked or semi-invulnerable move in singles.
   if (isTrainer && !liveDoubles && foes.length === 1 && !activeCanKoFirst) {
     const immuneCounters = scored.filter((entry) =>
       getLockedMoveSwitchMatch(entry.pokemon, foes[0], battle) === 'immune',
@@ -1473,6 +1516,13 @@ export function chooseSwitch(
     }
   }
 
+  // 4. Leave before Perish Song reaches its final count.
+  if (isTrainer && shouldSwitchForPerishSong(active, best.score)) {
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    if (action) return action;
+  }
+
+  // 5. Singles-only Wonder Guard counter switch.
   if (isTrainer && !liveDoubles && foes.length === 1 &&
       id(getEffectiveAbility(foes[0], battle)) === 'wonderguard' &&
       !hasWonderGuardCounter(active, foes[0], battle)) {
@@ -1499,55 +1549,8 @@ export function chooseSwitch(
     }
   }
 
-
-  if (isTrainer && !liveDoubles && foes.length === 1 && !activeIsBoosted &&
-      !active?.volatiles?.substitute && !activeCanKoFirst && predictedPlayerMove) {
-    const absorber = [...scored]
-      .sort((a, b) => b.score - a.score)
-      .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle, foes[0]));
-    if (absorber) {
-      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, absorber.pokemon);
-      if (action) return action;
-    }
-  }
-
-  // A pending Wish can be passed to a teammate below half HP before the
-  // ordinary low-move-score and emergency-switch checks.
-  const pendingWish = isTrainer ? sideObject?.sideConditions?.wish : null;
-  if (pendingWish) {
-    const wishTargets = scored.filter((entry) =>
-      Number(entry.pokemon?.hp ?? 0) / Math.max(1, Number(entry.pokemon?.maxhp ?? 1)) < 0.5,
-    );
-    const wishTarget = chooseHighestSwitchScore<{ pokemon: any; score: number }>(
-      wishTargets, battle, true,
-    );
-    if (wishTarget) {
-      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, wishTarget.pokemon);
-      if (action) return action;
-    }
-  }
-
-  const hpRatio = active.hp / Math.max(1, active.maxhp);
-  const predictedPlayerDamage = predictedPlayerMove
-    ? getDamage(foes[0], active, predictedPlayerMove.name, battle)
-    : null;
-  const playerWillKoActiveFirst = isTrainer
-    ? liveDoubles
-      ? foes.some((foe: any) => trainerCanKoBefore(foe, active, battle))
-      : foes.length === 1 && predictedPlayerMove
-        ? shouldTrainerEmergencySwitch(
-            active, foes[0], predictedPlayerMove, predictedPlayerDamage, best.score, battle,
-          )
-        : false
-    : false;
-  // Trainer move scores start at 100. If every move is below that, RR
-  // predicts a switch; its switch-in scores use a separate 0–31 scale.
-  const noUsefulMove = currentMoveScore < 100;
-  const trainerHasGoodSwitchIn = best.score >= 14;
-  if (isTrainer && shouldSwitchForPerishSong(active, best.score)) {
-    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
-    if (action) return action;
-  }
+  // 6. If no move is useful, switch to a good and survivable answer in
+  // singles. Doubles uses its separate two-target check and no extra score gate.
   const canSwitchForOnlyBadMoves = liveDoubles
     ? !active?.volatiles?.destinybond
     : best.score > 0 && bestSwitchInSurvives;
@@ -1555,10 +1558,17 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
-  if (isTrainer && shouldSwitchForNaturalCureOrRegenerator(active, best.score, playerWillKoActiveFirst, battle, best.pokemon)) {
+
+  // 7. Natural Cure / Regenerator; entry-hazard losses can veto the switch.
+  if (isTrainer && shouldSwitchForNaturalCureOrRegenerator(
+    active, best.score, playerCanKoActiveFirst, battle, best.pokemon,
+  )) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
+
+  // 8–9. Yawn / sleep. In doubles, stay for an attack worth more than 11
+  // combined damage points against the live opposing Pokemon.
   const yawnShouldStay = liveDoubles
     ? getBestDoublesDamagePoints(active, foes, battle) > 11
     : activeCanKoFirst;
@@ -1566,14 +1576,20 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
+
+  // 10. Heavy residual damage can make staying in worse than switching.
   if (isTrainer && shouldSwitchForResidualDamage(active, battle)) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
+
+  // 11. Singles-only emergency switch when the predicted attack KOs first.
   if (isTrainer && playerWillKoActiveFirst && trainerHasGoodSwitchIn && bestSwitchInSurvives) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
+
+  // 12. Severe offensive stat drops: singles and doubles use different checks.
   const severeStatDropSwitch = liveDoubles
     ? shouldSwitchForDoublesSevereStatDrop(active, foes, best.pokemon, battle)
     : shouldSwitchForSevereStatDrop(active, best.score, activeCanKoFirst);
@@ -1581,6 +1597,8 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
+
+  const hpRatio = active.hp / Math.max(1, active.maxhp);
   const shouldSwitch = !isTrainer &&
     best.score > currentMoveScore + 10 && (hpRatio <= 0.3 || best.score > currentMoveScore + 25);
   if (shouldSwitch) {
@@ -1591,7 +1609,6 @@ export function chooseSwitch(
   }
   return null;
 }
-
 function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: any): string | null {
   const sideObject = battle?.sides?.[sideIndex(side)];
   const foes = (battle?.sides?.[1 - sideIndex(side)]?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
