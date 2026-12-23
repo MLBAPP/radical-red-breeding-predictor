@@ -249,7 +249,7 @@ function getDamage(attacker: any, defender: any, moveName: string, battle: any):
       accuracy: metadata.accuracy,
       effectiveness,
     };
-  } catch (error) {
+  } catch {
     // Unknown RRCalc interactions must not be replaced with an approximate result.
     return null;
   }
