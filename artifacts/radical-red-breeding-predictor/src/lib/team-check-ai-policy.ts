@@ -323,7 +323,7 @@ export function getDamage(
   battle: any,
   options: { defenderSwitching?: 'in' | 'out' } = {},
 ): {
-  min: number; max: number; accuracy: number; effectiveness: number;
+  min: number; max: number; accuracy: number; effectiveness: number; type: string;
 } | null {
   const metadata = getTeamCheckMoveMetadata(moveName);
   const moveId = id(String(metadata?.id ?? moveName));
@@ -373,6 +373,7 @@ export function getDamage(
       max: result.maxDamage,
       accuracy: metadata.accuracy,
       effectiveness,
+      type: result.moveType,
     };
   } catch {
     // Unknown RRCalc interactions must not be replaced with an approximate result.
@@ -1173,19 +1174,30 @@ export function getLockedMoveSwitchMatch(
   if (!forcedMoveId) return null;
   const move = rrDex.moves.get(forcedMoveId);
   if (!move?.exists || move.category === 'Status') return null;
-  if (isMoveAbsorbedByAbility(candidate, move, battle, opposingPokemon)) return 'immune';
+  const damage = getDamage(opposingPokemon, candidate, move.name, battle);
+  const effectiveMove = { ...move, type: damage?.type ?? move.type };
+  if (isMoveAbsorbedByAbility(candidate, effectiveMove, battle, opposingPokemon, damage?.type)) return 'immune';
   const types = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
-  const effectiveness = getTeamCheckTypeEffectiveness(move.type, types);
+  const effectiveness = damage?.effectiveness ?? getTeamCheckTypeEffectiveness(effectiveMove.type, types);
   if (effectiveness === 0) return 'immune';
   return effectiveness !== null && effectiveness > 0 && effectiveness < 1 ? 'resist' : null;
 }
 
-export function isMoveAbsorbedByAbility(candidate: any, move: any, battle: any, attacker?: any): boolean {
+export function isMoveAbsorbedByAbility(
+  candidate: any,
+  move: any,
+  battle: any,
+  attacker?: any,
+  resolvedMoveType?: string,
+): boolean {
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
   if (['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility)) return false;
   const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
-  if ((ABSORB_ABILITIES_BY_TYPE[move?.type] ?? []).includes(ability)) return true;
-  if (move?.type === 'Ground' && ability === 'levitate' &&
+  const moveType = resolvedMoveType ?? (attacker && move?.name
+    ? getDamage(attacker, candidate, move.name, battle)?.type ?? move.type
+    : move?.type);
+  if ((ABSORB_ABILITIES_BY_TYPE[moveType] ?? []).includes(ability)) return true;
+  if (moveType === 'Ground' && ability === 'levitate' &&
       !battle?.field?.pseudoWeather?.gravity && move?.id !== 'thousandarrows') return true;
   if (move?.flags?.powder && ability === 'overcoat') return true;
   if (move?.flags?.sound && ability === 'soundproof') return true;
