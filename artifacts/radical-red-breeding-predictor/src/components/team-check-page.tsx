@@ -139,7 +139,7 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                         <strong>{member.species} · Lv. {member.level}</strong>
                         <div>Nature: {member.nature}</div>
                         <div>Ability: {member.ability}</div>
-                        <div>Item: {member.item || 'None'}{member.shopSource ? ` · Buy at ${member.shopSource} if not owned` : member.item ? (() => { const sources = getTeamCheckItemAcquisitionSources(member.item, 2); return sources.length ? ` · Find at ${sources.join(' / ')}` : ''; })() : ''}</div>
+                        <div>Item: {member.item || 'None'}{member.item ? (() => { const sources = getTeamCheckItemAcquisitionSources(member.item, 3); const details = [member.shopSource ? `Shop: ${member.shopSource}` : '', sources.length ? `Collect: ${sources.join(' / ')}` : ''].filter(Boolean); return details.length ? ` · ${details.join(' · ')}` : ''; })() : ''}</div>
                         <div>Moves: {member.moves.join(', ')}</div>
                       </div>
                     ))}
