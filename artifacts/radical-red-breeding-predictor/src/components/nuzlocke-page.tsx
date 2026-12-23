@@ -569,7 +569,7 @@ export default function NuzlockePage() {
     };
     window.addEventListener(RESET_EVENT, reset);
     return () => window.removeEventListener(RESET_EVENT, reset);
-  }, []);
+  }, [saveId]);
 
   const caught = Object.values(log).filter((entry) => entry.status === 'caught').length;
   const failed = Object.values(log).filter((entry) => entry.status === 'failed').length;
@@ -591,6 +591,11 @@ export default function NuzlockePage() {
       return reached.startsWith(trainerKey) || trainerKey.startsWith(reached);
     }))
     .sort((a, b) => a.order - b.order);
+  const trainerGroups = [...new Set(trainerRecords.map((trainer) => trainer.location))]
+    .map((location) => ({
+      location,
+      trainers: trainerRecords.filter((trainer) => trainer.location === location),
+    }));
   const toggleTrainerVictory = (trainerId: string, checked: boolean) => setTrainerVictories((current) => {
     const next = { ...current };
     if (checked) next[trainerId] = true; else delete next[trainerId];
@@ -699,10 +704,13 @@ export default function NuzlockePage() {
       </button>
       {trainerProgressOpen && <div style={{marginTop:12}}>
         <p style={{fontSize:12,opacity:.72,margin:"0 0 10px"}}>Only trainers in locations with a recorded encounter are shown. Mark each victory yourself; reaching a location does not mark its trainers defeated. The optional Route 22 Rival is independent.</p>
-        {trainerRecords.length ? trainerRecords.map((trainer) => <label key={trainer.id} style={{display:"flex",alignItems:"center",gap:9,padding:"7px 2px",borderTop:"1px solid var(--rr-border, rgba(127,127,127,.16))",fontSize:13}}>
-          <input type="checkbox" checked={Boolean(trainerVictories[trainer.id])} onChange={(event) => toggleTrainerVictory(trainer.id,event.target.checked)}/>
-          <span style={{flex:1}}>{trainer.name}<small style={{display:"block",opacity:.65,fontSize:11}}>{trainer.location}{trainer.optional ? " · Optional" : ""}</small></span>
-        </label>) : <small style={{opacity:.7}}>Record a capture at a location to show its trainers here.</small>}
+        {trainerGroups.length ? trainerGroups.map((group) => <div key={group.location} style={{marginTop:10}}>
+          <strong style={{display:"block",fontSize:12,opacity:.78,paddingBottom:4}}>{group.location}</strong>
+          {group.trainers.map((trainer) => <label key={trainer.id} style={{display:"flex",alignItems:"center",gap:9,padding:"7px 2px",borderTop:"1px solid var(--rr-border, rgba(127,127,127,.16))",fontSize:13}}>
+            <input type="checkbox" checked={Boolean(trainerVictories[trainer.id])} onChange={(event) => toggleTrainerVictory(trainer.id,event.target.checked)}/>
+            <span style={{flex:1}}>{trainer.name}{trainer.optional ? <small style={{opacity:.65,fontSize:11}}> · Optional</small> : null}</span>
+          </label>)}
+        </div>) : <small style={{opacity:.7}}>Record an encounter at a location to show its trainers here.</small>}
       </div>}
     </section>
     <section className="rr-team-check-roster" aria-labelledby="rr-team-check-title" style={{margin:"14px 0",padding:"14px",border:"1px solid var(--rr-border, #444)",borderRadius:"14px",background:"var(--rr-panel, rgba(127,127,127,.06))"}}>
