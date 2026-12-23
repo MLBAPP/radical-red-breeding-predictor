@@ -20,6 +20,7 @@ async function main() {
     'Radical Red trainer AI damage must floor after applying 93%');
   assert.equal(estimateRadicalRedTrainerAiDamage(0), 0,
     'A zero damage roll must remain zero in the trainer AI estimate');
+  const tackleMove = rrDex.moves.get('Tackle');
   const emergencyAttacker = {
     getStat: (stat: string) => stat === 'spe' ? 120 : 100,
     moveSlots: [{ id: 'tackle', pp: 35 }],
@@ -45,7 +46,6 @@ async function main() {
     'Team Check must use the Hardcore opponent-AI ruleset');
   assert.equal(RR_TRAINER_AI_MODEL.battleStyle, 'Set',
     'Team Check must not offer free post-KO switch reactions');
-  const tackleMove = rrDex.moves.get('Tackle');
   const quickAttackMove = rrDex.moves.get('Quick Attack');
   const statusMove = rrDex.moves.get('Will-O-Wisp');
   const drainMove = rrDex.moves.get('Giga Drain');
