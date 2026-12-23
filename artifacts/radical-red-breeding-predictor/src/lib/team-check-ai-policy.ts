@@ -920,12 +920,16 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
   if (!opponents.length) return 0;
   if (candidate?.status === 'slp' && Number(candidate?.statusState?.time ?? 99) > 1) return -1;
   const candidateHp = getSwitchInHpAfterEntry(candidate, battle);
-  const endTurnRecovery = getSwitchInEndOfTurnRecovery(candidate, battle, candidateHp);
   if (candidateHp <= 0) return -1;
 
+  const playerParty = opponents[0]?.side?.pokemon;
+  const usablePlayerPartyCount = Array.isArray(playerParty)
+    ? playerParty.filter((pokemon: any) => pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0).length
+    : opponents.length;
+  const useDoublesTypeOnlyScoring =
+    battle?.gameType === 'doubles' && usablePlayerPartyCount > 1;
+
   let total = 0;
-  const perFoeBestDamage: number[] = [];
-  const perFoePriorityDamage: number[] = [];
   for (const foe of opponents) {
     const foeMoves = getUsableMoveSlots(foe)
       .map((slot: any) => rrDex.moves.get(slot.id))
@@ -938,39 +942,54 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     // An unknown type interaction must not earn the full resistance bonus.
     const resistsAll = effectiveness.length > 0 &&
       effectiveness.every((value: number | null) => value !== null && value < 1);
+    const candidateSpeed = getSwitchInEffectiveSpeed(candidate, battle);
+    const foeSpeed = getSwitchInEffectiveSpeed(foe, battle);
+    if (candidateSpeed >= foeSpeed) score += 14;
+    if (resistsAll) score += 17;
 
-    // The game calculates the player's damage to a benched switch-in. Its
-    // bench estimate is documented as 96% of max roll, but that multiplier is
-    // still a hypothesis; keep it isolated here rather than changing move KOs.
+    if (useDoublesTypeOnlyScoring) {
+      // Radical Red's doubles replacement scorer uses the player's move types,
+      // not damage calculations, while the player still has multiple usable
+      // Pokemon. Its own bench damage cache also remains zero.
+      const hasSuperEffectiveMove = effectiveness.some((value: number | null) =>
+        value !== null && value > 1,
+      );
+      if (hasSuperEffectiveMove) score -= 1;
+      const hasNeutralMove = effectiveness.some((value: number | null) => value === 1);
+      const hasPhysical = foeMoves.some((move: any) => move.category === 'Physical');
+      const hasSpecial = foeMoves.some((move: any) => move.category === 'Special');
+      const wallsPhysical = !hasPhysical || pokemonStat(candidate, 'def') > pokemonStat(foe, 'atk');
+      const wallsSpecial = !hasSpecial || pokemonStat(candidate, 'spd') > pokemonStat(foe, 'spa');
+      if (!hasSuperEffectiveMove && hasNeutralMove && wallsPhysical && wallsSpecial) score += 2;
+      total += Math.max(0, score);
+      continue;
+    }
+
+    // In singles (and the documented last-usable-Pokemon exception), the
+    // player's active moves are checked against the incoming bench Pokemon.
+    // The 96% bench estimate remains isolated because its exact rounding is
+    // not yet independently verified.
     const damageResults = foeMoves.map((move: any) => ({
       move,
       damage: getDamage(foe, candidate, move.name, battle, { defenderIsSwitching: true }),
     })).filter((entry: any) => entry.damage);
-    const bestBenchDamage = Math.max(0, ...damageResults.map((entry: any) =>
+    const bestPlayerDamage = Math.max(0, ...damageResults.map((entry: any) =>
       Math.floor(entry.damage.max * 0.96),
     ));
-    perFoeBestDamage.push(bestBenchDamage);
-    const bestPriorityDamage = Math.max(0, ...damageResults
-      .filter((entry: any) => getEffectiveMovePriority(foe, entry.move, battle) > 0 &&
-        !isMovePriorityBlocked(foe, entry.move, candidate, battle))
-      .map((entry: any) => Math.floor(entry.damage.max * 0.96)));
-    perFoePriorityDamage.push(bestPriorityDamage);
-    const canKo = bestBenchDamage >= candidateHp;
+    const endTurnRecovery = getSwitchInEndOfTurnRecovery(candidate, battle, candidateHp);
+    const canKo = bestPlayerDamage >= candidateHp;
     const hpAfterFirstHitAndRecovery = Math.min(
       Math.max(1, Number(candidate?.maxhp ?? candidateHp)),
-      Math.max(0, candidateHp - bestBenchDamage + endTurnRecovery),
+      Math.max(0, candidateHp - bestPlayerDamage + endTurnRecovery),
     );
-    const canTwoHko = !canKo && bestBenchDamage >= hpAfterFirstHitAndRecovery;
+    const canTwoHko = !canKo && bestPlayerDamage >= hpAfterFirstHitAndRecovery;
     const priorityKo = damageResults.some((entry: any) =>
       getEffectiveMovePriority(foe, entry.move, battle) > 0 &&
       !isMovePriorityBlocked(foe, entry.move, candidate, battle) &&
       Math.floor(entry.damage.max * 0.96) >= candidateHp,
     );
 
-    const candidateSpeed = getSwitchInEffectiveSpeed(candidate, battle);
-    const foeSpeed = getSwitchInEffectiveSpeed(foe, battle);
-    if (candidateSpeed >= foeSpeed && !priorityKo) score += 14;
-    if (resistsAll) score += 17;
+    if (candidateSpeed >= foeSpeed && !priorityKo) score += 0;
     if (canKo) score -= candidateSpeed >= foeSpeed ? 15 : 39;
     else if (canTwoHko) score -= 1;
 
@@ -978,18 +997,9 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const hasSpecial = foeMoves.some((move: any) => move.category === 'Special');
     const wallsPhysical = !hasPhysical || pokemonStat(candidate, 'def') > pokemonStat(foe, 'atk');
     const wallsSpecial = !hasSpecial || pokemonStat(candidate, 'spd') > pokemonStat(foe, 'spa');
-    // Walling is only a separate bonus when it is not already resisting every
-    // move and the opponent has no KO or 2HKO.
     if (!canKo && !canTwoHko && foeMoves.length > 0 && !resistsAll &&
         wallsPhysical && wallsSpecial) score += 2;
     total += Math.max(0, score);
-  }
-  if (opponents.length > 1) {
-    const combinedDamage = perFoeBestDamage.reduce((sum, damage) => sum + damage, 0);
-    const combinedPriorityDamage = perFoePriorityDamage.reduce((sum, damage) => sum + damage, 0);
-    if (combinedDamage >= candidateHp && perFoeBestDamage.every((damage) => damage < candidateHp)) total -= 24;
-    if (combinedPriorityDamage >= candidateHp &&
-        perFoePriorityDamage.every((damage) => damage < candidateHp)) total -= 18;
   }
   return total;
 }
