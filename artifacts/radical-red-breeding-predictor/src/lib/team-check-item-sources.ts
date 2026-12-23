@@ -45,6 +45,27 @@ for (const held of (heldItemData as HeldItemData).records) {
   }
 }
 
+const collectibleHeldItemKeys = new Set<string>();
+for (const area of (itemLocationData as ItemLocationData).overworld) {
+  for (const item of area.items) {
+    const key = canonical(item.name);
+    if (key) collectibleHeldItemKeys.add(key);
+  }
+}
+for (const held of (heldItemData as HeldItemData).records) {
+  const key = canonical(held.itemName);
+  if (key && (wildSources.get(key)?.length ?? 0) > 0) collectibleHeldItemKeys.add(key);
+}
+
+/**
+ * Return one planned copy of each item with a documented overworld or wild-held
+ * acquisition source. This is a collectible pool, not save-owned inventory;
+ * the battle engine filters out entries that are not legal held items.
+ */
+export function getTeamCheckCollectibleHeldItemInventory(): Record<string, number> {
+  return Object.fromEntries([...collectibleHeldItemKeys].map((key) => [key, 1]));
+}
+
 /**
  * Explain where an item can be collected in the current Radical Red data set.
  * Save inventory remains the ownership source; these are acquisition leads,
