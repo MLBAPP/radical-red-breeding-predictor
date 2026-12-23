@@ -91,7 +91,7 @@ function replayEventText(line: string, actorNames: Map<string, string>, actorNat
   };
   switch (tag) {
     case 'turn': return 'Turn ' + parts[2];
-    case 'move': return actor(parts[2]) + ' used ' + parts[3] + (parts[4] ? ' on ' + actor(parts[4]) : '');
+    case 'move': return actor(parts[2]) + ' used ' + parts[3] + (parts[3]?.toLowerCase() === 'metronome' ? '' : parts[4] ? ' on ' + actor(parts[4]) : '');
     case 'switch':
     case 'drag': {
       const slot = parts[2]?.trim() ?? '';
