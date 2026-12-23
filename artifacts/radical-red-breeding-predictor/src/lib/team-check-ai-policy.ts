@@ -1089,6 +1089,26 @@ const ABSORB_ABILITIES_BY_TYPE: Record<string, string[]> = {
   Ground: ['eartheater'],
 };
 
+const WONDER_GUARD_RESIDUAL_MOVES = new Set([
+  'toxic', 'willowisp', 'leechseed', 'curse', 'nightmare', 'perishsong',
+]);
+
+export function hasWonderGuardCounter(pokemon: any, target: any, battle: any): boolean {
+  const ability = id(getEffectiveAbility(pokemon, battle));
+  if (['moldbreaker', 'teravolt', 'turboblaze'].includes(ability)) return true;
+  const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
+  for (const slot of getUsableMoveSlots(pokemon)) {
+    const move = rrDex.moves.get(slot.id);
+    if (!move?.exists) continue;
+    if (isRrCalcDamageMove(move) &&
+        getTeamCheckTypeEffectiveness(move.type, targetTypes) !== null &&
+        Number(getTeamCheckTypeEffectiveness(move.type, targetTypes)) > 1) return true;
+    if (WONDER_GUARD_RESIDUAL_MOVES.has(move.id) &&
+        moveStatusScore(move, pokemon, target, battle) > -1000) return true;
+  }
+  return false;
+}
+
 export function getLockedMoveSwitchMatch(
   candidate: any,
   opposingPokemon: any,
@@ -1349,6 +1369,32 @@ export function chooseSwitch(
     if (lockedMoveCounter) {
       const action = recordVoluntarySwitch(
         sideObject, side, battle, usedSwitches, lockedMoveCounter.pokemon,
+      );
+      if (action) return action;
+    }
+  }
+
+  if (isTrainer && battle?.gameType !== 'doubles' && foes.length === 1 &&
+      id(getEffectiveAbility(foes[0], battle)) === 'wonderguard' &&
+      !hasWonderGuardCounter(active, foes[0], battle)) {
+    const counters = scored.filter((entry) => {
+      const candidateAbility = id(getEffectiveAbility(entry.pokemon, battle, [entry.pokemon]));
+      if (['moldbreaker', 'teravolt', 'turboblaze'].includes(candidateAbility)) return true;
+      return getUsableMoveSlots(entry.pokemon).some((slot: any) => {
+        const move = rrDex.moves.get(slot.id);
+        if (!isRrCalcDamageMove(move)) return false;
+        const effectiveness = getTeamCheckTypeEffectiveness(
+          move.type, foes[0]?.getTypes?.() ?? foes[0]?.species?.types ?? [],
+        );
+        return effectiveness !== null && effectiveness > 1;
+      });
+    });
+    const wonderGuardCounter = chooseHighestSwitchScore<{ pokemon: any; score: number }>(
+      counters, battle, true,
+    );
+    if (wonderGuardCounter) {
+      const action = recordVoluntarySwitch(
+        sideObject, side, battle, usedSwitches, wonderGuardCounter.pokemon,
       );
       if (action) return action;
     }
