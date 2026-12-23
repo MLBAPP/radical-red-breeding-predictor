@@ -1135,6 +1135,22 @@ export function hasWonderGuardCounter(pokemon: any, target: any, battle: any): b
   return false;
 }
 
+export function getLockedMoveCounterCandidates<T extends { pokemon: any; score: number }>(
+  scored: T[],
+  foes: any[],
+  battle: any,
+): T[] {
+  const lockedFoes = foes.filter((foe) => Boolean(getForcedMoveId(foe)));
+  if (!lockedFoes.length) return [];
+  const immune = scored.filter((entry: T) => lockedFoes.some((foe) =>
+    getLockedMoveSwitchMatch(entry.pokemon, foe, battle) === 'immune',
+  ));
+  if (immune.length) return immune;
+  return scored.filter((entry: T) => lockedFoes.some((foe) =>
+    getLockedMoveSwitchMatch(entry.pokemon, foe, battle) === 'resist',
+  ));
+}
+
 export function getLockedMoveSwitchMatch(
   candidate: any,
   opposingPokemon: any,
@@ -1648,15 +1664,10 @@ export function chooseSwitch(
   }
 
   // 3. Switch against a locked or semi-invulnerable move in singles.
-  if (isTrainer && !liveDoubles && foes.length === 1 && !activeCanKoFirst) {
-    const immuneCounters = scored.filter((entry) =>
-      getLockedMoveSwitchMatch(entry.pokemon, foes[0], battle) === 'immune',
-    );
-    const resistantCounters = scored.filter((entry) =>
-      getLockedMoveSwitchMatch(entry.pokemon, foes[0], battle) === 'resist',
-    );
+  if (isTrainer && (liveDoubles || foes.length === 1) && !activeCanKoFirst) {
+    const lockedCounters = getLockedMoveCounterCandidates(scored, foes, battle);
     const lockedMoveCounter = chooseHighestSwitchScore<{ pokemon: any; score: number }>(
-      immuneCounters.length ? immuneCounters : resistantCounters,
+      lockedCounters,
       battle,
       true,
     );
