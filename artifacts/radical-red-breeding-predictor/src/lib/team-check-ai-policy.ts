@@ -1401,7 +1401,7 @@ export function chooseSwitch(
   }
 
 
-  if (isTrainer && foes.length === 1 && !activeIsBoosted &&
+  if (isTrainer && battle?.gameType !== 'doubles' && foes.length === 1 && !activeIsBoosted &&
       !active?.volatiles?.substitute && !activeCanKoFirst && predictedPlayerMove) {
     const absorber = [...scored]
       .sort((a, b) => b.score - a.score)
@@ -1432,7 +1432,7 @@ export function chooseSwitch(
   const predictedPlayerDamage = predictedPlayerMove
     ? getDamage(foes[0], active, predictedPlayerMove.name, battle)
     : null;
-  const playerWillKoActiveFirst = isTrainer && foes.length === 1 && predictedPlayerMove
+  const playerWillKoActiveFirst = isTrainer && battle?.gameType !== 'doubles' && foes.length === 1 && predictedPlayerMove
     ? shouldTrainerEmergencySwitch(
         active, foes[0], predictedPlayerMove, predictedPlayerDamage, best.score, battle,
       )
