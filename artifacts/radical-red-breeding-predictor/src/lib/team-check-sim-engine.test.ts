@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { actsBefore, chooseHighestSwitchScore, chooseSwitch, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
