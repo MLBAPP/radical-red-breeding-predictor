@@ -377,6 +377,14 @@ async function main() {
     'Scrappy must let Normal-type attacks damage Ghost targets in the battle decision model');
   assert.equal(scrappyTackle?.effectiveness, 1,
     'Move effectiveness must honor RRCalc ability-based type immunity bypasses');
+  const drySkinTirtouga = {
+    species: { name: 'Tirtouga' }, level: 50, hp: 150, ability: 'Dry Skin', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Water', 'Rock'], moveSlots: [],
+  };
+  const surfIntoDrySkin = getDamage(eruptionAttacker(135), drySkinTirtouga, 'Surf', {});
+  assert.equal(surfIntoDrySkin?.max, 0,
+    'Dry Skin must make Water attacks deal no damage to the randomized-ability target');
 
   const cleanFacade = getDamage(eruptionAttacker(135), eruptionDefender, 'Facade', {});
   const burnedFacade = getDamage(
