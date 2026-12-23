@@ -745,22 +745,13 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
 }
 
 function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
+  // getStat already applies stat stages, paralysis and ModifySpe abilities.
+  // Sticky Web is different: its drop only happens after the bench Pokemon enters.
   let speed = pokemonStat(candidate, 'spe');
   const conditions = candidate?.side?.sideConditions ?? {};
-  const grounded = isPokemonGroundedForSwitch(candidate, battle);
-  if (grounded && conditions.stickyweb) speed = Math.floor(speed * 2 / 3);
-  const ability = id(String(candidate?.ability ?? ''));
-  const weather = id(String(battle?.field?.weather ?? ''));
-  const terrain = id(String(battle?.field?.terrain ?? ''));
-  if ((ability === 'swiftswim' && ['raindance', 'primordialsea'].includes(weather)) ||
-      (ability === 'chlorophyll' && ['sunnyday', 'desolateland'].includes(weather)) ||
-      (ability === 'sandrush' && weather === 'sandstorm') ||
-      (ability === 'slushrush' && ['hail', 'snowscape'].includes(weather)) ||
-      (ability === 'surgesurfer' && terrain === 'electricterrain')) speed *= 2;
-  if (ability === 'quickfeet' && candidate?.status) speed = Math.floor(speed * 1.5);
-  if (ability === 'unburden' && !candidate?.item) speed *= 2;
-  if (candidate?.status === 'par') speed = Math.floor(speed / 2);
-  if (conditions.tailwind) speed *= 2;
+  if (isPokemonGroundedForSwitch(candidate, battle) && conditions.stickyweb) {
+    speed = Math.floor(speed * 2 / 3);
+  }
   return Math.floor(speed);
 }
 
