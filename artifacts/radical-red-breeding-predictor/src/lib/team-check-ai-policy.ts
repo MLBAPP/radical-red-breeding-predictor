@@ -255,7 +255,10 @@ function getDamage(attacker: any, defender: any, moveName: string, battle: any):
   }
 }
 
-function moveStatusScore(move: any, attacker: any, target: any, battle: any): number {
+export function moveStatusScore(move: any, attacker: any, target: any, battle: any): number {
+  const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
+  const statusEffectiveness = getTeamCheckTypeEffectiveness(move?.type, targetTypes);
+  if (statusEffectiveness === 0) return -1000;
   let score = 100;
   const hpRatio = attacker?.maxhp ? attacker.hp / attacker.maxhp : 1;
   if (move.heal) {
