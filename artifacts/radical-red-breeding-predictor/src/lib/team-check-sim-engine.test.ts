@@ -3,10 +3,13 @@ import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRe
 import { isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
-import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
+import { randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
 import { randomizeLearnsetMove } from './move-randomizer';
+import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './breeding-engine';
+import randomizerMetadata from '../data/randomizer-metadata.json';
+import { speciesById } from './run-data';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
@@ -20,6 +23,35 @@ async function main() {
     'Radical Red trainer AI damage must floor after applying 93%');
   assert.equal(estimateRadicalRedTrainerAiDamage(0), 0,
     'A zero damage roll must remain zero in the trainer AI estimate');
+
+  const rivalSquirtleVariant = getVerifiedOpponentRecords('rr41-011')
+    .find((record) => record.starterBranch === 'rival-has-squirtle');
+  assert.ok(rivalSquirtleVariant, 'The documented Rival starter branch must be available');
+  const normalSpeciesPool = selectRandomizerSpeciesPool(randomizerMetadata)?.pool;
+  assert.ok(normalSpeciesPool, 'The normal species-randomizer pool must be available');
+  const originalWartortle = [...speciesById.values()].find((species) => species.name === 'Wartortle');
+  assert.ok(originalWartortle, 'Wartortle must resolve to its internal species ID');
+  const expectedRivalStarterId = mapSpeciesFromRandomizerPool(originalWartortle.id, 3680165854, normalSpeciesPool);
+  const expectedRivalStarter = speciesById.get(expectedRivalStarterId);
+  assert.ok(expectedRivalStarter, 'The mapped Rival starter must resolve');
+  const randomizedRival = randomizeRivalStarterSlot(rivalSquirtleVariant!, 'Rival', {
+    trainerId: 3680165854, speciesRandomizer: true, learnsetRandomizer: true,
+    restricted: true, hardcore: true, starterBranch: 'rival-has-squirtle',
+    getAbilityPredictionForSpecies: () => ({
+      slots: [{ slot: 'Primary', originalName: 'Original Ability', randomizedName: 'Randomized Primary Ability' }],
+    }) as any,
+  });
+  assert.equal(randomizedRival.team[5].species, expectedRivalStarter.name,
+    'Rival starter species must use the same save-seeded pool mapping as the player');
+  assert.equal(randomizedRival.team[5].ability, 'Randomized Primary Ability',
+    'Rival starter ability must follow the mapped species ability slot');
+  assert.equal(randomizedRival.team[0].species, rivalSquirtleVariant!.team[0].species,
+    'Non-starter Rival team members must remain unchanged');
+  assert.equal(randomizeRivalStarterSlot(rivalSquirtleVariant!, 'Rival', {
+    trainerId: 3680165854, speciesRandomizer: false, learnsetRandomizer: true,
+    restricted: true, hardcore: true, starterBranch: 'rival-has-squirtle',
+  }), rivalSquirtleVariant, 'Species randomization must not run when the save flag is off');
+
   const tackleMove = rrDex.moves.get('Tackle');
   const fixedDamageIvs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
   const fixedDamageEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
