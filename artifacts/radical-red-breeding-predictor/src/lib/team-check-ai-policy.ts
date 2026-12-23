@@ -276,6 +276,17 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     frz: ['magmarmor'],
   };
   if (status && (statusImmunities[status] ?? []).includes(targetAbility)) return -1000;
+  if (status === 'slp' && move?.flags?.powder &&
+      (targetTypes.includes('Grass') || targetAbility === 'overcoat' ||
+       id(String(target?.item ?? '')) === 'safetygoggles')) return -1000;
+  const volatile = id(String(move?.volatileStatus ?? ''));
+  const mentalVolatiles = ['taunt', 'encore', 'torment', 'disable', 'healblock', 'infatuation'];
+  const aromaVeilProtects = (target?.side?.active ?? []).some((ally: any) =>
+    id(String(ally?.ability ?? '')) === 'aromaveil',
+  );
+  if (volatile === 'taunt' && targetAbility === 'oblivious') return -1000;
+  if (mentalVolatiles.includes(volatile) &&
+      (targetAbility === 'aromaveil' || aromaVeilProtects)) return -1000;
   const immuneByType =
     (status === 'par' && targetTypes.includes('Electric')) ||
     (['psn', 'tox'].includes(status) && (targetTypes.includes('Poison') || targetTypes.includes('Steel'))) ||
