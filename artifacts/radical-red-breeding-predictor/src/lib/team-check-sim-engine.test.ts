@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -90,6 +90,21 @@ async function main() {
     slots: [{ slot: 'Hidden', originalName: 'Chlorophyll', randomizedName: 'Chlorophyll' }],
   } as any), 'Secondary',
   'An explicitly recorded ability slot must take precedence over inference');
+
+  assert.equal(getForcedMoveId({ volatiles: { lockedmove: { move: 'Outrage' } } }), 'outrage',
+    'Outrage lock-in must be visible to switch-in scoring');
+  assert.equal(getForcedMoveId({ volatiles: { twoturnmove: { move: 'Dig' } } }), 'dig',
+    'Two-turn moves must be visible to switch-in scoring');
+  assert.equal(getForcedMoveId({ volatiles: { choicelock: { move: 'U-turn' } } }), 'uturn',
+    'Choice lock must be visible to switch-in scoring');
+  assert.deepEqual(getUsableMoveSlots({ moveSlots: [
+    { id: 'tackle', pp: 20 }, { id: 'growl', pp: 20, disabled: true }, { id: 'scratch', pp: 0 },
+  ] }).map((slot) => slot.id), ['tackle'],
+  'Disabled and exhausted moves must not be considered legal actions');
+  assert.deepEqual(getUsableMoveSlots({ volatiles: { lockedmove: { move: 'Outrage' } }, moveSlots: [
+    { id: 'outrage', pp: 10 }, { id: 'earthquake', pp: 10 },
+  ] }).map((slot) => slot.id), ['outrage'],
+  'A forced move lock must restrict the move candidates to the locked move');
 
   const tackleMove = rrDex.moves.get('Tackle');
   const fixedDamageIvs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
