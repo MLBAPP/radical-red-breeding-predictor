@@ -352,6 +352,20 @@ async function main() {
   assert.equal(scrappyTackle?.effectiveness, 1,
     'Move effectiveness must honor RRCalc ability-based type immunity bypasses');
 
+  const cleanFacade = getDamage(eruptionAttacker(135), eruptionDefender, 'Facade', {});
+  const burnedFacade = getDamage(
+    { ...eruptionAttacker(135), status: 'brn' }, eruptionDefender, 'Facade', {},
+  );
+  assert.ok((burnedFacade?.max ?? 0) > (cleanFacade?.max ?? 0),
+    'Facade must double its power when the attacker has a major status condition');
+  const knockOffAttacker = { ...eruptionAttacker(135), moveSlots: [{ id: 'knockoff', pp: 20 }] };
+  const itemHolder = { ...eruptionDefender, item: 'leftovers' };
+  const itemlessTarget = { ...eruptionDefender, item: '' };
+  const knockOffWithItem = getDamage(knockOffAttacker, itemHolder, 'Knock Off', {});
+  const knockOffWithoutItem = getDamage(knockOffAttacker, itemlessTarget, 'Knock Off', {});
+  assert.ok((knockOffWithItem?.max ?? 0) > (knockOffWithoutItem?.max ?? 0),
+    'Knock Off must use the target item state when calculating conditional power');
+
   const paybackAttacker = { ...eruptionAttacker(135), moveSlots: [{ id: 'payback', pp: 10 }] };
   const priorityDefender = { ...eruptionDefender, moveSlots: [{ id: 'quickattack', pp: 30 }] };
   const ordinaryDefender = { ...eruptionDefender, moveSlots: [{ id: 'tackle', pp: 35 }] };
