@@ -173,6 +173,29 @@ async function main() {
     { active: [{ trapped: false }] }, 'p2', switchBattle, 0, true, 99, new Set(),
   ), 'switch 2',
     'Trainer AI must switch when every move scores below the 100-point useful-move threshold and a viable switch-in exists');
+  const switchCandidateTwo = {
+    ...switchCandidate,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+    getStat: (stat: string) => stat === 'spe' ? 100 : 50,
+  };
+  const switchRolls: string[] = [];
+  const switchBattleWithTie = {
+    turn: 1,
+    randomChance: (numerator: number, denominator: number) => {
+      switchRolls.push(numerator + '/' + denominator);
+      return denominator === 2;
+    },
+    sides: [
+      { active: [switchFoe], pokemon: [switchFoe] },
+      { active: [switchActive], pokemon: [switchActive, switchCandidate, switchCandidateTwo] },
+    ],
+  };
+  assert.equal(chooseSwitch(
+    { active: [{ trapped: false }] }, 'p2', switchBattleWithTie, 0, true, 99, new Set(),
+  ), 'switch 3',
+    'A later tied trainer switch-in should be selected when its 50% replacement roll succeeds');
+  assert.deepEqual(switchRolls, ['1/4', '1/2'],
+    'The 25% trainer switch-skip roll must occur before the 50% switch-in tie break');
   const quickAttacker = {
     ability: 'Static', hp: 100, maxhp: 100, stats: { spe: 140 },
     moveSlots: [{ id: tackleMove.id, pp: 35 }],
