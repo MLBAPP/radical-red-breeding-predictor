@@ -272,10 +272,14 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     slp: ['insomnia', 'vitalspirit', 'sweetveil'],
     psn: ['immunity', 'pastelveil'],
     tox: ['immunity', 'pastelveil'],
-    brn: ['waterveil', 'waterbubble'],
+    brn: ['waterveil', 'waterbubble', 'thermalexchange'],
     frz: ['magmarmor'],
   };
   if (status && (statusImmunities[status] ?? []).includes(targetAbility)) return -1000;
+  if ((status || move?.volatileStatus) && targetAbility === 'goodasgold' &&
+      ['normal', 'adjacentFoe', 'any'].includes(String(move?.target ?? ''))) return -1000;
+  if ((status || move?.volatileStatus) && move?.flags?.reflectable &&
+      targetAbility === 'magicbounce') return -1000;
   if (status === 'slp' && move?.flags?.powder &&
       (targetTypes.includes('Grass') || targetAbility === 'overcoat' ||
        id(String(target?.item ?? '')) === 'safetygoggles')) return -1000;
