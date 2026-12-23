@@ -96,6 +96,7 @@ export class Field {
 
 export interface Result {
   damage: number | number[];
+  move: Move;
   desc(): string;
   range(): [number, number];
   defender: Pokemon;
