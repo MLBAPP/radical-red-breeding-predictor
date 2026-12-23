@@ -301,12 +301,24 @@ async function main() {
   assert.equal(shouldSwitchForNaturalCureOrRegenerator({
     ability: 'Regenerator', hp: 50, maxhp: 100,
   }, 14, false), false, 'Regenerator should not switch without the predicted KO threat');
+  assert.equal(shouldSwitchForNaturalCureOrRegenerator({
+    ability: 'Natural Cure', status: 'brn', hp: 60, maxhp: 100,
+  }, 14, false, {}, {
+    hp: 100, maxhp: 100, getTypes: () => ['Fire'],
+    side: { sideConditions: { stealthrock: true } },
+  }), false, 'Natural Cure should avoid switching when entry hazards remove at least a quarter of the incoming HP');
   assert.equal(shouldSwitchForYawnOrSleep({
     volatiles: { yawn: true },
   }, 14, false, {}), true, 'Yawn should trigger a voluntary switch when a viable teammate exists');
   assert.equal(shouldSwitchForYawnOrSleep({
     volatiles: { yawn: true },
   }, 14, true, {}), false, 'Yawn should not force a switch when the active Pokemon can KO first');
+  assert.equal(shouldSwitchForYawnOrSleep({
+    volatiles: { yawn: true }, ability: 'Early Bird',
+  }, 14, false, {}), false, 'Early Bird should suppress the Yawn switch rule');
+  assert.equal(shouldSwitchForYawnOrSleep({
+    volatiles: { yawn: true }, moveSlots: [{ id: 'sleeptalk', pp: 10 }],
+  }, 14, false, {}), false, 'Sleep Talk should suppress the Yawn switch rule');
   let sleepChance = '';
   assert.equal(shouldSwitchForYawnOrSleep({ status: 'slp', boosts: {} }, 14, false, {
     randomChance: (n: number, d: number) => { sleepChance = n + '/' + d; return true; },
@@ -318,6 +330,12 @@ async function main() {
     randomChance: (n: number, d: number) => { sleepChance = n + '/' + d; return true; },
   }), true, 'A heavily boosted sleeping Pokemon should still have a reduced switch chance');
   assert.equal(sleepChance, '1/4', 'A boosted sleeping Pokemon should use a 25% roll');
+  assert.equal(shouldSwitchForYawnOrSleep({
+    status: 'slp', boosts: {},
+  }, 14, true, {
+    randomChance: (n: number, d: number) => { sleepChance = n + '/' + d; return true; },
+  }), true, 'A sleeping Pokemon may switch even when it could otherwise KO this turn');
+  assert.equal(sleepChance, '1/2', 'The sleep switch roll must not be suppressed by the active move score');
   assert.equal(shouldSwitchForPerishSong({
     volatiles: { perishsong: { duration: 1 } },
   }, 14), true, 'A Perish Song counter about to expire should trigger a switch');
