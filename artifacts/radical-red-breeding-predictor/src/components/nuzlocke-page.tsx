@@ -10,7 +10,7 @@ import { getAbilityPrediction } from '@/lib/ability-randomizer';
 import { detectScaledSpeciesState } from '@/lib/scaled-species';
 import evolutionData from '@/data/evolutions.json';
 import abilityDescriptionsData from '@/data/ability-descriptions.json';
-import { getMainStoryTrainerIndex, getTrainerTeamDataCoverage, getMissingPartnerTeamTrainerIds, resolveCampaignOpponentRecords } from '@/lib/team-check-data';
+import { getMainStoryTrainerIndex, getTrainerTeamDataCoverage, getMissingPartnerTeamTrainerIds, resolveCampaignOpponentRecords, rr41HardcoreTrainerIndex } from '@/lib/team-check-data';
 
 type EncounterStatus = 'caught' | 'failed';
 type EvolutionEntry = { speciesId: number; evolutions: Array<{ speciesId: number; requirement: string }> };
@@ -62,6 +62,16 @@ type LogEntry = { status: EncounterStatus; speciesId: number; dead?: boolean; ro
 type Log = Record<string, LogEntry>;
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 const RESET_EVENT = 'rr-nuzlocke-reset';
+const TRAINER_PROGRESS_EVENT = 'rr-nuzlocke-trainer-progress-updated';
+const trainerProgressKey = (saveId: string) => `rr-nuzlocke-trainer-victories-${saveId}`;
+function readTrainerVictories(saveId: string): Record<string, boolean> {
+  try {
+    const raw = window.localStorage.getItem(trainerProgressKey(saveId));
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return Object.fromEntries(Object.entries(parsed).filter(([id, value]) => /^rr41-\d{3}$/.test(id) && value === true));
+  } catch { return {}; }
+}
 
 function getDeviceEncounterTime(date = new Date()): 'Day' | 'Night' {
   const hour = date.getHours();
@@ -372,6 +382,8 @@ export default function NuzlockePage() {
   const { save } = useLoadedSave();
   const saveId = save?.uploadId ?? (save ? `legacy-${save.fileName}-${save.size}-${save.analysis.trainerId}` : 'no-active-save');
   const [log, setLog] = useState<Log>(() => readLog(saveId));
+  const [trainerVictories, setTrainerVictories] = useState<Record<string, boolean>>(() => readTrainerVictories(saveId));
+  const [trainerProgressOpen, setTrainerProgressOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [collapsing, setCollapsing] = useState<number[]>([]);
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<number | null>(null);
@@ -517,11 +529,20 @@ export default function NuzlockePage() {
 
   useEffect(() => {
     setLog(readLog(saveId));
+    setTrainerVictories(readTrainerVictories(saveId));
+    setTrainerProgressOpen(false);
     setExpanded({});
     setCollapsing([]);
     setSelectedSpeciesId(null);
     setSelectedRouteId(null);
   }, [saveId]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(trainerProgressKey(saveId), JSON.stringify(trainerVictories));
+      window.dispatchEvent(new Event(TRAINER_PROGRESS_EVENT));
+    } catch { /* session state remains active */ }
+  }, [trainerVictories, saveId]);
 
   useEffect(() => {
     try {
@@ -534,6 +555,8 @@ export default function NuzlockePage() {
   useEffect(() => {
     const reset = () => {
       setLog({});
+      setTrainerVictories({});
+      try { window.localStorage.removeItem(trainerProgressKey(saveId)); } catch { /* ignore storage failures */ }
       setExpanded({});
       setCollapsing([]);
       setSelectedSpeciesId(null);
@@ -553,6 +576,17 @@ export default function NuzlockePage() {
     .filter((entry): entry is typeof entry & { species: NonNullable<typeof entry.species> } => Boolean(entry.species))
     .sort((a, b) => a.species.name.localeCompare(b.species.name));
   const livingTeamCheckRoster = teamCheckRoster.filter((entry) => !entry.dead);
+  const reachedLocations = routes.filter((route) => Object.values(log).some((entry) => entry.routeId === route.id && entry.status === 'caught')).map((route) => route.name);
+  const locationKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const reachedTrainerLocations = new Set(reachedLocations.map(locationKey));
+  const trainerRecords = [...rr41HardcoreTrainerIndex.trainers.filter((trainer) => trainer.id === 'rr41-001'), ...getMainStoryTrainerIndex()]
+    .filter((trainer) => [...reachedTrainerLocations].some((reached) => reached === locationKey(trainer.location) || reached.startsWith(locationKey(trainer.location)) || locationKey(trainer.location).startsWith(reached)))
+    .sort((a, b) => a.order - b.order);
+  const toggleTrainerVictory = (trainerId: string, checked: boolean) => setTrainerVictories((current) => {
+    const next = { ...current };
+    if (checked) next[trainerId] = true; else delete next[trainerId];
+    return next;
+  });
   const deadTeamCheckRoster = teamCheckRoster.filter((entry) => entry.dead);
   const sharedCampaignCount = getMainStoryTrainerIndex().length;
   const westCampaignCount = getMainStoryTrainerIndex('west').length - sharedCampaignCount;
@@ -649,6 +683,19 @@ export default function NuzlockePage() {
         </div>}
       </div>
     </div>
+    <section className="rr-team-check-roster" aria-labelledby="rr-trainer-progress-title" style={{margin:"14px 0",padding:"12px 14px",border:"1px solid var(--rr-border, #444)",borderRadius:"14px",background:"var(--rr-panel, rgba(127,127,127,.06))"}}>
+      <button type="button" onClick={() => setTrainerProgressOpen((open) => !open)} aria-expanded={trainerProgressOpen} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:0,border:0,background:"transparent",color:"inherit",textAlign:"left",cursor:"pointer"}}>
+        <span><strong id="rr-trainer-progress-title">Trainer progress</strong><small style={{display:"block",opacity:.7,marginTop:3}}>Optional · {Object.values(trainerVictories).filter(Boolean).length} victories recorded</small></span>
+        {trainerProgressOpen ? <ChevronDown size={18}/> : <ChevronRight size={18}/>}
+      </button>
+      {trainerProgressOpen && <div style={{marginTop:12}}>
+        <p style={{fontSize:12,opacity:.72,margin:"0 0 10px"}}>Only trainers in locations where you have recorded a capture are shown. Mark each victory yourself; reaching a location does not mark its trainers defeated. The optional Route 22 Rival is independent.</p>
+        {trainerRecords.length ? trainerRecords.map((trainer) => <label key={trainer.id} style={{display:"flex",alignItems:"center",gap:9,padding:"7px 2px",borderTop:"1px solid var(--rr-border, rgba(127,127,127,.16))",fontSize:13}}>
+          <input type="checkbox" checked={Boolean(trainerVictories[trainer.id])} onChange={(event) => toggleTrainerVictory(trainer.id,event.target.checked)}/>
+          <span style={{flex:1}}>{trainer.name}<small style={{display:"block",opacity:.65,fontSize:11}}>{trainer.location}{trainer.optional ? " · Optional" : ""}</small></span>
+        </label>) : <small style={{opacity:.7}}>Record a capture at a location to show its trainers here.</small>}
+      </div>}
+    </section>
     <section className="rr-team-check-roster" aria-labelledby="rr-team-check-title" style={{margin:"14px 0",padding:"14px",border:"1px solid var(--rr-border, #444)",borderRadius:"14px",background:"var(--rr-panel, rgba(127,127,127,.06))"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",flexWrap:"wrap"}}>
         <h2 id="rr-team-check-title" style={{margin:0}}>Team Check</h2>
