@@ -1244,11 +1244,14 @@ export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score
       .map((slot: any) => rrDex.moves.get(slot.id))
       .filter((move: any) => isRrCalcDamageMove(move));
     const types = best.pokemon?.getTypes?.() ?? best.pokemon?.species?.types ?? [];
-    const effectiveness = moves.map((move: any) =>
-      getTeamCheckTypeEffectiveness(move.type, types),
-    );
+    const effectiveness = moves.map((move: any) => ({
+      value: getTeamCheckTypeEffectiveness(move.type, types),
+      absorbed: isMoveAbsorbedByAbility(best.pokemon, move, battle, foe),
+    }));
     return effectiveness.length > 0 &&
-      effectiveness.every((value: number | null) => value !== null && value < 1);
+      effectiveness.every((entry: any) =>
+        entry.absorbed || (entry.value !== null && entry.value < 1),
+      );
   });
   if (bestResistsEverything) return best;
 
