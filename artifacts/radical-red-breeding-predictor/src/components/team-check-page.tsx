@@ -290,6 +290,14 @@ const readReachedRouteIds = (saveId: string): number[] => {
       .map((entry) => Number(entry.routeId));
   } catch { return []; }
 };
+const readFieldMoveProgress = (saveId: string): string[] => {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(`rr-nuzlocke-field-moves-${saveId}`) || '[]');
+    return Array.isArray(parsed) ? parsed.filter((value): value is string =>
+      ['Cut', 'Surf', 'Rock Smash', 'Strength'].includes(value),
+    ) : [];
+  } catch { return []; }
+};
 const readTrainerVictoryProgress = (saveId: string): Record<string, boolean> => {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(`rr-nuzlocke-trainer-victories-${saveId}`) || '{}');
@@ -307,6 +315,7 @@ export default function TeamCheckPage() {
   const saveId = runData?.runId ?? '';
   const [revision, setRevision] = useState(0);
   const trainerVictories = useMemo(() => saveId ? readTrainerVictoryProgress(saveId) : {}, [saveId, revision]);
+  const availableFieldMoves = useMemo(() => saveId ? readFieldMoveProgress(saveId) : [], [saveId, revision]);
   const [excludedRosterIds, setExcludedRosterIds] = useState<string[]>([]);
   const [routeChoice, setRouteChoice] = useState<'auto' | CampaignRouteChoice>('auto');
   const [starterBranch, setStarterBranch] = useState('');
@@ -362,6 +371,7 @@ export default function TeamCheckPage() {
       window.removeEventListener('rr-nuzlocke-starter-updated', refresh);
       window.removeEventListener('rr-nuzlocke-log-updated', refresh);
       window.removeEventListener('rr-nuzlocke-trainer-progress-updated', refresh);
+      window.removeEventListener('rr-nuzlocke-field-moves-updated', refresh);
     };
   }, []);
 
@@ -495,6 +505,7 @@ export default function TeamCheckPage() {
         itemInventory: availableHeldItemCounts,
         trainerVictories,
         reachedLocations,
+        availableFieldMoves,
         getAbilityPredictionForSpecies: runData!.getAbilityPredictionForSpecies,
       });
       const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
