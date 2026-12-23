@@ -97,6 +97,23 @@ async function main() {
     'Two-turn moves must be visible to switch-in scoring');
   assert.equal(getForcedMoveId({ volatiles: { choicelock: { move: 'U-turn' } } }), 'uturn',
     'Choice lock must be visible to switch-in scoring');
+
+  const pursuitAttacker = {
+    species: { name: 'Weavile' }, level: 50, hp: 120, ability: 'Pressure', item: '',
+    set: { nature: 'Jolly', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Dark', 'Ice'], moveSlots: [{ id: 'pursuit', pp: 20 }],
+  };
+  const pursuitDefender = {
+    species: { name: 'Gengar' }, level: 50, hp: 135, ability: 'Cursed Body', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ghost', 'Poison'], moveSlots: [],
+  };
+  const ordinaryPursuitDamage = getDamage(pursuitAttacker, pursuitDefender, 'Pursuit', {});
+  const switchPursuitDamage = getDamage(pursuitAttacker, pursuitDefender, 'Pursuit', {}, {
+    defenderIsSwitching: true,
+  });
+  assert.ok((switchPursuitDamage?.max ?? 0) > (ordinaryPursuitDamage?.max ?? 0),
+    'Pursuit damage must double against a switching target in switch-in estimates');
   assert.deepEqual(getUsableMoveSlots({ moveSlots: [
     { id: 'tackle', pp: 20 }, { id: 'growl', pp: 20, disabled: true }, { id: 'scratch', pp: 0 },
   ] }).map((slot) => slot.id), ['tackle'],
