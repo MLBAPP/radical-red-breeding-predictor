@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { actsBefore, isMovePriorityBlocked, moveStatusScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
+import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
@@ -29,6 +30,10 @@ async function main() {
   const drainMove = rrDex.moves.get('Giga Drain');
   assert.ok(tackleMove?.exists && quickAttackMove?.exists && statusMove?.exists && drainMove?.exists,
     'Priority regression tests require canonical Radical Red move data');
+  assert.equal(getTeamCheckMoveMetadata('Thunderbolt')?.accuracy, 100,
+    'Move metadata must recover accuracy from the canonical dex when RRCalc omits it');
+  assert.equal(getTeamCheckMoveMetadata('Quick Attack')?.accuracy, 100,
+    'Quick Attack must retain canonical accuracy for battle scoring');
   assert.equal(getEffectiveMovePriority({ ability: 'Prankster' }, statusMove, {}), 1,
     'Prankster must raise the priority of status moves');
   assert.equal(getEffectiveMovePriority({ ability: 'Gale Wings', hp: 100, maxhp: 100 }, {
