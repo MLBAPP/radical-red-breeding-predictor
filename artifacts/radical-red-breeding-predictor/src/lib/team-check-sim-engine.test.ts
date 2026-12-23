@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -21,6 +21,17 @@ async function main() {
   assert.equal(estimateRadicalRedTrainerAiDamage(0), 0,
     'A zero damage roll must remain zero in the trainer AI estimate');
   const tackleMove = rrDex.moves.get('Tackle');
+  const tiedMoveChoices = [{ id: 'first', score: 100 }, { id: 'second', score: 100 }];
+  assert.equal(chooseHighestScoringCandidate(tiedMoveChoices, {
+    randomChance: () => true,
+  }, true)?.id, 'second',
+  'Trainer AI must randomly break equal move-score ties');
+  assert.equal(chooseHighestScoringCandidate(tiedMoveChoices, {
+    randomChance: () => false,
+  }, true)?.id, 'first',
+  'Trainer AI must retain the earlier move when the tie roll fails');
+  assert.equal(chooseHighestScoringCandidate(tiedMoveChoices, {}, false)?.id, 'first',
+    'The player policy remains deterministic when move scores tie');
   assert.equal(isPursuitMoveChoice({ active: [{ moves: [{ id: 'pursuit' }] }] }, 'move 1'), true,
     'Hardcore anti-switch logic must preserve a selected Pursuit move');
   assert.equal(isPursuitMoveChoice({ active: [{ moves: [{ id: 'tackle' }] }] }, 'move 1'), false,
