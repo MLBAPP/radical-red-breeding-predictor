@@ -417,7 +417,15 @@ export default function TeamCheckPage() {
       const id = String(entry.routeId);
       const override = savedOverrides[id];
       if (override?.verifiedFrom === 'manual-entry') {
-        profiles[id] = { ...override, speciesId: entry.species.id, form: entry.species.name };
+        profiles[id] = {
+          ...override,
+          speciesId: entry.species.id,
+          form: entry.species.name,
+          // Hardcore forces Minimal Grinding Mode: all player EVs are zero.
+          evs: runData.hardcore
+            ? { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }
+            : override.evs,
+        };
         continue;
       }
 
@@ -432,14 +440,16 @@ export default function TeamCheckPage() {
       // ability option and held-item loadout for each campaign checkpoint.
       const baseStats = getRadicalRedSpecies(entry.species.name)?.baseStats;
       const offensiveStat = baseStats && baseStats.atk >= baseStats.spa ? 'atk' : 'spa';
-      const optimizedEvs: TeamCheckPlayerProfile['evs'] = {
-        hp: 4,
-        atk: offensiveStat === 'atk' ? 252 : 0,
-        def: 0,
-        spa: offensiveStat === 'spa' ? 252 : 0,
-        spd: 0,
-        spe: 252,
-      };
+      const optimizedEvs: TeamCheckPlayerProfile['evs'] = runData.hardcore
+        ? { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }
+        : {
+            hp: 4,
+            atk: offensiveStat === 'atk' ? 252 : 0,
+            def: 0,
+            spa: offensiveStat === 'spa' ? 252 : 0,
+            spd: 0,
+            spe: 252,
+          };
       profiles[id] = {
         rosterEntryId: id,
         speciesId: entry.species.id,
@@ -483,7 +493,6 @@ export default function TeamCheckPage() {
         hardcore: runData!.hardcore,
         starterBranch,
         itemInventory: availableHeldItemCounts,
-        ownedPokemonEvs: runData!.ownedPokemonEvs,
         trainerVictories,
         reachedLocations,
         getAbilityPredictionForSpecies: runData!.getAbilityPredictionForSpecies,
