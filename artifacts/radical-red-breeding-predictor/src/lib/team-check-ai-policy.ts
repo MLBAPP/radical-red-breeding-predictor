@@ -240,11 +240,13 @@ function getDamage(attacker: any, defender: any, moveName: string, battle: any):
     });
     const attackerTypes = attacker?.getTypes?.() ?? attacker?.species?.types ?? [];
     const defenderTypes = defender?.getTypes?.() ?? defender?.species?.types ?? [];
-    const effectiveness = getTeamCheckTypeEffectiveness(metadata.type, defenderTypes) ?? 1;
+    const effectiveness = getTeamCheckTypeEffectiveness(metadata.type, defenderTypes);
+    // Missing chart/accuracy data is not neutral damage or guaranteed accuracy.
+    if (effectiveness === null || metadata.accuracy === null) return null;
     return {
       min: result.minDamage,
       max: result.maxDamage,
-      accuracy: metadata.accuracy ?? 100,
+      accuracy: metadata.accuracy,
       effectiveness,
     };
   } catch {
