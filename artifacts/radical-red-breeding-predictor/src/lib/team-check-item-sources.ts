@@ -20,10 +20,10 @@ const requiredFieldMoveOptionsForLocation = (location: string): FieldMoveName[][
   // The source explicitly allows either move for this pickup.
   if (/rock smash hm or surf hm required/.test(normalized)) return [['Rock Smash', 'Surf']];
   const required: FieldMoveName[][] = [];
-  if (/\\bcut hm\\b/i.test(location) && !/viridian city or cut hm required/i.test(normalized)) required.push(['Cut']);
-  if (/\\bsurf hm\\b/i.test(location)) required.push(['Surf']);
-  if (/\\brock smash hm\\b/i.test(location)) required.push(['Rock Smash']);
-  if (/\\bstrength hm\\b/i.test(location)) required.push(['Strength']);
+  if (/\bcut hm\b/i.test(location) && !/viridian city or cut hm required/i.test(normalized)) required.push(['Cut']);
+  if (/\bsurf hm\b/i.test(location)) required.push(['Surf']);
+  if (/\brock smash hm\b/i.test(location)) required.push(['Rock Smash']);
+  if (/\bstrength hm\b/i.test(location)) required.push(['Strength']);
   return required;
 };
 
