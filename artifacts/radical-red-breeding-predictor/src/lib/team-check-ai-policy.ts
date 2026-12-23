@@ -329,7 +329,7 @@ export function getDamage(
       attacker: {
         species: pokemonName(attacker),
         level: Number(attacker.level),
-        ability: rrDex.abilities.get(getEffectiveAbility(attacker, battle, options.defenderSwitching === 'in' ? [defender] : []))?.name ?? getEffectiveAbility(attacker, battle, options.defenderIsSwitching ? [defender] : []),
+        ability: rrDex.abilities.get(getEffectiveAbility(attacker, battle, options.defenderSwitching === 'in' ? [defender] : []))?.name ?? getEffectiveAbility(attacker, battle, options.defenderSwitching === 'in' ? [defender] : []),
         item: attacker.item ? (rrDex.items.get(attacker.item)?.name ?? String(attacker.item)) : undefined,
         nature: attackerSet.nature ?? 'Serious',
         ivs: attackerSet.ivs,
@@ -341,7 +341,7 @@ export function getDamage(
       defender: {
         species: pokemonName(defender),
         level: Number(defender.level),
-        ability: rrDex.abilities.get(getEffectiveAbility(defender, battle, options.defenderIsSwitching ? [defender] : []))?.name ?? getEffectiveAbility(defender, battle, options.defenderIsSwitching ? [defender] : []),
+        ability: rrDex.abilities.get(getEffectiveAbility(defender, battle, options.defenderSwitching === 'in' ? [defender] : []))?.name ?? getEffectiveAbility(defender, battle, options.defenderSwitching === 'in' ? [defender] : []),
         item: defender.item ? (rrDex.items.get(defender.item)?.name ?? String(defender.item)) : undefined,
         nature: defenderSet.nature ?? 'Serious',
         ivs: defenderSet.ivs,
@@ -1032,7 +1032,7 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
     const bestIncoming = Math.max(0, ...getUsableMoveSlots(foe).map((slot: any) => {
       const move = rrDex.moves.get(slot.id);
       if (!isRrCalcDamageMove(move)) return 0;
-      return getDamage(foe, candidate, move.name, battle, { defenderIsSwitching: true })?.max ?? 0;
+      return getDamage(foe, candidate, move.name, battle, { defenderSwitching: 'in' })?.max ?? 0;
     }));
     perFoeIncoming.push(bestIncoming);
     score -= Math.min(30, bestIncoming / candidateHp * 22);
