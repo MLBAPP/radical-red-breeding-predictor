@@ -427,10 +427,22 @@ async function main() {
     volatiles: { perishsong: { duration: 1 } },
   }, 14), true, 'A Perish Song counter about to expire should trigger a switch');
   assert.equal(shouldSwitchForSevereStatDrop({
-    boosts: { atk: -3 },
-  }, 14), true, 'A severe Attack drop should trigger a switch');
+    boosts: { atk: -3 }, moveSlots: [{ id: 'tackle', pp: 20 }],
+  }, 14), true, 'A severe Attack drop should trigger a switch for a physical-only attacker');
   assert.equal(shouldSwitchForSevereStatDrop({
-    boosts: { spa: -2 },
+    boosts: { atk: -3 }, moveSlots: [{ id: 'thunderbolt', pp: 15 }],
+  }, 14), false, 'An Attack drop must not trigger the rule for a special-only attacker');
+  assert.equal(shouldSwitchForSevereStatDrop({
+    boosts: { spa: -3 }, moveSlots: [{ id: 'thunderbolt', pp: 15 }],
+  }, 14), true, 'A severe Special Attack drop should trigger a switch for a special-only attacker');
+  assert.equal(shouldSwitchForSevereStatDrop({
+    boosts: { atk: -3 }, moveSlots: [{ id: 'tackle', pp: 20 }, { id: 'thunderbolt', pp: 15 }],
+  }, 14), false, 'A mixed attacker should retain an unaffected damage category');
+  assert.equal(shouldSwitchForSevereStatDrop({
+    boosts: { atk: -3 }, moveSlots: [{ id: 'tackle', pp: 20 }],
+  }, 14, true), false, 'A severe stat drop should not trigger a switch if the active can KO first');
+  assert.equal(shouldSwitchForSevereStatDrop({
+    boosts: { spa: -2 }, moveSlots: [{ id: 'thunderbolt', pp: 15 }],
   }, 14), false, 'A two-stage Special Attack drop should not trigger the severe-drop rule');
   assert.equal(RR_TRAINER_AI_MODEL.battleMode, 'Hardcore',
     'Team Check must use the Hardcore opponent-AI ruleset');
