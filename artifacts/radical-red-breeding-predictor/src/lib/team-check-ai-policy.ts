@@ -1322,6 +1322,21 @@ export function shouldSwitchForYawnOrSleep(
     : false;
 }
 
+export function shouldSwitchForResidualDamage(active: any, battle: any): boolean {
+  const volatiles = active?.volatiles ?? {};
+  if (volatiles.curse || volatiles.nightmare) return true;
+  if (active?.status === 'tox') {
+    const toxicTurns = Number(
+      active?.statusState?.toxicTurns ?? active?.statusState?.time ?? 0,
+    );
+    if (toxicTurns >= 6) return true;
+  }
+  if (volatiles.leechseed && typeof battle?.randomChance === 'function') {
+    return battle.randomChance(1, 4);
+  }
+  return false;
+}
+
 export function shouldSwitchForPerishSong(active: any, bestSwitchScore: number): boolean {
   const perish = active?.volatiles?.perishsong;
   const perishCount = typeof perish === 'number'
@@ -1493,6 +1508,10 @@ export function chooseSwitch(
     ? getBestDoublesDamagePoints(active, foes, battle) > 11
     : activeCanKoFirst;
   if (isTrainer && shouldSwitchForYawnOrSleep(active, best.score, yawnShouldStay, battle)) {
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    if (action) return action;
+  }
+  if (isTrainer && shouldSwitchForResidualDamage(active, battle)) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
