@@ -160,6 +160,17 @@ async function main() {
     side: { sideConditions: {} },
   }, {}), 80, 'Black Sludge must damage non-Poison switch-ins');
   assert.equal(getSwitchInHpAfterEntry({
+    hp: 100, maxhp: 160, item: 'Black Sludge', ability: 'Magic Guard',
+    getTypes: () => ['Normal'],
+    side: { sideConditions: {} },
+  }, {}), 100, 'Magic Guard must prevent Black Sludge damage');
+  assert.equal(getSwitchInHpAfterEntry({
+    hp: 50, maxhp: 160, item: 'Leftovers', volatiles: { healblock: true },
+    getTypes: () => ['Normal'],
+    side: { sideConditions: { wish: { hp: 80 } } },
+  }, { field: { terrain: 'grassyterrain' } }), 50,
+    'Heal Block must suppress Leftovers, Wish and Grassy Terrain recovery');
+  assert.equal(getSwitchInHpAfterEntry({
     hp: 100, maxhp: 160, item: '',
     getTypes: () => ['Normal'],
     side: { sideConditions: { spikes: { layers: 3 } } },
