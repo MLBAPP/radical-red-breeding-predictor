@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -90,6 +90,20 @@ async function main() {
     slots: [{ slot: 'Hidden', originalName: 'Chlorophyll', randomizedName: 'Chlorophyll' }],
   } as any), 'Secondary',
   'An explicitly recorded ability slot must take precedence over inference');
+
+  const neutralizingGas = { ability: 'Neutralizing Gas', hp: 100, volatiles: {} };
+  const waterAbsorb = { ability: 'Water Absorb', hp: 100, volatiles: {} };
+  const neutralizingGasBattle = { sides: [{ active: [neutralizingGas, waterAbsorb] }] };
+  assert.equal(getEffectiveAbility(waterAbsorb, neutralizingGasBattle), 'none',
+    'Neutralizing Gas must suppress the other active Pokemon abilities');
+  assert.equal(getEffectiveAbility(neutralizingGas, neutralizingGasBattle), 'Neutralizing Gas',
+    'Neutralizing Gas must not suppress itself');
+  assert.equal(getEffectiveAbility({
+    ability: 'Water Absorb', hp: 100, abilityState: { suppressed: true },
+  }, {}), 'none', 'An explicitly suppressed ability must not affect battle decisions');
+  assert.equal(getEffectiveAbility({
+    ability: 'Water Absorb', hp: 100, volatiles: { gastroacid: {} },
+  }, {}), 'none', 'Gastro Acid must suppress the target ability');
 
   assert.equal(getForcedMoveId({ volatiles: { lockedmove: { move: 'Outrage' } } }), 'outrage',
     'Outrage lock-in must be visible to switch-in scoring');
