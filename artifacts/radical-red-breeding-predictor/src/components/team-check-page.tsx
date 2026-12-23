@@ -281,11 +281,18 @@ function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary;
 }
 
 const STORAGE_KEY = 'rr-nuzlocke-log-v1';
+const readTrainerVictoryProgress = (saveId: string): Record<string, boolean> => {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(`rr-nuzlocke-trainer-victories-${saveId}`) || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? Object.fromEntries(Object.entries(parsed).filter(([id, value]) => /^rr41-\\d{3}$/.test(id) && value === true)) : {};
+  } catch { return {}; }
+};
 
 export default function TeamCheckPage() {
   const runData = useTeamCheckRunData();
   const saveId = runData?.runId ?? '';
   const [revision, setRevision] = useState(0);
+  const trainerVictories = useMemo(() => saveId ? readTrainerVictoryProgress(saveId) : {}, [saveId, revision]);
   const [excludedRosterIds, setExcludedRosterIds] = useState<string[]>([]);
   const [routeChoice, setRouteChoice] = useState<'auto' | CampaignRouteChoice>('auto');
   const [starterBranch, setStarterBranch] = useState('');
@@ -333,12 +340,14 @@ export default function TeamCheckPage() {
     window.addEventListener('rr-team-check-profiles-updated', refresh);
     window.addEventListener('rr-nuzlocke-starter-updated', refresh);
     window.addEventListener('rr-nuzlocke-log-updated', refresh);
+    window.addEventListener('rr-nuzlocke-trainer-progress-updated', refresh);
     return () => {
       window.removeEventListener('storage', refresh);
       window.removeEventListener('rr-nuzlocke-reset', refresh);
       window.removeEventListener('rr-team-check-profiles-updated', refresh);
       window.removeEventListener('rr-nuzlocke-starter-updated', refresh);
       window.removeEventListener('rr-nuzlocke-log-updated', refresh);
+      window.removeEventListener('rr-nuzlocke-trainer-progress-updated', refresh);
     };
   }, []);
 
@@ -457,6 +466,7 @@ export default function TeamCheckPage() {
         hardcore: runData!.hardcore,
         starterBranch,
         itemInventory: availableHeldItemCounts,
+        trainerVictories,
         getAbilityPredictionForSpecies: runData!.getAbilityPredictionForSpecies,
       });
       const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
