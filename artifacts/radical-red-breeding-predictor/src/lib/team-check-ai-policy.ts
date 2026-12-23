@@ -945,6 +945,22 @@ export function chooseHighestSwitchScore<T extends { score: number }>(
   return best;
 }
 
+export function shouldTrainerEmergencySwitch(
+  active: any,
+  attacker: any,
+  predictedMove: any,
+  predictedDamage: { max: number } | null,
+  bestSwitchScore: number,
+  battle: any,
+): boolean {
+  const hpRatio = Number(active?.hp ?? 0) / Math.max(1, Number(active?.maxhp ?? 1));
+  return hpRatio > 0.2 && bestSwitchScore >= 14 && Boolean(
+    predictedDamage &&
+    estimateRadicalRedTrainerAiDamage(predictedDamage.max) >= Number(active?.hp ?? 0) &&
+    actsBefore(attacker, predictedMove, active, battle) === true,
+  );
+}
+
 export function chooseSwitch(
   request: any,
   side: RadicalRedBattleSide,
@@ -1009,10 +1025,11 @@ export function chooseSwitch(
   const predictedPlayerDamage = predictedPlayerMove
     ? getDamage(foes[0], active, predictedPlayerMove.name, battle)
     : null;
-  const playerWillKoActiveFirst = isTrainer && foes.length === 1 && hpRatio > 0.2 &&
-    Boolean(predictedPlayerDamage &&
-      estimateRadicalRedTrainerAiDamage(predictedPlayerDamage.max) >= Number(active.hp ?? 0) &&
-      actsBefore(foes[0], predictedPlayerMove, active, battle) === true);
+  const playerWillKoActiveFirst = isTrainer && foes.length === 1 && predictedPlayerMove
+    ? shouldTrainerEmergencySwitch(
+        active, foes[0], predictedPlayerMove, predictedPlayerDamage, best.score, battle,
+      )
+    : false;
   // Trainer move scores start at 100. If every move is below that, RR
   // predicts a switch; its switch-in scores use a separate 0–31 scale.
   const noUsefulMove = currentMoveScore < 100;
