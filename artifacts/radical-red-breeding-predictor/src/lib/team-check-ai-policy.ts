@@ -1247,6 +1247,14 @@ export function chooseHighestScoringCandidate<T extends { score: number }>(
   return best;
 }
 
+export function canSurviveThreePredictedHits(active: any, predictedDamage: any): boolean {
+  if (!predictedDamage) return false;
+  const hp = Number(active?.hp ?? 0);
+  const maxHp = Math.max(1, Number(active?.maxhp ?? hp));
+  if (hp < maxHp) return false;
+  return estimateRadicalRedTrainerAiDamage(predictedDamage.max) * 3 < hp;
+}
+
 export function shouldTrainerEmergencySwitch(
   active: any,
   attacker: any,
@@ -1459,6 +1467,7 @@ export function chooseSwitch(
   const predictedPlayerDamage = predictedPlayerMove
     ? getDamage(foes[0], active, predictedPlayerMove.name, battle)
     : null;
+  const activeSurvivesThreeHits = canSurviveThreePredictedHits(active, predictedPlayerDamage);
   const playerWillKoActiveFirst = isTrainer && !liveDoubles && foes.length === 1 && predictedPlayerMove
     ? shouldTrainerEmergencySwitch(
         active, foes[0], predictedPlayerMove, predictedPlayerDamage, best.score, battle,
@@ -1470,7 +1479,7 @@ export function chooseSwitch(
   // 1. Absorb the player's predicted attack. This check is singles-only;
   // doubles uses a separate partner-aware condition.
   if (isTrainer && !liveDoubles && foes.length === 1 && !activeIsBoosted &&
-      !active?.volatiles?.substitute && !activeCanKoFirst && predictedPlayerMove) {
+      !active?.volatiles?.substitute && !activeCanKoFirst && !activeSurvivesThreeHits && predictedPlayerMove) {
     const absorber = [...scored]
       .sort((a, b) => b.score - a.score)
       .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle, foes[0]));
