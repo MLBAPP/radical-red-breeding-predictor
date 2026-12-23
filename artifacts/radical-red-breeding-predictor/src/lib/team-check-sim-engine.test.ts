@@ -224,23 +224,23 @@ async function main() {
     'When only one player Pokemon remains in doubles, a KOable incoming Pokemon loses only one point');
 
   const tackleMove = rrDex.moves.get('Tackle');
-  const pursuitAttacker = {
+  const incomingPursuitAttacker = {
     species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
     ability: 'Cursed Body', item: '',
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
     getTypes: () => ['Ghost', 'Poison'], moveSlots: [{ id: 'pursuit', pp: 20 }],
   };
-  const pursuitTarget = {
+  const incomingPursuitTarget = {
     species: { name: 'Blissey' }, level: 50, hp: 80, maxhp: 80,
     ability: 'Natural Cure', item: '',
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
     getTypes: () => ['Normal'], moveSlots: [],
   };
-  const pursuitNormalDamage = getDamage(pursuitAttacker, pursuitTarget, 'Pursuit', {});
-  const pursuitIncomingSwitchDamage = getDamage(
-    pursuitAttacker, pursuitTarget, 'Pursuit', {}, { defenderSwitching: 'in' },
+  const incomingPursuitNormalDamage = getDamage(incomingPursuitAttacker, incomingPursuitTarget, 'Pursuit', {});
+  const incomingPursuitSwitchDamage = getDamage(
+    incomingPursuitAttacker, incomingPursuitTarget, 'Pursuit', {}, { defenderSwitching: 'in' },
   );
-  assert.equal(pursuitIncomingSwitchDamage?.max, pursuitNormalDamage?.max,
+  assert.equal(incomingPursuitSwitchDamage?.max, incomingPursuitNormalDamage?.max,
     'A Pokemon switching into battle must not trigger Pursuit doubling, which applies only when the target switches out');
 
   const seismicTossDamage = getDamage({
