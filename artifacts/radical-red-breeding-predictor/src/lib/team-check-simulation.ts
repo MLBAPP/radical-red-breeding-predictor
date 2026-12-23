@@ -61,6 +61,16 @@ export type TeamCheckRandomizerContext = {
 function moveId(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
+
+export function inferTeamCheckAbilitySlot(
+  profile: Pick<TeamCheckPlayerProfile, 'ability' | 'abilitySlot'>,
+  prediction?: AbilityPrediction | null,
+): 'Primary' | 'Secondary' | 'Hidden' {
+  if (profile.abilitySlot) return profile.abilitySlot;
+  return prediction?.slots.find((slot) =>
+    slot.originalName === profile.ability || slot.randomizedName === profile.ability,
+  )?.slot ?? 'Primary';
+}
 const normalSpeciesRandomizerPool =
   selectRandomizerSpeciesPool(randomizerMetadata as RandomizerMetadata)?.pool ?? null;
 
@@ -561,7 +571,7 @@ function getAbilityCandidates(
   const prediction = context.getAbilityPredictionForSpecies?.(profile.speciesId);
   if (!prediction) return [profile.ability];
   if (!prediction.isVerifiedForSave) return [profile.ability];
-  const currentSlot = profile.abilitySlot ?? 'Primary';
+  const currentSlot = inferTeamCheckAbilitySlot(profile, prediction);
   const regularSlots = prediction.slots.filter((slot) => slot.slot !== 'Hidden' && Boolean(slot.originalName));
   const canSwapRegular = abilityPillAvailable && regularSlots.length > 1;
   const allowedSlots = currentSlot === 'Hidden'
@@ -1372,7 +1382,8 @@ export function createCampaignTrialRunner(
         const moveSet = selectedMovesByPokemon.get(playerId) ??
           Object.entries(member.maxPp).map(([moveId, maxPp]) => ({ moveId, maxPp, source: 'level-up' as const }));
         const optimizationProfile = { ...profile, heldItem: member.heldItem };
-        const currentSlot = activeAbilitySlots.get(playerId) ?? profile.abilitySlot ?? 'Primary';
+        const prediction = randomizerContext.getAbilityPredictionForSpecies?.(profile.speciesId);
+        const currentSlot = activeAbilitySlots.get(playerId) ?? inferTeamCheckAbilitySlot(profile, prediction);
         const hiddenAbilityChangeAvailable = dreamPatchesRemaining > 0;
         const initialNature = chooseBestNature(
           optimizationProfile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap,
@@ -1405,7 +1416,6 @@ export function createCampaignTrialRunner(
           nature = nextNature;
           if (stable) break;
         }
-        const prediction = randomizerContext.getAbilityPredictionForSpecies?.(profile.speciesId);
         const selectedSlot = prediction?.slots.find((slot) => slot.slot === currentSlot && slot.randomizedName === ability)?.slot ??
           prediction?.slots.find((slot) => slot.randomizedName === ability)?.slot ?? currentSlot;
         if (selectedSlot !== currentSlot && (selectedSlot === 'Hidden' || currentSlot === 'Hidden')) {
