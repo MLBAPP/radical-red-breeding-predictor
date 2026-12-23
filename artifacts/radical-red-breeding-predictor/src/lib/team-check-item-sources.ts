@@ -18,11 +18,19 @@ for (const area of (itemLocationData as ItemLocationData).overworld) {
     const key = canonical(item.name);
     if (!key) continue;
     const label = item.location ? area.area + ' — ' + item.location : area.area;
+    addSourceArea(key, area.area);
     const sources = overworldSources.get(key) ?? [];
     if (!sources.includes(label)) sources.push(label);
     overworldSources.set(key, sources);
   }
 }
+
+const sourceAreas = new Map<string, Set<string>>();
+const addSourceArea = (key: string, area: string) => {
+  const areas = sourceAreas.get(key) ?? new Set<string>();
+  areas.add(area);
+  sourceAreas.set(key, areas);
+};
 
 const wildSources = new Map<string, string[]>();
 const encountersBySpecies = new Map<number, Array<{ areaName: string; method: string; timeOfDay?: string }>>();
@@ -36,6 +44,7 @@ for (const held of (heldItemData as HeldItemData).records) {
   const key = canonical(held.itemName);
   if (!key) continue;
   for (const encounter of encountersBySpecies.get(held.speciesId) ?? []) {
+    addSourceArea(key, encounter.areaName);
     const label = 'Wild-held by ' + held.speciesName + ' — ' + encounter.areaName +
       (encounter.timeOfDay ? ' (' + encounter.timeOfDay + ')' : '') +
       (encounter.method ? ' · ' + encounter.method : '');
@@ -62,16 +71,22 @@ for (const held of (heldItemData as HeldItemData).records) {
  * acquisition source. This is a collectible pool, not save-owned inventory;
  * the battle engine filters out entries that are not legal held items.
  */
-export function getTeamCheckCollectibleHeldItemInventory(trainerOrder = 0): Record<string, number> {
+export function getTeamCheckCollectibleHeldItemInventory(trainerOrder = 0, reachedLocations: string[] = []): Record<string, number> {
   // These are fixed pickup/encounter sources, but a future source must not be
   // treated as available at an earlier campaign checkpoint. Life Orb's
   // documented pickup is only reachable after the Koga battle (order 55).
   const firstAvailableOrder: Record<string, number> = {
     lifeorb: 56,
   };
+  const normalizeArea = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const reached = reachedLocations.map(normalizeArea);
   return Object.fromEntries(
     [...collectibleHeldItemKeys]
       .filter((key) => trainerOrder >= (firstAvailableOrder[key] ?? 0))
+      .filter((key) => reached.some((location) => [...(sourceAreas.get(key) ?? [])].some((area) => {
+        const source = normalizeArea(area);
+        return location === source || location.startsWith(source);
+      })))
       .map((key) => [key, 1]),
   );
 }
