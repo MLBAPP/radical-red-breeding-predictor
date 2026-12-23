@@ -301,8 +301,21 @@ function selectPlayerParty(
           return 0;
         }
       })) : 0;
+      const playerLeadSpeed = calculatePlayerStats(
+        profile, speciesNames[member.id], levelCap, nature,
+      )?.spe ?? 0;
+      const leadFoeNature = rrDex.natures.get(leadFoe?.nature ?? '');
+      const leadFoeRawSpeed = leadFoeSpecies?.exists && leadFoe
+        ? Math.floor(((2 * leadFoeSpecies.baseStats.spe + leadFoe.ivs.spe +
+          Math.floor(leadFoe.evs.spe / 4)) * leadFoe.level) / 100) + 5
+        : 0;
+      const leadFoeSpeed = leadFoeNature?.plus === 'spe'
+        ? Math.floor(leadFoeRawSpeed * 1.1)
+        : leadFoeNature?.minus === 'spe'
+          ? Math.floor(leadFoeRawSpeed * 0.9)
+          : leadFoeRawSpeed;
       const leadScore = leadDamage - leadIncoming * 0.12 +
-        (leadFoeSpecies && species.baseStats.spe > leadFoeSpecies.baseStats.spe ? 8 : 0);
+        (playerLeadSpeed > leadFoeSpeed ? 8 : playerLeadSpeed === leadFoeSpeed ? 3 : 0);
       return [{
         id: member.id,
         score: scorePlayerPokemon(
