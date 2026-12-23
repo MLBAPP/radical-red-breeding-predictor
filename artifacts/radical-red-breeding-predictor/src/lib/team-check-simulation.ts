@@ -28,6 +28,7 @@ import { getTeamCheckTypeEffectiveness } from './team-check-move-data';
 import { getLegalMoveCandidates, type TeamCheckMoveCandidate } from './team-check-move-legality';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
 import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
+import { getTeamCheckCollectibleHeldItemInventory } from './team-check-item-sources';
 
 export type TeamCheckSimulationRosterEntry = {
   id: string;
@@ -1040,7 +1041,7 @@ export function createCampaignTrialRunner(
     if (!heldItemLoadout) {
       const ownedInventory = randomizerContext.itemInventory ?? {};
       const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore);
-      const availableInventory = { ...ownedInventory };
+      const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(), ...ownedInventory };
       for (const [item, count] of Object.entries(shopInventory)) {
         availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
       }
