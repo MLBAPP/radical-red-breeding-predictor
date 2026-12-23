@@ -76,7 +76,9 @@ export function getTeamCheckCollectibleHeldItemInventory(trainerOrder = 0, reach
   // treated as available at an earlier campaign checkpoint. Life Orb's
   // documented pickup is only reachable after the Koga battle (order 55).
   const firstAvailableOrder: Record<string, number> = {
-    lifeorb: 56,
+    focussash: 53,
+    lifeorb: 82,
+    choicespecs: 92,
   };
   const normalizeArea = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   const reached = reachedLocations.map(normalizeArea);
@@ -85,7 +87,16 @@ export function getTeamCheckCollectibleHeldItemInventory(trainerOrder = 0, reach
       .filter((key) => trainerOrder >= (firstAvailableOrder[key] ?? 0))
       .filter((key) => reached.some((location) => [...(sourceAreas.get(key) ?? [])].some((area) => {
         const source = normalizeArea(area);
-        return location === source || location.startsWith(source);
+        if (location === source) return true;
+        // Route 1 must never match Route 10, while Route 21 may match a
+        // named sub-area such as Route 21 North.
+        const sourceRoute = source.match(/^route(\\d+)/);
+        const reachedRoute = location.match(/^route(\\d+)/);
+        if (sourceRoute || reachedRoute) {
+          return Boolean(sourceRoute && reachedRoute &&
+            sourceRoute[1] === reachedRoute[1] && location.startsWith(source));
+        }
+        return location.startsWith(source);
       })))
       .map((key) => [key, 1]),
   );
