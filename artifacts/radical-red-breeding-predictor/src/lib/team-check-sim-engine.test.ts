@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -361,6 +361,55 @@ async function main() {
     getStat: (stat: string) => stat === 'spe' ? 80 : 100,
     moveSlots: [{ id: 'tackle', pp: 35 }],
   };
+  const hazardSide = { sideConditions: { stealthrock: true } };
+  const hazardFoe = {
+    species: { name: 'Charizard' }, level: 50, hp: 150, maxhp: 150,
+    ability: 'Blaze', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Fire', 'Flying'], moveSlots: [{ id: 'flamethrower', pp: 15 }],
+  };
+  const ordinarySwitch = {
+    pokemon: {
+      species: { name: 'Snorlax' }, level: 50, hp: 100, maxhp: 100,
+      ability: 'Thick Fat', item: '', getTypes: () => ['Normal'],
+      moveSlots: [{ id: 'tackle', pp: 35 }],
+      side: { sideConditions: { stealthrock: true } },
+    }, score: 20,
+  };
+  const hazardRemoverSwitch = {
+    pokemon: {
+      species: { name: 'Starmie' }, level: 50, hp: 100, maxhp: 100,
+      ability: 'Natural Cure', item: '', getTypes: () => ['Water', 'Psychic'],
+      moveSlots: [{ id: 'defog', pp: 15 }],
+      side: { sideConditions: { stealthrock: true } },
+    }, score: 5,
+  };
+  assert.equal(chooseSwitchInWithHazardOverride(
+    [ordinarySwitch, hazardRemoverSwitch], ordinarySwitch, hazardSide, [hazardFoe], {},
+  )?.pokemon, hazardRemoverSwitch.pokemon,
+  'A surviving Defog user should override the top switch-in while hazards are present');
+  const resistantTopPick = {
+    ...ordinarySwitch,
+    pokemon: { ...ordinarySwitch.pokemon, getTypes: () => ['Rock'] },
+  };
+  assert.equal(chooseSwitchInWithHazardOverride(
+    [resistantTopPick, hazardRemoverSwitch], resistantTopPick, hazardSide, [hazardFoe], {},
+  )?.pokemon, resistantTopPick.pokemon,
+  'The hazard override should not replace a top switch-in that resists every opposing damaging move');
+  const toxicSpikesSide = { sideConditions: { toxicspikes: { layers: 1 } } };
+  const poisonAbsorber = {
+    pokemon: {
+      species: { name: 'Nidoking' }, level: 50, hp: 100, maxhp: 100,
+      ability: 'Poison Point', item: '', getTypes: () => ['Poison', 'Ground'],
+      moveSlots: [{ id: 'tackle', pp: 35 }],
+      side: { sideConditions: { toxicspikes: { layers: 1 } } },
+    }, score: 4,
+  };
+  assert.equal(chooseSwitchInWithHazardOverride(
+    [ordinarySwitch, poisonAbsorber], ordinarySwitch, toxicSpikesSide, [hazardFoe], {},
+  )?.pokemon, poisonAbsorber.pokemon,
+  'A grounded Poison-type should be considered a Toxic Spikes removal switch-in');
+
   assert.equal(shouldBlockRadicalRedVoluntarySwitch({}, { trapped: true }, {}), true,
     'A trapped trainer Pokemon cannot voluntarily switch');
   assert.equal(shouldBlockRadicalRedVoluntarySwitch({
