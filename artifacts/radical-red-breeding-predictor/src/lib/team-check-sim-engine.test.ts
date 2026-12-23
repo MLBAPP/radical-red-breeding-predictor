@@ -47,6 +47,24 @@ async function main() {
     getTypes: () => ['Ground'],
   }, {}), -1000,
     'The player and trainer policies must not waste a turn on Electric status moves against Ground types');
+  assert.equal(moveStatusScore(thunderWaveMove, {}, {
+    ability: 'Limber', getTypes: () => ['Normal'],
+  }, {}), -1000,
+    'Thunder Wave must be rejected against Limber');
+  assert.equal(moveStatusScore(statusMove, {}, {
+    ability: 'Water Veil', getTypes: () => ['Normal'],
+  }, {}), -1000,
+    'Will-O-Wisp must be rejected against Water Veil');
+  const sporeMove = rrDex.moves.get('Spore');
+  assert.ok(sporeMove?.exists, 'Sleep immunity tests require Spore data');
+  assert.equal(moveStatusScore(sporeMove, {}, {
+    getTypes: () => ['Normal'],
+  }, { field: { terrain: 'electricterrain' } }), -1000,
+    'Sleep moves must be rejected against grounded targets under Electric Terrain');
+  assert.equal(moveStatusScore(sporeMove, {}, {
+    getTypes: () => ['Normal'], side: { sideConditions: { safeguard: true } },
+  }, {}), -1000,
+    'Status moves must be rejected while the target side is protected by Safeguard');
   const quickAttacker = {
     ability: 'Static', hp: 100, maxhp: 100, stats: { spe: 140 },
     moveSlots: [{ id: tackleMove.id, pp: 35 }],
