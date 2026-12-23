@@ -161,24 +161,24 @@ async function main() {
     species: { name: 'Blissey' }, level: 50, hp: 80, maxhp: 80,
     ability: 'Natural Cure', item: '', status: '',
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
-    getTypes: () => ['Normal'], moveSlots: [{ id: 'tackle', pp: 20 }],
+    getTypes: () => ['Normal'], getStat: () => 100,
+    moveSlots: [{ id: 'tackle', pp: 20 }],
     side: { sideConditions: {} },
   };
   const doubleSwitchFoe = () => ({
     species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
     ability: 'Cursed Body', item: '', status: '',
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
-    getTypes: () => ['Ghost', 'Poison'], moveSlots: [{ id: 'seismictoss', pp: 20 }],
+    getTypes: () => ['Ghost', 'Poison'], getStat: () => 100,
+    moveSlots: [{ id: 'seismictoss', pp: 20 }],
   });
   const doubleFoeOne = doubleSwitchFoe();
   const doubleFoeTwo = doubleSwitchFoe();
-  const singleFoeOneScore = switchInScore(doubleSwitchCandidate, [doubleFoeOne], {});
-  const singleFoeTwoScore = switchInScore(doubleSwitchCandidate, [doubleFoeTwo], {});
   const doubleTargetScore = switchInScore(
     doubleSwitchCandidate, [doubleFoeOne, doubleFoeTwo], { gameType: 'doubles' },
   );
-  assert.ok(doubleTargetScore < singleFoeOneScore + singleFoeTwoScore,
-    'Switch-in scoring must account for two opposing Pokemon combining damage in doubles');
+  assert.equal(doubleTargetScore, 26,
+    'Doubles replacement scoring must sum +14 Speed and -1 super-effective type penalties per active foe, without combining damage rolls');
 
   const tackleMove = rrDex.moves.get('Tackle');
   const seismicTossDamage = getDamage({
