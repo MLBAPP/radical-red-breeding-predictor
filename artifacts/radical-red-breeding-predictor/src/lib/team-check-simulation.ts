@@ -24,7 +24,7 @@ import {
   type RadicalRedShowdownPokemonSet,
 } from './team-check-sim-engine';
 import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
-import { getTeamCheckTypeEffectiveness } from './team-check-move-data';
+import { calculateRrCalcMoveDamage, getTeamCheckTypeEffectiveness } from './team-check-move-data';
 import { getLegalMoveCandidates, type TeamCheckMoveCandidate } from './team-check-move-legality';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
 import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
@@ -319,45 +319,75 @@ function scoreNatureCandidate(
   opponentTeam: RadicalRedShowdownPokemonSet[],
   levelCap: number,
 ): number {
-  const species = getRadicalRedSpecies(profile.form?.trim() || speciesName);
-  const stats = calculatePlayerStats(profile, speciesName, levelCap, natureName);
-  if (!species?.exists || !stats) return -Infinity;
-  const playerTypes = species.types;
-  let offense = 0;
-  let incoming = 0;
-  let speedScore = 0;
+  const playerSpecies = profile.form?.trim() || speciesName;
+  let offensiveScore = 0;
+  let incomingScore = 0;
+  let resolvedOffense = 0;
+  let resolvedDefense = 0;
 
   for (const opponent of opponentTeam) {
-    const foe = getRadicalRedSpecies(opponent.species);
-    if (!foe?.exists) continue;
     let bestDamage = 0;
     for (const candidate of moveCandidates) {
       const move = rrDex.moves.get(candidate.moveId);
-      if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
-      const attack = move.category === 'Physical' ? stats.atk : stats.spa;
-      const defense = Math.max(1, foe.baseStats[move.category === 'Physical' ? 'def' : 'spd']);
-      const effectiveness = getTeamCheckTypeEffectiveness(move.type, foe.types) ?? 1;
-      const stab = playerTypes.includes(move.type) ? 1.5 : 1;
-      const accuracy = typeof move.accuracy === 'number' ? move.accuracy / 100 : 1;
-      bestDamage = Math.max(bestDamage, move.basePower * effectiveness * stab * (attack / defense) * accuracy);
+      if (!move?.exists || move.category === 'Status') continue;
+      try {
+        const result = calculateRrCalcMoveDamage({
+          attacker: {
+            species: playerSpecies, level: levelCap, ability: profile.ability,
+            item: profile.heldItem ?? undefined, nature: natureName,
+            ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+          },
+          defender: {
+            species: opponent.species, level: opponent.level, ability: opponent.ability,
+            item: opponent.item || undefined, nature: opponent.nature,
+            ivs: opponent.ivs, evs: opponent.evs,
+          },
+          moveName: candidate.moveId,
+        });
+        bestDamage = Math.max(bestDamage, result.maxPercent);
+      } catch {
+        // Unsupported move mechanics are excluded, never replaced with a base-power guess.
+      }
     }
-    offense += bestDamage;
+    if (bestDamage > 0) {
+      offensiveScore += Math.min(100, bestDamage);
+      resolvedOffense += 1;
+    }
 
-    for (const foeMoveName of opponent.moves) {
-      const foeMove = rrDex.moves.get(foeMoveName);
-      if (!foeMove?.exists || foeMove.category === 'Status' || foeMove.basePower <= 0) continue;
-      const defense = foeMove.category === 'Physical' ? stats.def : stats.spd;
-      const foeAttack = foeMove.category === 'Physical' ? foe.baseStats.atk : foe.baseStats.spa;
-      const effectiveness = getTeamCheckTypeEffectiveness(foeMove.type, playerTypes) ?? 1;
-      incoming += foeMove.basePower * effectiveness * (foeAttack / Math.max(1, defense));
+    let worstIncoming = 0;
+    for (const moveName of opponent.moves) {
+      const move = rrDex.moves.get(moveName);
+      if (!move?.exists || move.category === 'Status') continue;
+      try {
+        const result = calculateRrCalcMoveDamage({
+          attacker: {
+            species: opponent.species, level: opponent.level, ability: opponent.ability,
+            item: opponent.item || undefined, nature: opponent.nature,
+            ivs: opponent.ivs, evs: opponent.evs,
+          },
+          defender: {
+            species: playerSpecies, level: levelCap, ability: profile.ability,
+            item: profile.heldItem ?? undefined, nature: natureName,
+            ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+          },
+          moveName,
+        });
+        worstIncoming = Math.max(worstIncoming, result.maxPercent);
+      } catch {
+        // Do not invent incoming damage for unsupported mechanics.
+      }
     }
-    const foeSpeed = Math.floor(((2 * foe.baseStats.spe + 31) * levelCap) / 100) + 5;
-    speedScore += stats.spe > foeSpeed ? 8 : stats.spe === foeSpeed ? 3 : -2;
+    if (worstIncoming > 0) {
+      incomingScore += Math.min(200, worstIncoming);
+      resolvedDefense += 1;
+    }
   }
 
+  const stats = calculatePlayerStats(profile, speciesName, levelCap, natureName);
   const count = Math.max(1, opponentTeam.length);
-  return offense / count - (incoming / count) * 0.18 + speedScore / count +
-    (stats.def + stats.spd) * 0.06 + stats.spe * 0.05;
+  const coverage = (resolvedOffense + resolvedDefense) / Math.max(1, opponentTeam.length * 2);
+  return (offensiveScore / count) - (incomingScore / count) * 0.7 +
+    (stats?.spe ?? 0) * 0.01 + coverage * 0.01;
 }
 
 function chooseBestNature(
@@ -404,64 +434,71 @@ function getAbilityCandidates(
 
 function scoreAbilityCandidate(
   abilityName: string,
+  profile: TeamCheckPlayerProfile,
   moveCandidates: TeamCheckMoveCandidate[],
   speciesName: string,
   opponentTeam: RadicalRedShowdownPokemonSet[],
-  battleEffects: string[],
 ): number {
-  const key = abilityName.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const description = abilityDescriptions[key];
-  const effect = ((description?.shortEffect ?? '') + ' ' + (description?.effect ?? '')).toLowerCase();
-  const species = getRadicalRedSpecies(speciesName);
-  const playerTypes = species?.types ?? [];
-  const moves = moveCandidates.map((candidate) => rrDex.moves.get(candidate.moveId)).filter((move) => move?.exists);
-  let score = 0;
+  const playerSpecies = profile.form?.trim() || speciesName;
+  let offensiveScore = 0;
+  let incomingScore = 0;
+  let resolved = 0;
 
-  const physicalCount = moves.filter((move) => move.category === 'Physical').length;
-  const specialCount = moves.filter((move) => move.category === 'Special').length;
-  const stabCount = moves.filter((move) => playerTypes.includes(move.type)).length;
-  if ((key === 'hugepower' || key === 'purepower') && physicalCount) score += 55;
-  if (key === 'felineprowess' && specialCount) score += 55;
-  if (key === 'adaptability' && stabCount) score += 32;
-  if (key === 'technician' && moves.some((move) => move.basePower > 0 && move.basePower <= 60)) score += 28;
-  if (key === 'sharpness' && moves.some((move) => move.flags?.slicing)) score += 42;
-  if (key === 'ironfist' && moves.some((move) => move.flags?.punch)) score += 42;
-  if (key === 'strongjaw' && moves.some((move) => move.flags?.bite)) score += 42;
-  if (key === 'megalauncher' && moves.some((move) => move.flags?.pulse)) score += 42;
-  if (key === 'skilllink' && moves.some((move) => move.multihit)) score += 36;
-  if (key === 'reckless' && moves.some((move) => move.recoil)) score += 30;
-  if (key === 'sheerforce' && moves.some((move) => (move as any).secondary)) score += 28;
-  if (key === 'magicguard' || key === 'sturdy' || key === 'speedboost') score += 16;
-  if (effect.includes('doubles attack') && physicalCount) score += 36;
-  if (effect.includes('doubles special attack') && specialCount) score += 36;
-  if (effect.includes('boosts attack') && physicalCount) score += 18;
-  if (effect.includes('boosts the power') && stabCount) score += 12;
-  if (effect.includes('slicing') && moves.some((move) => move.flags?.slicing)) score += 30;
-  if (effect.includes('punch') && moves.some((move) => move.flags?.punch)) score += 30;
-  if (effect.includes('bite') && moves.some((move) => move.flags?.bite)) score += 30;
-  if (effect.includes('pulse') && moves.some((move) => move.flags?.pulse)) score += 30;
-  if (effect.includes('sound') && moves.some((move) => move.flags?.sound)) score += 25;
-
-  const weatherText = (battleEffects ?? []).join(' ').toLowerCase();
-  if ((key === 'drizzle' || key === 'swiftswim') && weatherText.includes('rain')) score += 28;
-  if ((key === 'drought' || key === 'chlorophyll' || key === 'solarpower') && /sun|sunlight/.test(weatherText)) score += 28;
-  if ((key === 'sandstream' || key === 'sandrush') && weatherText.includes('sand')) score += 28;
-  if ((key === 'snowwarning' || key === 'slushrush') && /snow|hail/.test(weatherText)) score += 28;
-
-  const typeNames = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
-  for (const type of typeNames) {
-    const incomingTypeMoves = opponentTeam.flatMap((opponent) => opponent.moves ?? [])
-      .filter((name) => rrDex.moves.get(name)?.type === type);
-    if (!incomingTypeMoves.length) continue;
-    const typeToken = type.toLowerCase();
-    if (effect.includes('immune to ' + typeToken) || effect.includes('immune to ' + typeToken + '-type') ||
-        effect.includes('absorbs ' + typeToken) || effect.includes('evades ' + typeToken)) {
-      score += Math.min(36, incomingTypeMoves.length * 12);
+  for (const opponent of opponentTeam) {
+    let bestDamage = 0;
+    for (const candidate of moveCandidates) {
+      const move = rrDex.moves.get(candidate.moveId);
+      if (!move?.exists || move.category === 'Status') continue;
+      try {
+        const result = calculateRrCalcMoveDamage({
+          attacker: {
+            species: playerSpecies, level: opponent.level, ability: abilityName,
+            item: profile.heldItem ?? undefined, nature: profile.nature,
+            ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+          },
+          defender: {
+            species: opponent.species, level: opponent.level, ability: opponent.ability,
+            item: opponent.item || undefined, nature: opponent.nature,
+            ivs: opponent.ivs, evs: opponent.evs,
+          },
+          moveName: candidate.moveId,
+        });
+        bestDamage = Math.max(bestDamage, result.maxPercent);
+      } catch {
+        // Unsupported move mechanics remain unknown; no descriptive-text bonus.
+      }
     }
+    if (bestDamage > 0) offensiveScore += Math.min(100, bestDamage);
+
+    let worstIncoming = 0;
+    for (const moveName of opponent.moves) {
+      const move = rrDex.moves.get(moveName);
+      if (!move?.exists || move.category === 'Status') continue;
+      try {
+        const result = calculateRrCalcMoveDamage({
+          attacker: {
+            species: opponent.species, level: opponent.level, ability: opponent.ability,
+            item: opponent.item || undefined, nature: opponent.nature,
+            ivs: opponent.ivs, evs: opponent.evs,
+          },
+          defender: {
+            species: playerSpecies, level: opponent.level, ability: abilityName,
+            item: profile.heldItem ?? undefined, nature: profile.nature,
+            ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+          },
+          moveName,
+        });
+        worstIncoming = Math.max(worstIncoming, result.maxPercent);
+      } catch {
+        // Do not infer an ability's defensive value from its description text.
+      }
+    }
+    if (worstIncoming > 0) incomingScore += Math.min(200, worstIncoming);
+    resolved += 1;
   }
-  if (effect.includes('lowers opponents attack') && opponentTeam.length) score += 14;
-  if (effect.includes('prevents poison') && opponentTeam.some((opponent) => (opponent.moves ?? []).some((move) => /toxic|poison/i.test(move)))) score += 12;
-  return score;
+
+  const count = Math.max(1, opponentTeam.length);
+  return offensiveScore / count - (incomingScore / count) * 0.7 + resolved * 0.001;
 }
 
 function chooseBestAbility(
@@ -470,12 +507,11 @@ function chooseBestAbility(
   moveCandidates: TeamCheckMoveCandidate[],
   speciesName: string,
   opponentTeam: RadicalRedShowdownPokemonSet[],
-  battleEffects: string[],
 ): string {
   return candidates
     .map((ability) => ({
       ability,
-      score: scoreAbilityCandidate(ability, moveCandidates, speciesName, opponentTeam, battleEffects),
+      score: scoreAbilityCandidate(ability, profile, moveCandidates, speciesName, opponentTeam),
       current: ability === profile.ability ? 1 : 0,
     }))
     .sort((a, b) => b.score - a.score || b.current - a.current)[0]?.ability ?? profile.ability;
@@ -1198,7 +1234,7 @@ export function createCampaignTrialRunner(
           pillsRemaining > 0, hiddenAbilityChangeAvailable,
         );
         const ability = chooseBestAbility(
-          abilityCandidates, abilityProfile, moveSet, speciesName, optimizationOpponentTeam, optimizationEffects,
+          abilityCandidates, abilityProfile, moveSet, speciesName, optimizationOpponentTeam,
         );
         const prediction = randomizerContext.getAbilityPredictionForSpecies?.(profile.speciesId);
         const selectedSlot = prediction?.slots.find((slot) => slot.slot === currentSlot && slot.randomizedName === ability)?.slot ??
