@@ -112,3 +112,30 @@ export function getTeamCheckItemAcquisitionSources(itemKey: string, limit = 3): 
   const sources = [...(overworldSources.get(key) ?? []), ...(wildSources.get(key) ?? [])];
   return [...new Set(sources)].slice(0, Math.max(0, limit));
 }
+
+
+/** Hardcore MGM stat checks use species base stats, not EVs or calculated stats. */
+export type TeamCheckMgmRequirementStat = 'atk' | 'spe' | 'def' | 'spa';
+export const TEAM_CHECK_MGM_STAT_ITEM_REQUIREMENTS: Record<string, TeamCheckMgmRequirementStat> = {
+  focussash: 'atk',
+  galladite: 'atk',
+  lifeorb: 'spe',
+  toxtricitite: 'spe',
+  assaultvest: 'def',
+  steelixite: 'def',
+  choicespecs: 'spa',
+  charizarditex: 'spa',
+  charizarditey: 'spa',
+};
+
+export function getTeamCheckMgmStatEligibleHeldItems(
+  livingPokemonBaseStats: Array<Partial<Record<TeamCheckMgmRequirementStat, number>>>,
+): Set<string> {
+  const eligible = new Set<string>();
+  for (const [itemKey, stat] of Object.entries(TEAM_CHECK_MGM_STAT_ITEM_REQUIREMENTS)) {
+    if (livingPokemonBaseStats.some((stats) => Number(stats[stat] ?? 0) >= 125)) {
+      eligible.add(itemKey);
+    }
+  }
+  return eligible;
+}
