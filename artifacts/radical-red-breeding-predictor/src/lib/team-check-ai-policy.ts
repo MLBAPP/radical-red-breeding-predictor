@@ -717,11 +717,16 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
   let hp = Math.max(0, Number(candidate?.hp ?? 0));
   const conditions = candidate?.side?.sideConditions ?? {};
   const types = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
+  const item = id(String(candidate?.item ?? ''));
+  const ability = id(String(candidate?.ability ?? ''));
+  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
+  const bootsActive = item === 'heavydutyboots' && !magicRoom;
+  const hazardDamageBlocked = bootsActive || ability === 'magicguard';
   const rockEffectiveness = getTeamCheckTypeEffectiveness('Rock', types);
-  if (conditions.stealthrock && rockEffectiveness !== null && rockEffectiveness > 0) {
+  if (!hazardDamageBlocked && conditions.stealthrock && rockEffectiveness !== null && rockEffectiveness > 0) {
     hp -= Math.max(1, Math.floor(maxHp * rockEffectiveness / 8));
   }
-  if (isPokemonGroundedForSwitch(candidate, battle)) {
+  if (!bootsActive && !hazardDamageBlocked && isPokemonGroundedForSwitch(candidate, battle)) {
     const layers = Math.max(0, Math.min(3, Number(conditions.spikes?.layers ?? conditions.spikes ?? 0)));
     const fraction = layers === 1 ? 1 / 8 : layers === 2 ? 1 / 6 : layers === 3 ? 1 / 4 : 0;
     if (fraction > 0) hp -= Math.max(1, Math.floor(maxHp * fraction));
@@ -729,8 +734,6 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
   if (hp <= 0) return 0;
 
   let recovery = 0;
-  const item = id(String(candidate?.item ?? ''));
-  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
   if (!magicRoom && (item === 'leftovers' ||
       (item === 'blacksludge' && types.includes('Poison')))) {
     recovery += Math.max(1, Math.floor(maxHp / 16));
@@ -749,7 +752,9 @@ export function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
   // Sticky Web is different: its drop only happens after the bench Pokemon enters.
   let speed = pokemonStat(candidate, 'spe');
   const conditions = candidate?.side?.sideConditions ?? {};
-  if (isPokemonGroundedForSwitch(candidate, battle) && conditions.stickyweb) {
+  const item = id(String(candidate?.item ?? ''));
+  const bootsActive = item === 'heavydutyboots' && !battle?.field?.pseudoWeather?.magicroom;
+  if (!bootsActive && isPokemonGroundedForSwitch(candidate, battle) && conditions.stickyweb) {
     speed = Math.floor(speed * 2 / 3);
   }
   return Math.floor(speed);
@@ -767,6 +772,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
 
   const opponents = foes.filter(Boolean);
   if (!opponents.length) return 0;
+  if (candidate?.status === 'slp' && Number(candidate?.statusState?.time ?? 99) > 1) return -1;
   const candidateHp = getSwitchInHpAfterEntry(candidate, battle);
   if (candidateHp <= 0) return -1;
 
