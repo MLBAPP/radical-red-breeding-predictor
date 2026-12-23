@@ -344,6 +344,13 @@ async function main() {
     'Weather Ball must use its sunlight-boosted Fire typing instead of remaining Normal-type');
   assert.equal(sunnyWeatherBall?.effectiveness, 1,
     'Weather Ball effectiveness must use RRCalc resolved type when weather changes its type');
+  const scrappyTackle = getDamage(
+    { ...eruptionAttacker(135), ability: 'Scrappy' }, weatherBallGhost, 'Tackle', {},
+  );
+  assert.ok((scrappyTackle?.max ?? 0) > 0,
+    'Scrappy must let Normal-type attacks damage Ghost targets in the battle decision model');
+  assert.equal(scrappyTackle?.effectiveness, 1,
+    'Move effectiveness must honor RRCalc ability-based type immunity bypasses');
 
   const protoAttacker = {
     ...eruptionAttacker(135), ability: 'Protosynthesis', item: '',
