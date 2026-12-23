@@ -824,11 +824,11 @@ export function chooseSwitch(
     ? battle.randomChance(1, 4)
     : ((Number(battle?.turn ?? 0) + activeIndex + sideIndex(side)) % 4 === 0));
   if (skipChance) return null;
-  const scored = bench.map((pokemon: any) => ({
+  const scored: Array<{ pokemon: any; score: number }> = bench.map((pokemon: any) => ({
     pokemon,
     score: isTrainer ? switchInScore(pokemon, foes, battle) : playerSwitchInScore(pokemon, foes, battle),
   }));
-  const best = chooseHighestSwitchScore(scored, battle, isTrainer);
+  const best = chooseHighestSwitchScore<{ pokemon: any; score: number }>(scored, battle, isTrainer);
   if (!best) return null;
   const hpRatio = active.hp / Math.max(1, active.maxhp);
   const activeInDanger = hpRatio <= 0.35;
@@ -863,11 +863,12 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
     const candidates = party.map((pokemon: any, index: number) => ({ pokemon, index }))
       .filter(({ pokemon, index }: any) => !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !selected.includes(index));
     if (!candidates.length) return 'pass';
-    const scored = candidates.map(({ pokemon, index }: any) => ({
+    const scored: Array<{ index: number; score: number }> = candidates.map(({ pokemon, index }: any) => ({
       index,
       score: side === 'p1' ? playerSwitchInScore(pokemon, foes, battle) : switchInScore(pokemon, foes, battle),
     }));
-    const best = chooseHighestSwitchScore(scored, battle, side === 'p2');
+    const best = chooseHighestSwitchScore<{ index: number; score: number }>(scored, battle, side === 'p2');
+    if (!best) return 'pass';
     selected.push(best.index);
     return 'switch ' + (best.index + 1);
   });
