@@ -162,6 +162,11 @@ function pokemonStat(pokemon: any, stat: string): number {
   }
 }
 
+/** Move slots with no remaining PP cannot contribute to a legal action or damage estimate. */
+export function getUsableMoveSlots(pokemon: any): any[] {
+  return (pokemon?.moveSlots ?? []).filter((slot: any) => Number(slot?.pp ?? 0) > 0);
+}
+
 function getFieldOptions(battle: any, attacker: any, defender: any): any {
   const weatherNames: Record<string, string> = {
     raindance: 'Rain',
@@ -456,7 +461,7 @@ function scoreMove(
       else if (movesFirst === null) score += 6;
       else score += 3;
     } else {
-      const strongestDamage = Math.max(0, ...(attacker?.moveSlots ?? []).map((slot: any) => {
+      const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
         const candidateMove = rrDex.moves.get(slot.id);
         if (!candidateMove?.exists || candidateMove.category === 'Status' || candidateMove.basePower <= 0) return 0;
         return getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0;
@@ -615,7 +620,7 @@ function bestMoveCandidates(
           let damagePoints = 0;
           for (const target of targetsToScore) {
             if (!target) continue;
-            const strongestDamage = Math.max(0, ...(attacker?.moveSlots ?? []).map((slot: any) => {
+            const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
               const candidateMove = rrDex.moves.get(slot.id);
               if (!candidateMove?.exists || candidateMove.category === 'Status' || candidateMove.basePower <= 0) return 0;
               return getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0;
@@ -691,7 +696,7 @@ function bestMoveCandidates(
       const playerMovesFirst = pokemonStat(attacker, 'spe') >= pokemonStat(foe, 'spe');
       const removesFoeBeforeAction = Boolean(plannedHit && plannedHit.damage >= Number(foe.hp ?? 0) && playerMovesFirst);
       if (removesFoeBeforeAction) continue;
-      const bestIncoming = Math.max(0, ...(foe?.moveSlots ?? []).map((slot: any) => {
+      const bestIncoming = Math.max(0, ...getUsableMoveSlots(foe).map((slot: any) => {
         const foeMove = rrDex.moves.get(slot.id);
         if (!foeMove?.exists || foeMove.category === 'Status' || foeMove.basePower <= 0) return 0;
         return getDamage(foe, attacker, foeMove.name, battle)?.max ?? 0;
@@ -864,7 +869,7 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
     else if (bestEffectiveness < 1) score -= 4;
     if (pokemonStat(candidate, 'spe') >= pokemonStat(foe, 'spe')) score += 4;
 
-    const bestIncoming = Math.max(0, ...(foe?.moveSlots ?? []).map((slot: any) => {
+    const bestIncoming = Math.max(0, ...getUsableMoveSlots(foe).map((slot: any) => {
       const move = rrDex.moves.get(slot.id);
       if (!move?.exists || move.category === 'Status' || move.basePower <= 0 || slot.pp <= 0) return 0;
       return getDamage(foe, candidate, move.name, battle)?.max ?? 0;
