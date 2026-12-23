@@ -1169,8 +1169,17 @@ export function shouldSwitchForNaturalCureOrRegenerator(
   bestSwitchScore: number,
   playerWillKoActiveFirst: boolean,
   battle?: any,
+  incomingCandidate?: any,
 ): boolean {
   if (bestSwitchScore <= 0) return false;
+  if (incomingCandidate) {
+    const maxHp = Math.max(1, Number(incomingCandidate?.maxhp ?? incomingCandidate?.hp ?? 1));
+    const entryHp = getSwitchInHpAfterEntry(incomingCandidate, battle);
+    const hazardDamage = Math.max(0, Number(incomingCandidate?.hp ?? 0) - entryHp);
+    // RR avoids these recovery switches when entry hazards remove at least
+    // a quarter of the incoming Pokemon's maximum HP.
+    if (hazardDamage >= Math.floor(maxHp / 4)) return false;
+  }
   const hpRatio = Number(active?.hp ?? 0) / Math.max(1, Number(active?.maxhp ?? 1));
   const ability = id(getEffectiveAbility(active, battle));
   if (ability === 'naturalcure' && Boolean(active?.status) && hpRatio >= 0.5) return true;
@@ -1183,13 +1192,21 @@ export function shouldSwitchForYawnOrSleep(
   activeCanKoFirst: boolean,
   battle: any,
 ): boolean {
-  if (bestSwitchScore <= 0 || activeCanKoFirst) return false;
-  if (active?.volatiles?.yawn) return true;
+  if (bestSwitchScore <= 0) return false;
+  if (active?.volatiles?.yawn) {
+    if (activeCanKoFirst) return false;
+    const ability = id(getEffectiveAbility(active, battle));
+    const hasSleepTalk = getUsableMoveSlots(active).some((slot: any) => id(slot.id) === 'sleeptalk');
+    if (ability === 'earlybird' || hasSleepTalk) return false;
+    return true;
+  }
   if (active?.status !== 'slp') return false;
   const boosts = active?.boosts ?? {};
   const heavilyBoosted = Number(boosts.atk ?? 0) >= 2 ||
     Number(boosts.spa ?? 0) >= 2 || Number(boosts.spe ?? 0) >= 2 ||
     Number(boosts.evasion ?? 0) >= 3;
+  // The sleeping check is independent of whether the active Pokemon could
+  // KO this turn: RR makes its own 50% / 25% switch roll while asleep.
   return typeof battle?.randomChance === 'function'
     ? battle.randomChance(1, heavilyBoosted ? 4 : 2)
     : false;
@@ -1299,7 +1316,7 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
-  if (isTrainer && shouldSwitchForNaturalCureOrRegenerator(active, best.score, playerWillKoActiveFirst, battle)) {
+  if (isTrainer && shouldSwitchForNaturalCureOrRegenerator(active, best.score, playerWillKoActiveFirst, battle, best.pokemon)) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
