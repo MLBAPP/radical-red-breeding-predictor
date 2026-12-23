@@ -220,6 +220,7 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
         typeEffectiveness = 1;
     }
     if (typeEffectiveness === 0) {
+        result.typeEffectiveness = 0;
         return result;
     }
     if ((move.named('Sky Drop') &&
@@ -254,6 +255,7 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
         typeEffectiveness = 0.5;
         desc.defenderAbility = defender.ability;
     }
+    result.typeEffectiveness = typeEffectiveness;
     if ((defender.hasAbility('Wonder Guard') && typeEffectiveness <= 1) ||
         (move.hasType('Grass') && defender.hasAbility('Sap Sipper')) ||
         (move.hasType('Fire') && defender.hasAbility('Flash Fire', 'Well-Baked Body')) ||
@@ -446,7 +448,7 @@ exports.calculateSMSSSV = calculateSMSSSV;
 function calculateBasePowerSMSSSV(gen, attacker, defender, move, field, hasAteAbilityTypeChange, desc, hit) {
     var _a;
     if (hit === void 0) { hit = 1; }
-    var turnOrder = attacker.stats.spe > defender.stats.spe ? 'first' : 'last';
+    var turnOrder = field.turnOrder || (attacker.stats.spe > defender.stats.spe ? 'first' : 'last');
     var basePower;
     switch (move.name) {
         case 'Payback':
