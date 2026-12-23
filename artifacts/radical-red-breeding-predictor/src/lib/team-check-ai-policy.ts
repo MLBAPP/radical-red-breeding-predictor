@@ -924,6 +924,8 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
   if (candidateHp <= 0) return -1;
 
   let total = 0;
+  const perFoeBestDamage: number[] = [];
+  const perFoePriorityDamage: number[] = [];
   for (const foe of opponents) {
     const foeMoves = getUsableMoveSlots(foe)
       .map((slot: any) => rrDex.moves.get(slot.id))
@@ -947,6 +949,12 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const bestBenchDamage = Math.max(0, ...damageResults.map((entry: any) =>
       Math.floor(entry.damage.max * 0.96),
     ));
+    perFoeBestDamage.push(bestBenchDamage);
+    const bestPriorityDamage = Math.max(0, ...damageResults
+      .filter((entry: any) => getEffectiveMovePriority(foe, entry.move, battle) > 0 &&
+        !isMovePriorityBlocked(foe, entry.move, candidate, battle))
+      .map((entry: any) => Math.floor(entry.damage.max * 0.96)));
+    perFoePriorityDamage.push(bestPriorityDamage);
     const canKo = bestBenchDamage >= candidateHp;
     const hpAfterFirstHitAndRecovery = Math.min(
       Math.max(1, Number(candidate?.maxhp ?? candidateHp)),
@@ -976,11 +984,23 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
         wallsPhysical && wallsSpecial) score += 2;
     total += Math.max(0, score);
   }
+  if (opponents.length > 1) {
+    const combinedDamage = perFoeBestDamage.reduce((sum, damage) => sum + damage, 0);
+    const combinedPriorityDamage = perFoePriorityDamage.reduce((sum, damage) => sum + damage, 0);
+    if (combinedDamage >= candidateHp && perFoeBestDamage.every((damage) => damage < candidateHp)) total -= 24;
+    if (combinedPriorityDamage >= candidateHp &&
+        perFoePriorityDamage.every((damage) => damage < candidateHp)) total -= 18;
+  }
   return total;
 }
 function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
   let score = 100;
-  for (const foe of foes.filter(Boolean)) {
+  const opponents = foes.filter(Boolean);
+  const candidateHp = getSwitchInHpAfterEntry(candidate, battle);
+  if (candidateHp <= 0) return -1000;
+  const endTurnRecovery = getSwitchInEndOfTurnRecovery(candidate, battle, candidateHp);
+  const perFoeIncoming: number[] = [];
+  for (const foe of opponents) {
     let bestOutgoing = 0;
     let bestEffectiveness = 1;
     for (const slot of getUsableMoveSlots(candidate)) {
@@ -1001,11 +1021,17 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
 
     const bestIncoming = Math.max(0, ...getUsableMoveSlots(foe).map((slot: any) => {
       const move = rrDex.moves.get(slot.id);
-      if (!isRrCalcDamageMove(move) || slot.pp <= 0) return 0;
-      return getDamage(foe, candidate, move.name, battle)?.max ?? 0;
+      if (!isRrCalcDamageMove(move)) return 0;
+      return getDamage(foe, candidate, move.name, battle, { defenderIsSwitching: true })?.max ?? 0;
     }));
-    const candidateHp = Math.max(1, Number(candidate?.hp ?? 1));
+    perFoeIncoming.push(bestIncoming);
     score -= Math.min(30, bestIncoming / candidateHp * 22);
+  }
+  if (opponents.length > 1) {
+    const combinedIncoming = perFoeIncoming.reduce((sum, damage) => sum + damage, 0);
+    if (combinedIncoming >= candidateHp &&
+        perFoeIncoming.every((damage) => damage < candidateHp)) score -= 30;
+    else if (combinedIncoming >= candidateHp - endTurnRecovery) score -= 10;
   }
   return score;
 }
