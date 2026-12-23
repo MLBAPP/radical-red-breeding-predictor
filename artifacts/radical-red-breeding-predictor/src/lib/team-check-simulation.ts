@@ -45,6 +45,7 @@ export type TeamCheckRandomizerContext = {
   hardcore: boolean;
   starterBranch: string;
   itemInventory?: Record<string, number>;
+  ownedPokemonEvs?: Array<Pick<TeamCheckPlayerProfile['evs'], 'atk' | 'def' | 'spa' | 'spe'>>;
   trainerVictories?: Record<string, boolean>;
   reachedLocations?: string[];
   getAbilityPredictionForSpecies?: (speciesId: number) => AbilityPrediction | null;
@@ -1084,8 +1085,8 @@ export function createCampaignTrialRunner(
         assaultvest: { stat: 'def', minimum: 150 },
       };
       for (const [itemKey, requirement] of Object.entries(evGiftRequirements)) {
-        const qualifies = Object.values(profiles).some((profile) =>
-          Number(profile.evs?.[requirement.stat] ?? 0) >= requirement.minimum,
+        const qualifies = (randomizerContext.ownedPokemonEvs ?? []).some((evs) =>
+          Number(evs[requirement.stat] ?? 0) >= requirement.minimum,
         );
         if (!qualifies) delete availableInventory[itemKey];
       }
