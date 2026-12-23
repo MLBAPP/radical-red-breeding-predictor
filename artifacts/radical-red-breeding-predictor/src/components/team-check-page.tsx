@@ -483,6 +483,7 @@ export default function TeamCheckPage() {
         hardcore: runData!.hardcore,
         starterBranch,
         itemInventory: availableHeldItemCounts,
+        ownedPokemonEvs: runData!.ownedPokemonEvs,
         trainerVictories,
         reachedLocations,
         getAbilityPredictionForSpecies: runData!.getAbilityPredictionForSpecies,
