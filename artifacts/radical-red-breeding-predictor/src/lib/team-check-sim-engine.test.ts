@@ -43,19 +43,22 @@ async function main() {
     'Triage must raise healing and draining move priority by three');
   const quickAttacker = {
     ability: 'Static', hp: 100, maxhp: 100, stats: { spe: 140 },
-    moveSlots: [{ id: quickAttackMove.id, pp: 20 }],
+    moveSlots: [{ id: tackleMove.id, pp: 35 }],
   };
   const slowTarget = {
     ability: 'Static', hp: 100, maxhp: 100, stats: { spe: 40 },
-    moveSlots: [{ id: tackleMove.id, pp: 35 }],
+    moveSlots: [{ id: quickAttackMove.id, pp: 20 }],
   };
   assert.equal(actsBefore(quickAttacker, tackleMove, slowTarget, {}), false,
     'A slower target with a higher-priority move can act before a faster attacker');
-  assert.equal(actsBefore(quickAttacker, tackleMove, slowTarget, {
+  const equalPriorityTarget = {
+    ...slowTarget, moveSlots: [{ id: tackleMove.id, pp: 35 }],
+  };
+  assert.equal(actsBefore(quickAttacker, tackleMove, equalPriorityTarget, {
     field: { pseudoWeather: { trickroom: true } },
-  }), true,
-    'Trick Room must reverse Speed order only after priority brackets tie');
-  const tiedTarget = { ...slowTarget, stats: { spe: 140 } };
+  }), false,
+    'Trick Room must reverse Speed order when priority brackets tie');
+  const tiedTarget = { ...equalPriorityTarget, stats: { spe: 140 } };
   assert.equal(actsBefore(quickAttacker, tackleMove, tiedTarget, {}), null,
     'Equal priority and Speed must remain an unresolved speed tie');
   assert.equal(getHardcoreRepickChance(8), null,
