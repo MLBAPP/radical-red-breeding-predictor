@@ -178,7 +178,9 @@ export function getEffectiveAbility(
 // RRCalc implements these zero-base-power attacks directly. Other fixed/variable
 // damage families need their own battle-context handlers and must not be treated
 // as ordinary 1-power moves.
-const RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS = new Set(['finalgambit', 'guardianofalola']);
+const RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS = new Set([
+  'finalgambit', 'guardianofalola', 'seismictoss', 'nightshade', 'dragonrage', 'sonicboom',
+]);
 const RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS = new Set([
   'superfang', 'endeavor', 'psywave', 'counter', 'mirrorcoat', 'metalburst', 'bide',
   'fissure', 'guillotine', 'horndrill', 'sheercold', 'naturesmadness', 'ruination',
@@ -186,7 +188,7 @@ const RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS = new Set([
 
 export function isRrCalcDamageMove(move: any): boolean {
   const moveId = id(String(move?.id ?? move?.name ?? ''));
-  if (!move || move.exists === false || move.category === 'Status' || RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(moveId)) return false;
+  if (!move || move.exists === false || id(String(move.category ?? '')) === 'status' || RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(moveId)) return false;
   return Number(move.basePower ?? 0) > 0 || RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(moveId);
 }
 
