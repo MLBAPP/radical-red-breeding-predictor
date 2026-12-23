@@ -66,6 +66,7 @@ function levelCapForBattle(battle: CampaignBattle): number {
 export function buildInitialTeamCheckBattleState(
   roster: TeamCheckSimulationRosterEntry[],
   profiles: TeamCheckPlayerProfiles,
+  hardcore = false,
 ): TeamCheckBattleState {
   const living = roster.filter((entry) => !entry.dead);
   const pokemon: TeamCheckPokemonState[] = living.map((entry) => {
@@ -75,7 +76,9 @@ export function buildInitialTeamCheckBattleState(
       throw new Error('Player profile does not match roster entry ' + entry.id);
     }
     const speciesName = profile.form?.trim() || entry.speciesName;
-    const maxHp = calculateRadicalRedMaxHp(speciesName, profile.level, profile.ivs, profile.evs);
+    const ivs = hardcore ? { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 } : profile.ivs;
+    const evs = hardcore ? { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } : profile.evs;
+    const maxHp = calculateRadicalRedMaxHp(speciesName, profile.level, ivs, evs);
     const pp = Object.fromEntries(profile.moves.map((move) => [moveId(move.id), move.currentPp ?? move.maxPp]));
     return {
       id: entry.id,
@@ -893,9 +896,17 @@ export function shouldRecoverBeforeCampaignBattle(input: {
  */
 export function createCampaignTrialRunner(
   roster: TeamCheckSimulationRosterEntry[],
-  profiles: TeamCheckPlayerProfiles,
+  inputProfiles: TeamCheckPlayerProfiles,
   randomizerContext: TeamCheckRandomizerContext,
 ): CampaignTrialRunner {
+  // Hardcore forces MGM on for player Pokémon: 31 IVs and 0 EVs in every stat.
+  const profiles: TeamCheckPlayerProfiles = randomizerContext.hardcore
+    ? Object.fromEntries(Object.entries(inputProfiles).map(([id, profile]) => [id, {
+        ...profile,
+        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+        evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+      }]))
+    : inputProfiles;
   const speciesNames = Object.fromEntries(roster.map((entry) => [entry.id, entry.speciesName]));
   const lastOrderByTrial = new Map<number, number>();
   const lastSequenceByTrial = new Map<number, string | null>();
@@ -1075,8 +1086,10 @@ export function createCampaignTrialRunner(
           }
         }
       }
-      // Hardcore automatically enables Minimal Grinding Mode, so EV-based
-      // eligibility checks must never be used for this campaign.
+      // The Life Orb gift requires a Speed-EV threshold. Hardcore MGM
+      // fixes all player EVs at zero, so it cannot be earned in this mode.
+      // A Life Orb already present in the uploaded save is restored below.
+      if (randomizerContext.hardcore) delete availableInventory.lifeorb;
       // These pickup records name a generic trainer or boss, not a stable
       // victory ID in the tracker. Do not infer that their reward was earned.
       // If one is already in the uploaded save, the owned inventory below keeps it.
