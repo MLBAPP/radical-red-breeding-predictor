@@ -270,8 +270,8 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   const statusImmunities: Record<string, string[]> = {
     par: ['limber'],
     slp: ['insomnia', 'vitalspirit', 'sweetveil'],
-    psn: ['immunity'],
-    tox: ['immunity'],
+    psn: ['immunity', 'pastelveil'],
+    tox: ['immunity', 'pastelveil'],
     brn: ['waterveil', 'waterbubble'],
     frz: ['magmarmor'],
   };
@@ -281,12 +281,25 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
        id(String(target?.item ?? '')) === 'safetygoggles')) return -1000;
   const volatile = id(String(move?.volatileStatus ?? ''));
   const mentalVolatiles = ['taunt', 'encore', 'torment', 'disable', 'healblock', 'infatuation'];
-  const aromaVeilProtects = (target?.side?.active ?? []).some((ally: any) =>
+  const allies = target?.side?.active ?? [];
+  const aromaVeilProtects = allies.some((ally: any) =>
     id(String(ally?.ability ?? '')) === 'aromaveil',
+  );
+  const sweetVeilProtects = allies.some((ally: any) =>
+    id(String(ally?.ability ?? '')) === 'sweetveil',
+  );
+  const pastelVeilProtects = allies.some((ally: any) =>
+    id(String(ally?.ability ?? '')) === 'pastelveil',
+  );
+  const flowerVeilProtects = targetTypes.includes('Grass') && allies.some((ally: any) =>
+    id(String(ally?.ability ?? '')) === 'flowerveil',
   );
   if (volatile === 'taunt' && targetAbility === 'oblivious') return -1000;
   if (mentalVolatiles.includes(volatile) &&
       (targetAbility === 'aromaveil' || aromaVeilProtects)) return -1000;
+  if (status === 'slp' && sweetVeilProtects) return -1000;
+  if (status && ['psn', 'tox'].includes(status) && pastelVeilProtects) return -1000;
+  if (status && flowerVeilProtects) return -1000;
   const immuneByType =
     (status === 'par' && targetTypes.includes('Electric')) ||
     (['psn', 'tox'].includes(status) && (targetTypes.includes('Poison') || targetTypes.includes('Steel'))) ||
