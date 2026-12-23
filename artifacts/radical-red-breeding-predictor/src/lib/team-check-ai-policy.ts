@@ -186,7 +186,7 @@ const RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS = new Set([
 
 export function isRrCalcDamageMove(move: any): boolean {
   const moveId = id(String(move?.id ?? move?.name ?? ''));
-  if (!move?.exists || move.category === 'Status' || RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(moveId)) return false;
+  if (!move || move.exists === false || move.category === 'Status' || RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(moveId)) return false;
   return Number(move.basePower ?? 0) > 0 || RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(moveId);
 }
 
