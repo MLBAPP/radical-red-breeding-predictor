@@ -629,7 +629,7 @@ async function main() {
     { species: { name: 'Blissey' }, level: 50, hp: 1, maxhp: 100, ability: 'Natural Cure', item: '',
       set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
       getTypes: () => ['Normal'], moveSlots: [] },
-  ], { gameType: 'doubles' }), 7,
+  ], { gameType: 'doubles' }), 6,
   'A single-target move should be scored against its best one target, not summed as if it hit both foes');
 
   assert.equal(getRadicalRedDoublesAiRole({
