@@ -580,7 +580,12 @@ export default function NuzlockePage() {
   const locationKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   const reachedTrainerLocations = new Set(reachedLocations.map(locationKey));
   const trainerRecords = [...rr41HardcoreTrainerIndex.trainers.filter((trainer) => trainer.id === 'rr41-001'), ...getMainStoryTrainerIndex()]
-    .filter((trainer) => [...reachedTrainerLocations].some((reached) => reached === locationKey(trainer.location) || reached.startsWith(locationKey(trainer.location)) || locationKey(trainer.location).startsWith(reached)))
+    .filter((trainer) => [...reachedTrainerLocations].some((reached) => {
+      const trainerKey = locationKey(trainer.location);
+      if (reached === trainerKey) return true;
+      if (/^route\s+\d+/i.test(trainer.location)) return false;
+      return reached.startsWith(trainerKey) || trainerKey.startsWith(reached);
+    }))
     .sort((a, b) => a.order - b.order);
   const toggleTrainerVictory = (trainerId: string, checked: boolean) => setTrainerVictories((current) => {
     const next = { ...current };
