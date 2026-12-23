@@ -190,6 +190,30 @@ export function getDexNavEncounterLevelForSpecies(routeName: string, time: 'Day'
   return getWildEncounterLevelForSpecies(routeName, time, trainerId, pool, randomizedSpeciesId, methodFilter, areaId);
 }
 
+export type DexNavLevelExp = { level: number; exp: number; isRareBonus: boolean; chance: number };
+
+/** Exact EXP values for the selected randomized species at each DexNav level outcome. */
+export function getDexNavExpByLevelForSpecies(areaId: number, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, randomizedSpeciesId: number, methodFilter?: string, chain = 0): DexNavLevelExp[] {
+  if (methodFilter?.startsWith('Fishing · ')) return [];
+  const baseExp = baseExpById[String(randomizedSpeciesId)];
+  if (!Number.isFinite(baseExp)) return [];
+  const slots = getExpEncounterSlots(areaId, time, methodFilter).filter((slot) => mapSpeciesFromRandomizerPool(slot.speciesId, trainerId, pool) === randomizedSpeciesId);
+  if (!slots.length) return [];
+  const chainBonus = Math.floor(Math.min(100, Math.max(0, chain)) / 5);
+  const levels = new Set<number>();
+  for (const slot of slots) {
+    const lastBaseLevel = slot.minLevel !== slot.maxLevel ? slot.maxLevel - 1 : slot.maxLevel;
+    for (let level = Math.min(100, slot.minLevel + chainBonus); level <= Math.min(100, lastBaseLevel + chainBonus); level += 1) levels.add(level);
+  }
+  const rows: DexNavLevelExp[] = [];
+  for (const level of [...levels].sort((a, b) => a - b)) {
+    rows.push({ level, exp: Math.max(1, Math.floor((baseExp * level) / 7)), isRareBonus: false, chance: 96 });
+    const boostedLevel = Math.min(100, level + 10);
+    if (boostedLevel > level) rows.push({ level: boostedLevel, exp: Math.max(1, Math.floor((baseExp * boostedLevel) / 7)), isRareBonus: true, chance: 4 });
+  }
+  return rows;
+}
+
 export function getBestDexNavExpForRoute(routeName: string, time: 'Day' | 'Night' | 'Other', trainerId: number, pool: SpeciesPool, speciesIds: number[], methodFilter?: string, chain = 0, excludedSpeciesIds: ReadonlySet<number> = new Set(), areaId?: number): Map<number, BestWildExp> {
   if (methodFilter?.startsWith('Fishing · ')) return new Map();
   const levelRangesBySpecies = new Map<number, { minLevel: number; maxLevel: number }>();
