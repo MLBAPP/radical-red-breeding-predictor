@@ -59,6 +59,7 @@ var Field = (function () {
     Field.prototype.clone = function () {
         return new Field({
             gameType: this.gameType,
+            turnOrder: this.turnOrder,
             weather: this.weather,
             terrain: this.terrain,
             isMagicRoom: this.isMagicRoom,
