@@ -157,6 +157,29 @@ async function main() {
   ] }).map((slot) => slot.id), ['outrage'],
   'A forced move lock must restrict the move candidates to the locked move');
 
+  const doubleSwitchCandidate = {
+    species: { name: 'Blissey' }, level: 50, hp: 80, maxhp: 80,
+    ability: 'Natural Cure', item: '', status: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Normal'], moveSlots: [{ id: 'tackle', pp: 20 }],
+    side: { sideConditions: {} },
+  };
+  const doubleSwitchFoe = () => ({
+    species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
+    ability: 'Cursed Body', item: '', status: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ghost', 'Poison'], moveSlots: [{ id: 'seismictoss', pp: 20 }],
+  });
+  const doubleFoeOne = doubleSwitchFoe();
+  const doubleFoeTwo = doubleSwitchFoe();
+  const singleFoeOneScore = switchInScore(doubleSwitchCandidate, [doubleFoeOne], {});
+  const singleFoeTwoScore = switchInScore(doubleSwitchCandidate, [doubleFoeTwo], {});
+  const doubleTargetScore = switchInScore(
+    doubleSwitchCandidate, [doubleFoeOne, doubleFoeTwo], { gameType: 'doubles' },
+  );
+  assert.ok(doubleTargetScore < singleFoeOneScore + singleFoeTwoScore,
+    'Switch-in scoring must account for two opposing Pokemon combining damage in doubles');
+
   const tackleMove = rrDex.moves.get('Tackle');
   const seismicTossDamage = getDamage({
     species: { name: 'Gengar' }, level: 50, ability: 'Cursed Body', item: '',
