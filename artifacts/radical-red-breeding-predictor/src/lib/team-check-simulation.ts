@@ -45,6 +45,7 @@ export type TeamCheckRandomizerContext = {
   hardcore: boolean;
   starterBranch: string;
   itemInventory?: Record<string, number>;
+  trainerVictories?: Record<string, boolean>;
   getAbilityPredictionForSpecies?: (speciesId: number) => AbilityPrediction | null;
 };
 
@@ -1042,6 +1043,19 @@ export function createCampaignTrialRunner(
       const ownedInventory = randomizerContext.itemInventory ?? {};
       const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore);
       const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(battle.trainer.order) };
+      // Trainer-gift held items require that exact victory to be recorded.
+      // Location access or earlier campaign order is not proof of a win.
+      const trainerRewardGates: Record<string, string> = {
+        eviolite: 'rr41-025',
+        focussash: 'rr41-051',
+        lifeorb: 'rr41-081',
+        choicescarf: 'rr41-083',
+        choiceband: 'rr41-085',
+        choicespecs: 'rr41-091',
+      };
+      for (const [itemKey, trainerId] of Object.entries(trainerRewardGates)) {
+        if (!randomizerContext.trainerVictories?.[trainerId]) delete availableInventory[itemKey];
+      }
       for (const [item, count] of Object.entries(ownedInventory)) {
         availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
       }
