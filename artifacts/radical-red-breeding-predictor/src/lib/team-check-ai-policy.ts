@@ -621,9 +621,9 @@ function switchInScore(candidate: any, foes: any[], battle: any): number {
       .filter((move: any) => move?.exists && move.category !== 'Status' && move.basePower > 0);
     const candidateTypes = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
     let score = 0;
-    const effectiveness = foeMoves.map((move: any) =>
-      getTeamCheckTypeEffectiveness(move.type, candidateTypes) ?? 1,
-    );
+    const effectiveness = foeMoves
+      .map((move: any) => getTeamCheckTypeEffectiveness(move.type, candidateTypes))
+      .filter((value: number | null): value is number => value !== null);
     if (pokemonStat(candidate, 'spe') >= pokemonStat(foe, 'spe')) score += 14;
     if (effectiveness.length && effectiveness.every((value: number) => value < 1)) score += 17;
     if (effectiveness.some((value: number) => value > 1)) score -= 1;
@@ -632,7 +632,8 @@ function switchInScore(candidate: any, foes: any[], battle: any): number {
     const hasSpecial = foeMoves.some((move: any) => move.category === 'Special');
     const wallsPhysical = !hasPhysical || pokemonStat(candidate, 'def') > pokemonStat(foe, 'atk');
     const wallsSpecial = !hasSpecial || pokemonStat(candidate, 'spd') > pokemonStat(foe, 'spa');
-    if (!effectiveness.some((value: number) => value > 1) && wallsPhysical && wallsSpecial) score += 2;
+    if (effectiveness.length && !effectiveness.some((value: number) => value > 1) &&
+        wallsPhysical && wallsSpecial) score += 2;
     total += Math.max(0, score);
   }
   return total;
