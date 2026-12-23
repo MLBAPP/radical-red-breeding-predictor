@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -420,7 +420,7 @@ async function main() {
     hp: 100, maxhp: 160, item: 'Black Sludge',
     getTypes: () => ['Normal'],
     side: { sideConditions: {} },
-  }, {}), 80, 'Black Sludge must damage non-Poison switch-ins');
+  }, {}), 100, 'Black Sludge damage must not be applied before the switch-in takes its first hit');
   assert.equal(getSwitchInHpAfterEntry({
     hp: 100, maxhp: 160, item: 'Black Sludge', ability: 'Magic Guard',
     getTypes: () => ['Normal'],
@@ -441,8 +441,25 @@ async function main() {
     hp: 50, maxhp: 160, item: 'leftovers',
     getTypes: () => ['Normal'],
     side: { sideConditions: {} },
-  }, { field: { terrain: 'grassyterrain' } }), 70,
-    'Leftovers and Grassy Terrain recovery must be counted before checking switch-in survival');
+  }, { field: { terrain: 'grassyterrain' } }), 50,
+    'Leftovers and Grassy Terrain must not heal before the switch-in can be hit');
+  assert.equal(getSwitchInEndOfTurnRecovery({
+    hp: 50, maxhp: 160, item: 'Leftovers',
+    getTypes: () => ['Normal'], side: { sideConditions: {} },
+  }, { field: { terrain: 'grassyterrain' } }), 20,
+    'Leftovers and Grassy Terrain recovery must be applied at the end of the turn');
+  assert.equal(getSwitchInEndOfTurnRecovery({
+    hp: 100, maxhp: 160, item: 'Black Sludge',
+    getTypes: () => ['Normal'], side: { sideConditions: {} },
+  }, {}), -20, 'Black Sludge damage must be applied at the end of the turn');
+  assert.equal(getSwitchInEndOfTurnRecovery({
+    hp: 100, maxhp: 160, item: 'Black Sludge', ability: 'Magic Guard',
+    getTypes: () => ['Normal'], side: { sideConditions: {} },
+  }, {}), 0, 'Magic Guard must prevent end-of-turn Black Sludge damage');
+  assert.equal(getSwitchInEndOfTurnRecovery({
+    hp: 50, maxhp: 160, item: '',
+    getTypes: () => ['Normal'], side: { sideConditions: { wish: { hp: 80 } } },
+  }, {}), 80, 'A pending Wish must heal only after the switch-in survives the turn');
   assert.equal(getSwitchInEffectiveSpeed({
     getStat: () => 100, ability: 'Swift Swim', status: '',
     getTypes: () => ['Normal'],
