@@ -47,6 +47,7 @@ export type TeamCheckRandomizerContext = {
   itemInventory?: Record<string, number>;
   trainerVictories?: Record<string, boolean>;
   reachedLocations?: string[];
+  availableFieldMoves?: string[];
   getAbilityPredictionForSpecies?: (speciesId: number) => AbilityPrediction | null;
 };
 
@@ -1054,7 +1055,7 @@ export function createCampaignTrialRunner(
     if (!heldItemLoadout) {
       const ownedInventory = randomizerContext.itemInventory ?? {};
       const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore);
-      const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(battle.trainer.order, randomizerContext.reachedLocations ?? []) };
+      const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(battle.trainer.order, randomizerContext.reachedLocations ?? [], randomizerContext.availableFieldMoves ?? []) };
       // MGM gift checks use a living caught Pokémon's base stat (125+), not EVs.
       // A Pokémon in the box still qualifies; dead/failed encounters do not.
       if (randomizerContext.hardcore) {
