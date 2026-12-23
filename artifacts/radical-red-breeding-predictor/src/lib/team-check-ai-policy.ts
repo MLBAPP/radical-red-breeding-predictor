@@ -1277,9 +1277,12 @@ function recordVoluntarySwitch(
   battle: any,
   usedSwitches: Set<number>,
   pokemon: any,
+  outgoingPokemon?: any,
 ): string | null {
   const index = (sideObject?.pokemon ?? []).indexOf(pokemon);
   if (index < 0) return null;
+  if (outgoingPokemon) outgoingPokemon.teamCheckSwitchCooldown = 0;
+  pokemon.teamCheckSwitchCooldown = 1;
   usedSwitches.add(index);
   return 'switch ' + (index + 1);
 }
@@ -1331,7 +1334,7 @@ export function shouldSwitchForYawnOrSleep(
 }
 
 export function hasRadicalRedRecentSwitchInCooldown(active: any, battle: any): boolean {
-  return battle?.gameType === 'doubles' && Number(active?.activeTurns ?? 2) <= 1;
+  return battle?.gameType === 'doubles' && active?.teamCheckSwitchCooldown === 1;
 }
 
 export function shouldSwitchForResidualDamage(active: any, battle: any): boolean {
@@ -1490,7 +1493,7 @@ export function chooseSwitch(
       .sort((a, b) => b.score - a.score)
       .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle, foes[0]));
     if (absorber) {
-      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, absorber.pokemon);
+      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, absorber.pokemon, active);
       if (action) return action;
     }
   }
@@ -1505,7 +1508,7 @@ export function chooseSwitch(
       wishTargets, battle, true,
     );
     if (wishTarget) {
-      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, wishTarget.pokemon);
+      const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, wishTarget.pokemon, active);
       if (action) return action;
     }
   }
@@ -1533,7 +1536,7 @@ export function chooseSwitch(
 
   // 4. Leave before Perish Song reaches its final count.
   if (isTrainer && shouldSwitchForPerishSong(active, best.score)) {
-    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon, active);
     if (action) return action;
   }
 
@@ -1570,7 +1573,7 @@ export function chooseSwitch(
     ? !recentlySwitchedIn && !active?.volatiles?.destinybond
     : best.score > 0 && bestSwitchInSurvives;
   if (isTrainer && noUsefulMove && canSwitchForOnlyBadMoves) {
-    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon, active);
     if (action) return action;
   }
 
@@ -1578,7 +1581,7 @@ export function chooseSwitch(
   if (isTrainer && shouldSwitchForNaturalCureOrRegenerator(
     active, best.score, playerCanKoActiveFirst, battle, best.pokemon,
   )) {
-    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon, active);
     if (action) return action;
   }
 
@@ -1588,23 +1591,26 @@ export function chooseSwitch(
     ? getBestDoublesDamagePoints(active, foes, battle) > 11
     : activeCanKoFirst;
   if (isTrainer && shouldSwitchForYawnOrSleep(active, best.score, yawnShouldStay, battle)) {
-    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon, active);
     if (action) return action;
   }
 
   // 10. Heavy residual damage can make staying in worse than switching.
   if (isTrainer && shouldSwitchForResidualDamage(active, battle)) {
-    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon, active);
     if (action) return action;
   }
 
   // Doubles: the switching cooldown stops the remaining emergency/stat-drop
   // checks after the ordinary status and residual checks have run.
-  if (recentlySwitchedIn) return null;
+  if (recentlySwitchedIn) {
+    active.teamCheckSwitchCooldown = 0;
+    return null;
+  }
 
   // 11. Singles-only emergency switch when the predicted attack KOs first.
   if (isTrainer && playerWillKoActiveFirst && trainerHasGoodSwitchIn && bestSwitchInSurvives) {
-    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon, active);
     if (action) return action;
   }
 
@@ -1613,7 +1619,7 @@ export function chooseSwitch(
     ? shouldSwitchForDoublesSevereStatDrop(active, foes, best.pokemon, battle)
     : shouldSwitchForSevereStatDrop(active, best.score, activeCanKoFirst);
   if (isTrainer && severeStatDropSwitch) {
-    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon, active);
     if (action) return action;
   }
 
@@ -1646,6 +1652,8 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
     const best = chooseHighestSwitchScore<{ index: number; score: number }>(scored, battle, side === 'p2');
     if (!best) return 'pass';
     selected.push(best.index);
+    const incoming = party[best.index];
+    if (incoming) incoming.teamCheckSwitchCooldown = 1;
     return 'switch ' + (best.index + 1);
   });
   return switches.join(', ');
