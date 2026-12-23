@@ -438,6 +438,7 @@ function scoreAbilityCandidate(
   moveCandidates: TeamCheckMoveCandidate[],
   speciesName: string,
   opponentTeam: RadicalRedShowdownPokemonSet[],
+  playerLevel: number,
 ): number {
   const playerSpecies = profile.form?.trim() || speciesName;
   let offensiveScore = 0;
@@ -452,7 +453,7 @@ function scoreAbilityCandidate(
       try {
         const result = calculateRrCalcMoveDamage({
           attacker: {
-            species: playerSpecies, level: opponent.level, ability: abilityName,
+            species: playerSpecies, level: playerLevel, ability: abilityName,
             item: profile.heldItem ?? undefined, nature: profile.nature,
             ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
           },
@@ -482,7 +483,7 @@ function scoreAbilityCandidate(
             ivs: opponent.ivs, evs: opponent.evs,
           },
           defender: {
-            species: playerSpecies, level: opponent.level, ability: abilityName,
+            species: playerSpecies, level: playerLevel, ability: abilityName,
             item: profile.heldItem ?? undefined, nature: profile.nature,
             ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
           },
@@ -507,11 +508,12 @@ function chooseBestAbility(
   moveCandidates: TeamCheckMoveCandidate[],
   speciesName: string,
   opponentTeam: RadicalRedShowdownPokemonSet[],
+  playerLevel: number,
 ): string {
   return candidates
     .map((ability) => ({
       ability,
-      score: scoreAbilityCandidate(ability, profile, moveCandidates, speciesName, opponentTeam),
+      score: scoreAbilityCandidate(ability, profile, moveCandidates, speciesName, opponentTeam, playerLevel),
       current: ability === profile.ability ? 1 : 0,
     }))
     .sort((a, b) => b.score - a.score || b.current - a.current)[0]?.ability ?? profile.ability;
@@ -1234,7 +1236,7 @@ export function createCampaignTrialRunner(
           pillsRemaining > 0, hiddenAbilityChangeAvailable,
         );
         const ability = chooseBestAbility(
-          abilityCandidates, abilityProfile, moveSet, speciesName, optimizationOpponentTeam,
+          abilityCandidates, abilityProfile, moveSet, speciesName, optimizationOpponentTeam, isE4 ? 85 : cap,
         );
         const prediction = randomizerContext.getAbilityPredictionForSpecies?.(profile.speciesId);
         const selectedSlot = prediction?.slots.find((slot) => slot.slot === currentSlot && slot.randomizedName === ability)?.slot ??
