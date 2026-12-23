@@ -223,11 +223,11 @@ function getFieldOptions(battle: any, attacker: any, defender: any): any {
 }
 
 /** Approximate fallback damage is intentionally not used for strategic decisions. */
-function getDamage(attacker: any, defender: any, moveName: string, battle: any): {
+export function getDamage(attacker: any, defender: any, moveName: string, battle: any): {
   min: number; max: number; accuracy: number; effectiveness: number;
 } | null {
   const metadata = getTeamCheckMoveMetadata(moveName);
-  if (!metadata || metadata.category === 'status' || metadata.power <= 0) return null;
+  if (!metadata || metadata.category === 'status') return null;
   const attackerSet = attacker?.set ?? {};
   const defenderSet = defender?.set ?? {};
   try {
@@ -451,7 +451,7 @@ function scoreMove(
   const metadata = getTeamCheckMoveMetadata(moveName);
   if (!move?.exists || !metadata) return { score: -1000, maxDamage: 0 };
   if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
-  if (metadata.category === 'status' || metadata.power <= 0) {
+  if (metadata.category === 'status') {
     return { score: moveStatusScore(move, attacker, target, battle), maxDamage: 0 };
   }
 
@@ -477,7 +477,7 @@ function scoreMove(
     } else {
       const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
         const candidateMove = rrDex.moves.get(slot.id);
-        if (!candidateMove?.exists || candidateMove.category === 'Status' || candidateMove.basePower <= 0) return 0;
+        if (!candidateMove?.exists || candidateMove.category === 'Status') return 0;
         return getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0;
       }));
       if (maxDamage >= strongestDamage && strongestDamage > 0) score += 2;
@@ -515,7 +515,7 @@ function getRadicalRedDoublesAiRole(attacker: any): RadicalRedDoublesRole {
     .filter((move: any) => move?.exists);
   const moveIds = new Set(moves.map((move: any) => move.id));
   const attacks = moves.filter((move: any) =>
-    move.category !== 'Status' && move.basePower > 0 && !['fakeout', 'nuzzle'].includes(move.id),
+    move.category !== 'Status' && !['fakeout', 'nuzzle'].includes(move.id),
   );
   const hasProtect = moveIds.has('protect');
   const offensiveBoosts = moves.filter((move: any) =>
@@ -636,7 +636,7 @@ function bestMoveCandidates(
             if (!target) continue;
             const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
               const candidateMove = rrDex.moves.get(slot.id);
-              if (!candidateMove?.exists || candidateMove.category === 'Status' || candidateMove.basePower <= 0) return 0;
+              if (!candidateMove?.exists || candidateMove.category === 'Status') return 0;
               return getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0;
             }));
             damagePoints += getDoublesDamagePoints(
@@ -712,7 +712,7 @@ function bestMoveCandidates(
       if (removesFoeBeforeAction) continue;
       const bestIncoming = Math.max(0, ...getUsableMoveSlots(foe).map((slot: any) => {
         const foeMove = rrDex.moves.get(slot.id);
-        if (!foeMove?.exists || foeMove.category === 'Status' || foeMove.basePower <= 0) return 0;
+        if (!foeMove?.exists || foeMove.category === 'Status') return 0;
         return getDamage(foe, attacker, foeMove.name, battle)?.max ?? 0;
       }));
       incomingRisk += bestIncoming / Math.max(1, Number(attacker?.hp ?? 1)) * 16;
@@ -800,7 +800,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
   const ownDamagingMoves = (candidate?.moveSlots ?? []).filter((slot: any) => {
     if (Number(slot?.pp ?? 0) <= 0) return false;
     const move = rrDex.moves.get(slot.id);
-    return move?.exists && move.category !== 'Status' && move.basePower > 0;
+    return move?.exists && move.category !== 'Status';
   });
   if (!ownDamagingMoves.length) return -1;
 
@@ -815,7 +815,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const foeMoves = (foe?.moveSlots ?? [])
       .filter((slot: any) => Number(slot?.pp ?? 0) > 0)
       .map((slot: any) => rrDex.moves.get(slot.id))
-      .filter((move: any) => move?.exists && move.category !== 'Status' && move.basePower > 0);
+      .filter((move: any) => move?.exists && move.category !== 'Status');
     const candidateTypes = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
     let score = 0;
     const effectiveness = foeMoves
@@ -870,7 +870,7 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
     let bestEffectiveness = 1;
     for (const slot of candidate?.moveSlots ?? []) {
       const move = rrDex.moves.get(slot.id);
-      if (!move?.exists || move.category === 'Status' || move.basePower <= 0 || slot.pp <= 0) continue;
+      if (!move?.exists || move.category === 'Status' || slot.pp <= 0) continue;
       const damage = getDamage(candidate, foe, move.name, battle);
       if (!damage || damage.max <= 0) continue;
       if (damage.max > bestOutgoing) {
@@ -886,7 +886,7 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
 
     const bestIncoming = Math.max(0, ...getUsableMoveSlots(foe).map((slot: any) => {
       const move = rrDex.moves.get(slot.id);
-      if (!move?.exists || move.category === 'Status' || move.basePower <= 0 || slot.pp <= 0) return 0;
+      if (!move?.exists || move.category === 'Status' || slot.pp <= 0) return 0;
       return getDamage(foe, candidate, move.name, battle)?.max ?? 0;
     }));
     const candidateHp = Math.max(1, Number(candidate?.hp ?? 1));
@@ -920,7 +920,7 @@ function predictPlayerAttack(attacker: any, target: any, battle: any): any | nul
   for (const slot of attacker?.moveSlots ?? []) {
     if (Number(slot?.pp ?? 0) <= 0) continue;
     const move = rrDex.moves.get(slot.id);
-    if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
+    if (!move?.exists || move.category === 'Status') continue;
     const score = scoreMove(
       attacker, target, move.name, battle, true, Number(battle?.turn ?? 0) <= 1,
     ).score;
@@ -936,7 +936,7 @@ function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
   for (const slot of attacker?.moveSlots ?? []) {
     if (Number(slot?.pp ?? 0) <= 0) continue;
     const move = rrDex.moves.get(slot.id);
-    if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
+    if (!move?.exists || move.category === 'Status') continue;
     const damage = getDamage(attacker, target, move.name, battle);
     if (!damage || estimateRadicalRedTrainerAiDamage(damage.max) < Number(target?.hp ?? 0)) continue;
     if (actsBefore(attacker, move, target, battle) === true) return true;
