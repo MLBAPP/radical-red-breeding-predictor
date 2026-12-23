@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { actsBefore, isMovePriorityBlocked, moveStatusScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { actsBefore, chooseHighestSwitchScore, isMovePriorityBlocked, moveStatusScore, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -136,6 +136,19 @@ async function main() {
     getTypes: () => ['Normal'], side: { sideConditions: { safeguard: true } },
   }, {}), -1000,
     'Status moves must be rejected while the target side is protected by Safeguard');
+  assert.equal(switchInScore({ moveSlots: [] }, [{}], {}), -1,
+    'Trainer switch-in candidates with no usable damaging moves must receive the last-resort score');
+  const tiedSwitchIns = [
+    { name: 'first', score: 14 },
+    { name: 'second', score: 14 },
+    { name: 'third', score: 14 },
+  ];
+  let tieRolls = 0;
+  assert.equal(chooseHighestSwitchScore(tiedSwitchIns, {
+    randomChance: () => { tieRolls += 1; return true; },
+  }, true)?.name, 'third',
+    'A later equal-scoring trainer switch-in must replace the current pick when the 50% tie roll succeeds');
+  assert.equal(tieRolls, 2, 'Trainer switch-in ties must roll once for each later equal candidate');
   const quickAttacker = {
     ability: 'Static', hp: 100, maxhp: 100, stats: { spe: 140 },
     moveSlots: [{ id: tackleMove.id, pp: 35 }],
