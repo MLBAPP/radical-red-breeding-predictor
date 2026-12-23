@@ -259,6 +259,33 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
   const statusEffectiveness = getTeamCheckTypeEffectiveness(move?.type, targetTypes);
   if (statusEffectiveness === 0) return -1000;
+
+  // Do not spend a turn on status moves that the target's ability or field
+  // conditions make ineffective. These checks are deliberately limited to
+  // mechanics represented by the live battle state and canonical move data.
+  const targetAbility = id(String(target?.ability ?? ''));
+  const status = id(String(move?.status ?? ''));
+  const grounded = typeof target?.isGrounded === 'function'
+    ? target.isGrounded()
+    : !targetTypes.includes('Flying') && targetAbility !== 'levitate' &&
+      id(String(target?.item ?? '')) !== 'airballoon';
+  const statusImmunities: Record<string, string[]> = {
+    par: ['limber'],
+    slp: ['insomnia', 'vitalspirit', 'sweetveil'],
+    psn: ['immunity'],
+    tox: ['immunity'],
+    brn: ['waterveil', 'waterbubble'],
+    frz: ['magmarmor'],
+  };
+  if (status && (statusImmunities[status] ?? []).includes(targetAbility)) return -1000;
+  if (status && ['leafguard', 'shieldsdown', 'purifyingsalt'].includes(targetAbility)) return -1000;
+  if (status && target?.side?.sideConditions?.safeguard) return -1000;
+  if (status === 'slp' && grounded && ['electricterrain', 'mistyterrain'].includes(
+    id(String(battle?.field?.terrain ?? '')),
+  )) return -1000;
+  if (status && target?.volatiles?.substitute) return -1000;
+  if (status && target?.status) return -1000;
+
   let score = 100;
   const hpRatio = attacker?.maxhp ? attacker.hp / attacker.maxhp : 1;
   if (move.heal) {
