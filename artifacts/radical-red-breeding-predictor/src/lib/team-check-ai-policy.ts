@@ -998,7 +998,7 @@ const ABSORB_ABILITIES_BY_TYPE: Record<string, string[]> = {
 };
 
 export function isMoveAbsorbedByAbility(candidate: any, move: any, battle: any): boolean {
-  const ability = id(String(candidate?.ability ?? ''));
+  const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
   if ((ABSORB_ABILITIES_BY_TYPE[move?.type] ?? []).includes(ability)) return true;
   if (move?.type === 'Ground' && ability === 'levitate' &&
       !battle?.field?.pseudoWeather?.gravity && move?.id !== 'thousandarrows') return true;
