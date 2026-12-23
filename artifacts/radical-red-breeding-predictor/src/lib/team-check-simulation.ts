@@ -318,6 +318,7 @@ function scoreNatureCandidate(
   let incomingScore = 0;
   let resolvedOffense = 0;
   let resolvedDefense = 0;
+  let speedScore = 0;
 
   for (const opponent of opponentTeam) {
     let bestDamage = 0;
@@ -375,13 +376,24 @@ function scoreNatureCandidate(
       incomingScore += Math.min(200, worstIncoming);
       resolvedDefense += 1;
     }
+
+    const foe = getRadicalRedSpecies(opponent.species);
+    if (foe?.exists) {
+      const foeNature = rrDex.natures.get(opponent.nature);
+      const foeRawSpeed = Math.floor(((2 * foe.baseStats.spe + opponent.ivs.spe +
+        Math.floor(opponent.evs.spe / 4)) * opponent.level) / 100) + 5;
+      const foeSpeed = foeNature?.plus === 'spe' ? Math.floor(foeRawSpeed * 1.1) :
+        foeNature?.minus === 'spe' ? Math.floor(foeRawSpeed * 0.9) : foeRawSpeed;
+      const playerSpeed = calculatePlayerStats(profile, speciesName, levelCap, natureName)?.spe ?? 0;
+      speedScore += playerSpeed > foeSpeed ? 8 : playerSpeed === foeSpeed ? 3 : -2;
+    }
   }
 
   const stats = calculatePlayerStats(profile, speciesName, levelCap, natureName);
   const count = Math.max(1, opponentTeam.length);
   const coverage = (resolvedOffense + resolvedDefense) / Math.max(1, opponentTeam.length * 2);
   return (offensiveScore / count) - (incomingScore / count) * 0.7 +
-    (stats?.spe ?? 0) * 0.01 + coverage * 0.01;
+    (speedScore / count) * 2 + coverage * 0.01;
 }
 
 function chooseBestNature(
@@ -437,7 +449,6 @@ function scoreAbilityCandidate(
   const playerSpecies = profile.form?.trim() || speciesName;
   let offensiveScore = 0;
   let incomingScore = 0;
-  let resolved = 0;
 
   for (const opponent of opponentTeam) {
     let bestDamage = 0;
@@ -489,11 +500,10 @@ function scoreAbilityCandidate(
       }
     }
     if (worstIncoming > 0) incomingScore += Math.min(200, worstIncoming);
-    resolved += 1;
   }
 
   const count = Math.max(1, opponentTeam.length);
-  return offensiveScore / count - (incomingScore / count) * 0.7 + resolved * 0.001;
+  return offensiveScore / count - (incomingScore / count) * 0.7;
 }
 
 function chooseBestAbility(
