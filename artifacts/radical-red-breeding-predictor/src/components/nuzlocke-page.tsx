@@ -392,6 +392,8 @@ export default function NuzlockePage() {
   const [deviceEncounterTime, setDeviceEncounterTime] = useState<'Day' | 'Night'>(() => getDeviceEncounterTime());
   const [trackerMenuOpen, setTrackerMenuOpen] = useState(false);
   const [dexNavFarmEnabled, setDexNavFarmEnabled] = useState(false);
+  // Keep route threat calculations stable when a capture only changes the team for later routes.
+  const threatResultCache = useRef(new Map<string, ReturnType<typeof evaluateWildThreat>[]>());
   const scaledState = useMemo(
     () => detectScaledSpeciesState(
       Boolean(save?.analysis.flags.scaledSpeciesRandomizer),
@@ -712,11 +714,23 @@ export default function NuzlockePage() {
               // available before this encounter, not the cap at capture time.
               return [{ species, level: hardcoreCapAtRoute(route.name) }];
             }) : [];
-            const threatResults = isWildTab && save && activePool ? visibleSpecies.map((wild) => {
-              const encounterTime = activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other';
-              const wildLevel = getWildEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter, route.id);
-              return wildLevel ? evaluateWildThreat(wild, wildLevel, teamBeforeRoute, save, false) : null;
-            }).filter((result): result is NonNullable<typeof result> => result !== null) : [];
+            const threatRosterKey = teamBeforeRoute.map((member) => member.species.id + ':' + member.level).join(',');
+            const threatCacheKey = [saveId, route.id, activeTab, methodFilter ?? '', threatRosterKey].join('|');
+            let threatResults: ReturnType<typeof evaluateWildThreat>[] = [];
+            if (isWildTab && save && activePool) {
+              const cachedThreats = threatResultCache.current.get(threatCacheKey);
+              if (cachedThreats) {
+                threatResults = cachedThreats;
+              } else {
+                const encounterTime = activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other';
+                threatResults = visibleSpecies.map((wild) => {
+                  const wildLevel = getWildEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter, route.id);
+                  return wildLevel ? evaluateWildThreat(wild, wildLevel, teamBeforeRoute, save, false) : null;
+                }).filter((result): result is NonNullable<typeof result> => result !== null);
+                if (threatResultCache.current.size > 300) threatResultCache.current.clear();
+                threatResultCache.current.set(threatCacheKey, threatResults);
+              }
+            }
             const threatBySpecies = new Map(threatResults.map((result) => [result.speciesId, result]));
             const redSpeciesIds = new Set(threatResults.filter((result) => result.rating === 'red').map((result) => result.speciesId));
             const starterOptions = route.name === 'Route 1'
