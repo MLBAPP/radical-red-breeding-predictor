@@ -284,7 +284,7 @@ const STORAGE_KEY = 'rr-nuzlocke-log-v1';
 const readTrainerVictoryProgress = (saveId: string): Record<string, boolean> => {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(`rr-nuzlocke-trainer-victories-${saveId}`) || '{}');
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? Object.fromEntries(Object.entries(parsed).filter(([id, value]) => /^rr41-\\d{3}$/.test(id) && value === true)) : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? Object.fromEntries(Object.entries(parsed).filter(([id, value]) => /^rr41-\d{3}$/.test(id) && value === true)) : {};
   } catch { return {}; }
 };
 
