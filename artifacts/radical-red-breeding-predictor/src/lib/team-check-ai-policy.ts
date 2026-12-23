@@ -1345,6 +1345,50 @@ export function shouldSwitchForPerishSong(active: any, bestSwitchScore: number):
   return perishCount <= 1;
 }
 
+export function shouldSwitchForDoublesSevereStatDrop(
+  active: any,
+  foes: any[],
+  incomingCandidate: any,
+  battle: any,
+): boolean {
+  const role = getRadicalRedDoublesAiRole(active, battle);
+  if (!['all-out-attacker', 'setup-attacker', 'trick-room-attacker'].includes(role)) return false;
+  const moves = getUsableMoveSlots(active)
+    .map((slot: any) => rrDex.moves.get(slot.id))
+    .filter((move: any) => isRrCalcDamageMove(move));
+  const hasPhysical = moves.some((move: any) => move.category === 'Physical');
+  const hasSpecial = moves.some((move: any) => move.category === 'Special');
+  const boosts = active?.boosts ?? {};
+  const severeDrop = (hasPhysical && !hasSpecial && Number(boosts.atk ?? 0) <= -3) ||
+    (hasSpecial && !hasPhysical && Number(boosts.spa ?? 0) <= -3) ||
+    Number(boosts.accuracy ?? 0) <= -3;
+  if (!severeDrop || foes.some((foe: any) => trainerCanKoBefore(foe, active, battle))) return false;
+  if (getSwitchInHpAfterEntry(incomingCandidate, battle) <= 0) return false;
+
+  const candidateTypes = incomingCandidate?.getTypes?.() ??
+    incomingCandidate?.species?.types ?? [];
+  return foes.every((foe: any) => {
+    const foeMoves = getUsableMoveSlots(foe)
+      .map((slot: any) => rrDex.moves.get(slot.id))
+      .filter((move: any) => isRrCalcDamageMove(move));
+    const effectiveness = foeMoves.map((move: any) =>
+      getTeamCheckTypeEffectiveness(move.type, candidateTypes),
+    );
+    const resistsAll = effectiveness.length > 0 &&
+      effectiveness.every((value: number | null) => value !== null && value < 1);
+    const hasSuperEffective = effectiveness.some((value: number | null) =>
+      value !== null && value > 1,
+    );
+    const hasNeutral = effectiveness.some((value: number | null) => value === 1);
+    const foeHasPhysical = foeMoves.some((move: any) => move.category === 'Physical');
+    const foeHasSpecial = foeMoves.some((move: any) => move.category === 'Special');
+    const walls = !hasSuperEffective && hasNeutral &&
+      (!foeHasPhysical || pokemonStat(incomingCandidate, 'def') > pokemonStat(foe, 'atk')) &&
+      (!foeHasSpecial || pokemonStat(incomingCandidate, 'spd') > pokemonStat(foe, 'spa'));
+    return resistsAll || walls;
+  });
+}
+
 export function shouldSwitchForSevereStatDrop(
   active: any,
   bestSwitchScore: number,
@@ -1530,7 +1574,10 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
-  if (isTrainer && shouldSwitchForSevereStatDrop(active, best.score, activeCanKoFirst)) {
+  const severeStatDropSwitch = liveDoubles
+    ? shouldSwitchForDoublesSevereStatDrop(active, foes, best.pokemon, battle)
+    : shouldSwitchForSevereStatDrop(active, best.score, activeCanKoFirst);
+  if (isTrainer && severeStatDropSwitch) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
