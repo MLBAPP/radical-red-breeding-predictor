@@ -507,6 +507,12 @@ export default function TeamCheckPage() {
         trainerVictories,
         reachedLocations,
         availableFieldMoves,
+        // Item stat checks use every living caught Pokémon, even if excluded from the battle simulation.
+        itemEligibilityRoster: roster.map((entry) => ({
+          id: String(entry.routeId),
+          speciesName: entry.species?.name ?? 'N/A',
+          dead: entry.dead,
+        })),
         getAbilityPredictionForSpecies: runData!.getAbilityPredictionForSpecies,
       });
       const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
