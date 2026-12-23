@@ -1078,7 +1078,7 @@ export function createCampaignTrialRunner(
       }
       // These trainer gifts require showing the trainer a Pokémon meeting the
       // documented EV threshold. Use the active simulation profiles, not a guess.
-      const evGiftRequirements: Record<string, { stat: keyof TeamCheckPlayerProfile['evs']; minimum: number }> = {
+      const evGiftRequirements: Record<string, { stat: 'atk' | 'def' | 'spa' | 'spe'; minimum: number }> = {
         focussash: { stat: 'atk', minimum: 150 },
         lifeorb: { stat: 'spe', minimum: 150 },
         choicespecs: { stat: 'spa', minimum: 150 },
