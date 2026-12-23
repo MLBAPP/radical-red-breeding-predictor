@@ -737,6 +737,8 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
   if (!magicRoom && (item === 'leftovers' ||
       (item === 'blacksludge' && types.includes('Poison')))) {
     recovery += Math.max(1, Math.floor(maxHp / 16));
+  } else if (!magicRoom && item === 'blacksludge' && !types.includes('Poison')) {
+    recovery -= Math.max(1, Math.floor(maxHp / 8));
   }
   if (id(String(battle?.field?.terrain ?? '')) === 'grassyterrain' &&
       isPokemonGroundedForSwitch(candidate, battle)) {
