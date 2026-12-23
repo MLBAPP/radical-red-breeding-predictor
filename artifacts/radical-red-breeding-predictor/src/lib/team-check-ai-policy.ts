@@ -734,18 +734,20 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
   if (hp <= 0) return 0;
 
   let recovery = 0;
-  if (!magicRoom && (item === 'leftovers' ||
+  const healBlocked = Boolean(candidate?.volatiles?.healblock);
+  if (!magicRoom && !healBlocked && (item === 'leftovers' ||
       (item === 'blacksludge' && types.includes('Poison')))) {
     recovery += Math.max(1, Math.floor(maxHp / 16));
-  } else if (!magicRoom && item === 'blacksludge' && !types.includes('Poison')) {
+  } else if (!magicRoom && item === 'blacksludge' && !types.includes('Poison') &&
+      ability !== 'magicguard') {
     recovery -= Math.max(1, Math.floor(maxHp / 8));
   }
-  if (id(String(battle?.field?.terrain ?? '')) === 'grassyterrain' &&
+  if (!healBlocked && id(String(battle?.field?.terrain ?? '')) === 'grassyterrain' &&
       isPokemonGroundedForSwitch(candidate, battle)) {
     recovery += Math.max(1, Math.floor(maxHp / 16));
   }
   const wish = conditions.wish;
-  if (wish) recovery += Math.max(0, Number(wish.hp ?? Math.floor(maxHp / 2)));
+  if (!healBlocked && wish) recovery += Math.max(0, Number(wish.hp ?? Math.floor(maxHp / 2)));
   return Math.min(maxHp, hp + recovery);
 }
 
