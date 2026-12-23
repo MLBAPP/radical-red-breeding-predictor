@@ -91,6 +91,17 @@ async function main() {
   assert.ok((halfHpEruption?.max ?? Infinity) < (fullHpEruption?.max ?? 1) * 0.6,
     'Eruption power should fall substantially when its user is near half HP');
 
+  const protoAttacker = {
+    ...eruptionAttacker(135), ability: 'Protosynthesis', item: 'Booster Energy',
+  };
+  const ordinaryAttacker = {
+    ...eruptionAttacker(135), ability: 'Cursed Body', item: 'Booster Energy',
+  };
+  const protoDamage = getDamage(protoAttacker, eruptionDefender, 'Shadow Ball', {});
+  const ordinaryDamage = getDamage(ordinaryAttacker, eruptionDefender, 'Shadow Ball', {});
+  assert.ok((protoDamage?.max ?? 0) > (ordinaryDamage?.max ?? 0),
+    'Protosynthesis must boost its automatically selected highest stat in RRCalc');
+
   const tiedMoveChoices = [{ id: 'first', score: 100 }, { id: 'second', score: 100 }];
   assert.equal(chooseHighestScoringCandidate(tiedMoveChoices, {
     randomChance: () => true,
