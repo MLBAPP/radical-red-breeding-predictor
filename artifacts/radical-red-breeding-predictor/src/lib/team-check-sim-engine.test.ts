@@ -37,6 +37,23 @@ async function main() {
   assert.equal(seismicTossDamage?.max, 50,
     'Seismic Toss must deal the attacker level as fixed damage');
 
+  const eruptionAttacker = (hp: number) => ({
+    species: { name: 'Gengar' }, level: 50, hp, ability: 'Cursed Body', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ghost', 'Poison'], moveSlots: [{ id: 'eruption', pp: 5 }],
+  });
+  const eruptionDefender = {
+    species: { name: 'Blissey' }, level: 50, hp: 300, ability: 'Natural Cure', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Normal'], moveSlots: [],
+  };
+  const fullHpEruption = getDamage(eruptionAttacker(135), eruptionDefender, 'Eruption', {});
+  const halfHpEruption = getDamage(eruptionAttacker(67), eruptionDefender, 'Eruption', {});
+  assert.ok((fullHpEruption?.max ?? 0) > (halfHpEruption?.max ?? 0),
+    'Conditional-power moves must use the active Pokemon current HP');
+  assert.ok((halfHpEruption?.max ?? Infinity) < (fullHpEruption?.max ?? 1) * 0.6,
+    'Eruption power should fall substantially when its user is near half HP');
+
   const tiedMoveChoices = [{ id: 'first', score: 100 }, { id: 'second', score: 100 }];
   assert.equal(chooseHighestScoringCandidate(tiedMoveChoices, {
     randomChance: () => true,
