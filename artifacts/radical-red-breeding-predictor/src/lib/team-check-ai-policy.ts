@@ -152,6 +152,29 @@ function id(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+export function getEffectiveAbility(
+  pokemon: any,
+  battle: any,
+  additionalActive: any[] = [],
+): string {
+  if (!pokemon || pokemon.fainted || Number(pokemon.hp ?? 1) <= 0) return 'none';
+  const active = [
+    ...(battle?.sides ?? []).flatMap((side: any) => side?.active ?? []),
+    ...(pokemon?.side?.active ?? []),
+    ...additionalActive,
+  ].filter((entry: any, index: number, all: any[]) =>
+    entry && all.indexOf(entry) === index && !entry.fainted && Number(entry.hp ?? 1) > 0,
+  );
+  const neutralizingGasActive = active.some((entry: any) =>
+    !entry.abilityState?.suppressed && !entry.volatiles?.gastroacid &&
+    id(String(entry.ability ?? '')) === 'neutralizinggas',
+  );
+  const abilityId = id(String(pokemon.ability ?? ''));
+  if (pokemon.abilityState?.suppressed || pokemon.volatiles?.gastroacid ||
+      (neutralizingGasActive && abilityId !== 'neutralizinggas')) return 'none';
+  return String(pokemon.ability ?? 'none');
+}
+
 // RRCalc implements these zero-base-power attacks directly. Other fixed/variable
 // damage families need their own battle-context handlers and must not be treated
 // as ordinary 1-power moves.
@@ -233,13 +256,14 @@ function getFieldOptions(
     psychicterrain: 'Psychic',
   };
   const hasAbility = (pokemon: any, ability: string) =>
-    Boolean(pokemon && !pokemon.fainted && Number(pokemon.hp ?? 1) > 0 &&
-      id(String(pokemon.ability ?? '')) === id(ability));
+    id(getEffectiveAbility(pokemon, battle, defenderIsSwitching ? [defender] : [])) === id(ability);
   const hasActiveAllyAbility = (side: any, actor: any, ability: string) =>
     (side?.active ?? []).some((pokemon: any) => pokemon !== actor && hasAbility(pokemon, ability));
   const allActive = [
     ...(attacker?.side?.active ?? []),
     ...(defender?.side?.active ?? []),
+    attacker,
+    ...(defenderIsSwitching ? [defender] : []),
   ].filter((pokemon: any, index: number, all: any[]) => pokemon && all.indexOf(pokemon) === index);
   const anyActiveAbility = (ability: string) => allActive.some((pokemon: any) => hasAbility(pokemon, ability));
   const sideOptions = (side: any, actor: any, isDefenderSide: boolean) => {
@@ -303,7 +327,7 @@ export function getDamage(
       attacker: {
         species: pokemonName(attacker),
         level: Number(attacker.level),
-        ability: rrDex.abilities.get(attacker.ability)?.name ?? String(attacker.ability ?? ''),
+        ability: rrDex.abilities.get(getEffectiveAbility(attacker, battle, options.defenderIsSwitching ? [defender] : []))?.name ?? getEffectiveAbility(attacker, battle, options.defenderIsSwitching ? [defender] : []),
         item: attacker.item ? (rrDex.items.get(attacker.item)?.name ?? String(attacker.item)) : undefined,
         nature: attackerSet.nature ?? 'Serious',
         ivs: attackerSet.ivs,
@@ -315,7 +339,7 @@ export function getDamage(
       defender: {
         species: pokemonName(defender),
         level: Number(defender.level),
-        ability: rrDex.abilities.get(defender.ability)?.name ?? String(defender.ability ?? ''),
+        ability: rrDex.abilities.get(getEffectiveAbility(defender, battle, options.defenderIsSwitching ? [defender] : []))?.name ?? getEffectiveAbility(defender, battle, options.defenderIsSwitching ? [defender] : []),
         item: defender.item ? (rrDex.items.get(defender.item)?.name ?? String(defender.item)) : undefined,
         nature: defenderSet.nature ?? 'Serious',
         ivs: defenderSet.ivs,
@@ -350,7 +374,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   // Do not spend a turn on status moves that the target's ability or field
   // conditions make ineffective. These checks are deliberately limited to
   // mechanics represented by the live battle state and canonical move data.
-  const targetAbility = id(String(target?.ability ?? ''));
+  const targetAbility = id(getEffectiveAbility(target, battle));
   const status = id(String(move?.status ?? ''));
   const grounded = typeof target?.isGrounded === 'function'
     ? target.isGrounded()
@@ -376,16 +400,16 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   const mentalVolatiles = ['taunt', 'encore', 'torment', 'disable', 'healblock', 'infatuation'];
   const allies = target?.side?.active ?? [];
   const aromaVeilProtects = allies.some((ally: any) =>
-    id(String(ally?.ability ?? '')) === 'aromaveil',
+    id(getEffectiveAbility(ally, battle)) === 'aromaveil',
   );
   const sweetVeilProtects = allies.some((ally: any) =>
-    id(String(ally?.ability ?? '')) === 'sweetveil',
+    id(getEffectiveAbility(ally, battle)) === 'sweetveil',
   );
   const pastelVeilProtects = allies.some((ally: any) =>
-    id(String(ally?.ability ?? '')) === 'pastelveil',
+    id(getEffectiveAbility(ally, battle)) === 'pastelveil',
   );
   const flowerVeilProtects = targetTypes.includes('Grass') && allies.some((ally: any) =>
-    id(String(ally?.ability ?? '')) === 'flowerveil',
+    id(getEffectiveAbility(ally, battle)) === 'flowerveil',
   );
   if (volatile === 'taunt' && targetAbility === 'oblivious') return -1000;
   if (mentalVolatiles.includes(volatile) &&
@@ -451,7 +475,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
 
 export function getEffectiveMovePriority(pokemon: any, move: any, battle: any): number {
   let priority = Number(move?.priority ?? 0);
-  const ability = id(String(pokemon?.ability ?? ''));
+  const ability = id(getEffectiveAbility(pokemon, battle, [pokemon]));
   const moveId = id(String(move?.id ?? move?.name ?? ''));
   if (ability === 'prankster' && move?.category === 'Status') priority += 1;
   if (ability === 'triage' && (move?.heal || move?.drain)) priority += 3;
@@ -471,7 +495,7 @@ export function isMovePriorityBlocked(
 ): boolean {
   const priority = getEffectiveMovePriority(attacker, move, battle);
   if (priority <= 0) return false;
-  const attackerAbility = id(String(attacker?.ability ?? ''));
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
   const targetAbility = id(String(target?.ability ?? ''));
   const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
   if (attackerAbility === 'prankster' && move?.category === 'Status' && targetTypes.includes('Dark')) {
@@ -583,7 +607,7 @@ type RadicalRedDoublesRole =
   | 'trick-room-setter' | 'utility' | 'phazer' | 'team-support';
 
 function getRadicalRedDoublesAiRole(attacker: any): RadicalRedDoublesRole {
-  const moves = (attacker?.moveSlots ?? []).map((slot: any) => rrDex.moves.get(slot.id))
+  const moves = getUsableMoveSlots(attacker).map((slot: any) => rrDex.moves.get(slot.id))
     .filter((move: any) => move?.exists);
   const moveIds = new Set(moves.map((move: any) => move.id));
   const attacks = moves.filter((move: any) =>
@@ -596,7 +620,7 @@ function getRadicalRedDoublesAiRole(attacker: any): RadicalRedDoublesRole {
   const hasTrickRoom = moveIds.has('trickroom');
   const hasRedirection = moveIds.has('followme') || moveIds.has('ragepowder');
   const hasPivot = moves.some((move: any) => Boolean(move.selfSwitch));
-  const hasIntimidate = id(String(attacker?.ability ?? '')) === 'intimidate';
+  const hasIntimidate = id(getEffectiveAbility(attacker, battle)) === 'intimidate';
   const hasPhaze = ['roar', 'whirlwind', 'haze', 'clearsmog'].some((move) => moveIds.has(move));
   const hasTeamSupport = moves.some((move: any) =>
     ['reflect', 'lightscreen', 'auroraveil', 'tailwind', 'safeguard', 'healbell'].includes(move.id),
@@ -809,7 +833,7 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
   const conditions = candidate?.side?.sideConditions ?? {};
   const types = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
   const item = id(String(candidate?.item ?? ''));
-  const ability = id(String(candidate?.ability ?? ''));
+  const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
   const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
   const bootsActive = item === 'heavydutyboots' && !magicRoom;
   const hazardDamageBlocked = bootsActive || ability === 'magicguard';
@@ -854,7 +878,7 @@ export function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
   const clearAmuletActive = item === 'clearamulet' && !magicRoom;
   const types = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
   const flowerVeilProtects = types.includes('Grass') &&
-    (candidate?.side?.active ?? []).some((ally: any) => id(String(ally?.ability ?? '')) === 'flowerveil');
+    (candidate?.side?.active ?? []).some((ally: any) => id(getEffectiveAbility(ally, battle, [candidate])) === 'flowerveil');
   const dropBlocked = Boolean(conditions.mist) || clearAmuletActive || flowerVeilProtects ||
     ['clearbody', 'whitesmoke', 'fullmetalbody', 'mirrorarmor'].includes(ability);
   if (!bootsActive && !dropBlocked &&
@@ -987,8 +1011,7 @@ export function isMoveAbsorbedByAbility(candidate: any, move: any, battle: any):
 function predictPlayerAttack(attacker: any, target: any, battle: any): any | null {
   let bestMove: any = null;
   let bestScore = -1000;
-  for (const slot of attacker?.moveSlots ?? []) {
-    if (Number(slot?.pp ?? 0) <= 0) continue;
+  for (const slot of getUsableMoveSlots(attacker)) {
     const move = rrDex.moves.get(slot.id);
     if (!isRrCalcDamageMove(move)) continue;
     const score = scoreMove(
@@ -1087,10 +1110,11 @@ export function shouldSwitchForNaturalCureOrRegenerator(
   active: any,
   bestSwitchScore: number,
   playerWillKoActiveFirst: boolean,
+  battle?: any,
 ): boolean {
   if (bestSwitchScore <= 0) return false;
   const hpRatio = Number(active?.hp ?? 0) / Math.max(1, Number(active?.maxhp ?? 1));
-  const ability = id(String(active?.ability ?? ''));
+  const ability = id(getEffectiveAbility(active, battle));
   if (ability === 'naturalcure' && Boolean(active?.status) && hpRatio >= 0.5) return true;
   return ability === 'regenerator' && hpRatio <= 0.5 && playerWillKoActiveFirst;
 }
@@ -1217,7 +1241,7 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
-  if (isTrainer && shouldSwitchForNaturalCureOrRegenerator(active, best.score, playerWillKoActiveFirst)) {
+  if (isTrainer && shouldSwitchForNaturalCureOrRegenerator(active, best.score, playerWillKoActiveFirst, battle)) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
