@@ -218,13 +218,13 @@ async function main() {
     'Eruption power should fall substantially when its user is near half HP');
 
   const protoAttacker = {
-    ...eruptionAttacker(135), ability: 'Protosynthesis', item: 'Booster Energy',
+    ...eruptionAttacker(135), ability: 'Protosynthesis', item: '',
   };
   const ordinaryAttacker = {
-    ...eruptionAttacker(135), ability: 'Cursed Body', item: 'Booster Energy',
+    ...eruptionAttacker(135), ability: 'Cursed Body', item: '',
   };
-  const protoDamage = getDamage(protoAttacker, eruptionDefender, 'Shadow Ball', {});
-  const ordinaryDamage = getDamage(ordinaryAttacker, eruptionDefender, 'Shadow Ball', {});
+  const protoDamage = getDamage(protoAttacker, eruptionDefender, 'Shadow Ball', { field: { weather: 'sunnyday' } });
+  const ordinaryDamage = getDamage(ordinaryAttacker, eruptionDefender, 'Shadow Ball', { field: { weather: 'sunnyday' } });
   assert.ok((protoDamage?.max ?? 0) > (ordinaryDamage?.max ?? 0),
     'Protosynthesis must boost its automatically selected highest stat in RRCalc');
 
