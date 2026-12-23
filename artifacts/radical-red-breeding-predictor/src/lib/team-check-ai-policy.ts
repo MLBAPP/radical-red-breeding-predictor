@@ -507,7 +507,11 @@ export function isMovePriorityBlocked(
     : !targetTypes.includes('Flying') && targetAbility !== 'levitate' &&
       id(String(target?.item ?? '')) !== 'airballoon';
   if (terrain === 'psychicterrain' && grounded) return true;
-  return ['queenlymajesty', 'dazzling', 'armortail'].includes(targetAbility);
+  const priorityBlockers = ['queenlymajesty', 'dazzling', 'armortail'];
+  return priorityBlockers.includes(targetAbility) ||
+    (target?.side?.active ?? []).some((ally: any) =>
+      ally !== target && priorityBlockers.includes(id(getEffectiveAbility(ally, battle))),
+    );
 }
 
 /** Priority brackets resolve before Speed; Trick Room reverses Speed only within a bracket. */
