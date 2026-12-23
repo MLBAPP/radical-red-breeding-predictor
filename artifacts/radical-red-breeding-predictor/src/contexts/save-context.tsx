@@ -10,6 +10,7 @@ import {
 import {
   parseRadicalRedSave,
   type RadicalRedSaveAnalysis,
+  type RadicalRedSavedPokemon,
 } from '@/lib/save-parser';
 import { getAbilityPrediction, type AbilityPrediction } from '@/lib/ability-randomizer';
 import { speciesById } from '@/lib/run-data';
@@ -31,6 +32,7 @@ export type TeamCheckRunData = {
   restricted: boolean;
   hardcore: boolean;
   itemInventory: Record<string, number>;
+  ownedPokemonEvs: Array<Pick<RadicalRedSavedPokemon['evs'], 'atk' | 'def' | 'spa' | 'spe'>>;
   getAbilityPredictionForSpecies: (speciesId: number) => AbilityPrediction | null;
 };
 
@@ -194,6 +196,13 @@ export function SaveProvider({ children }: { children: ReactNode }) {
     learnsetRandomizer: save.analysis.flags.learnsetRandomizer,
     restricted: save.analysis.flags.restricted,
     hardcore: save.analysis.flags.hardcore,
+    ownedPokemonEvs: [...(save.analysis.partyPokemon ?? []), ...(save.analysis.pcPokemon ?? [])]
+      .map((pokemon) => ({
+        atk: pokemon.evs.atk,
+        def: pokemon.evs.def,
+        spa: pokemon.evs.spa,
+        spe: pokemon.evs.spe,
+      })),
     itemInventory: (() => {
       const namesById = new Map<number, string>(Object.entries((itemIdData as { itemKeysById: Record<string, string> }).itemKeysById).map(([id, key]) => [Number(id), key]));
       const counts: Record<string, number> = {};
