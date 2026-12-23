@@ -242,6 +242,7 @@ export function getDamage(attacker: any, defender: any, moveName: string, battle
         evs: attackerSet.evs,
         boosts: attacker.boosts,
         status: attacker.status || undefined,
+        curHP: typeof attacker?.hp === 'number' ? attacker.hp : undefined,
       },
       defender: {
         species: pokemonName(defender),
@@ -253,6 +254,7 @@ export function getDamage(attacker: any, defender: any, moveName: string, battle
         evs: defenderSet.evs,
         boosts: defender.boosts,
         status: defender.status || undefined,
+        curHP: typeof defender?.hp === 'number' ? defender.hp : undefined,
       },
       moveName,
       field: getFieldOptions(battle, attacker, defender),
