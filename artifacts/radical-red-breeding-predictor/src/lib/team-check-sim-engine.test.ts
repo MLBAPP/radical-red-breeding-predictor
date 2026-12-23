@@ -374,6 +374,21 @@ async function main() {
   assert.ok((priorityPayback?.max ?? 0) > (ordinaryPayback?.max ?? 0),
     'Payback must double when the target moves first due to move priority, even if the attacker is faster');
 
+  const weatherBallLockedAttacker = {
+    ...eruptionAttacker(135),
+    volatiles: { lockedmove: { move: 'Weather Ball' } },
+    moveSlots: [{ id: 'weatherball', pp: 10 }],
+  };
+  const waterAbsorbSwitchIn = {
+    ...eruptionDefender, ability: 'Water Absorb', item: '',
+    getTypes: () => ['Normal'],
+  };
+  assert.equal(getLockedMoveSwitchMatch(
+    waterAbsorbSwitchIn, weatherBallLockedAttacker,
+    { field: { weather: 'raindance' } },
+  ), 'immune',
+  'Locked-move switch selection must use Weather Ball\'s rain-boosted Water type when checking Water Absorb');
+
   const protoAttacker = {
     ...eruptionAttacker(135), ability: 'Protosynthesis', item: '',
   };
