@@ -1007,16 +1007,17 @@ export function shouldSwitchForYawnOrSleep(
     : false;
 }
 
-export function shouldSwitchForPerishSongOrStatDrop(
-  active: any,
-  bestSwitchScore: number,
-): boolean {
+export function shouldSwitchForPerishSong(active: any, bestSwitchScore: number): boolean {
   if (bestSwitchScore <= 0) return false;
   const perish = active?.volatiles?.perishsong;
   const perishCount = typeof perish === 'number'
     ? perish
     : Number(perish?.duration ?? perish?.count ?? Infinity);
-  if (perishCount <= 1) return true;
+  return perishCount <= 1;
+}
+
+export function shouldSwitchForSevereStatDrop(active: any, bestSwitchScore: number): boolean {
+  if (bestSwitchScore <= 0) return false;
   const boosts = active?.boosts ?? {};
   return Number(boosts.atk ?? 0) <= -3 || Number(boosts.spa ?? 0) <= -3;
 }
@@ -1104,6 +1105,10 @@ export function chooseSwitch(
   // predicts a switch; its switch-in scores use a separate 0–31 scale.
   const noUsefulMove = currentMoveScore < 100;
   const trainerHasGoodSwitchIn = best.score >= 14;
+  if (isTrainer && shouldSwitchForPerishSong(active, best.score)) {
+    const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
+    if (action) return action;
+  }
   if (isTrainer && noUsefulMove && best.score > 0) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
@@ -1120,7 +1125,7 @@ export function chooseSwitch(
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
-  if (isTrainer && shouldSwitchForPerishSongOrStatDrop(active, best.score)) {
+  if (isTrainer && shouldSwitchForSevereStatDrop(active, best.score)) {
     const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, best.pokemon);
     if (action) return action;
   }
