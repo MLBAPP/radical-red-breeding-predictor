@@ -294,7 +294,7 @@ function moveStatusScore(move: any, attacker: any, target: any, battle: any): nu
   return score;
 }
 
-function getEffectiveMovePriority(pokemon: any, move: any, battle: any): number {
+export function getEffectiveMovePriority(pokemon: any, move: any, battle: any): number {
   let priority = Number(move?.priority ?? 0);
   const ability = id(String(pokemon?.ability ?? ''));
   const moveId = id(String(move?.id ?? move?.name ?? ''));
@@ -308,7 +308,7 @@ function getEffectiveMovePriority(pokemon: any, move: any, battle: any): number 
 }
 
 /** Priority brackets resolve before Speed; Trick Room reverses Speed only within a bracket. */
-function actsBefore(
+export function actsBefore(
   attacker: any,
   attackerMove: any,
   defender: any,
