@@ -744,7 +744,7 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
   return Math.min(maxHp, hp + recovery);
 }
 
-function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
+export function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
   // getStat already applies stat stages, paralysis and ModifySpe abilities.
   // Sticky Web is different: its drop only happens after the bench Pokemon enters.
   let speed = pokemonStat(candidate, 'spe');
