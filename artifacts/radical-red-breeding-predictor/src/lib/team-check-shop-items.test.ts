@@ -15,6 +15,7 @@ assert.equal(getTeamCheckShopHeldItemSource('abilitycapsule', 50), null);
 assert.equal(getTeamCheckShopHeldItemSource('abilitycapsule', 51), 'Saffron City Fan Club');
 assert.equal(getTeamCheckShopHeldItemSource('dreampatch', 50), null);
 assert.equal(getTeamCheckShopHeldItemSource('dreampatch', 51), 'Saffron City Fan Club');
+assert.equal(getTeamCheckShopHeldItemSource('dreammist', 51), 'Saffron City Fan Club', 'the save parser internal Dream Mist key must resolve to Dream Patch shop stock');
 for (const item of ['powerbracer', 'powerbelt', 'powerlens', 'powerband', 'poweranklet', 'powerweight', 'destinyknot', 'rednectar', 'yellownectar', 'pinknectar', 'purplenectar']) {
   assert.equal(saffron[item], 99, item + ' should be renewable from the Saffron Fan Club');
 }
@@ -40,7 +41,7 @@ assert.equal(isTeamCheckHeldItemUnlocked('mistyseed', 53, true), true);
 assert.equal(isTeamCheckHeldItemUnlocked('psychicseed', 81, true), false);
 assert.equal(isTeamCheckHeldItemUnlocked('psychicseed', 82, true), true);
 assert.equal(isTeamCheckHeldItemUnlocked('oranberry', 1), true);
-for (const item of ['weaknesspolicy', 'throatspray', 'airballoon', 'lightclay', 'damprock', 'heatrock', 'icyrock', 'smoothrock']) {
+for (const item of ['weaknesspolicy', 'throatspray', 'airballoon', 'lightclay', 'damprock', 'heatrock', 'icyrock', 'smoothrock', 'ejectbutton', 'boosterenergy']) {
   assert.equal(isTeamCheckHeldItemUnlocked(item, 115, true), false, item + ' is unobtainable in Hardcore');
   assert.equal(isTeamCheckHeldItemUnlocked(item, 115, false), true, item + ' must not be blocked in ordinary mode');
 }
