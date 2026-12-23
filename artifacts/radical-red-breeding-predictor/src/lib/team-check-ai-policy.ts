@@ -346,6 +346,33 @@ export function getEffectiveMovePriority(pokemon: any, move: any, battle: any): 
   return priority;
 }
 
+/** Priority blockers and Prankster's Dark-type restriction are battle rules, not Speed ties. */
+export function isMovePriorityBlocked(
+  attacker: any,
+  move: any,
+  target: any,
+  battle: any,
+): boolean {
+  const basePriority = Number(move?.priority ?? 0);
+  const priority = getEffectiveMovePriority(attacker, move, battle);
+  if (priority <= 0) return false;
+  const attackerAbility = id(String(attacker?.ability ?? ''));
+  const targetAbility = id(String(target?.ability ?? ''));
+  const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
+  if (attackerAbility === 'prankster' && move?.category === 'Status' && targetTypes.includes('Dark')) {
+    return true;
+  }
+  if (basePriority <= 0) {
+    const terrain = id(String(battle?.field?.terrain ?? ''));
+    const grounded = typeof target?.isGrounded === 'function'
+      ? target.isGrounded()
+      : !targetTypes.includes('Flying') && targetAbility !== 'levitate' &&
+        id(String(target?.item ?? '')) !== 'airballoon';
+    if (terrain === 'psychicterrain' && grounded) return true;
+  }
+  return ['queenlymajesty', 'dazzling', 'armortail'].includes(targetAbility);
+}
+
 /** Priority brackets resolve before Speed; Trick Room reverses Speed only within a bracket. */
 export function actsBefore(
   attacker: any,
@@ -380,6 +407,7 @@ function scoreMove(
   const move = rrDex.moves.get(moveName);
   const metadata = getTeamCheckMoveMetadata(moveName);
   if (!move?.exists || !metadata) return { score: -1000, maxDamage: 0 };
+  if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
   if (metadata.category === 'status' || metadata.power <= 0) {
     return { score: moveStatusScore(move, attacker, target, battle), maxDamage: 0 };
   }
