@@ -1269,6 +1269,22 @@ export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score
   return chooseHighestSwitchScore<T>(hazardCandidates, battle, true) ?? best;
 }
 
+export function getAbsorbSwitchCandidateOrder<T extends { pokemon: any; score: number }>(
+  scored: T[],
+  battle: any,
+): T[] {
+  if (!scored.length) return [];
+  const first = chooseHighestSwitchScore<T>(scored, battle, true);
+  if (!first) return [];
+  const remaining = scored.filter((entry: T) => entry.pokemon !== first.pokemon);
+  const second = chooseHighestSwitchScore<T>(remaining, battle, true);
+  return [
+    first,
+    ...(second ? [second] : []),
+    ...remaining.filter((entry: T) => entry.pokemon !== second?.pokemon),
+  ];
+}
+
 export function chooseHighestSwitchScore<T extends { score: number }>(
   scored: T[],
   battle: any,
@@ -1572,8 +1588,7 @@ export function chooseSwitch(
   // doubles uses a separate partner-aware condition.
   if (isTrainer && !recentlySwitchedIn && !liveDoubles && foes.length === 1 && !activeIsBoosted &&
       !active?.volatiles?.substitute && !activeCanKoFirst && !activeSurvivesThreeHits && predictedPlayerMove) {
-    const absorber = [...scored]
-      .sort((a, b) => b.score - a.score)
+    const absorber = getAbsorbSwitchCandidateOrder(scored, battle)
       .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle, foes[0]));
     if (absorber) {
       const action = recordVoluntarySwitch(sideObject, side, battle, usedSwitches, absorber.pokemon, active);
