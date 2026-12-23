@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { actsBefore, moveStatusScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { actsBefore, isMovePriorityBlocked, moveStatusScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
@@ -41,6 +41,20 @@ async function main() {
     'Gale Wings must not raise Flying move priority below full HP');
   assert.equal(getEffectiveMovePriority({ ability: 'Triage' }, drainMove, {}), 3,
     'Triage must raise healing and draining move priority by three');
+  assert.equal(isMovePriorityBlocked({ ability: 'Static' }, quickAttackMove, {
+    ability: 'Dazzling', getTypes: () => ['Normal'],
+  }, {}), true, 'Dazzling must block opposing priority moves');
+  assert.equal(isMovePriorityBlocked({ ability: 'Static' }, quickAttackMove, {
+    ability: 'Static', getTypes: () => ['Normal'],
+  }, { field: { terrain: 'psychicterrain' } }), true,
+    'Psychic Terrain must block priority moves against grounded targets');
+  assert.equal(isMovePriorityBlocked({ ability: 'Static' }, quickAttackMove, {
+    ability: 'Static', getTypes: () => ['Flying'],
+  }, { field: { terrain: 'psychicterrain' } }), false,
+    'Psychic Terrain must not block priority moves against airborne targets');
+  assert.equal(isMovePriorityBlocked({ ability: 'Prankster' }, thunderWaveMove ?? {}, {
+    ability: 'Static', getTypes: () => ['Dark'],
+  }, {}), true, 'Prankster-boosted status moves must fail against Dark types');
   const thunderWaveMove = rrDex.moves.get('Thunder Wave');
   assert.ok(thunderWaveMove?.exists, 'Status immunity tests require Thunder Wave data');
   assert.equal(moveStatusScore(thunderWaveMove, {}, {
