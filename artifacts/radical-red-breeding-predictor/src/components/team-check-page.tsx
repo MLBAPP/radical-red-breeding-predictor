@@ -11,6 +11,7 @@ import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type Campaign
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from '@/lib/team-check-simulation';
 import { getRadicalRedSpecies } from '@/lib/team-check-sim-engine';
 import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-policy';
+import { getTeamCheckItemAcquisitionSources } from '@/lib/team-check-item-sources';
 import {
   canRunCampaignTeamCheck,
   CAMPAIGN_ROUTE_CHOICES,
@@ -138,7 +139,7 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                         <strong>{member.species} · Lv. {member.level}</strong>
                         <div>Nature: {member.nature}</div>
                         <div>Ability: {member.ability}</div>
-                        <div>Item: {member.item || 'None'}{member.shopSource ? ` · Buy at ${member.shopSource} if not owned` : ''}</div>
+                        <div>Item: {member.item || 'None'}{member.shopSource ? ` · Buy at ${member.shopSource} if not owned` : member.item ? (() => { const sources = getTeamCheckItemAcquisitionSources(member.item, 2); return sources.length ? ` · Find at ${sources.join(' / ')}` : ''; })() : ''}</div>
                         <div>Moves: {member.moves.join(', ')}</div>
                       </div>
                     ))}
