@@ -144,6 +144,22 @@ async function main() {
     side: { sideConditions: { stealthrock: true } },
   }, {}), 0, 'A switch-in that faints to Stealth Rock must be excluded');
   assert.equal(getSwitchInHpAfterEntry({
+    hp: 50, maxhp: 160, item: 'Heavy-Duty Boots',
+    getTypes: () => ['Fire', 'Flying'],
+    side: { sideConditions: { stealthrock: true } },
+  }, {}), 50, 'Heavy-Duty Boots must prevent entry-hazard damage');
+  assert.equal(getSwitchInHpAfterEntry({
+    hp: 50, maxhp: 160, item: '',
+    ability: 'Magic Guard',
+    getTypes: () => ['Fire', 'Flying'],
+    side: { sideConditions: { stealthrock: true } },
+  }, {}), 50, 'Magic Guard must prevent entry-hazard damage');
+  assert.equal(getSwitchInHpAfterEntry({
+    hp: 100, maxhp: 160, item: 'Black Sludge',
+    getTypes: () => ['Normal'],
+    side: { sideConditions: {} },
+  }, {}), 80, 'Black Sludge must damage non-Poison switch-ins');
+  assert.equal(getSwitchInHpAfterEntry({
     hp: 100, maxhp: 160, item: '',
     getTypes: () => ['Normal'],
     side: { sideConditions: { spikes: { layers: 3 } } },
@@ -159,6 +175,11 @@ async function main() {
     getTypes: () => ['Normal'],
     side: { sideConditions: { stickyweb: true } },
   }, {}), 66, 'Sticky Web must lower a grounded switch-in’s effective Speed by one stage');
+  assert.equal(getSwitchInEffectiveSpeed({
+    getStat: () => 100, ability: 'Swift Swim', status: '', item: 'Heavy-Duty Boots',
+    getTypes: () => ['Normal'],
+    side: { sideConditions: { stickyweb: true } },
+  }, {}), 100, 'Heavy-Duty Boots must prevent Sticky Web Speed drops');
   const tiedSwitchIns = [
     { name: 'first', score: 14 },
     { name: 'second', score: 14 },
