@@ -928,6 +928,8 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     : opponents.length;
   const useDoublesTypeOnlyScoring =
     battle?.gameType === 'doubles' && usablePlayerPartyCount > 1;
+  const isDoublesLastPokemon =
+    battle?.gameType === 'doubles' && usablePlayerPartyCount === 1;
 
   let total = 0;
   for (const foe of opponents) {
@@ -989,9 +991,15 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
       Math.floor(entry.damage.max * 0.96) >= candidateHp,
     );
 
-    if (candidateSpeed >= foeSpeed && priorityKo) score -= 14;
-    if (canKo) score -= candidateSpeed >= foeSpeed ? 15 : 39;
-    else if (canTwoHko) score -= 1;
+    if (isDoublesLastPokemon) {
+      // With one usable player Pokemon left, RR switches to damage-based
+      // defense but only subtracts one point when the candidate is KOable.
+      if (canKo) score -= 1;
+    } else {
+      if (candidateSpeed >= foeSpeed && priorityKo) score -= 14;
+      if (canKo) score -= candidateSpeed >= foeSpeed ? 15 : 39;
+      else if (canTwoHko) score -= 1;
+    }
 
     const hasPhysical = foeMoves.some((move: any) => move.category === 'Physical');
     const hasSpecial = foeMoves.some((move: any) => move.category === 'Special');
