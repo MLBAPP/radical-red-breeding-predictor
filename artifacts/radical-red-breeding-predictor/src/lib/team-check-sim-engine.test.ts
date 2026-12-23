@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -129,6 +129,18 @@ async function main() {
     'Two-turn moves must be visible to switch-in scoring');
   assert.equal(getForcedMoveId({ volatiles: { choicelock: { move: 'U-turn' } } }), 'uturn',
     'Choice lock must be visible to switch-in scoring');
+  assert.equal(hasWonderGuardCounter({
+    ability: 'Mold Breaker', moveSlots: [{ id: 'tackle', pp: 20 }],
+  }, { ability: 'Wonder Guard', getTypes: () => ['Bug', 'Steel'] }, {}), true,
+  'Mold Breaker is a valid way to hurt Wonder Guard without a super-effective move');
+  assert.equal(hasWonderGuardCounter({
+    ability: 'None', moveSlots: [{ id: 'toxic', pp: 10 }],
+  }, { ability: 'Wonder Guard', getTypes: () => ['Bug', 'Steel'] }, {}), true,
+  'A usable residual status move is a valid way to pressure Wonder Guard');
+  assert.equal(hasWonderGuardCounter({
+    ability: 'None', moveSlots: [{ id: 'tackle', pp: 20 }],
+  }, { ability: 'Wonder Guard', getTypes: () => ['Bug', 'Steel'] }, {}), false,
+  'A neutral damaging move without a residual status option cannot bypass Wonder Guard');
   assert.equal(getLockedMoveSwitchMatch({
     ability: 'Levitate', getTypes: () => ['Normal'],
   }, { volatiles: { lockedmove: { move: 'Earthquake' } } }, {}), 'immune',
