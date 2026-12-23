@@ -250,6 +250,19 @@ async function main() {
   };
   assert.equal(switchInScore(lastMonCandidate, [lastPlayerPokemon], { gameType: 'doubles' }), 13,
     'When only one player Pokemon remains in doubles, a KOable incoming Pokemon loses only one point');
+  assert.equal(switchInScore({
+    ...lastMonCandidate, hp: 80, maxhp: 80,
+  }, [lastPlayerPokemon], { gameType: 'doubles' }), 13,
+    'The last-Pokemon doubles branch should retain the singles one-point penalty for a 2HKO');
+  const priorityLastPlayer = {
+    ...lastPlayerPokemon, hp: 100, maxhp: 100,
+    moveSlots: [{ id: 'quickattack', pp: 30 }],
+  };
+  priorityLastPlayer.side = { pokemon: [priorityLastPlayer] };
+  assert.equal(switchInScore({
+    ...lastMonCandidate, hp: 1, maxhp: 80,
+  }, [priorityLastPlayer], { gameType: 'doubles' }), 0,
+    'A player priority move that KOs the switch-in must remove its Speed bonus in the last-Pokemon doubles branch');
 
   const tackleMove = rrDex.moves.get('Tackle');
   const incomingPursuitAttacker = {
