@@ -1811,7 +1811,7 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
     const best = chooseHighestSwitchScore<{ index: number; score: number }>(scored, battle, side === 'p2');
     if (!best) return 'pass';
     const scoredPokemon = candidates.map(({ pokemon, index }: any) => ({
-      pokemon, index, score: scored.find((entry) => entry.index === index)?.score ?? 0,
+      pokemon, index, score: scored.find((entry: { index: number; score: number }) => entry.index === index)?.score ?? 0,
     }));
     const bestPokemon = scoredPokemon.find((entry) => entry.index === best.index);
     const hazardChoice = side === 'p2'
