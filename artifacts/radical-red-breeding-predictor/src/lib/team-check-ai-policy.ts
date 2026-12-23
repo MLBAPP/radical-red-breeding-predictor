@@ -792,6 +792,10 @@ function bestMoveCandidates(
       }
     }
     return candidates.map((candidate) => {
+      if (candidate.moveId === 'fakeout' && partnerDecision.candidate.moveId === 'fakeout' &&
+          candidate.targetIndex !== null && candidate.targetIndex === partnerDecision.candidate.targetIndex) {
+        return { ...candidate, score: 80 };
+      }
       const candidateMove = rrDex.moves.get(candidate.moveId);
       if (candidateMove?.category === 'Status' &&
           candidate.targetIndex !== null && partnerHandledTargets.has(candidate.targetIndex)) {
@@ -818,10 +822,6 @@ function bestMoveCandidates(
             ? 70
             : 100 + doublesRoleBonus(doublesRole!, remainingDamagePoints),
         };
-      }
-      if (candidate.moveId === 'fakeout' && partnerDecision.candidate.moveId === 'fakeout' &&
-          candidate.targetIndex !== null && candidate.targetIndex === partnerDecision.candidate.targetIndex) {
-        return { ...candidate, score: 80 };
       }
       return candidate;
     });
