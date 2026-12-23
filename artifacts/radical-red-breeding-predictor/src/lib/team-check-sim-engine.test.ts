@@ -63,7 +63,7 @@ async function main() {
     const record = getVerifiedOpponentRecords(rivalCase.id)
       .find((entry) => entry.teamVariant === rivalCase.label);
     assert.ok(record, 'Rival variant must exist: ' + rivalCase.id + ' ' + rivalCase.label);
-    const originalStarter = [...speciesById.values()].find((species) => species.name === record!.team[5].species);
+    const originalStarter = [...speciesById.values()].find((species) => species.name.toLowerCase().replace(/[^a-z0-9]/g, '') === record!.team[5].species.toLowerCase().replace(/[^a-z0-9]/g, ''));
     assert.ok(originalStarter, 'Rival starter form must resolve: ' + record!.team[5].species);
     const expectedId = mapSpeciesFromRandomizerPool(originalStarter.id, 3680165854, normalSpeciesPool);
     const expectedSpecies = speciesById.get(expectedId);
