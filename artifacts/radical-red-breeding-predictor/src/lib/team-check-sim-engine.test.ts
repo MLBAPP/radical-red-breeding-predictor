@@ -74,6 +74,18 @@ async function main() {
     ability: 'Water Veil', getTypes: () => ['Normal'],
   }, {}), -1000,
     'Will-O-Wisp must be rejected against Water Veil');
+  assert.equal(moveStatusScore(statusMove, {}, {
+    ability: 'Thermal Exchange', getTypes: () => ['Normal'],
+  }, {}), -1000,
+    'Will-O-Wisp must be rejected against Thermal Exchange');
+  assert.equal(moveStatusScore(thunderWaveMove, {}, {
+    ability: 'Good as Gold', getTypes: () => ['Normal'],
+  }, {}), -1000,
+    'Targeted status moves must be rejected against Good as Gold');
+  assert.equal(moveStatusScore(statusMove, {}, {
+    ability: 'Magic Bounce', getTypes: () => ['Normal'],
+  }, {}), -1000,
+    'Reflectable status moves must be rejected against Magic Bounce');
   assert.equal(moveStatusScore(thunderWaveMove, {}, {
     getTypes: () => ['Electric'],
   }, {}), -1000,
