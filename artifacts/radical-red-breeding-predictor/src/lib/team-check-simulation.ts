@@ -30,6 +30,9 @@ import { getTeamCheckMoveAvailability } from './team-check-move-pool';
 import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
 import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckMgmStatEligibleHeldItems, TEAM_CHECK_MGM_STAT_ITEM_REQUIREMENTS } from './team-check-item-sources';
 
+const HARDCORE_PLAYER_IVS = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 } as const;
+const HARDCORE_PLAYER_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } as const;
+
 export type TeamCheckSimulationRosterEntry = {
   id: string;
   speciesName: string;
@@ -108,7 +111,7 @@ function preparePlayerStateForCap(
     const profile = profiles[member.id];
     if (!profile) return member;
     const speciesName = profile.form?.trim() || speciesNames[member.id];
-    const maxHp = calculateRadicalRedMaxHp(speciesName, cap, profile.ivs, profile.evs);
+    const maxHp = calculateRadicalRedMaxHp(speciesName, cap, HARDCORE_PLAYER_IVS, HARDCORE_PLAYER_EVS);
     return {
       ...member,
       maxHp,
@@ -161,7 +164,7 @@ function scorePlayerPokemon(
   const base = species.baseStats;
   const nature = rrDex.natures.get(natureName);
   const calculatedStat = (stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe') => {
-    const raw = Math.floor(((2 * base[stat] + profile.ivs[stat] + Math.floor(profile.evs[stat] / 4)) * levelCap) / 100) + 5;
+    const raw = Math.floor(((2 * base[stat] + HARDCORE_PLAYER_IVS[stat] + Math.floor(HARDCORE_PLAYER_EVS[stat] / 4)) * levelCap) / 100) + 5;
     if (nature?.plus === stat) return Math.floor(raw * 1.1);
     if (nature?.minus === stat) return Math.floor(raw * 0.9);
     return raw;
@@ -300,7 +303,7 @@ function calculatePlayerStats(
   if (!species?.exists) return null;
   const nature = rrDex.natures.get(natureName);
   const stat = (key: 'atk' | 'def' | 'spa' | 'spd' | 'spe') => {
-    const raw = Math.floor(((2 * species.baseStats[key] + profile.ivs[key] + Math.floor(profile.evs[key] / 4)) * level) / 100) + 5;
+    const raw = Math.floor(((2 * species.baseStats[key] + HARDCORE_PLAYER_IVS[key] + Math.floor(HARDCORE_PLAYER_EVS[key] / 4)) * level) / 100) + 5;
     if (nature?.plus === key) return Math.floor(raw * 1.1);
     if (nature?.minus === key) return Math.floor(raw * 0.9);
     return raw;
@@ -542,7 +545,7 @@ function scoreMoveCandidate(
   }
   const nature = rrDex.natures.get(profile.nature);
   const stat = (key: 'atk' | 'spa') => {
-    const raw = Math.floor(((2 * species.baseStats[key] + profile.ivs[key] + Math.floor(profile.evs[key] / 4)) * levelCap) / 100) + 5;
+    const raw = Math.floor(((2 * species.baseStats[key] + HARDCORE_PLAYER_IVS[key] + Math.floor(HARDCORE_PLAYER_EVS[key] / 4)) * levelCap) / 100) + 5;
     if (nature?.plus === key) return Math.floor(raw * 1.1);
     if (nature?.minus === key) return Math.floor(raw * 0.9);
     return raw;
