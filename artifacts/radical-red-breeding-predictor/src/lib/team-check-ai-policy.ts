@@ -1333,6 +1333,20 @@ export function shouldSwitchForYawnOrSleep(
     : false;
 }
 
+export function shouldBlockRadicalRedVoluntarySwitch(
+  active: any,
+  requestActive: any,
+  battle: any,
+): boolean {
+  return Boolean(
+    requestActive?.trapped ||
+    active?.volatiles?.skydrop ||
+    id(active?.volatiles?.twoturnmove?.move ?? '') === 'skydrop' ||
+    battle?.teamCheckPuzzleBattle ||
+    battle?.teamCheckSwitchDisabled
+  );
+}
+
 export function hasRadicalRedRecentSwitchInCooldown(active: any, battle: any): boolean {
   return battle?.gameType === 'doubles' && active?.teamCheckSwitchCooldown === 1;
 }
@@ -1434,7 +1448,9 @@ export function chooseSwitch(
   const foeSide = battle?.sides?.[1 - sideIndex(side)];
   const active = sideObject?.active?.[activeIndex];
   const foes = (foeSide?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
-  if (!active || !foes.length || request.active?.[activeIndex]?.trapped) return null;
+  if (!active || !foes.length || shouldBlockRadicalRedVoluntarySwitch(
+    active, request.active?.[activeIndex], battle,
+  )) return null;
   const activePartyMembers = new Set((sideObject?.active ?? []).filter(Boolean));
   const bench = (sideObject?.pokemon ?? []).filter((pokemon: any, index: number) =>
     !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !usedSwitches.has(index),
@@ -1645,6 +1661,12 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
     const candidates = party.map((pokemon: any, index: number) => ({ pokemon, index }))
       .filter(({ pokemon, index }: any) => !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !selected.includes(index));
     if (!candidates.length) return 'pass';
+    if (battle?.teamCheckPuzzleBattle) {
+      const first = candidates[0];
+      selected.push(first.index);
+      first.pokemon.teamCheckSwitchCooldown = 1;
+      return 'switch ' + (first.index + 1);
+    }
     const scored: Array<{ index: number; score: number }> = candidates.map(({ pokemon, index }: any) => ({
       index,
       score: side === 'p1' ? playerSwitchInScore(pokemon, foes, battle) : switchInScore(pokemon, foes, battle),
