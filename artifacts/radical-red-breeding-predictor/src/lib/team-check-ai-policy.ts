@@ -278,11 +278,20 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     frz: ['magmarmor'],
   };
   if (status && (statusImmunities[status] ?? []).includes(targetAbility)) return -1000;
-  if (status && ['leafguard', 'shieldsdown', 'purifyingsalt'].includes(targetAbility)) return -1000;
+  const immuneByType =
+    (status === 'par' && targetTypes.includes('Electric')) ||
+    (['psn', 'tox'].includes(status) && (targetTypes.includes('Poison') || targetTypes.includes('Steel'))) ||
+    (status === 'brn' && targetTypes.includes('Fire')) ||
+    (status === 'frz' && targetTypes.includes('Ice'));
+  if (status && immuneByType) return -1000;
+  const weather = id(String(battle?.field?.weather ?? ''));
+  if (status && targetAbility === 'leafguard' &&
+      ['sunnyday', 'desolateland'].includes(weather)) return -1000;
+  if (status && ['purifyingsalt', 'comatose'].includes(targetAbility)) return -1000;
   if (status && target?.side?.sideConditions?.safeguard) return -1000;
-  if (status === 'slp' && grounded && ['electricterrain', 'mistyterrain'].includes(
-    id(String(battle?.field?.terrain ?? '')),
-  )) return -1000;
+  const terrain = id(String(battle?.field?.terrain ?? ''));
+  if (status && grounded && terrain === 'mistyterrain') return -1000;
+  if (status === 'slp' && grounded && terrain === 'electricterrain') return -1000;
   if (status && target?.volatiles?.substitute) return -1000;
   if (status && target?.status) return -1000;
 
