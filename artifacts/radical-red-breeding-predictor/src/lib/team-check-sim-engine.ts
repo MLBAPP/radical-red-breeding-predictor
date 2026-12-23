@@ -206,8 +206,10 @@ export function toRadicalRedPlayerSet(input: RadicalRedPlayerPokemonInput): Radi
   const ability = rrDex.abilities.get(abilityName);
   if (!ability?.exists) throw new Error('Radical Red ability data is unavailable: ' + input.ability);
 
-  const ivs = { ...input.ivs };
-  const evs = { ...input.evs };
+  // Hardcore Mode forces Minimal Grinding Mode ON: player battle stats are
+  // always 31 IVs and 0 EVs, regardless of IV/EV values stored in the save.
+  const ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
+  const evs = { ...ZERO_EVS };
   const ivValues = Object.values(ivs);
   const evValues = Object.values(evs);
   if (ivValues.length !== 6 || ivValues.some((value) => !Number.isInteger(value) || value < 0 || value > 31)) {
