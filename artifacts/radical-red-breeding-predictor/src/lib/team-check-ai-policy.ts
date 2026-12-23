@@ -757,9 +757,20 @@ export function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
   let speed = pokemonStat(candidate, 'spe');
   const conditions = candidate?.side?.sideConditions ?? {};
   const item = id(String(candidate?.item ?? ''));
-  const bootsActive = item === 'heavydutyboots' && !battle?.field?.pseudoWeather?.magicroom;
-  if (!bootsActive && isPokemonGroundedForSwitch(candidate, battle) && conditions.stickyweb) {
-    speed = Math.floor(speed * 2 / 3);
+  const ability = id(String(candidate?.ability ?? ''));
+  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
+  const bootsActive = item === 'heavydutyboots' && !magicRoom;
+  const clearAmuletActive = item === 'clearamulet' && !magicRoom;
+  const types = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
+  const flowerVeilProtects = types.includes('Grass') &&
+    (candidate?.side?.active ?? []).some((ally: any) => id(String(ally?.ability ?? '')) === 'flowerveil');
+  const dropBlocked = Boolean(conditions.mist) || clearAmuletActive || flowerVeilProtects ||
+    ['clearbody', 'whitesmoke', 'fullmetalbody', 'mirrorarmor'].includes(ability);
+  if (!bootsActive && !dropBlocked &&
+      isPokemonGroundedForSwitch(candidate, battle) && conditions.stickyweb) {
+    if (ability === 'contrary') speed = Math.floor(speed * 1.5);
+    else if (ability === 'simple') speed = Math.floor(speed / 2);
+    else speed = Math.floor(speed * 2 / 3);
   }
   return Math.floor(speed);
 }
