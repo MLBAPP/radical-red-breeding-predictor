@@ -83,6 +83,14 @@ async function main() {
     getTypes: () => ['Steel'],
   }, {}), -1000,
     'Steel-type targets must be immune to poison');
+  assert.equal(moveStatusScore(toxicMove, {}, {
+    getTypes: () => ['Normal'], side: { active: [{ ability: 'Pastel Veil' }] },
+  }, {}), -1000,
+    'Pastel Veil must protect the target side from poison');
+  assert.equal(moveStatusScore(sporeMove, {}, {
+    getTypes: () => ['Normal'], side: { active: [{ ability: 'Sweet Veil' }] },
+  }, {}), -1000,
+    'Sweet Veil must protect the target side from sleep');
   assert.equal(moveStatusScore(thunderWaveMove, {}, {
     getTypes: () => ['Normal'],
   }, { field: { terrain: 'mistyterrain' } }), -1000,
