@@ -294,6 +294,42 @@ function moveStatusScore(move: any, attacker: any, target: any, battle: any): nu
   return score;
 }
 
+function getEffectiveMovePriority(pokemon: any, move: any, battle: any): number {
+  let priority = Number(move?.priority ?? 0);
+  const ability = id(String(pokemon?.ability ?? ''));
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  if (ability === 'prankster' && move?.category === 'Status') priority += 1;
+  if (ability === 'triage' && (move?.heal || move?.drain)) priority += 3;
+  if (ability === 'galewings' && move?.type === 'Flying' &&
+      Number(pokemon?.hp ?? 0) >= Number(pokemon?.maxhp ?? 1)) priority += 1;
+  if (ability === 'stall') priority -= 1;
+  if (moveId === 'grassyglide' && id(String(battle?.field?.terrain ?? '')) === 'grassyterrain') priority += 1;
+  return priority;
+}
+
+/** Priority brackets resolve before Speed; Trick Room reverses Speed only within a bracket. */
+function actsBefore(
+  attacker: any,
+  attackerMove: any,
+  defender: any,
+  battle: any,
+): boolean | null {
+  const attackerPriority = getEffectiveMovePriority(attacker, attackerMove, battle);
+  const defenderMoves = (defender?.moveSlots ?? [])
+    .filter((slot: any) => Number(slot?.pp ?? 0) > 0)
+    .map((slot: any) => rrDex.moves.get(slot.id))
+    .filter((move: any) => move?.exists);
+  const defenderPriority = defenderMoves.length
+    ? Math.max(...defenderMoves.map((move: any) => getEffectiveMovePriority(defender, move, battle)))
+    : 0;
+  if (attackerPriority !== defenderPriority) return attackerPriority > defenderPriority;
+  const attackerSpeed = pokemonStat(attacker, 'spe');
+  const defenderSpeed = pokemonStat(defender, 'spe');
+  if (attackerSpeed === defenderSpeed) return null;
+  const trickRoom = Boolean(battle?.field?.pseudoWeather?.trickroom);
+  return trickRoom ? attackerSpeed < defenderSpeed : attackerSpeed > defenderSpeed;
+}
+
 function scoreMove(
   attacker: any,
   target: any,
@@ -322,9 +358,10 @@ function scoreMove(
     // prioritizes a KO it gets before the target. Otherwise it prefers its
     // strongest damaging move rather than simply maximizing raw damage.
     const aiDamage = estimateRadicalRedTrainerAiDamage(maxDamage);
-    const faster = pokemonStat(attacker, 'spe') >= pokemonStat(target, 'spe');
+    const movesFirst = actsBefore(attacker, move, target, battle);
     if (aiDamage >= hp && hp > 0) {
-      if (faster && damage.accuracy >= 70) score += 9;
+      if (movesFirst === true && damage.accuracy >= 70) score += 9;
+      else if (movesFirst === null) score += 6;
       else score += 3;
     } else {
       const strongestDamage = Math.max(0, ...(attacker?.moveSlots ?? []).map((slot: any) => {
@@ -343,7 +380,8 @@ function scoreMove(
     else if (damage.effectiveness < 1) score -= 6;
     if (damage.accuracy < 100) score -= (100 - damage.accuracy) / 10;
     if (maxDamage >= hp && hp > 0) {
-      score += pokemonStat(attacker, 'spe') >= pokemonStat(target, 'spe') ? 12 : 4;
+      const movesFirst = actsBefore(attacker, move, target, battle);
+      score += movesFirst === true ? 12 : movesFirst === null ? 8 : 4;
     }
     if (metadata.priority > 0) score += 1;
   }
