@@ -580,7 +580,7 @@ export default function NuzlockePage() {
     .filter((entry): entry is typeof entry & { species: NonNullable<typeof entry.species> } => Boolean(entry.species))
     .sort((a, b) => a.species.name.localeCompare(b.species.name));
   const livingTeamCheckRoster = teamCheckRoster.filter((entry) => !entry.dead);
-  const reachedLocations = routes.filter((route) => Object.values(log).some((entry) => entry.routeId === route.id && entry.status === 'caught')).map((route) => route.name);
+  const reachedLocations = routes.filter((route) => Object.values(log).some((entry) => entry.routeId === route.id)).map((route) => route.name);
   const locationKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   const reachedTrainerLocations = new Set(reachedLocations.map(locationKey));
   const trainerRecords = rr41HardcoreTrainerIndex.trainers.filter((trainer) => trainer.order <= 115 && trainer.id !== 'rr41-044')
