@@ -89,6 +89,8 @@ function replayEventText(line: string, actorNames: Map<string, string>, actorNat
     const name = actorNames.get(slot) || slot.replace(/^p[12][a-z]?:\\s*/, '') || 'Pokémon';
     return side ? side + ' · ' + name : name;
   };
+  const source = parts.find((part) => part.startsWith('[from] '))?.slice(7);
+  const sourceLabel = source ? ' · caused by ' + source.replace(/^item: /, '') : '';
   switch (tag) {
     case 'turn': return 'Turn ' + parts[2];
     case 'move': return actor(parts[2]) + ' used ' + parts[3] + (parts[3]?.toLowerCase() === 'metronome' ? '' : parts[4] ? ' on ' + actor(parts[4]) : '');
@@ -101,17 +103,19 @@ function replayEventText(line: string, actorNames: Map<string, string>, actorNat
       return actor(slot) + ' entered the battle (' + details.join(',') + ')';
     }
     case '-damage': { const cause = parts.slice(4).find((part) => part.startsWith('[from] ')); return actor(parts[2]) + ' took damage · ' + parts[3] + (cause ? ' · ' + cause.slice(7) : ''); }
-    case '-heal': return actor(parts[2]) + ' recovered HP · ' + parts[3];
+    case '-heal': return actor(parts[2]) + ' recovered HP · ' + parts[3] + sourceLabel;
     case 'faint': return actor(parts[2]) + ' fainted';
     case '-status': return actor(parts[2]) + ' was afflicted with ' + parts[3];
     case '-curestatus': return actor(parts[2]) + ' recovered from ' + parts[3];
     case 'cant': return actor(parts[2]) + ' could not move (' + parts[3] + ')';
-    case '-boost': return actor(parts[2]) + "'s " + parts[3] + ' rose';
-    case '-unboost': return actor(parts[2]) + "'s " + parts[3] + ' fell';
+    case '-boost': return actor(parts[2]) + "'s " + parts[3] + ' rose' + sourceLabel;
+    case '-unboost': return actor(parts[2]) + "'s " + parts[3] + ' fell' + sourceLabel;
     case '-weather': return 'Weather: ' + parts[2];
     case '-ability': return actor(parts[2]) + ' activated ' + parts[3];
+    case '-activate': return actor(parts[2]) + ' activated ' + parts.slice(3).filter((part) => !part.startsWith('[')).join(' · ');
+    case '-eat': return actor(parts[2]) + ' ate ' + parts[3] + sourceLabel;
     case '-item': return actor(parts[2]) + ' obtained/activated ' + parts[3];
-    case '-enditem': return actor(parts[2]) + ' consumed/lost ' + parts[3];
+    case '-enditem': return actor(parts[2]) + ' consumed/lost ' + parts[3] + sourceLabel;
     case '-supereffective': return 'It was super effective!';
     case '-resisted': return 'It was not very effective.';
     case '-immune': return actor(parts[2]) + ' was immune';
