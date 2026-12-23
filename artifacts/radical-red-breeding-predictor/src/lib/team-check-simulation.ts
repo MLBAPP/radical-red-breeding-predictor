@@ -48,6 +48,7 @@ export type TeamCheckRandomizerContext = {
   trainerVictories?: Record<string, boolean>;
   reachedLocations?: string[];
   availableFieldMoves?: string[];
+  itemEligibilityRoster?: TeamCheckSimulationRosterEntry[];
   getAbilityPredictionForSpecies?: (speciesId: number) => AbilityPrediction | null;
 };
 
@@ -1059,7 +1060,8 @@ export function createCampaignTrialRunner(
       // MGM gift checks use a living caught Pokémon's base stat (125+), not EVs.
       // A Pokémon in the box still qualifies; dead/failed encounters do not.
       if (randomizerContext.hardcore) {
-        const qualifyingBaseStats = roster.flatMap((entry) => {
+        const eligibilityRoster = randomizerContext.itemEligibilityRoster ?? roster;
+        const qualifyingBaseStats = eligibilityRoster.flatMap((entry) => {
           if (entry.dead) return [];
           const profile = profiles[entry.id];
           const species = getRadicalRedSpecies(profile?.form?.trim() || entry.speciesName);
