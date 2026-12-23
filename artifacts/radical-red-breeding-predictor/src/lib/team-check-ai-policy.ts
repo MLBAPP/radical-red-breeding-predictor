@@ -404,7 +404,7 @@ export function actsBefore(
   const defenderMoves = (defender?.moveSlots ?? [])
     .filter((slot: any) => Number(slot?.pp ?? 0) > 0)
     .map((slot: any) => rrDex.moves.get(slot.id))
-    .filter((move: any) => move?.exists);
+    .filter((move: any) => move?.exists && !isMovePriorityBlocked(defender, move, attacker, battle));
   const defenderPriority = defenderMoves.length
     ? Math.max(...defenderMoves.map((move: any) => getEffectiveMovePriority(defender, move, battle)))
     : 0;
