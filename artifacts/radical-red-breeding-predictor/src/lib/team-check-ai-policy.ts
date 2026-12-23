@@ -241,6 +241,11 @@ function getDamage(attacker: any, defender: any, moveName: string, battle: any):
     const attackerTypes = attacker?.getTypes?.() ?? attacker?.species?.types ?? [];
     const defenderTypes = defender?.getTypes?.() ?? defender?.species?.types ?? [];
     const effectiveness = getTeamCheckTypeEffectiveness(metadata.type, defenderTypes);
+    if (pokemonName(attacker) === 'Pikachu' && pokemonName(defender) === 'Swampert') {
+      console.log('[Team Check diagnostic] metadata and matchup', {
+        moveName, metadata, attackerTypes, defenderTypes, effectiveness,
+      });
+    }
     // Missing chart/accuracy data is not neutral damage or guaranteed accuracy.
     if (effectiveness === null || metadata.accuracy === null) return null;
     return {
