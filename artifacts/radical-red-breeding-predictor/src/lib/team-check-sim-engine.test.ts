@@ -135,7 +135,7 @@ async function main() {
   'Mold Breaker is a valid way to hurt Wonder Guard without a super-effective move');
   assert.equal(hasWonderGuardCounter({
     ability: 'None', moveSlots: [{ id: 'toxic', pp: 10 }],
-  }, { ability: 'Wonder Guard', getTypes: () => ['Bug', 'Steel'] }, {}), true,
+  }, { ability: 'Wonder Guard', getTypes: () => ['Bug'] }, {}), true,
   'A usable residual status move is a valid way to pressure Wonder Guard');
   assert.equal(hasWonderGuardCounter({
     ability: 'None', moveSlots: [{ id: 'tackle', pp: 20 }],
