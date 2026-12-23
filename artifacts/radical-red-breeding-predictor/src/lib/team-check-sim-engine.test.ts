@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSongOrStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -42,6 +42,44 @@ async function main() {
   assert.equal(shouldTrainerEmergencySwitch(
     emergencyTarget, { ...emergencyAttacker, getStat: () => 40 }, tackleMove, { max: 40 }, 14, {},
   ), false, 'Trainer AI must not use the emergency-switch rule when the player does not move first');
+  assert.equal(shouldSwitchForNaturalCureOrRegenerator({
+    ability: 'Natural Cure', status: 'brn', hp: 60, maxhp: 100,
+  }, 14, false), true, 'Natural Cure should switch out a statused Pokemon at 50% HP or higher');
+  assert.equal(shouldSwitchForNaturalCureOrRegenerator({
+    ability: 'Natural Cure', status: 'brn', hp: 49, maxhp: 100,
+  }, 14, false), false, 'Natural Cure should not use its switch rule below 50% HP');
+  assert.equal(shouldSwitchForNaturalCureOrRegenerator({
+    ability: 'Regenerator', hp: 50, maxhp: 100,
+  }, 14, true), true, 'Regenerator should switch at 50% HP or less when the player will KO first');
+  assert.equal(shouldSwitchForNaturalCureOrRegenerator({
+    ability: 'Regenerator', hp: 50, maxhp: 100,
+  }, 14, false), false, 'Regenerator should not switch without the predicted KO threat');
+  assert.equal(shouldSwitchForYawnOrSleep({
+    volatiles: { yawn: true },
+  }, 14, false, {}), true, 'Yawn should trigger a voluntary switch when a viable teammate exists');
+  assert.equal(shouldSwitchForYawnOrSleep({
+    volatiles: { yawn: true },
+  }, 14, true, {}), false, 'Yawn should not force a switch when the active Pokemon can KO first');
+  let sleepChance = '';
+  assert.equal(shouldSwitchForYawnOrSleep({ status: 'slp', boosts: {} }, 14, false, {
+    randomChance: (n: number, d: number) => { sleepChance = n + '/' + d; return true; },
+  }), true, 'A sleeping trainer Pokemon should sometimes switch');
+  assert.equal(sleepChance, '1/2', 'Ordinary sleep switching should use a 50% roll');
+  assert.equal(shouldSwitchForYawnOrSleep({
+    status: 'slp', boosts: { atk: 2 },
+  }, 14, false, {
+    randomChance: (n: number, d: number) => { sleepChance = n + '/' + d; return true; },
+  }), true, 'A heavily boosted sleeping Pokemon should still have a reduced switch chance');
+  assert.equal(sleepChance, '1/4', 'A boosted sleeping Pokemon should use a 25% roll');
+  assert.equal(shouldSwitchForPerishSongOrStatDrop({
+    volatiles: { perishsong: { duration: 1 } },
+  }, 14), true, 'A Perish Song counter about to expire should trigger a switch');
+  assert.equal(shouldSwitchForPerishSongOrStatDrop({
+    boosts: { atk: -3 },
+  }, 14), true, 'A severe Attack drop should trigger a switch');
+  assert.equal(shouldSwitchForPerishSongOrStatDrop({
+    boosts: { spa: -2 },
+  }, 14), false, 'A two-stage Special Attack drop should not trigger the severe-drop rule');
   assert.equal(RR_TRAINER_AI_MODEL.battleMode, 'Hardcore',
     'Team Check must use the Hardcore opponent-AI ruleset');
   assert.equal(RR_TRAINER_AI_MODEL.battleStyle, 'Set',
