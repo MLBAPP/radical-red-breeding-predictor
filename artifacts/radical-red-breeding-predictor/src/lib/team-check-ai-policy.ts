@@ -362,14 +362,12 @@ export function isMovePriorityBlocked(
   if (attackerAbility === 'prankster' && move?.category === 'Status' && targetTypes.includes('Dark')) {
     return true;
   }
-  if (basePriority <= 0) {
-    const terrain = id(String(battle?.field?.terrain ?? ''));
-    const grounded = typeof target?.isGrounded === 'function'
-      ? target.isGrounded()
-      : !targetTypes.includes('Flying') && targetAbility !== 'levitate' &&
-        id(String(target?.item ?? '')) !== 'airballoon';
-    if (terrain === 'psychicterrain' && grounded) return true;
-  }
+  const terrain = id(String(battle?.field?.terrain ?? ''));
+  const grounded = typeof target?.isGrounded === 'function'
+    ? target.isGrounded()
+    : !targetTypes.includes('Flying') && targetAbility !== 'levitate' &&
+      id(String(target?.item ?? '')) !== 'airballoon';
+  if (terrain === 'psychicterrain' && grounded) return true;
   return ['queenlymajesty', 'dazzling', 'armortail'].includes(targetAbility);
 }
 
