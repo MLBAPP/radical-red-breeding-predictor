@@ -618,6 +618,19 @@ async function main() {
       getTypes: () => ['Normal'], moveSlots: [] },
   ], { gameType: 'doubles' }), 0,
   'A spread move with no valid target damage must not create a positive Yawn-stay score');
+  assert.equal(getBestDoublesDamagePoints({
+    species: { name: 'Snorlax' }, level: 50, hp: 100, maxhp: 100, ability: 'None', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Normal'], moveSlots: [{ id: 'tackle', pp: 35 }],
+  }, [
+    { species: { name: 'Gengar' }, level: 50, hp: 1, maxhp: 100, ability: 'Cursed Body', item: '',
+      set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+      getTypes: () => ['Normal'], moveSlots: [] },
+    { species: { name: 'Blissey' }, level: 50, hp: 1, maxhp: 100, ability: 'Natural Cure', item: '',
+      set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+      getTypes: () => ['Normal'], moveSlots: [] },
+  ], { gameType: 'doubles' }), 7,
+  'A single-target move should be scored against its best one target, not summed as if it hit both foes');
 
   assert.equal(getRadicalRedDoublesAiRole({
     moveSlots: [
