@@ -352,6 +352,14 @@ async function main() {
   assert.equal(scrappyTackle?.effectiveness, 1,
     'Move effectiveness must honor RRCalc ability-based type immunity bypasses');
 
+  const paybackAttacker = { ...eruptionAttacker(135), moveSlots: [{ id: 'payback', pp: 10 }] };
+  const priorityDefender = { ...eruptionDefender, moveSlots: [{ id: 'quickattack', pp: 30 }] };
+  const ordinaryDefender = { ...eruptionDefender, moveSlots: [{ id: 'tackle', pp: 35 }] };
+  const priorityPayback = getDamage(paybackAttacker, priorityDefender, 'Payback', {});
+  const ordinaryPayback = getDamage(paybackAttacker, ordinaryDefender, 'Payback', {});
+  assert.ok((priorityPayback?.max ?? 0) > (ordinaryPayback?.max ?? 0),
+    'Payback must double when the target moves first due to move priority, even if the attacker is faster');
+
   const protoAttacker = {
     ...eruptionAttacker(135), ability: 'Protosynthesis', item: '',
   };
