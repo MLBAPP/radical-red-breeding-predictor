@@ -191,6 +191,30 @@ async function main() {
     getTypes: () => ['Normal'],
     side: { sideConditions: { stickyweb: true } },
   }, {}), 100, 'Heavy-Duty Boots must prevent Sticky Web Speed drops');
+  assert.equal(getSwitchInEffectiveSpeed({
+    getStat: () => 100, ability: 'Clear Body', getTypes: () => ['Normal'],
+    side: { sideConditions: { stickyweb: true } },
+  }, {}), 100, 'Clear Body must block Sticky Web');
+  assert.equal(getSwitchInEffectiveSpeed({
+    getStat: () => 100, ability: 'Contrary', getTypes: () => ['Normal'],
+    side: { sideConditions: { stickyweb: true } },
+  }, {}), 150, 'Contrary must reverse Sticky Web into a Speed boost');
+  assert.equal(getSwitchInEffectiveSpeed({
+    getStat: () => 100, ability: 'Simple', getTypes: () => ['Normal'],
+    side: { sideConditions: { stickyweb: true } },
+  }, {}), 50, 'Simple must double Sticky Web’s Speed drop');
+  assert.equal(getSwitchInEffectiveSpeed({
+    getStat: () => 100, ability: 'Static', item: 'Clear Amulet', getTypes: () => ['Normal'],
+    side: { sideConditions: { stickyweb: true } },
+  }, {}), 100, 'Clear Amulet must block Sticky Web');
+  assert.equal(getSwitchInEffectiveSpeed({
+    getStat: () => 100, ability: 'Static', getTypes: () => ['Grass'],
+    side: { active: [{ ability: 'Flower Veil' }], sideConditions: { stickyweb: true } },
+  }, {}), 100, 'Flower Veil must protect Grass-type switch-ins from Sticky Web');
+  assert.equal(getSwitchInEffectiveSpeed({
+    getStat: () => 100, ability: 'Static', getTypes: () => ['Normal'],
+    side: { sideConditions: { stickyweb: true, mist: true } },
+  }, {}), 100, 'Mist must block Sticky Web stat drops');
   const tiedSwitchIns = [
     { name: 'first', score: 14 },
     { name: 'second', score: 14 },
