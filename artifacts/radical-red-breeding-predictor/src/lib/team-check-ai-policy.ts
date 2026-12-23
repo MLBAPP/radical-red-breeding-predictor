@@ -705,30 +705,64 @@ function bestMoveCandidates(
 function switchInScore(candidate: any, foes: any[], battle: any): number {
   // RR's observed bench-damage cache bug means a replacement's own damage
   // and KO potential do not contribute to its switch-in score.
+  const ownDamagingMoves = (candidate?.moveSlots ?? []).filter((slot: any) => {
+    if (Number(slot?.pp ?? 0) <= 0) return false;
+    const move = rrDex.moves.get(slot.id);
+    return move?.exists && move.category !== 'Status' && move.basePower > 0;
+  });
+  if (!ownDamagingMoves.length) return -1;
+
   const opponents = foes.filter(Boolean);
   if (!opponents.length) return 0;
   let total = 0;
   for (const foe of opponents) {
-    const foeMoves = (foe?.moveSlots ?? []).map((slot: any) => rrDex.moves.get(slot.id))
+    const foeMoves = (foe?.moveSlots ?? [])
+      .filter((slot: any) => Number(slot?.pp ?? 0) > 0)
+      .map((slot: any) => rrDex.moves.get(slot.id))
       .filter((move: any) => move?.exists && move.category !== 'Status' && move.basePower > 0);
     const candidateTypes = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
     let score = 0;
     const effectiveness = foeMoves
       .map((move: any) => getTeamCheckTypeEffectiveness(move.type, candidateTypes))
       .filter((value: number | null): value is number => value !== null);
+    const resistsAll = effectiveness.length > 0 && effectiveness.every((value: number) => value < 1);
+    const hasSuperEffectiveHit = effectiveness.some((value: number) => value > 1);
     if (pokemonStat(candidate, 'spe') >= pokemonStat(foe, 'spe')) score += 14;
-    if (effectiveness.length && effectiveness.every((value: number) => value < 1)) score += 17;
-    if (effectiveness.some((value: number) => value > 1)) score -= 1;
+    if (resistsAll) score += 17;
+    if (hasSuperEffectiveHit) score -= 1;
 
     const hasPhysical = foeMoves.some((move: any) => move.category === 'Physical');
     const hasSpecial = foeMoves.some((move: any) => move.category === 'Special');
     const wallsPhysical = !hasPhysical || pokemonStat(candidate, 'def') > pokemonStat(foe, 'atk');
     const wallsSpecial = !hasSpecial || pokemonStat(candidate, 'spd') > pokemonStat(foe, 'spa');
-    if (effectiveness.length && !effectiveness.some((value: number) => value > 1) &&
+    // Walling is only a separate bonus when it is not already resisting every
+    // move and the opponent has no super-effective option.
+    if (effectiveness.length && !resistsAll && !hasSuperEffectiveHit &&
         wallsPhysical && wallsSpecial) score += 2;
     total += Math.max(0, score);
   }
   return total;
+}
+
+function chooseHighestSwitchScore<T extends { score: number }>(
+  scored: T[],
+  battle: any,
+  useTrainerTieBreak: boolean,
+): T | undefined {
+  if (!scored.length) return undefined;
+  if (!useTrainerTieBreak) return [...scored].sort((a, b) => b.score - a.score)[0];
+  let best = scored[0];
+  // RR walks party order; an equal-scoring later slot replaces the current
+  // pick on a 50% Random2 roll, which favors later slots in multi-way ties.
+  for (let index = 1; index < scored.length; index += 1) {
+    const candidate = scored[index];
+    if (candidate.score > best.score ||
+        (candidate.score === best.score &&
+          (typeof battle?.randomChance === 'function' ? battle.randomChance(1, 2) : false))) {
+      best = candidate;
+    }
+  }
+  return best;
 }
 
 function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
@@ -787,8 +821,8 @@ function chooseSwitch(
   const scored = bench.map((pokemon: any) => ({
     pokemon,
     score: isTrainer ? switchInScore(pokemon, foes, battle) : playerSwitchInScore(pokemon, foes, battle),
-  })).sort((a: any, b: any) => b.score - a.score);
-  const best = scored[0];
+  }));
+  const best = chooseHighestSwitchScore(scored, battle, isTrainer);
   if (!best) return null;
   const skipChance = isTrainer && (typeof battle?.randomChance === 'function'
     ? battle.randomChance(1, 4)
@@ -796,10 +830,13 @@ function chooseSwitch(
   if (skipChance) return null;
   const hpRatio = active.hp / Math.max(1, active.maxhp);
   const activeInDanger = hpRatio <= 0.35;
-  const noUsefulMove = currentMoveScore < 90;
+  // Trainer move scores start at 100. If every move is below that, RR
+  // predicts a switch; its switch-in scores use a separate 0–31 scale.
+  const noUsefulMove = currentMoveScore < 100;
+  const trainerHasGoodSwitchIn = best.score >= 14;
   const shouldSwitch = isTrainer
-    ? ((best.score > currentMoveScore + 15 && (activeInDanger || noUsefulMove)) ||
-      (hpRatio <= 0.25 && best.score > currentMoveScore - 5))
+    ? ((noUsefulMove && best.score > 0) ||
+      (activeInDanger && trainerHasGoodSwitchIn))
     : best.score > currentMoveScore + 10 && (hpRatio <= 0.3 || best.score > currentMoveScore + 25);
   if (shouldSwitch) {
     const index = (sideObject.pokemon as any[]).indexOf(best.pokemon);
@@ -824,10 +861,11 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
     const candidates = party.map((pokemon: any, index: number) => ({ pokemon, index }))
       .filter(({ pokemon, index }: any) => !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !selected.includes(index));
     if (!candidates.length) return 'pass';
-    const best = candidates.map(({ pokemon, index }: any) => ({
+    const scored = candidates.map(({ pokemon, index }: any) => ({
       index,
       score: side === 'p1' ? playerSwitchInScore(pokemon, foes, battle) : switchInScore(pokemon, foes, battle),
-    })).sort((a: any, b: any) => b.score - a.score)[0];
+    }));
+    const best = chooseHighestSwitchScore(scored, battle, side === 'p2');
     selected.push(best.index);
     return 'switch ' + (best.index + 1);
   });
