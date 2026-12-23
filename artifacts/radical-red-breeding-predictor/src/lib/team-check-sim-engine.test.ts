@@ -332,6 +332,17 @@ async function main() {
   assert.ok((halfHpEruption?.max ?? Infinity) < (fullHpEruption?.max ?? 1) * 0.6,
     'Eruption power should fall substantially when its user is near half HP');
 
+  assert.deepEqual(getTeamCheckMoveMetadata('Bullet Seed')?.multihit, [2, 5],
+    'Bullet Seed must retain its documented two-to-five hit range');
+  const bulletSeedDamage = getDamage(eruptionAttacker(135), eruptionDefender, 'Bullet Seed', {});
+  const skillLinkBulletSeed = getDamage(
+    { ...eruptionAttacker(135), ability: 'Skill Link' }, eruptionDefender, 'Bullet Seed', {},
+  );
+  assert.ok((bulletSeedDamage?.max ?? 0) > (bulletSeedDamage?.min ?? Infinity) * 2,
+    'Variable multi-hit damage must include both the two-hit minimum and five-hit maximum');
+  assert.ok((skillLinkBulletSeed?.min ?? 0) > (bulletSeedDamage?.min ?? Infinity),
+    'Skill Link must force the maximum hit count for Bullet Seed');
+
   const weatherBallGhost = {
     ...eruptionDefender, species: { name: 'Gengar' },
     getTypes: () => ['Ghost', 'Poison'],
