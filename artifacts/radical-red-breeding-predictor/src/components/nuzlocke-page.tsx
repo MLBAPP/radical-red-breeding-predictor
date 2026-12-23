@@ -698,7 +698,7 @@ export default function NuzlockePage() {
         {trainerProgressOpen ? <ChevronDown size={18}/> : <ChevronRight size={18}/>}
       </button>
       {trainerProgressOpen && <div style={{marginTop:12}}>
-        <p style={{fontSize:12,opacity:.72,margin:"0 0 10px"}}>Only trainers in locations where you have recorded a capture are shown. Mark each victory yourself; reaching a location does not mark its trainers defeated. The optional Route 22 Rival is independent.</p>
+        <p style={{fontSize:12,opacity:.72,margin:"0 0 10px"}}>Only trainers in locations with a recorded encounter are shown. Mark each victory yourself; reaching a location does not mark its trainers defeated. The optional Route 22 Rival is independent.</p>
         {trainerRecords.length ? trainerRecords.map((trainer) => <label key={trainer.id} style={{display:"flex",alignItems:"center",gap:9,padding:"7px 2px",borderTop:"1px solid var(--rr-border, rgba(127,127,127,.16))",fontSize:13}}>
           <input type="checkbox" checked={Boolean(trainerVictories[trainer.id])} onChange={(event) => toggleTrainerVictory(trainer.id,event.target.checked)}/>
           <span style={{flex:1}}>{trainer.name}<small style={{display:"block",opacity:.65,fontSize:11}}>{trainer.location}{trainer.optional ? " · Optional" : ""}</small></span>
