@@ -19,6 +19,8 @@ export interface PokemonOptions {
   boosts?: StatsTable;
   /** "brn" | "par" | "psn" | "tox" | "slp" | "frz" ("" = healthy) */
   status?: string;
+  /** Current HP for moves whose power depends on the user's remaining HP. */
+  curHP?: number;
   /** Which stat Protosynthesis/Quark Drive boosts. "auto" = whichever is
    * highest, which is what the game does. Leaving it undefined does NOT
    * mean "auto" — `isQPActive` (mechanics/util.js) returns false outright
