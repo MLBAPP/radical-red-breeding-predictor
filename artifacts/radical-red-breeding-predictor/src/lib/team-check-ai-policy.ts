@@ -1207,13 +1207,30 @@ function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
   return false;
 }
 
+export function canSurviveSwitchInDamage(candidate: any, foes: any[], battle: any): boolean {
+  const entryHp = getSwitchInHpAfterEntry(candidate, battle);
+  if (entryHp <= 0) return false;
+  let combinedIncoming = 0;
+  for (const foe of foes.filter(Boolean)) {
+    const bestDamage = Math.max(0, ...getUsableMoveSlots(foe).map((slot: any) => {
+      const move = rrDex.moves.get(slot.id);
+      if (!isRrCalcDamageMove(move)) return 0;
+      return getDamage(foe, candidate, move.name, battle, {
+        defenderSwitching: 'in',
+      })?.max ?? 0;
+    }));
+    combinedIncoming += Math.floor(bestDamage * 0.96);
+  }
+  return combinedIncoming < entryHp;
+}
+
 export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score: number }>(
   scored: T[],
   best: T | undefined,
   sideObject: any,
   foes: any[],
   battle: any,
-  predictedMoves: Array<{ attacker: any; move: any }> = [],
+  _predictedMoves: Array<{ attacker: any; move: any }> = [],
 ): T | undefined {
   if (!best) return undefined;
   const conditions = sideObject?.sideConditions ?? {};
@@ -1245,10 +1262,7 @@ export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score
     const absorbsToxicSpikes = hasToxicSpikes && types.includes('Poison') &&
       isPokemonGroundedForSwitch(pokemon, battle);
     if (!knowsRemovalMove && !absorbsToxicSpikes) return false;
-    if (getSwitchInHpAfterEntry(pokemon, battle) <= 0) return false;
-    return predictedMoves.every(({ attacker, move }) =>
-      doesSwitchInSurvivePredictedMove(pokemon, attacker, move, battle),
-    );
+    return canSurviveSwitchInDamage(pokemon, foes, battle);
   });
   return chooseHighestSwitchScore<T>(hazardCandidates, battle, true) ?? best;
 }
