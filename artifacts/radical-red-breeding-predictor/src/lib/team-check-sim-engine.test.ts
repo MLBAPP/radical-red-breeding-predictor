@@ -892,6 +892,11 @@ async function main() {
   }, { field: { terrain: 'grassyterrain' } }), 20,
     'Leftovers and Grassy Terrain recovery must be applied at the end of the turn');
   assert.equal(getSwitchInEndOfTurnRecovery({
+    hp: 50, maxhp: 160, item: '', ability: 'Self-Sufficient',
+    getTypes: () => ['Water'], side: { sideConditions: {} },
+  }, {}), 10,
+    'Self-Sufficient must restore one sixteenth of maximum HP at the end of the turn');
+  assert.equal(getSwitchInEndOfTurnRecovery({
     hp: 100, maxhp: 160, item: 'Black Sludge',
     getTypes: () => ['Normal'], side: { sideConditions: {} },
   }, {}), -20, 'Black Sludge damage must be applied at the end of the turn');
