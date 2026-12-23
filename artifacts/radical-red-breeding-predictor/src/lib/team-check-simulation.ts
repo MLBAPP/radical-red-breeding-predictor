@@ -1050,16 +1050,28 @@ export function createCampaignTrialRunner(
         eviolite: 'rr41-025',
         choicescarf: 'rr41-083',
         choiceband: 'rr41-085',
+        focussash: 'rr41-051',
+        lifeorb: 'rr41-081',
+        choicespecs: 'rr41-091',
       };
       for (const [itemKey, trainerId] of Object.entries(trainerRewardGates)) {
         if (!randomizerContext.trainerVictories?.[trainerId]) delete availableInventory[itemKey];
       }
-      // These gifts also require Mega Ring / specific EV checks, which are not
-      // represented by the current save-progress inputs. Keep them locked unless
-      // they are actually present in the uploaded save inventory.
-      delete availableInventory.focussash;
-      delete availableInventory.lifeorb;
-      delete availableInventory.choicespecs;
+      // Chuck's Focus Sash requires the Mega Ring, awarded after Sabrina.
+      if (battle.trainer.order <= 52) delete availableInventory.focussash;
+      // These trainer gifts require showing the trainer a Pokémon meeting the
+      // documented EV threshold. Use the active simulation profiles, not a guess.
+      const evGiftRequirements: Record<string, { stat: keyof TeamCheckPlayerProfile['evs']; minimum: number }> = {
+        focussash: { stat: 'atk', minimum: 150 },
+        lifeorb: { stat: 'spe', minimum: 150 },
+        choicespecs: { stat: 'spa', minimum: 150 },
+      };
+      for (const [itemKey, requirement] of Object.entries(evGiftRequirements)) {
+        const qualifies = Object.values(profiles).some((profile) =>
+          Number(profile.evs?.[requirement.stat] ?? 0) >= requirement.minimum,
+        );
+        if (!qualifies) delete availableInventory[itemKey];
+      }
       for (const [item, count] of Object.entries(ownedInventory)) {
         availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
       }
