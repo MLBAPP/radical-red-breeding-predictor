@@ -257,8 +257,6 @@ function getDamage(attacker: any, defender: any, moveName: string, battle: any):
 
 export function moveStatusScore(move: any, attacker: any, target: any, battle: any): number {
   const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
-  const statusEffectiveness = getTeamCheckTypeEffectiveness(move?.type, targetTypes);
-  if (statusEffectiveness === 0) return -1000;
 
   // Do not spend a turn on status moves that the target's ability or field
   // conditions make ineffective. These checks are deliberately limited to
@@ -284,6 +282,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     (status === 'brn' && targetTypes.includes('Fire')) ||
     (status === 'frz' && targetTypes.includes('Ice'));
   if (status && immuneByType) return -1000;
+  if (status === 'par' && move?.type === 'Electric' && targetTypes.includes('Ground')) return -1000;
   const weather = id(String(battle?.field?.weather ?? ''));
   if (status && targetAbility === 'leafguard' &&
       ['sunnyday', 'desolateland'].includes(weather)) return -1000;
