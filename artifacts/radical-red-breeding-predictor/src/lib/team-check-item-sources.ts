@@ -17,10 +17,10 @@ const overworldSourceRequirements = new Map<string, Array<{ area: string; requir
 const wildSourceAreas = new Map<string, Set<string>>();
 const requiredFieldMovesForLocation = (location: string): FieldMoveName[] => {
   const required: FieldMoveName[] = [];
-  if (/\\bCut HM\\b/i.test(location)) required.push('Cut');
-  if (/\\bSurf HM\\b/i.test(location)) required.push('Surf');
-  if (/\\bRock Smash HM\\b/i.test(location)) required.push('Rock Smash');
-  if (/\\bStrength HM\\b/i.test(location)) required.push('Strength');
+  if (/\bCut HM\b/i.test(location)) required.push('Cut');
+  if (/\bSurf HM\b/i.test(location)) required.push('Surf');
+  if (/\bRock Smash HM\b/i.test(location)) required.push('Rock Smash');
+  if (/\bStrength HM\b/i.test(location)) required.push('Strength');
   return required;
 };
 
@@ -97,8 +97,8 @@ export function getTeamCheckCollectibleHeldItemInventory(
     const source = normalizeArea(area);
     return reached.some((location) => {
       if (location === source) return true;
-      const sourceRoute = source.match(/^route(\\d+)/);
-      const reachedRoute = location.match(/^route(\\d+)/);
+      const sourceRoute = source.match(/^route(\d+)/);
+      const reachedRoute = location.match(/^route(\d+)/);
       if (sourceRoute || reachedRoute) {
         return Boolean(sourceRoute && reachedRoute &&
           sourceRoute[1] === reachedRoute[1] && location.startsWith(source));
