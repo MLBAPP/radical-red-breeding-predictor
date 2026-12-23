@@ -1,3 +1,4 @@
+import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckMgmStatEligibleHeldItems } from './team-check-item-sources';
 import assert from 'node:assert/strict';
 import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
 
@@ -50,7 +51,6 @@ assert.deepEqual(getTeamCheckShopHeldItemInventory(115, false), {}, 'non-Hardcor
 
 console.log('Team Check shop-held-item tests passed.');
 
-import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckMgmStatEligibleHeldItems } from './team-check-item-sources';
 
 const eligibleStatItems = getTeamCheckMgmStatEligibleHeldItems([
   { atk: 129, spe: 90, def: 80, spa: 70 },
@@ -75,3 +75,14 @@ const fuchsiaWithoutStrength = getTeamCheckCollectibleHeldItemInventory(115, ['F
 assert.equal(fuchsiaWithoutStrength.rarecandy, undefined, 'Strength-gated pickups stay locked without Strength');
 const fuchsiaWithStrength = getTeamCheckCollectibleHeldItemInventory(115, ['Fuchsia City'], ['Strength']);
 assert.equal(fuchsiaWithStrength.rarecandy, 1, 'Strength-gated pickups unlock when Strength is recorded');
+
+const route2WithoutCut = getTeamCheckCollectibleHeldItemInventory(115, ['Route 2']);
+assert.equal(route2WithoutCut.tm057temperflare, undefined, 'Cut-gated pickups stay locked before Cut is unlocked');
+const route2WithCut = getTeamCheckCollectibleHeldItemInventory(115, ['Route 2'], ['Cut']);
+assert.equal(route2WithCut.tm057temperflare, 1, 'Cut-gated pickups unlock when Cut is recorded');
+const route6WithoutWaterAccess = getTeamCheckCollectibleHeldItemInventory(115, ['Route 6']);
+assert.equal(route6WithoutWaterAccess.pinsirite, undefined, 'Surf/Rock Smash alternate access remains locked without either field move');
+const route6WithRockSmash = getTeamCheckCollectibleHeldItemInventory(115, ['Route 6'], ['Rock Smash']);
+assert.equal(route6WithRockSmash.pinsirite, 1, 'an either/or field-move requirement accepts Rock Smash alone');
+const route22WithSurf = getTeamCheckCollectibleHeldItemInventory(115, ['Route 22'], ['Surf']);
+assert.equal(route22WithSurf.scizorite, 1, 'Surf-gated pickups unlock when Surf is recorded');
