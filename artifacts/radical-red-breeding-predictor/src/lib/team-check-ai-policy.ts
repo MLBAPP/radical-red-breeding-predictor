@@ -240,7 +240,7 @@ function getFieldOptions(
   battle: any,
   attacker: any,
   defender: any,
-  defenderIsSwitching = false,
+  defenderSwitching?: 'in' | 'out',
 ): any {
   const weatherNames: Record<string, string> = {
     raindance: 'Rain',
@@ -258,14 +258,14 @@ function getFieldOptions(
     psychicterrain: 'Psychic',
   };
   const hasAbility = (pokemon: any, ability: string) =>
-    id(getEffectiveAbility(pokemon, battle, defenderIsSwitching ? [defender] : [])) === id(ability);
+    id(getEffectiveAbility(pokemon, battle, defenderSwitching === 'in' ? [defender] : [])) === id(ability);
   const hasActiveAllyAbility = (side: any, actor: any, ability: string) =>
     (side?.active ?? []).some((pokemon: any) => pokemon !== actor && hasAbility(pokemon, ability));
   const allActive = [
     ...(attacker?.side?.active ?? []),
     ...(defender?.side?.active ?? []),
     attacker,
-    ...(defenderIsSwitching ? [defender] : []),
+    ...(defenderSwitching === 'in' ? [defender] : []),
   ].filter((pokemon: any, index: number, all: any[]) => pokemon && all.indexOf(pokemon) === index);
   const anyActiveAbility = (ability: string) => allActive.some((pokemon: any) => hasAbility(pokemon, ability));
   const sideOptions = (side: any, actor: any, isDefenderSide: boolean) => {
@@ -285,7 +285,7 @@ function getFieldOptions(
       isForesight: isDefenderSide && Boolean(actor?.volatiles?.foresight || actor?.volatiles?.miracleeye),
       isProtected: isDefenderSide && Boolean(actor?.volatiles?.protect),
       isSeeded: Boolean(actor?.volatiles?.leechseed),
-      isSwitching: isDefenderSide && defenderIsSwitching ? 'in' : undefined,
+      isSwitching: isDefenderSide ? defenderSwitching : undefined,
     };
   };
   return {
@@ -313,7 +313,7 @@ export function getDamage(
   defender: any,
   moveName: string,
   battle: any,
-  options: { defenderIsSwitching?: boolean } = {},
+  options: { defenderSwitching?: 'in' | 'out' } = {},
 ): {
   min: number; max: number; accuracy: number; effectiveness: number;
 } | null {
@@ -329,7 +329,7 @@ export function getDamage(
       attacker: {
         species: pokemonName(attacker),
         level: Number(attacker.level),
-        ability: rrDex.abilities.get(getEffectiveAbility(attacker, battle, options.defenderIsSwitching ? [defender] : []))?.name ?? getEffectiveAbility(attacker, battle, options.defenderIsSwitching ? [defender] : []),
+        ability: rrDex.abilities.get(getEffectiveAbility(attacker, battle, options.defenderSwitching === 'in' ? [defender] : []))?.name ?? getEffectiveAbility(attacker, battle, options.defenderIsSwitching ? [defender] : []),
         item: attacker.item ? (rrDex.items.get(attacker.item)?.name ?? String(attacker.item)) : undefined,
         nature: attackerSet.nature ?? 'Serious',
         ivs: attackerSet.ivs,
@@ -351,7 +351,7 @@ export function getDamage(
         curHP: typeof defender?.hp === 'number' ? defender.hp : undefined,
       },
       moveName,
-      field: getFieldOptions(battle, attacker, defender, Boolean(options.defenderIsSwitching)),
+      field: getFieldOptions(battle, attacker, defender, options.defenderSwitching),
     });
     const attackerTypes = attacker?.getTypes?.() ?? attacker?.species?.types ?? [];
     const defenderTypes = defender?.getTypes?.() ?? defender?.species?.types ?? [];
@@ -971,7 +971,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     // not yet independently verified.
     const damageResults = foeMoves.map((move: any) => ({
       move,
-      damage: getDamage(foe, candidate, move.name, battle, { defenderIsSwitching: true }),
+      damage: getDamage(foe, candidate, move.name, battle, { defenderSwitching: 'in' }),
     })).filter((entry: any) => entry.damage);
     const bestPlayerDamage = Math.max(0, ...damageResults.map((entry: any) =>
       Math.floor(entry.damage.max * 0.96),
