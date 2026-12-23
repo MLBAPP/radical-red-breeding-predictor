@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { actsBefore, chooseHighestSwitchScore, isMovePriorityBlocked, moveStatusScore, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { actsBefore, chooseHighestSwitchScore, chooseSwitch, isMovePriorityBlocked, moveStatusScore, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -149,6 +149,30 @@ async function main() {
   }, true)?.name, 'third',
     'A later equal-scoring trainer switch-in must replace the current pick when the 50% tie roll succeeds');
   assert.equal(tieRolls, 2, 'Trainer switch-in ties must roll once for each later equal candidate');
+  const switchActive = { hp: 100, maxhp: 100, fainted: false };
+  const switchFoe = {
+    moveSlots: [],
+    getStat: (stat: string) => stat === 'spe' ? 50 : 50,
+    getTypes: () => ['Normal'],
+  };
+  const switchCandidate = {
+    hp: 100, maxhp: 100, fainted: false,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+    getStat: (stat: string) => stat === 'spe' ? 100 : 50,
+    getTypes: () => ['Normal'],
+  };
+  const switchBattle = {
+    turn: 1,
+    randomChance: () => false,
+    sides: [
+      { active: [switchFoe], pokemon: [switchFoe] },
+      { active: [switchActive], pokemon: [switchActive, switchCandidate] },
+    ],
+  };
+  assert.equal(chooseSwitch(
+    { active: [{ trapped: false }] }, 'p2', switchBattle, 0, true, 99, new Set(),
+  ), 'switch 2',
+    'Trainer AI must switch when every move scores below the 100-point useful-move threshold and a viable switch-in exists');
   const quickAttacker = {
     ability: 'Static', hp: 100, maxhp: 100, stats: { spe: 140 },
     moveSlots: [{ id: tackleMove.id, pp: 35 }],
