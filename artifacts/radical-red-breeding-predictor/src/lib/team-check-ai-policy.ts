@@ -702,7 +702,7 @@ function bestMoveCandidates(
   });
 }
 
-function switchInScore(candidate: any, foes: any[], battle: any): number {
+export function switchInScore(candidate: any, foes: any[], battle: any): number {
   // RR's observed bench-damage cache bug means a replacement's own damage
   // and KO potential do not contribute to its switch-in score.
   const ownDamagingMoves = (candidate?.moveSlots ?? []).filter((slot: any) => {
@@ -744,7 +744,7 @@ function switchInScore(candidate: any, foes: any[], battle: any): number {
   return total;
 }
 
-function chooseHighestSwitchScore<T extends { score: number }>(
+export function chooseHighestSwitchScore<T extends { score: number }>(
   scored: T[],
   battle: any,
   useTrainerTieBreak: boolean,
