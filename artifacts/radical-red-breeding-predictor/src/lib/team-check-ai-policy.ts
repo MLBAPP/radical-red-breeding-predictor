@@ -203,74 +203,7 @@ function getFieldOptions(battle: any, attacker: any, defender: any): any {
   };
 }
 
-function fallbackDamage(
-  attacker: any,
-  defender: any,
-  moveName: string,
-  battle: any,
-  metadata: NonNullable<ReturnType<typeof getTeamCheckMoveMetadata>>,
-): { min: number; max: number; accuracy: number; effectiveness: number } | null {
-  const move = rrDex.moves.get(moveName);
-  if (!move?.exists || metadata.power <= 0) return null;
-  const physical = metadata.category === 'physical';
-  const attack = pokemonStat(attacker, physical ? 'atk' : 'spa');
-  const defense = Math.max(1, pokemonStat(defender, physical ? 'def' : 'spd'));
-  const level = Number(attacker?.level ?? 1);
-  let power = metadata.power;
-  const moveId = id(moveName);
-  const attackerAbility = id(String(attacker?.ability ?? ''));
-  const attackerItem = id(String(attacker?.item ?? ''));
-  const defenderStatus = String(defender?.status ?? '');
-
-  if (moveId === 'facade' && attacker?.status) power *= 2;
-  if (moveId === 'hex' && defenderStatus) power *= 2;
-  if (moveId === 'venoshock' && ['psn', 'tox'].includes(defenderStatus)) power *= 2;
-  if (moveId === 'brine' && defender?.hp <= defender?.maxhp / 2) power *= 2;
-  if (moveId === 'knockoff' && defender?.item) power *= 1.5;
-  if (moveId === 'acrobatics' && !attacker?.item) power *= 2;
-
-  const base = Math.floor(Math.floor(((2 * level) / 5 + 2) * power * attack / defense) / 50) + 2;
-  const attackerTypes = attacker?.getTypes?.() ?? attacker?.species?.types ?? [];
-  const defenderTypes = defender?.getTypes?.() ?? defender?.species?.types ?? [];
-  const effectiveness = getTeamCheckTypeEffectiveness(metadata.type, defenderTypes) ?? 1;
-  let multiplier = effectiveness;
-  if (attackerTypes.includes(metadata.type)) multiplier *= attackerAbility === 'adaptability' ? 2 : 1.5;
-
-  const weather = id(String(battle?.field?.weather ?? ''));
-  if (weather === 'raindance' || weather === 'primordialsea') {
-    if (metadata.type === 'Water') multiplier *= 1.5;
-    if (metadata.type === 'Fire') multiplier *= 0.5;
-  } else if (weather === 'sunnyday' || weather === 'desolateland') {
-    if (metadata.type === 'Fire') multiplier *= 1.5;
-    if (metadata.type === 'Water') multiplier *= 0.5;
-  }
-
-  if (physical && ['hugepower', 'purepower'].includes(attackerAbility)) multiplier *= 2;
-  if (physical && attackerAbility === 'guts' && attacker?.status) multiplier *= 1.5;
-  else if (physical && attacker?.status === 'brn') multiplier *= 0.5;
-  if (attackerAbility === 'technician' && power <= 60) multiplier *= 1.5;
-  if (attackerAbility === 'toughclaws' && metadata.contact) multiplier *= 1.3;
-  if (attackerAbility === 'ironfist' && metadata.punch) multiplier *= 1.2;
-  if (attackerAbility === 'strongjaw' && metadata.bite) multiplier *= 1.5;
-  if (attackerAbility === 'sharpness' && metadata.slicing) multiplier *= 1.5;
-  if (attackerItem === 'lifeorb') multiplier *= 1.3;
-  if (attackerItem === 'choiceband' && physical) multiplier *= 1.5;
-  if (attackerItem === 'choicespecs' && !physical) multiplier *= 1.5;
-  if (attackerItem === 'expertbelt' && effectiveness > 1) multiplier *= 1.2;
-
-  const defenderConditions = defender?.side?.sideConditions ?? {};
-  if ((physical && defenderConditions.reflect) || (!physical && defenderConditions.lightscreen) || defenderConditions.auroraveil) {
-    multiplier *= battle?.gameType === 'doubles' ? 2 / 3 : 0.5;
-  }
-  const max = Math.max(0, Math.floor(base * multiplier));
-  return {
-    min: Math.floor(max * 0.85),
-    max,
-    accuracy: metadata.accuracy ?? 100,
-    effectiveness,
-  };
-}
-
+/** Approximate fallback damage is intentionally not used for strategic decisions. */
 function getDamage(attacker: any, defender: any, moveName: string, battle: any): {
   min: number; max: number; accuracy: number; effectiveness: number;
 } | null {
@@ -315,7 +248,8 @@ function getDamage(attacker: any, defender: any, moveName: string, battle: any):
       effectiveness,
     };
   } catch {
-    return fallbackDamage(attacker, defender, moveName, battle, metadata);
+    // Unknown RRCalc interactions must not be replaced with an approximate result.
+    return null;
   }
 }
 
@@ -374,7 +308,7 @@ function scoreMove(
   }
 
   const damage = getDamage(attacker, target, moveName, battle);
-  if (!damage) return { score: 80, maxDamage: 0 };
+  if (!damage) return { score: -1000, maxDamage: 0 };
   const maxDamage = damage.max;
   const hp = Number(target?.hp ?? 0);
   let score = 100;
