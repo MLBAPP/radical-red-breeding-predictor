@@ -1230,19 +1230,39 @@ export function createCampaignTrialRunner(
         const moveSet = selectedMovesByPokemon.get(playerId) ??
           Object.entries(member.maxPp).map(([moveId, maxPp]) => ({ moveId, maxPp, source: 'level-up' as const }));
         const optimizationProfile = { ...profile, heldItem: member.heldItem };
-        const nature = chooseBestNature(
+        const currentSlot = activeAbilitySlots.get(playerId) ?? profile.abilitySlot ?? 'Primary';
+        const hiddenAbilityChangeAvailable = dreamPatchesRemaining > 0;
+        const initialNature = chooseBestNature(
           optimizationProfile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap,
         );
-        const currentSlot = activeAbilitySlots.get(playerId) ?? profile.abilitySlot ?? 'Primary';
-        const abilityProfile = { ...optimizationProfile, abilitySlot: currentSlot, nature };
-        const hiddenAbilityChangeAvailable = dreamPatchesRemaining > 0;
         const abilityCandidates = getAbilityCandidates(
-          abilityProfile, randomizerContext, isE4 ? 110 : battle.trainer.order,
+          { ...optimizationProfile, abilitySlot: currentSlot, nature: initialNature },
+          randomizerContext, isE4 ? 110 : battle.trainer.order,
           pillsRemaining > 0, hiddenAbilityChangeAvailable,
         );
-        const ability = chooseBestAbility(
-          abilityCandidates, abilityProfile, moveSet, speciesName, optimizationOpponentTeam, isE4 ? 85 : cap,
-        );
+
+        // Nature and ability can change each other's damage/survival results.
+        // Refine them together instead of freezing the ability at the caught
+        // profile while choosing a nature, then freezing the nature afterward.
+        let nature = initialNature;
+        let ability = profile.ability;
+        for (let pass = 0; pass < 3; pass += 1) {
+          const abilityProfile = {
+            ...optimizationProfile, abilitySlot: currentSlot, nature,
+          };
+          const nextAbility = chooseBestAbility(
+            abilityCandidates, abilityProfile, moveSet, speciesName,
+            optimizationOpponentTeam, isE4 ? 85 : cap,
+          );
+          const nextNature = chooseBestNature(
+            { ...optimizationProfile, ability: nextAbility },
+            speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap,
+          );
+          const stable = nextAbility === ability && nextNature === nature;
+          ability = nextAbility;
+          nature = nextNature;
+          if (stable) break;
+        }
         const prediction = randomizerContext.getAbilityPredictionForSpecies?.(profile.speciesId);
         const selectedSlot = prediction?.slots.find((slot) => slot.slot === currentSlot && slot.randomizedName === ability)?.slot ??
           prediction?.slots.find((slot) => slot.randomizedName === ability)?.slot ?? currentSlot;
