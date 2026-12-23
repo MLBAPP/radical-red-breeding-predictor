@@ -45,7 +45,6 @@ export type TeamCheckRandomizerContext = {
   hardcore: boolean;
   starterBranch: string;
   itemInventory?: Record<string, number>;
-  ownedPokemonEvs?: Array<Pick<TeamCheckPlayerProfile['evs'], 'atk' | 'def' | 'spa' | 'spe'>>;
   trainerVictories?: Record<string, boolean>;
   reachedLocations?: string[];
   getAbilityPredictionForSpecies?: (speciesId: number) => AbilityPrediction | null;
@@ -1076,20 +1075,8 @@ export function createCampaignTrialRunner(
           }
         }
       }
-      // These trainer gifts require showing the trainer a Pokémon meeting the
-      // documented EV threshold. Use the active simulation profiles, not a guess.
-      const evGiftRequirements: Record<string, { stat: 'atk' | 'def' | 'spa' | 'spe'; minimum: number }> = {
-        focussash: { stat: 'atk', minimum: 150 },
-        lifeorb: { stat: 'spe', minimum: 150 },
-        choicespecs: { stat: 'spa', minimum: 150 },
-        assaultvest: { stat: 'def', minimum: 150 },
-      };
-      for (const [itemKey, requirement] of Object.entries(evGiftRequirements)) {
-        const qualifies = (randomizerContext.ownedPokemonEvs ?? []).some((evs) =>
-          Number(evs[requirement.stat] ?? 0) >= requirement.minimum,
-        );
-        if (!qualifies) delete availableInventory[itemKey];
-      }
+      // Hardcore automatically enables Minimal Grinding Mode, so EV-based
+      // eligibility checks must never be used for this campaign.
       // These pickup records name a generic trainer or boss, not a stable
       // victory ID in the tracker. Do not infer that their reward was earned.
       // If one is already in the uploaded save, the owned inventory below keeps it.
