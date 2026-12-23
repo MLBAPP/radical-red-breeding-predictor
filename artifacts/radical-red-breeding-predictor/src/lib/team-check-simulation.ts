@@ -389,7 +389,6 @@ function scoreNatureCandidate(
     }
   }
 
-  const stats = calculatePlayerStats(profile, speciesName, levelCap, natureName);
   const count = Math.max(1, opponentTeam.length);
   const coverage = (resolvedOffense + resolvedDefense) / Math.max(1, opponentTeam.length * 2);
   return (offensiveScore / count) - (incomingScore / count) * 0.7 +
