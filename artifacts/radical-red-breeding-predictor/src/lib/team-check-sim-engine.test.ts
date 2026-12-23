@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -962,6 +962,12 @@ async function main() {
   const tiedTarget = { ...equalPriorityTarget, stats: { spe: 140 } };
   assert.equal(actsBefore(quickAttacker, tackleMove, tiedTarget, {}), null,
     'Equal priority and Speed must remain an unresolved speed tie');
+  assert.equal(mergeHardcoreRepickChoices(
+    'move 1 1, move 2 2',
+    'move 3 1, move 4 2',
+    new Set([1]),
+  ), 'move 3 1, move 2 2',
+  'Hardcore repicks must preserve Pursuit in the second active slot of doubles battles');
   assert.equal(getHardcoreRepickChance(8), null,
     'Hardcore AI should not re-pick below a switch counter of 9');
   assert.deepEqual(getHardcoreRepickChance(9), [1, 4],
