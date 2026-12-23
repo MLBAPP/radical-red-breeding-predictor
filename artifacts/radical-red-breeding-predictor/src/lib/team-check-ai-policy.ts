@@ -285,7 +285,7 @@ function getFieldOptions(
       isForesight: isDefenderSide && Boolean(actor?.volatiles?.foresight || actor?.volatiles?.miracleeye),
       isProtected: isDefenderSide && Boolean(actor?.volatiles?.protect),
       isSeeded: Boolean(actor?.volatiles?.leechseed),
-      isSwitching: isDefenderSide && defenderIsSwitching ? 'out' : undefined,
+      isSwitching: isDefenderSide && defenderIsSwitching ? 'in' : undefined,
     };
   };
   return {
