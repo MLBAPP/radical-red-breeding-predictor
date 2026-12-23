@@ -363,7 +363,7 @@ export function getDamage(
         curHP: typeof defender?.hp === 'number' ? defender.hp : undefined,
       },
       moveName,
-      field: getFieldOptions(battle, attacker, defender, options.defenderSwitching),
+      field: rrField,
     });
     const effectiveness = result.typeEffectiveness;
     // Missing calculator effectiveness/accuracy data is not neutral damage or guaranteed accuracy.
