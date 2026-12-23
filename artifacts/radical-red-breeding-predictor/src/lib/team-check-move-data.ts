@@ -272,5 +272,6 @@ export function calculateRrCalcMoveDamage(request: RrCalcDamageRequest): RrCalcD
     minPercent: defenderHp > 0 ? minDamage / defenderHp * 100 : 0,
     maxPercent: defenderHp > 0 ? maxDamage / defenderHp * 100 : 0,
     description,
+    moveType: result.move.type,
   };
 }
