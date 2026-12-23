@@ -353,7 +353,6 @@ export function isMovePriorityBlocked(
   target: any,
   battle: any,
 ): boolean {
-  const basePriority = Number(move?.priority ?? 0);
   const priority = getEffectiveMovePriority(attacker, move, battle);
   if (priority <= 0) return false;
   const attackerAbility = id(String(attacker?.ability ?? ''));
