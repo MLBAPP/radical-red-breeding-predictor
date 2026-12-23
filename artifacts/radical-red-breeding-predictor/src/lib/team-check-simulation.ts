@@ -46,6 +46,7 @@ export type TeamCheckRandomizerContext = {
   starterBranch: string;
   itemInventory?: Record<string, number>;
   trainerVictories?: Record<string, boolean>;
+  reachedLocations?: string[];
   getAbilityPredictionForSpecies?: (speciesId: number) => AbilityPrediction | null;
 };
 
@@ -1042,7 +1043,7 @@ export function createCampaignTrialRunner(
     if (!heldItemLoadout) {
       const ownedInventory = randomizerContext.itemInventory ?? {};
       const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore);
-      const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(battle.trainer.order) };
+      const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(battle.trainer.order, randomizerContext.reachedLocations ?? []) };
       // Trainer-gift held items require that exact victory to be recorded.
       // Location access or earlier campaign order is not proof of a win.
       const trainerRewardGates: Record<string, string> = {
