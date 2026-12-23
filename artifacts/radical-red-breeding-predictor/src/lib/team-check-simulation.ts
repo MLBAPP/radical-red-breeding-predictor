@@ -1,6 +1,5 @@
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getRadicalRedSpecies } from './team-check-sim-engine';
-import abilityDescriptionData from '@/data/ability-descriptions.json';
 import {
   applyBattlePartyState,
   createBattleState,
@@ -287,11 +286,6 @@ const NATURE_NAMES = [
   'Mild', 'Modest', 'Naive', 'Naughty', 'Quiet', 'Quirky', 'Rash',
   'Relaxed', 'Sassy', 'Serious', 'Timid',
 ];
-
-type AbilityDescriptionData = {
-  descriptions: Record<string, { shortEffect?: string; effect?: string }>;
-};
-const abilityDescriptions = (abilityDescriptionData as AbilityDescriptionData).descriptions;
 
 function calculatePlayerStats(
   profile: TeamCheckPlayerProfile,
@@ -1173,7 +1167,6 @@ export function createCampaignTrialRunner(
     const battleState = applyHeldItemLoadout(movePreparedState, heldItemLoadout, partyIds);
 
     const optimizationOpponentTeam = isE4 ? eliteFourOpponentTeams : opponentTeam;
-    const optimizationEffects = isE4 ? eliteFourBattleEffects : selectedOpponent.battleEffects;
     let lockedNatureAbility = partyKey ? natureAbilityLocks.get(partyKey) : undefined;
     if (!lockedNatureAbility) {
       const natures = new Map<string, string>();
@@ -1227,9 +1220,12 @@ export function createCampaignTrialRunner(
         const speciesName = profile.form?.trim() || speciesNames[playerId];
         const moveSet = selectedMovesByPokemon.get(playerId) ??
           Object.entries(member.maxPp).map(([moveId, maxPp]) => ({ moveId, maxPp, source: 'level-up' as const }));
-        const nature = chooseBestNature(profile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap);
+        const optimizationProfile = { ...profile, heldItem: member.heldItem };
+        const nature = chooseBestNature(
+          optimizationProfile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap,
+        );
         const currentSlot = activeAbilitySlots.get(playerId) ?? profile.abilitySlot ?? 'Primary';
-        const abilityProfile = { ...profile, abilitySlot: currentSlot };
+        const abilityProfile = { ...optimizationProfile, abilitySlot: currentSlot, nature };
         const hiddenAbilityChangeAvailable = dreamPatchesRemaining > 0;
         const abilityCandidates = getAbilityCandidates(
           abilityProfile, randomizerContext, isE4 ? 110 : battle.trainer.order,
