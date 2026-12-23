@@ -205,6 +205,11 @@ export function SaveProvider({ children }: { children: ReactNode }) {
         const name = namesById.get(pokemon.heldItemId);
         if (name) counts[name] = (counts[name] ?? 0) + 1;
       }
+      // Radical Red 4.1 displays the internal Dream Mist item (0x59) as
+      // Dream Patch. Preserve the raw key and expose the Team Check alias.
+      if (counts.dreammist) {
+        counts.dreampatch = (counts.dreampatch ?? 0) + counts.dreammist;
+      }
       return counts;
     })(),
     getAbilityPredictionForSpecies: (speciesId: number) => {
