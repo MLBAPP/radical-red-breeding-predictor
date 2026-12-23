@@ -862,6 +862,76 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
   return score;
 }
 
+const ABSORB_ABILITIES_BY_TYPE: Record<string, string[]> = {
+  Fire: ['flashfire', 'wellbakedbody'],
+  Electric: ['voltabsorb', 'lightningrod', 'motordrive'],
+  Water: ['waterabsorb', 'dryskin', 'stormdrain'],
+  Grass: ['sapsipper'],
+  Ground: ['eartheater'],
+};
+
+export function isMoveAbsorbedByAbility(candidate: any, move: any, battle: any): boolean {
+  const ability = id(String(candidate?.ability ?? ''));
+  if ((ABSORB_ABILITIES_BY_TYPE[move?.type] ?? []).includes(ability)) return true;
+  if (move?.type === 'Ground' && ability === 'levitate' &&
+      !battle?.field?.pseudoWeather?.gravity && move?.id !== 'thousandarrows') return true;
+  if (move?.flags?.powder && ability === 'overcoat') return true;
+  if (move?.flags?.sound && ability === 'soundproof') return true;
+  if (move?.flags?.bullet && ability === 'bulletproof') return true;
+  return false;
+}
+
+function predictPlayerAttack(attacker: any, target: any, battle: any): any | null {
+  let bestMove: any = null;
+  let bestScore = -1000;
+  for (const slot of attacker?.moveSlots ?? []) {
+    if (Number(slot?.pp ?? 0) <= 0) continue;
+    const move = rrDex.moves.get(slot.id);
+    if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
+    const score = scoreMove(
+      attacker, target, move.name, battle, true, Number(battle?.turn ?? 0) <= 1,
+    ).score;
+    if (score > bestScore) {
+      bestScore = score;
+      bestMove = move;
+    }
+  }
+  return bestScore >= 100 ? bestMove : null;
+}
+
+function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
+  for (const slot of attacker?.moveSlots ?? []) {
+    if (Number(slot?.pp ?? 0) <= 0) continue;
+    const move = rrDex.moves.get(slot.id);
+    if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
+    const damage = getDamage(attacker, target, move.name, battle);
+    if (!damage || estimateRadicalRedTrainerAiDamage(damage.max) < Number(target?.hp ?? 0)) continue;
+    if (actsBefore(attacker, move, target, battle) === true) return true;
+  }
+  return false;
+}
+
+export function chooseHighestSwitchScore<T extends { score: number }>(
+  scored: T[],
+  battle: any,
+  useTrainerTieBreak: boolean,
+): T | undefined {
+  if (!scored.length) return undefined;
+  if (!useTrainerTieBreak) return [...scored].sort((a, b) => b.score - a.score)[0];
+  let best = scored[0];
+  // RR walks party order; an equal-scoring later slot replaces the current
+  // pick on a 50% Random2 roll, favoring later slots in multi-way ties.
+  for (let index = 1; index < scored.length; index += 1) {
+    const candidate = scored[index];
+    if (candidate.score > best.score ||
+        (candidate.score === best.score &&
+          (typeof battle?.randomChance === 'function' ? battle.randomChance(1, 2) : false))) {
+      best = candidate;
+    }
+  }
+  return best;
+}
+
 export function chooseSwitch(
   request: any,
   side: RadicalRedBattleSide,
