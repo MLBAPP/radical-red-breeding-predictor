@@ -1528,7 +1528,7 @@ export function chooseSwitch(
     );
     if (lockedMoveCounter) {
       const action = recordVoluntarySwitch(
-        sideObject, side, battle, usedSwitches, lockedMoveCounter.pokemon,
+        sideObject, side, battle, usedSwitches, lockedMoveCounter.pokemon, active,
       );
       if (action) return action;
     }
@@ -1561,7 +1561,7 @@ export function chooseSwitch(
     );
     if (wonderGuardCounter) {
       const action = recordVoluntarySwitch(
-        sideObject, side, battle, usedSwitches, wonderGuardCounter.pokemon,
+        sideObject, side, battle, usedSwitches, wonderGuardCounter.pokemon, active,
       );
       if (action) return action;
     }
