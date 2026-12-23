@@ -163,7 +163,7 @@ const RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS = new Set([
 
 export function isRrCalcDamageMove(move: any): boolean {
   const moveId = id(String(move?.id ?? move?.name ?? ''));
-  if (!isRrCalcDamageMove(move) || RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(moveId)) return false;
+  if (!move?.exists || move.category === 'Status' || RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(moveId)) return false;
   return Number(move.basePower ?? 0) > 0 || RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(moveId);
 }
 
@@ -191,9 +191,24 @@ function pokemonStat(pokemon: any, stat: string): number {
   }
 }
 
-/** Move slots with no remaining PP cannot contribute to a legal action or damage estimate. */
+/** Return the move forced by a lock-in volatile, if one is active. */
+export function getForcedMoveId(pokemon: any): string | null {
+  const volatiles = pokemon?.volatiles ?? {};
+  const forcedMove = volatiles.lockedmove?.move ??
+    volatiles.twoturnmove?.move ??
+    volatiles.choicelock?.move ??
+    volatiles.encore?.move;
+  return forcedMove ? id(String(forcedMove)) : null;
+}
+
+/** Move slots must have PP, be enabled, and respect any active move lock. */
 export function getUsableMoveSlots(pokemon: any): any[] {
-  return (pokemon?.moveSlots ?? []).filter((slot: any) => Number(slot?.pp ?? 0) > 0);
+  const slots = (pokemon?.moveSlots ?? []).filter((slot: any) =>
+    Number(slot?.pp ?? 0) > 0 && !slot?.disabled,
+  );
+  const forcedMoveId = getForcedMoveId(pokemon);
+  if (!forcedMoveId) return slots;
+  return slots.filter((slot: any) => id(String(slot?.id ?? slot?.move ?? '')) === forcedMoveId);
 }
 
 function getFieldOptions(battle: any, attacker: any, defender: any): any {
@@ -834,8 +849,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
 
   let total = 0;
   for (const foe of opponents) {
-    const foeMoves = (foe?.moveSlots ?? [])
-      .filter((slot: any) => Number(slot?.pp ?? 0) > 0)
+    const foeMoves = getUsableMoveSlots(foe)
       .map((slot: any) => rrDex.moves.get(slot.id))
       .filter((move: any) => isRrCalcDamageMove(move));
     const candidateTypes = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
