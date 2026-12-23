@@ -144,10 +144,10 @@ async function main() {
   };
   const ordinaryPursuitDamage = getDamage(pursuitAttacker, pursuitDefender, 'Pursuit', {});
   const switchPursuitDamage = getDamage(pursuitAttacker, pursuitDefender, 'Pursuit', {}, {
-    defenderIsSwitching: true,
+    defenderSwitching: 'out',
   });
   assert.ok((switchPursuitDamage?.max ?? 0) > (ordinaryPursuitDamage?.max ?? 0),
-    'Pursuit damage must double against a switching target in switch-in estimates');
+    'Pursuit damage must double only when the target is switching out');
   assert.deepEqual(getUsableMoveSlots({ moveSlots: [
     { id: 'tackle', pp: 20 }, { id: 'growl', pp: 20, disabled: true }, { id: 'scratch', pp: 0 },
   ] }).map((slot) => slot.id), ['tackle'],
@@ -195,7 +195,7 @@ async function main() {
   };
   const pursuitNormalDamage = getDamage(pursuitAttacker, pursuitTarget, 'Pursuit', {});
   const pursuitIncomingSwitchDamage = getDamage(
-    pursuitAttacker, pursuitTarget, 'Pursuit', {}, { defenderIsSwitching: true },
+    pursuitAttacker, pursuitTarget, 'Pursuit', {}, { defenderSwitching: 'in' },
   );
   assert.equal(pursuitIncomingSwitchDamage?.max, pursuitNormalDamage?.max,
     'A Pokemon switching into battle must not trigger Pursuit doubling, which applies only when the target switches out');
