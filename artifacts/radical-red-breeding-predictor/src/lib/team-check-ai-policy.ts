@@ -989,7 +989,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
       Math.floor(entry.damage.max * 0.96) >= candidateHp,
     );
 
-    if (candidateSpeed >= foeSpeed && !priorityKo) score += 0;
+    if (candidateSpeed >= foeSpeed && priorityKo) score -= 14;
     if (canKo) score -= candidateSpeed >= foeSpeed ? 15 : 39;
     else if (canTwoHko) score -= 1;
 
