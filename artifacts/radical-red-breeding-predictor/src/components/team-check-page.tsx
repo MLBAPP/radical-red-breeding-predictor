@@ -5,7 +5,7 @@ import SpeciesSprite from '@/components/species-sprite';
 import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
 import { getTeamCheckMoveAvailability } from '@/lib/team-check-move-pool';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
-import { speciesById } from '@/lib/run-data';
+import { encounterSourceRecords, speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle, type CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from '@/lib/team-check-simulation';
@@ -359,6 +359,8 @@ export default function TeamCheckPage() {
       .sort((a, b) => a.recordedAt - b.recordedAt);
   }, [runData, saveId, revision]);
 
+  const reachedLocations = useMemo(() => [...new Set(encounterSourceRecords.filter((record) => roster.some((entry) => entry.routeId === record.areaId)).map((record) => record.areaName))], [roster]);
+
   const coverage = getCampaignTrainerTeamDataCoverage(routeChoice === 'auto' ? undefined : routeChoice);
   const westCampaign = getMainStoryTrainerIndex('west') ?? [];
   const eastCampaign = getMainStoryTrainerIndex('east') ?? [];
@@ -467,6 +469,7 @@ export default function TeamCheckPage() {
         starterBranch,
         itemInventory: availableHeldItemCounts,
         trainerVictories,
+        reachedLocations,
         getAbilityPredictionForSpecies: runData!.getAbilityPredictionForSpecies,
       });
       const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
