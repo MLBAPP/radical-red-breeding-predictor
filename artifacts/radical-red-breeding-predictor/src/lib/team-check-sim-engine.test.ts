@@ -98,6 +98,8 @@ async function main() {
   assert.equal(getForcedMoveId({ volatiles: { choicelock: { move: 'U-turn' } } }), 'uturn',
     'Choice lock must be visible to switch-in scoring');
 
+  const fixedDamageIvs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
+  const fixedDamageEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
   const pursuitAttacker = {
     species: { name: 'Weavile' }, level: 50, hp: 120, ability: 'Pressure', item: '',
     set: { nature: 'Jolly', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
@@ -124,8 +126,6 @@ async function main() {
   'A forced move lock must restrict the move candidates to the locked move');
 
   const tackleMove = rrDex.moves.get('Tackle');
-  const fixedDamageIvs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
-  const fixedDamageEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
   const seismicTossDamage = getDamage({
     species: { name: 'Gengar' }, level: 50, ability: 'Cursed Body', item: '',
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
