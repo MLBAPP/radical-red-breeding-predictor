@@ -364,6 +364,7 @@ export default function TeamCheckPage() {
     window.addEventListener('rr-nuzlocke-starter-updated', refresh);
     window.addEventListener('rr-nuzlocke-log-updated', refresh);
     window.addEventListener('rr-nuzlocke-trainer-progress-updated', refresh);
+    window.addEventListener('rr-nuzlocke-field-moves-updated', refresh);
     return () => {
       window.removeEventListener('storage', refresh);
       window.removeEventListener('rr-nuzlocke-reset', refresh);
