@@ -869,7 +869,6 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const foeSpeed = getSwitchInEffectiveSpeed(foe, battle);
     if (candidateSpeed >= foeSpeed && !priorityKo) score += 14;
     if (resistsAll) score += 17;
-    if (hasSuperEffectiveHit) score -= 1;
     if (canKo) score -= candidateSpeed >= foeSpeed ? 15 : 39;
     else if (canTwoHko) score -= 1;
 
@@ -878,7 +877,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const wallsPhysical = !hasPhysical || pokemonStat(candidate, 'def') > pokemonStat(foe, 'atk');
     const wallsSpecial = !hasSpecial || pokemonStat(candidate, 'spd') > pokemonStat(foe, 'spa');
     // Walling is only a separate bonus when it is not already resisting every
-    // move and the opponent has no super-effective option or 2HKO.
+    // move and the opponent has no KO or 2HKO.
     if (!canKo && !canTwoHko && foeMoves.length > 0 && !resistsAll &&
         wallsPhysical && wallsSpecial) score += 2;
     total += Math.max(0, score);
