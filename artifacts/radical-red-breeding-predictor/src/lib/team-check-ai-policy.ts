@@ -361,9 +361,8 @@ export function getDamage(
       moveName,
       field: getFieldOptions(battle, attacker, defender, options.defenderSwitching),
     });
-    const attackerTypes = attacker?.getTypes?.() ?? attacker?.species?.types ?? [];
     const defenderTypes = defender?.getTypes?.() ?? defender?.species?.types ?? [];
-    const effectiveness = getTeamCheckTypeEffectiveness(metadata.type, defenderTypes);
+    const effectiveness = getTeamCheckTypeEffectiveness(result.moveType, defenderTypes);
     // Missing chart/accuracy data is not neutral damage or guaranteed accuracy.
     if (effectiveness === null || metadata.accuracy === null) return null;
     return {
