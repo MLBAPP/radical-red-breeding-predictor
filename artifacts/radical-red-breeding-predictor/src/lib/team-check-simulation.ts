@@ -262,15 +262,44 @@ function selectPlayerParty(
       const leadDamage = leadFoe && leadFoeSpecies?.exists ? Math.max(0, ...bestMoves.map((entry) => {
         const move = rrDex.moves.get(entry.moveId);
         if (!move?.exists || move.category === 'Status' || move.basePower <= 0) return 0;
-        const effectiveness = getTeamCheckTypeEffectiveness(move.type, leadFoeSpecies.types) ?? 1;
-        const stab = species.types.includes(move.type) ? 1.5 : 1;
-        const accuracy = typeof move.accuracy === 'number' ? move.accuracy / 100 : 1;
-        return move.basePower * effectiveness * stab * accuracy;
+        try {
+          return calculateRrCalcMoveDamage({
+            attacker: {
+              species: profile.form?.trim() || speciesNames[member.id], level: levelCap,
+              ability: profile.ability, item: profile.heldItem ?? undefined, nature,
+              ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+            },
+            defender: {
+              species: leadFoe.species, level: leadFoe.level, ability: leadFoe.ability,
+              item: leadFoe.item || undefined, nature: leadFoe.nature,
+              ivs: leadFoe.ivs, evs: leadFoe.evs,
+            },
+            moveName: entry.moveId,
+          }).maxPercent;
+        } catch {
+          return 0;
+        }
       })) : 0;
       const leadIncoming = leadFoe ? Math.max(0, ...leadFoe.moves.map((name) => {
         const move = rrDex.moves.get(name);
         if (!move?.exists || move.category === 'Status' || move.basePower <= 0) return 0;
-        return move.basePower * (getTeamCheckTypeEffectiveness(move.type, species.types) ?? 1);
+        try {
+          return calculateRrCalcMoveDamage({
+            attacker: {
+              species: leadFoe.species, level: leadFoe.level, ability: leadFoe.ability,
+              item: leadFoe.item || undefined, nature: leadFoe.nature,
+              ivs: leadFoe.ivs, evs: leadFoe.evs,
+            },
+            defender: {
+              species: profile.form?.trim() || speciesNames[member.id], level: levelCap,
+              ability: profile.ability, item: profile.heldItem ?? undefined, nature,
+              ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+            },
+            moveName: name,
+          }).maxPercent;
+        } catch {
+          return 0;
+        }
       })) : 0;
       const leadScore = leadDamage - leadIncoming * 0.12 +
         (leadFoeSpecies && species.baseStats.spe > leadFoeSpecies.baseStats.spe ? 8 : 0);
