@@ -100,7 +100,7 @@ function replayEventText(line: string, actorNames: Map<string, string>, actorNat
       if (nature && details.length >= 3 && /^[MF]$/.test(details[2].trim())) details[2] = ' ' + nature;
       return actor(slot) + ' entered the battle (' + details.join(',') + ')';
     }
-    case '-damage': return actor(parts[2]) + ' took damage · ' + parts[3];
+    case '-damage': { const cause = parts.slice(4).find((part) => part.startsWith('[from] ')); return actor(parts[2]) + ' took damage · ' + parts[3] + (cause ? ' · ' + cause.slice(7) : ''); }
     case '-heal': return actor(parts[2]) + ' recovered HP · ' + parts[3];
     case 'faint': return actor(parts[2]) + ' fainted';
     case '-status': return actor(parts[2]) + ' was afflicted with ' + parts[3];
@@ -180,8 +180,18 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                       </div>
                     ))}
                   </div>
-                  <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Opponent team</div>
-                  <div style={{ fontSize: 12, opacity: .82 }}>{battle.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level).join(' · ')}</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Opponent team · battle sets</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 7 }}>
+                    {battle.replay.opponentTeam.map((member, memberIndex) => (
+                      <div key={member.species + memberIndex} style={{ padding: 8, borderRadius: 7, background: 'rgba(127,127,127,.09)', fontSize: 12 }}>
+                        <strong>{member.species} · Lv. {member.level}</strong>
+                        <div>Nature: {member.nature}</div>
+                        <div>Ability: {member.ability}</div>
+                        <div>Item: {member.item || 'None'}</div>
+                        <div>Moves: {member.moves.join(', ')}</div>
+                      </div>
+                    ))}
+                  </div>
                   <details style={{ marginTop: 12, fontSize: 12 }}>
                     <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Persistent team state: before and after this battle</summary>
                     <div style={{ overflowX: 'auto', marginTop: 8 }}>
