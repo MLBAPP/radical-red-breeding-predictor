@@ -12,6 +12,13 @@ const normalize = (value: string) => value.toLowerCase().replace(/\s*\[[^\]]*\]/
 const aliases: Record<string, string> = { dreammist: 'dreampatch' };
 const canonical = (value: string) => aliases[normalize(value)] ?? normalize(value);
 
+const sourceAreas = new Map<string, Set<string>>();
+const addSourceArea = (key: string, area: string) => {
+  const areas = sourceAreas.get(key) ?? new Set<string>();
+  areas.add(area);
+  sourceAreas.set(key, areas);
+};
+
 const overworldSources = new Map<string, string[]>();
 for (const area of (itemLocationData as ItemLocationData).overworld) {
   for (const item of area.items) {
@@ -24,13 +31,6 @@ for (const area of (itemLocationData as ItemLocationData).overworld) {
     overworldSources.set(key, sources);
   }
 }
-
-const sourceAreas = new Map<string, Set<string>>();
-const addSourceArea = (key: string, area: string) => {
-  const areas = sourceAreas.get(key) ?? new Set<string>();
-  areas.add(area);
-  sourceAreas.set(key, areas);
-};
 
 const wildSources = new Map<string, string[]>();
 const encountersBySpecies = new Map<number, Array<{ areaName: string; method: string; timeOfDay?: string }>>();
