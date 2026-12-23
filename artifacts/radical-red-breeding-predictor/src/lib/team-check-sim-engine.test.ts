@@ -138,6 +138,27 @@ async function main() {
     'Status moves must be rejected while the target side is protected by Safeguard');
   assert.equal(switchInScore({ moveSlots: [] }, [{}], {}), -1,
     'Trainer switch-in candidates with no usable damaging moves must receive the last-resort score');
+  assert.equal(getSwitchInHpAfterEntry({
+    hp: 50, maxhp: 160, item: '',
+    getTypes: () => ['Fire', 'Flying'],
+    side: { sideConditions: { stealthrock: true } },
+  }, {}), 0, 'A switch-in that faints to Stealth Rock must be excluded');
+  assert.equal(getSwitchInHpAfterEntry({
+    hp: 100, maxhp: 160, item: '',
+    getTypes: () => ['Normal'],
+    side: { sideConditions: { spikes: { layers: 3 } } },
+  }, {}), 60, 'Three layers of Spikes must remove one quarter of grounded switch-in HP');
+  assert.equal(getSwitchInHpAfterEntry({
+    hp: 50, maxhp: 160, item: 'leftovers',
+    getTypes: () => ['Normal'],
+    side: { sideConditions: {} },
+  }, { field: { terrain: 'grassyterrain' } }), 70,
+    'Leftovers and Grassy Terrain recovery must be counted before checking switch-in survival');
+  assert.equal(getSwitchInEffectiveSpeed({
+    getStat: () => 100, ability: 'Swift Swim', status: '',
+    getTypes: () => ['Normal'],
+    side: { sideConditions: { stickyweb: true } },
+  }, {}), 66, 'Sticky Web must lower a grounded switch-in’s effective Speed by one stage');
   const tiedSwitchIns = [
     { name: 'first', score: 14 },
     { name: 'second', score: 14 },
