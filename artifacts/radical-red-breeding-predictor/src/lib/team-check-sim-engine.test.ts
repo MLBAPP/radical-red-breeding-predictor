@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -20,6 +20,27 @@ async function main() {
     'Radical Red trainer AI damage must floor after applying 93%');
   assert.equal(estimateRadicalRedTrainerAiDamage(0), 0,
     'A zero damage roll must remain zero in the trainer AI estimate');
+  const emergencyAttacker = {
+    getStat: (stat: string) => stat === 'spe' ? 120 : 100,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  const emergencyTarget = {
+    hp: 30, maxhp: 100,
+    getStat: (stat: string) => stat === 'spe' ? 80 : 100,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  assert.equal(shouldTrainerEmergencySwitch(
+    emergencyTarget, emergencyAttacker, tackleMove, { max: 40 }, 14, {},
+  ), true, 'Trainer AI should emergency-switch when the predicted player move KOs first and a viable switch-in exists');
+  assert.equal(shouldTrainerEmergencySwitch(
+    { ...emergencyTarget, hp: 20 }, emergencyAttacker, tackleMove, { max: 40 }, 14, {},
+  ), false, 'Trainer AI must not use the emergency-switch rule at or below 20% HP');
+  assert.equal(shouldTrainerEmergencySwitch(
+    emergencyTarget, emergencyAttacker, tackleMove, { max: 20 }, 14, {},
+  ), false, 'Trainer AI must not emergency-switch when the predicted move does not KO');
+  assert.equal(shouldTrainerEmergencySwitch(
+    emergencyTarget, { ...emergencyAttacker, getStat: () => 40 }, tackleMove, { max: 40 }, 14, {},
+  ), false, 'Trainer AI must not use the emergency-switch rule when the player does not move first');
   assert.equal(RR_TRAINER_AI_MODEL.battleMode, 'Hardcore',
     'Team Check must use the Hardcore opponent-AI ruleset');
   assert.equal(RR_TRAINER_AI_MODEL.battleStyle, 'Set',
