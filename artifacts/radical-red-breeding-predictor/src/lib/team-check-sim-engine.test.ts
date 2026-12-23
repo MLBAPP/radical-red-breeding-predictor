@@ -3,7 +3,7 @@ import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRe
 import { isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, isMoveAbsorbedByAbility, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
-import { randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
+import { inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
 import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
 import { randomizeLearnsetMove } from './move-randomizer';
@@ -51,6 +51,18 @@ async function main() {
     trainerId: 3680165854, speciesRandomizer: false, learnsetRandomizer: true,
     restricted: true, hardcore: true, starterBranch: 'rival-has-squirtle',
   }), rivalSquirtleVariant, 'Species randomization must not run when the save flag is off');
+
+  assert.equal(inferTeamCheckAbilitySlot({ ability: 'Chlorophyll' }, {
+    slots: [
+      { slot: 'Primary', originalName: 'Overgrow', randomizedName: 'Overgrow' },
+      { slot: 'Hidden', originalName: 'Chlorophyll', randomizedName: 'Chlorophyll' },
+    ],
+  } as any), 'Hidden',
+  'An unrecorded ability slot must be inferred from the actual ability, not assumed Primary');
+  assert.equal(inferTeamCheckAbilitySlot({ ability: 'Chlorophyll', abilitySlot: 'Secondary' }, {
+    slots: [{ slot: 'Hidden', originalName: 'Chlorophyll', randomizedName: 'Chlorophyll' }],
+  } as any), 'Secondary',
+  'An explicitly recorded ability slot must take precedence over inference');
 
   const tackleMove = rrDex.moves.get('Tackle');
   const fixedDamageIvs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
