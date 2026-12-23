@@ -744,6 +744,55 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
   return total;
 }
 
+const ABSORB_ABILITIES_BY_TYPE: Record<string, string[]> = {
+  Fire: ['flashfire', 'wellbakedbody'],
+  Electric: ['voltabsorb', 'lightningrod', 'motordrive'],
+  Water: ['waterabsorb', 'dryskin', 'stormdrain'],
+  Grass: ['sapsipper'],
+  Ground: ['eartheater'],
+};
+
+export function isMoveAbsorbedByAbility(candidate: any, move: any, battle: any): boolean {
+  const ability = id(String(candidate?.ability ?? ''));
+  if ((ABSORB_ABILITIES_BY_TYPE[move?.type] ?? []).includes(ability)) return true;
+  if (move?.type === 'Ground' && ability === 'levitate' &&
+      !battle?.field?.pseudoWeather?.gravity && move?.id !== 'thousandarrows') return true;
+  if (move?.flags?.powder && ability === 'overcoat') return true;
+  if (move?.flags?.sound && ability === 'soundproof') return true;
+  if (move?.flags?.bullet && ability === 'bulletproof') return true;
+  return false;
+}
+
+function predictPlayerAttack(attacker: any, target: any, battle: any): any | null {
+  let bestMove: any = null;
+  let bestScore = -1000;
+  for (const slot of attacker?.moveSlots ?? []) {
+    if (Number(slot?.pp ?? 0) <= 0) continue;
+    const move = rrDex.moves.get(slot.id);
+    if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
+    const score = scoreMove(
+      attacker, target, move.name, battle, true, Number(battle?.turn ?? 0) <= 1,
+    ).score;
+    if (score > bestScore) {
+      bestScore = score;
+      bestMove = move;
+    }
+  }
+  return bestScore >= 100 ? bestMove : null;
+}
+
+function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
+  for (const slot of attacker?.moveSlots ?? []) {
+    if (Number(slot?.pp ?? 0) <= 0) continue;
+    const move = rrDex.moves.get(slot.id);
+    if (!move?.exists || move.category === 'Status' || move.basePower <= 0) continue;
+    const damage = getDamage(attacker, target, move.name, battle);
+    if (!damage || estimateRadicalRedTrainerAiDamage(damage.max) < Number(target?.hp ?? 0)) continue;
+    if (actsBefore(attacker, move, target, battle) === true) return true;
+  }
+  return false;
+}
+
 export function chooseHighestSwitchScore<T extends { score: number }>(
   scored: T[],
   battle: any,
@@ -830,6 +879,31 @@ export function chooseSwitch(
   }));
   const best = chooseHighestSwitchScore<{ pokemon: any; score: number }>(scored, battle, isTrainer);
   if (!best) return null;
+
+  // RR checks for an absorb switch before its other voluntary-switch reasons.
+  // This is limited to singles until the doubles prediction/partner rules are modeled.
+  if (isTrainer && foes.length === 1 &&
+      !Object.values(active?.boosts ?? {}).some((value: any) => Number(value) > 0) &&
+      !active?.volatiles?.substitute &&
+      !trainerCanKoBefore(active, foes[0], battle)) {
+    const predictedMove = predictPlayerAttack(foes[0], active, battle);
+    if (predictedMove) {
+      const absorber = [...scored]
+        .sort((a, b) => b.score - a.score)
+        .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedMove, battle));
+      if (absorber) {
+        const index = (sideObject.pokemon as any[]).indexOf(absorber.pokemon);
+        if (index >= 0) {
+          usedSwitches.add(index);
+          const history = voluntarySwitchCooldown.get(battle) ?? new Map<string, number>();
+          history.set(side, Number(battle?.turn ?? 0));
+          voluntarySwitchCooldown.set(battle, history);
+          return 'switch ' + (index + 1);
+        }
+      }
+    }
+  }
+
   const hpRatio = active.hp / Math.max(1, active.maxhp);
   const activeInDanger = hpRatio <= 0.35;
   // Trainer move scores start at 100. If every move is below that, RR
