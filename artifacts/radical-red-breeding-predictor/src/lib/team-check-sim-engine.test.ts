@@ -181,6 +181,25 @@ async function main() {
     'Doubles replacement scoring must sum +14 Speed and -1 super-effective type penalties per active foe, without combining damage rolls');
 
   const tackleMove = rrDex.moves.get('Tackle');
+  const pursuitAttacker = {
+    species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
+    ability: 'Cursed Body', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ghost', 'Poison'], moveSlots: [{ id: 'pursuit', pp: 20 }],
+  };
+  const pursuitTarget = {
+    species: { name: 'Blissey' }, level: 50, hp: 80, maxhp: 80,
+    ability: 'Natural Cure', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Normal'], moveSlots: [],
+  };
+  const pursuitNormalDamage = getDamage(pursuitAttacker, pursuitTarget, 'Pursuit', {});
+  const pursuitIncomingSwitchDamage = getDamage(
+    pursuitAttacker, pursuitTarget, 'Pursuit', {}, { defenderIsSwitching: true },
+  );
+  assert.equal(pursuitIncomingSwitchDamage?.max, pursuitNormalDamage?.max,
+    'A Pokemon switching into battle must not trigger Pursuit doubling, which applies only when the target switches out');
+
   const seismicTossDamage = getDamage({
     species: { name: 'Gengar' }, level: 50, ability: 'Cursed Body', item: '',
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
