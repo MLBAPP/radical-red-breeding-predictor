@@ -134,6 +134,9 @@ export async function evaluateCampaignProgress(
 
     for (let index = 0; index < campaign.length; index += 1) {
       onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length });
+      // Yield to the browser periodically so progress, the running indicator,
+      // and scroll/tap input remain responsive during long ten-trial campaigns.
+      if (index % 2 === 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
       outcomesByTrainer[index].attempts += 1;
       const result = await simulateBattle({ ...campaign[index], routeChoice: routeChoice ?? campaign[index].routeChoice }, state, trial);
       state = result.nextState;
