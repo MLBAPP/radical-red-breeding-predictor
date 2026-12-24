@@ -1,6 +1,6 @@
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import randomizerMetadata from '@/data/randomizer-metadata.json';
-import { speciesById } from './team-check-reference-data';
+import { speciesById } from './team-check-species-data';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool, type RandomizerMetadata } from './breeding-engine';
 import { getRadicalRedSpecies } from './team-check-sim-engine';
 import {
