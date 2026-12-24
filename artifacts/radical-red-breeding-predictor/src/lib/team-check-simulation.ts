@@ -1490,11 +1490,13 @@ export function createCampaignTrialRunner(
     });
     const playerSideTeam = interleaveTeams(playerSets, partnerSets);
 
+    const captureReplay = trialNumber === 0;
     const outcome = await simulateRadicalRedBattle(playerSideTeam, opponentTeam, {
       gameType,
       seed: [trialNumber + 1, battle.trainer.order, battle.trainer.routeBranch === 'east' ? 2 : 1, 41],
       choosePlayerAction: chooseRadicalRedPlayerAction,
       chooseOpponentAction: chooseRadicalRedTrainerAction,
+      captureLog: captureReplay,
     });
 
     const playerParty = outcome.playerParty.filter((member) => !member.id.startsWith('partner-'));
@@ -1529,7 +1531,7 @@ export function createCampaignTrialRunner(
       // The battle engine's end result uses the player name (outcome.p1), not the protocol side id ('p1').
       won: outcome.winner === outcome.p1,
       nextState,
-      replay: {
+      ...(captureReplay ? { replay: {
         recovery: { method: recoveryMethod, center: recoveryCenter },
         turns: outcome.turns,
         winner: outcome.winner,
@@ -1546,7 +1548,7 @@ export function createCampaignTrialRunner(
           before: snapshotState(battleState),
           after: snapshotState(nextState),
         },
-      },
+      } } : {}),
     };
   };
 }
