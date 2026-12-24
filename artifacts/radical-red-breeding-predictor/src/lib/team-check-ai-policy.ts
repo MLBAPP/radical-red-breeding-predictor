@@ -554,6 +554,54 @@ export function actsBefore(
   return trickRoom ? attackerSpeed < defenderSpeed : attackerSpeed > defenderSpeed;
 }
 
+/**
+ * Radical Red 4.1 sometimes gives a damaging Speed-drop move +3 on a 50%
+ * roll in singles, when the drop could help the slower AI act first later.
+ * This is a source-derived behavior; unknown or blocked secondary effects
+ * receive no bonus rather than being assumed to work.
+ */
+export function getRadicalRedSpeedDropMoveBonus(
+  attacker: any,
+  target: any,
+  move: any,
+  battle: any,
+): number {
+  if (!attacker || !target || !move?.exists || battle?.gameType === 'doubles') return 0;
+  const secondaries = Array.isArray(move.secondaries)
+    ? move.secondaries
+    : move.secondary ? [move.secondary] : [];
+  const speedDrop = secondaries.find((effect: any) =>
+    Number(effect?.boosts?.spe ?? 0) < 0,
+  );
+  if (!speedDrop) return 0;
+
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  const targetAbility = id(getEffectiveAbility(target, battle));
+  if (attackerAbility === 'sheerforce' || targetAbility === 'contrary' ||
+      Number(target?.boosts?.spe ?? 0) <= -6) return 0;
+  const ignoresAbility = ['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility);
+  if (!ignoresAbility && ['clearbody', 'whitesmoke', 'fullmetalbody', 'mirrorarmor',
+    'shielddust', 'frozenmist'].includes(targetAbility)) return 0;
+
+  const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
+  const flowerVeil = targetTypes.includes('Grass') &&
+    (target?.side?.active ?? []).some((ally: any) =>
+      id(getEffectiveAbility(ally, battle)) === 'flowerveil',
+    );
+  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
+  if (target?.side?.sideConditions?.mist || flowerVeil ||
+      (!magicRoom && id(String(target?.item ?? '')) === 'clearamulet') ||
+      (!magicRoom && id(String(target?.item ?? '')) === 'covertcloak')) return 0;
+  if (target?.volatiles?.substitute && !move.infiltrates && !move.flags?.sound) return 0;
+
+  let secondaryChance = Number(speedDrop.chance ?? 100);
+  if (attackerAbility === 'serenegrace') secondaryChance = Math.min(100, secondaryChance * 2);
+  if (secondaryChance < 50) return 0;
+  // The bonus is useful when the target currently acts before the AI.
+  if (actsBefore(attacker, move, target, battle) === true) return 0;
+  return typeof battle?.randomChance === 'function' && battle.randomChance(1, 2) ? 3 : 0;
+}
+
 function scoreMove(
   attacker: any,
   target: any,
@@ -561,6 +609,7 @@ function scoreMove(
   battle: any,
   isTrainer: boolean,
   isFirstTurn: boolean,
+  allowRandomBonuses = true,
 ): { score: number; maxDamage: number } {
   const move = rrDex.moves.get(moveName);
   const metadata = getTeamCheckMoveMetadata(moveName);
@@ -617,6 +666,9 @@ function scoreMove(
     if (metadata.priority > 0) score += 1;
   }
 
+  if (isTrainer && allowRandomBonuses) {
+    score += getRadicalRedSpeedDropMoveBonus(attacker, target, move, battle);
+  }
   if (id(moveName) === 'fakeout') score += isFirstTurn ? (isTrainer ? 8 : 10) : (isTrainer ? -10 : -12);
   if (move.selfSwitch) score += isTrainer ? 3 : 2;
   if (move.recoil && attacker?.hp / Math.max(1, attacker?.maxhp) < 0.35 && maxDamage < hp) score -= 6;
@@ -769,7 +821,7 @@ function bestMoveCandidates(
     for (const targetIndex of targets) {
       const targetsToScore = spreadTarget ? foeActives : targetIndex === null ? [null] : [foeActives[targetIndex]];
       const targetScores = targetsToScore.map((target: any) =>
-        target ? scoreMove(attacker, target, moveData.name, battle, isTrainer, battle?.turn <= 1) : { score: 100, maxDamage: 0 },
+        target ? scoreMove(attacker, target, moveData.name, battle, isTrainer, battle?.turn <= 1, false) : { score: 100, maxDamage: 0 },
       );
       let score = spreadTarget
         ? targetScores.reduce((sum: number, item: any) => sum + item.score, 0) / Math.max(1, targetScores.length) + 3
@@ -1901,9 +1953,20 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
       ? candidates.reduce((best, candidate) => Math.max(best, candidate.score), -1000)
       : playerSwitchInScore(activePokemon, foeActives, battle);
     const switchChoice = chooseSwitch(request, side, battle, activeIndex, activeUsesTrainerPolicy, currentScore, usedSwitches);
+    const scoredAfterSwitch = switchChoice || !activeUsesTrainerPolicy || battle?.gameType === 'doubles'
+      ? candidates
+      : candidates.map((candidate) => {
+          const targetIndex = candidate.targetIndex ??
+            candidate.targetedDamage[0]?.targetIndex ?? null;
+          const target = targetIndex === null ? null : foeActives[targetIndex];
+          const move = rrDex.moves.get(candidate.moveId);
+          return target
+            ? { ...candidate, score: candidate.score + getRadicalRedSpeedDropMoveBonus(activePokemon, target, move, battle) }
+            : candidate;
+        });
     const bestMove = switchChoice
       ? undefined
-      : chooseHighestScoringCandidate(candidates, battle, activeUsesTrainerPolicy);
+      : chooseHighestScoringCandidate(scoredAfterSwitch, battle, activeUsesTrainerPolicy);
     choices[activeIndex] = switchChoice ?? bestMove?.choice ?? 'move 1';
     if (!switchChoice && activeUsesTrainerPolicy && side === 'p2' && bestMove) {
       partnerDecision = { attacker: activePokemon, candidate: bestMove };
