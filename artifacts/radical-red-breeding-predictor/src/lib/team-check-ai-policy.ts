@@ -1892,11 +1892,18 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
       request, side, battle, activeIndex, activeUsesTrainerPolicy,
       activeUsesTrainerPolicy && side === 'p2' ? partnerDecision : undefined,
     );
-    const bestMove = chooseHighestScoringCandidate(candidates, battle, activeUsesTrainerPolicy);
+    // Radical Red runs the voluntary-switch check before its final move tie-break.
+    // Score all legal moves first so the switch rules know whether a useful move
+    // exists, but do not consume Random2 for an equal-move tie unless the AI
+    // actually stays in. This preserves the ROM's random sequence for the 25%
+    // switch-skip roll, switch-in tie-breaks, and subsequent move selection.
     const currentScore = activeUsesTrainerPolicy
-      ? bestMove?.score ?? -1000
+      ? candidates.reduce((best, candidate) => Math.max(best, candidate.score), -1000)
       : playerSwitchInScore(activePokemon, foeActives, battle);
     const switchChoice = chooseSwitch(request, side, battle, activeIndex, activeUsesTrainerPolicy, currentScore, usedSwitches);
+    const bestMove = switchChoice
+      ? undefined
+      : chooseHighestScoringCandidate(candidates, battle, activeUsesTrainerPolicy);
     choices[activeIndex] = switchChoice ?? bestMove?.choice ?? 'move 1';
     if (!switchChoice && activeUsesTrainerPolicy && side === 'p2' && bestMove) {
       partnerDecision = { attacker: activePokemon, candidate: bestMove };
