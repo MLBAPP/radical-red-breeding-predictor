@@ -23,58 +23,7 @@ async function main() {
     'Radical Red trainer AI damage must floor after applying 93%');
   assert.equal(estimateRadicalRedTrainerAiDamage(0), 0,
     'A zero damage roll must remain zero in the trainer AI estimate');
-  const rockTombMove = rrDex.moves.get('Rock Tomb');
-  const slowSpeedDropAttacker = {
-    ability: 'Cursed Body', hp: 100, maxhp: 100,
-    getStat: (stat: string) => stat === 'spe' ? 50 : 100,
-    moveSlots: [{ id: 'rocktomb', pp: 10 }],
-  };
-  const fasterSpeedDropTarget = {
-    ability: 'None', hp: 100, maxhp: 100, boosts: {},
-    getStat: (stat: string) => stat === 'spe' ? 100 : 100,
-    moveSlots: [{ id: 'tackle', pp: 35 }],
-    getTypes: () => ['Normal'],
-  };
-  assert.equal(getRadicalRedSpeedDropMoveBonus(
-    slowSpeedDropAttacker, fasterSpeedDropTarget, rockTombMove,
-    { randomChance: () => true },
-  ), 3, 'A slower trainer may receive the 4.1 +3 Speed-drop bonus on a successful 50% roll');
-  assert.equal(getRadicalRedSpeedDropMoveBonus(
-    slowSpeedDropAttacker, fasterSpeedDropTarget, rockTombMove,
-    { randomChance: () => false },
-  ), 0, 'The 4.1 Speed-drop move bonus must remain a 50% roll');
-  assert.equal(getRadicalRedSpeedDropMoveBonus(
-    { ...slowSpeedDropAttacker, getStat: (stat: string) => stat === 'spe' ? 120 : 100 },
-    fasterSpeedDropTarget, rockTombMove, { randomChance: () => true },
-  ), 0, 'A trainer that already moves first must not receive a Speed-drop bonus');
-  assert.equal(getRadicalRedSpeedDropMoveBonus(
-    slowSpeedDropAttacker, { ...fasterSpeedDropTarget, ability: 'Clear Body' },
-    rockTombMove, { randomChance: () => true },
-  ), 0, 'Speed-drop moves must not receive the bonus when Clear Body blocks the drop');
-  assert.equal(getRadicalRedSpeedDropMoveBonus(
-    slowSpeedDropAttacker, { ...fasterSpeedDropTarget, ability: 'Contrary' },
-    rockTombMove, { randomChance: () => true },
-  ), 0, 'Speed-drop moves must not receive the bonus when Contrary reverses the drop');
-  const rainWeatherBallFoe = {
-    species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
-    ability: 'Cursed Body', item: '',
-    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
-    getTypes: () => ['Ghost', 'Poison'], getStat: (stat: string) => stat === 'spe' ? 100 : 100,
-    moveSlots: [{ id: 'weatherball', pp: 10 }],
-  };
-  const rockSwitchIn = {
-    species: { name: 'Bastiodon' }, level: 50, hp: 500, maxhp: 500,
-    ability: 'Solid Rock', item: '',
-    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
-    getTypes: () => ['Rock', 'Steel'],
-    getStat: (stat: string) => stat === 'spe' ? 100 : stat === 'spd' ? 300 : 200,
-    moveSlots: [{ id: 'tackle', pp: 35 }],
-    side: { sideConditions: {} },
-  };
-  assert.equal(switchInScore(rockSwitchIn, [rainWeatherBallFoe], {
-    gameType: 'singles', field: { weather: 'raindance' },
-  }), 16,
-  'Singles switch-in scoring must use Weather Ball\'s resolved Water type rather than its base Normal type');
+
 
 
 
@@ -226,6 +175,59 @@ async function main() {
 
   const fixedDamageIvs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
   const fixedDamageEvs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+
+  const rockTombMove = rrDex.moves.get('Rock Tomb');
+  const slowSpeedDropAttacker = {
+    ability: 'Cursed Body', hp: 100, maxhp: 100,
+    getStat: (stat: string) => stat === 'spe' ? 50 : 100,
+    moveSlots: [{ id: 'rocktomb', pp: 10 }],
+  };
+  const fasterSpeedDropTarget = {
+    ability: 'None', hp: 100, maxhp: 100, boosts: {},
+    getStat: (stat: string) => stat === 'spe' ? 100 : 100,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+    getTypes: () => ['Normal'],
+  };
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    slowSpeedDropAttacker, fasterSpeedDropTarget, rockTombMove,
+    { randomChance: () => true },
+  ), 3, 'A slower trainer may receive the 4.1 +3 Speed-drop bonus on a successful 50% roll');
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    slowSpeedDropAttacker, fasterSpeedDropTarget, rockTombMove,
+    { randomChance: () => false },
+  ), 0, 'The 4.1 Speed-drop move bonus must remain a 50% roll');
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    { ...slowSpeedDropAttacker, getStat: (stat: string) => stat === 'spe' ? 120 : 100 },
+    fasterSpeedDropTarget, rockTombMove, { randomChance: () => true },
+  ), 0, 'A trainer that already moves first must not receive a Speed-drop bonus');
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    slowSpeedDropAttacker, { ...fasterSpeedDropTarget, ability: 'Clear Body' },
+    rockTombMove, { randomChance: () => true },
+  ), 0, 'Speed-drop moves must not receive the bonus when Clear Body blocks the drop');
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    slowSpeedDropAttacker, { ...fasterSpeedDropTarget, ability: 'Contrary' },
+    rockTombMove, { randomChance: () => true },
+  ), 0, 'Speed-drop moves must not receive the bonus when Contrary reverses the drop');
+  const rainWeatherBallFoe = {
+    species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
+    ability: 'Cursed Body', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ghost', 'Poison'], getStat: (stat: string) => stat === 'spe' ? 100 : 100,
+    moveSlots: [{ id: 'weatherball', pp: 10 }],
+  };
+  const rockSwitchIn = {
+    species: { name: 'Bastiodon' }, level: 50, hp: 500, maxhp: 500,
+    ability: 'Solid Rock', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Rock', 'Steel'],
+    getStat: (stat: string) => stat === 'spe' ? 100 : stat === 'spd' ? 300 : 200,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+    side: { sideConditions: {} },
+  };
+  assert.equal(switchInScore(rockSwitchIn, [rainWeatherBallFoe], {
+    gameType: 'singles', field: { weather: 'raindance' },
+  }), 16,
+  'Singles switch-in scoring must use Weather Ball\'s resolved Water type rather than its base Normal type');
   const incomingDamageAttacker = {
     species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
     ability: 'Cursed Body', item: '',
