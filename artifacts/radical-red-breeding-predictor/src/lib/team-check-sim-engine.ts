@@ -510,12 +510,15 @@ export async function simulateRadicalRedBattle(
     chooseOpponentAction?: RadicalRedChoicePolicy;
     maxRequests?: number;
     timeoutMs?: number;
+    /** Skip retaining verbose protocol/choice logs when only the battle result is needed. */
+    captureLog?: boolean;
   } = {},
 ): Promise<RadicalRedBattleOutcome> {
   if (!playerTeam.length || !opponentTeam.length) throw new Error('Both battle teams must contain at least one Pokémon');
   const { stream, format } = createRadicalRedBattleStream(options.gameType ?? 'singles', false);
   const maxRequests = options.maxRequests ?? 2000;
   const timeoutMs = options.timeoutMs ?? 30000;
+  const captureLog = options.captureLog !== false;
   let requestCount = 0;
   let lastStreamEvent = 'waiting for battle stream';
   let lastRequestSide = 'none';
@@ -542,12 +545,12 @@ export async function simulateRadicalRedBattle(
           ...result,
           playerParty: readBattlePartyState(stream.battle, 0),
           opponentParty: readBattlePartyState(stream.battle, 1),
-          battleLog: [...battleLog],
-          choiceLog: [...choiceLog],
+          battleLog: captureLog ? [...battleLog] : [],
+          choiceLog: captureLog ? [...choiceLog] : [],
         };
       }
       if (type === 'update') {
-        battleLog.push(...data.split('\n').filter((line) => line.startsWith('|')));
+        if (captureLog) battleLog.push(...data.split('\n').filter((line) => line.startsWith('|')));
         continue;
       }
       if (type !== 'sideupdate') continue;
@@ -587,7 +590,7 @@ export async function simulateRadicalRedBattle(
       }
       lastChoiceBySide[side] = String(choice);
       lastRequestBySide[side] = JSON.stringify(request).slice(0, 5000);
-      if (choice) choiceLog.push(side + ': ' + choice);
+      if (choice && captureLog) choiceLog.push(side + ': ' + choice);
       if (choice) await stream.write(`>${side} ${choice}\n`);
     }
     throw new Error('Radical Red battle stream ended without a result');
