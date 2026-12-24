@@ -66,7 +66,7 @@ export type CampaignTrialSummary = {
     attempts: number;
     qualifies: boolean;
   }>;
-  /** Per-trial, chronological battle traces; a trial stops at its first loss. */
+  /** Per-trial chronological outcomes; only Trial 1 retains full replays for the results UI. */
   trialLogs: Array<{
     trialNumber: number;
     battles: Array<{ trainerId: string; trainerName: string; won: boolean; replay?: CampaignBattleReplay }>;
@@ -144,7 +144,11 @@ export async function evaluateCampaignProgress(
         trainerId: campaign[index].trainer.id,
         trainerName: campaign[index].trainer.name,
         won: result.won,
-        replay: result.replay,
+        // The results UI displays Trial 1 as its representative turn-by-turn
+        // replay. Retaining full logs for every other trial duplicates a large
+        // amount of battle protocol text without adding any currently visible
+        // information, especially when automatic mode evaluates both routes.
+        ...(trial === 0 && result.replay ? { replay: result.replay } : {}),
       });
       if (!result.won) break;
       outcomesByTrainer[index].wins += 1;
