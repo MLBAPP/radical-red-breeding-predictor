@@ -1052,6 +1052,50 @@ async function main() {
     'A later tied trainer switch-in should be selected when its 50% replacement roll succeeds');
   assert.deepEqual(switchRolls, ['1/4', '1/2'],
     'The 25% trainer switch-skip roll must occur before the 50% switch-in tie break');
+  const actionRandomCalls: string[] = [];
+  const actionPlayer = {
+    species: { name: 'Blissey' }, level: 50, hp: 200, maxhp: 200,
+    ability: 'Natural Cure', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Normal'], getStat: (stat: string) => stat === 'spe' ? 80 : 100,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  const actionEnemy = {
+    species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
+    ability: 'Cursed Body', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ghost', 'Poison'], getStat: (stat: string) => stat === 'spe' ? 100 : 100,
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'tackle', pp: 35 }],
+  };
+  const actionBench = {
+    species: { name: 'Snorlax' }, level: 50, hp: 160, maxhp: 160,
+    ability: 'Thick Fat', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Normal'], getStat: (stat: string) => stat === 'spe' ? 50 : 100,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+    side: { sideConditions: {} },
+  };
+  const actionBattle = {
+    turn: 1, gameType: 'singles', teamCheckHardcore: true,
+    randomChance: (numerator: number, denominator: number) => {
+      actionRandomCalls.push(numerator + '/' + denominator);
+      return denominator === 2;
+    },
+    sides: [
+      { active: [actionPlayer], pokemon: [actionPlayer] },
+      { active: [actionEnemy], pokemon: [actionEnemy, actionBench] },
+    ],
+  };
+  const actionChoice = chooseRadicalRedTrainerAction({
+    active: [{ moves: [
+      { id: 'tackle', target: 'normal', disabled: false },
+      { id: 'tackle', target: 'normal', disabled: false },
+    ] }],
+  }, 'p2', actionBattle);
+  assert.equal(actionChoice, 'move 2',
+    'After declining a voluntary switch, the trainer should resolve the tied move choice');
+  assert.deepEqual(actionRandomCalls, ['1/4', '1/2'],
+    'The full trainer action must roll the switch-skip before consuming a random move tie-break');
   const wishCandidate = {
     ...switchCandidate,
     hp: 40, maxhp: 100,
