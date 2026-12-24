@@ -576,7 +576,11 @@ async function main() {
   'A surviving Defog user should override the top switch-in while hazards are present');
   const resistantTopPick = {
     ...ordinarySwitch,
-    pokemon: { ...ordinarySwitch.pokemon, getTypes: () => ['Rock'] },
+    pokemon: {
+      ...ordinarySwitch.pokemon,
+      species: { name: 'Rhyperior' },
+      getTypes: () => ['Rock', 'Ground'],
+    },
   };
   assert.equal(chooseSwitchInWithHazardOverride(
     [resistantTopPick, hazardRemoverSwitch], resistantTopPick, hazardSide, [hazardFoe], {},
