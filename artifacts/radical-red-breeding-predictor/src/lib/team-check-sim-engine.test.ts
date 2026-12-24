@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -23,6 +23,39 @@ async function main() {
     'Radical Red trainer AI damage must floor after applying 93%');
   assert.equal(estimateRadicalRedTrainerAiDamage(0), 0,
     'A zero damage roll must remain zero in the trainer AI estimate');
+  const rockTombMove = rrDex.moves.get('Rock Tomb');
+  const slowSpeedDropAttacker = {
+    ability: 'Cursed Body', hp: 100, maxhp: 100,
+    getStat: (stat: string) => stat === 'spe' ? 50 : 100,
+    moveSlots: [{ id: 'rocktomb', pp: 10 }],
+  };
+  const fasterSpeedDropTarget = {
+    ability: 'None', hp: 100, maxhp: 100, boosts: {},
+    getStat: (stat: string) => stat === 'spe' ? 100 : 100,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+    getTypes: () => ['Normal'],
+  };
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    slowSpeedDropAttacker, fasterSpeedDropTarget, rockTombMove,
+    { randomChance: () => true },
+  ), 3, 'A slower trainer may receive the 4.1 +3 Speed-drop bonus on a successful 50% roll');
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    slowSpeedDropAttacker, fasterSpeedDropTarget, rockTombMove,
+    { randomChance: () => false },
+  ), 0, 'The 4.1 Speed-drop move bonus must remain a 50% roll');
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    { ...slowSpeedDropAttacker, getStat: (stat: string) => stat === 'spe' ? 120 : 100 },
+    fasterSpeedDropTarget, rockTombMove, { randomChance: () => true },
+  ), 0, 'A trainer that already moves first must not receive a Speed-drop bonus');
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    slowSpeedDropAttacker, { ...fasterSpeedDropTarget, ability: 'Clear Body' },
+    rockTombMove, { randomChance: () => true },
+  ), 0, 'Speed-drop moves must not receive the bonus when Clear Body blocks the drop');
+  assert.equal(getRadicalRedSpeedDropMoveBonus(
+    slowSpeedDropAttacker, { ...fasterSpeedDropTarget, ability: 'Contrary' },
+    rockTombMove, { randomChance: () => true },
+  ), 0, 'Speed-drop moves must not receive the bonus when Contrary reverses the drop');
+
 
   const rivalSquirtleVariant = getVerifiedOpponentRecords('rr41-011')
     .find((record) => record.teamVariant === 'Rival has Squirtle');
