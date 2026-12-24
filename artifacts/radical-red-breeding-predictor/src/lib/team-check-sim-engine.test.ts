@@ -4,7 +4,7 @@ import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoubl
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
-import { evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
+import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
 import { randomizeLearnsetMove } from './move-randomizer';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './breeding-engine';
@@ -1657,6 +1657,25 @@ async function main() {
   assert.equal(campaignResult.replay?.carryoverState.after[0]?.hp, campaignResult.nextState.pokemon[0].hp, 'Replay after-state HP should match persistent campaign state');
   assert.deepEqual(campaignResult.replay?.carryoverState.after[0]?.pp, campaignResult.nextState.pokemon[0].pp, 'Replay after-state PP should match persistent campaign state');
   assert.ok(campaignResult.nextState.pokemon[0].maxHp > 0, 'Campaign runner should retain player max HP');
+
+  const representativeReplay = {
+    turns: 1, winner: 'p1', battleLog: ['|turn|1'], choiceLog: [],
+    playerTeam: [], opponentTeam: [],
+    carryoverState: { before: [], after: [] },
+  };
+  const replayRetentionCheck = await evaluateCampaignProgress(
+    [{ trainer: firstTrainer, opponent: firstOpponent, sequenceGroup: firstTrainer.sequenceGroup }],
+    initialCampaignState,
+    async (_battle, state) => ({ won: true, nextState: state, replay: representativeReplay }),
+    10,
+    'west',
+  );
+  assert.equal(replayRetentionCheck.outcomesByTrainer[0].attempts, 10,
+    'Replay-memory optimization must preserve all ten reliability trials');
+  assert.equal(replayRetentionCheck.trialLogs[0].battles[0].replay, representativeReplay,
+    'The first trial must retain its full representative battle replay');
+  assert.equal(replayRetentionCheck.trialLogs[1].battles[0].replay, undefined,
+    'Later trials must retain their outcomes without duplicating large replay logs');
 
   assert.equal(shouldRecoverBeforeCampaignBattle({ isTrueBackToBackBattle: false, isEliteFourBattle: false, previousWasEliteFour: false, hasRecoveryNeed: true }), true,
     'An ordinary battle must recover the living party before it begins');
