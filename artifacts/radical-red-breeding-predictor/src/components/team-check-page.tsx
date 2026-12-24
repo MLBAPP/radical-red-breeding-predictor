@@ -6,7 +6,7 @@ import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
 import { encounterSourceRecords, speciesById } from '@/lib/team-check-reference-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import type { CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
-import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-policy';
+import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-model';
 import { getTeamCheckItemAcquisitionSources } from '@/lib/team-check-item-sources';
 import {
   canRunCampaignTeamCheck,
