@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
 import { useTeamCheckRunData } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
@@ -7,8 +7,7 @@ import { getTeamCheckMoveAvailability } from '@/lib/team-check-move-pool';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { encounterSourceRecords, speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
-import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle, type CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
-import { buildInitialTeamCheckBattleState, createCampaignTrialRunner } from '@/lib/team-check-simulation';
+import type { CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
 import { getRadicalRedSpecies } from '@/lib/team-check-sim-engine';
 import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-policy';
 import { getTeamCheckItemAcquisitionSources } from '@/lib/team-check-item-sources';
@@ -366,6 +365,12 @@ export default function TeamCheckPage() {
   const [simulationProgress, setSimulationProgress] = useState<{ route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number } | null>(null);
   const [simulationResult, setSimulationResult] = useState<any>(null);
   const [simulationError, setSimulationError] = useState<string | null>(null);
+  const simulationWorkerRef = useRef<Worker | null>(null);
+
+  useEffect(() => () => {
+    simulationWorkerRef.current?.terminate();
+    simulationWorkerRef.current = null;
+  }, []);
 
   useEffect(() => {
     if (!saveId) { setExcludedRosterIds([]); return; }
@@ -528,11 +533,10 @@ export default function TeamCheckPage() {
   const canStartSimulation = ready && living.length > 0 && readyProfiles === living.length && Boolean(starterBranch) && !isRunning;
 
   const runSimulation = async () => {
-    if (!canStartSimulation) return;
+    if (!canStartSimulation || !runData) return;
     setIsRunning(true);
     setSimulationResult(null);
     setSimulationError(null);
-    // Show immediate feedback before campaign setup and the first battle run.
     setSimulationProgress({
       route: routeChoice === 'auto' ? 'west' : routeChoice,
       trial: 1,
@@ -545,13 +549,13 @@ export default function TeamCheckPage() {
         speciesName: entry.species?.name ?? 'N/A',
         dead: entry.dead,
       }));
-      const initialState = buildInitialTeamCheckBattleState(simulationRoster, playerProfiles, runData!.hardcore);
-      const runner = createCampaignTrialRunner(simulationRoster, playerProfiles, {
-        trainerId: runData!.trainerId,
-        learnsetRandomizer: runData!.learnsetRandomizer,
-        speciesRandomizer: runData!.speciesRandomizer,
-        restricted: runData!.restricted,
-        hardcore: runData!.hardcore,
+      const context = {
+        trainerId: runData.trainerId,
+        learnsetRandomizer: runData.learnsetRandomizer,
+        speciesRandomizer: runData.speciesRandomizer,
+        abilityRandomizer: runData.abilityRandomizer,
+        restricted: runData.restricted,
+        hardcore: runData.hardcore,
         starterBranch,
         itemInventory: availableHeldItemCounts,
         trainerVictories,
@@ -563,42 +567,47 @@ export default function TeamCheckPage() {
           speciesName: entry.species?.name ?? 'N/A',
           dead: entry.dead,
         })),
-        getAbilityPredictionForSpecies: runData!.getAbilityPredictionForSpecies,
-      });
-      const onProgress = (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => {
-        if (update.battle === 1 || update.battle % 5 === 0 || update.battle === update.totalBattles) {
-          setSimulationProgress(update);
-        }
       };
+      const worker = new Worker(new URL('../workers/team-check.worker.ts', import.meta.url), { type: 'module' });
+      simulationWorkerRef.current = worker;
 
-      if (routeChoice === 'auto') {
-        const evaluation = await evaluateResolvedCampaignRoutes(starterBranch, initialState, runner, onProgress);
-        if (!evaluation.ready) {
-          const issueCount = Object.values(evaluation.routeIssues).reduce((sum, issue) =>
-            sum + issue.missingTrainerIds.length + issue.ambiguousTrainerIds.length + issue.partnerSourceLimitations.length, 0);
-          throw new Error(`Automatic route evaluation is blocked by ${issueCount} unresolved required campaign records.`);
-        }
-        const westPartnerLimitations = resolveCampaignOpponentRecords(starterBranch, 'west').partnerSourceLimitations;
-        const eastPartnerLimitations = resolveCampaignOpponentRecords(starterBranch, 'east').partnerSourceLimitations;
-        setSimulationResult({ mode: 'auto', comparison: evaluation.comparison, partnerLimitations: [...new Set([...westPartnerLimitations, ...eastPartnerLimitations])] });
-      } else {
-        const resolved = resolveCampaignOpponentRecords(starterBranch, routeChoice);
-        if (resolved.missingTrainerIds.length || resolved.ambiguousTrainerIds.length) {
-          throw new Error('This route still has unresolved required trainer or Rival variant data. No missing battle will be guessed.');
-        }
-        const campaign: CampaignBattle[] = resolved.records.map(({ trainer, opponent, opponentVariants }) => ({
-          trainer,
-          opponent,
-          opponentVariants,
+      await new Promise<void>((resolve, reject) => {
+        worker.onmessage = (event: MessageEvent<{
+          type: 'progress' | 'result' | 'error';
+          progress?: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number };
+          result?: any;
+          error?: string;
+        }>) => {
+          const message = event.data;
+          if (message.type === 'progress' && message.progress) {
+            const update = message.progress;
+            if (update.battle === 1 || update.battle % 5 === 0 || update.battle === update.totalBattles) {
+              setSimulationProgress(update);
+            }
+            return;
+          }
+          if (message.type === 'result') {
+            setSimulationResult(message.result);
+            resolve();
+            return;
+          }
+          if (message.type === 'error') reject(new Error(message.error || 'Team Check could not complete the campaign simulation.'));
+        };
+        worker.onerror = (event) => reject(new Error(event.message || 'The Team Check background worker stopped unexpectedly.'));
+        worker.postMessage({
+          type: 'start',
           routeChoice,
-          sequenceGroup: trainer.sequenceGroup,
-        }));
-        const summary = await evaluateCampaignProgress(campaign, initialState, runner, 10, routeChoice, onProgress);
-        setSimulationResult({ mode: 'manual', route: routeChoice, summary, partnerLimitations: resolved.partnerSourceLimitations });
-      }
+          starterBranch,
+          roster: simulationRoster,
+          profiles: playerProfiles,
+          context,
+        });
+      });
     } catch (error) {
       setSimulationError(error instanceof Error ? error.message : String(error));
     } finally {
+      simulationWorkerRef.current?.terminate();
+      simulationWorkerRef.current = null;
       setIsRunning(false);
     }
   };
