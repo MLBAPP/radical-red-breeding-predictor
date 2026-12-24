@@ -1536,6 +1536,15 @@ async function main() {
   assert.ok(fullBattle.choiceLog.length > 0, 'The full battle runner should capture the actions selected by both decision policies');
   assert.ok(fullBattle.choiceLog.some((choice) => choice.startsWith('p1: move 2')),
     'The player policy should avoid Thunderbolt into Swampert’s Ground immunity and choose the available neutral response');
+  const outcomeOnlyBattle = await simulateRadicalRedBattle(playerTeam, opponentTeam, {
+    seed: [13, 14, 15, 16],
+    choosePlayerAction: chooseRadicalRedPlayerAction,
+    chooseOpponentAction: chooseRadicalRedTrainerAction,
+    captureLog: false,
+  });
+  assert.ok(outcomeOnlyBattle.winner, 'Outcome-only battles must still complete and determine the winner');
+  assert.equal(outcomeOnlyBattle.battleLog.length, 0, 'Outcome-only trials must not retain verbose battle protocol logs');
+  assert.equal(outcomeOnlyBattle.choiceLog.length, 0, 'Outcome-only trials must not retain decision trace strings');
   assert.equal(fullBattle.playerParty.length, 1, 'Battle outcome should return the player party state');
   assert.equal(fullBattle.opponentParty.length, 1, 'Battle outcome should return the opponent party state');
   const seviiBattle = await simulateRadicalRedBattle([
