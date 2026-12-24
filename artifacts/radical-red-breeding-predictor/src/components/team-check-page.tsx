@@ -269,19 +269,21 @@ function CampaignBattleListItem({
   replay: CampaignTrialSummary['trialLogs'][number]['battles'][number] | undefined;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [visibleEventCount, setVisibleEventCount] = useState(80);
   // Battle logs are intentionally converted only after the user opens this row.
-  // A campaign can contain hundreds of replays across ten trials; rendering every
-  // hidden event list up front made the results page stall, especially on mobile.
+  // Render them in small batches so a very long battle cannot lock up mobile
+  // browsers while the details panel is opening.
   const events = useMemo(() => expanded && replay?.replay
     ? replayEvents(replay.replay.battleLog, replay.replay.playerTeam, replay.replay.opponentTeam)
     : [], [expanded, replay]);
+  const visibleEvents = events.slice(0, visibleEventCount);
 
   return <details className="rr-team-battle-item" onToggle={(event) => setExpanded(event.currentTarget.open)}>
     <summary><span>{index + 1}. {trainerName}</span><b>{outcome.wins}/{outcome.attempts}</b></summary>
     {expanded && <div className="rr-team-battle-detail">
       <p>{outcome.attempts === 0 ? 'Not reached in any trial' : `${outcome.wins} wins from ${outcome.attempts} attempts · ${outcome.qualifies ? 'Meets 8/10 threshold' : 'Below 8/10 threshold'}`}</p>
       {replay?.replay ? <>
-        <div className="rr-team-battle-events">{events.map((event, eventIndex) => {
+        <div className="rr-team-battle-events">{visibleEvents.map((event, eventIndex) => {
           const playerEvent = event.startsWith('YOUR TEAM · ');
           const opponentEvent = event.startsWith('OPPONENT · ');
           return <div key={eventIndex} style={{
@@ -290,6 +292,7 @@ function CampaignBattleListItem({
             borderLeft: playerEvent ? '3px solid #3995dc' : opponentEvent ? '3px solid #dc8a49' : '3px solid transparent',
           }}>{event}</div>;
         })}</div>
+        {events.length > visibleEvents.length && <button type="button" className="rr-team-events-more" onClick={() => setVisibleEventCount((count) => Math.min(count + 80, events.length))}>Show next {Math.min(80, events.length - visibleEvents.length)} events · {events.length - visibleEvents.length} remaining</button>}
         <details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team · nature and ability</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p><strong>Opponent team · nature and ability</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></div></details>
       </> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
     </div>}
