@@ -1070,9 +1070,19 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
       .map((slot: any) => rrDex.moves.get(slot.id))
       .filter((move: any) => isRrCalcDamageMove(move));
     const candidateTypes = candidate?.getTypes?.() ?? candidate?.species?.types ?? [];
+    const damageResults = foeMoves.map((move: any) => ({
+      move,
+      damage: getDamage(foe, candidate, move.name, battle, { defenderSwitching: 'in' }),
+    }));
     let score = 0;
-    const effectiveness = foeMoves
-      .map((move: any) => getTeamCheckTypeEffectiveness(move.type, candidateTypes));
+    // Doubles uses the documented type-only defense check. Singles uses the
+    // resolved RRCalc move type/effectiveness, so weather/form/ability-driven
+    // move types such as rain Weather Ball are not scored as their base type.
+    const effectiveness = useDoublesTypeOnlyScoring
+      ? foeMoves.map((move: any) => getTeamCheckTypeEffectiveness(move.type, candidateTypes))
+      : damageResults.map((entry: any) => entry.damage
+          ? (entry.damage.max <= 0 ? 0 : entry.damage.effectiveness)
+          : null);
     // "Resists all" requires a known matchup for every usable damaging move.
     // An unknown type interaction must not earn the full resistance bonus.
     const resistsAll = effectiveness.length > 0 &&
@@ -1104,11 +1114,8 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     // player's active moves are checked against the incoming bench Pokemon.
     // The 96% bench estimate remains isolated because its exact rounding is
     // not yet independently verified.
-    const damageResults = foeMoves.map((move: any) => ({
-      move,
-      damage: getDamage(foe, candidate, move.name, battle, { defenderSwitching: 'in' }),
-    })).filter((entry: any) => entry.damage);
-    const bestPlayerDamage = Math.max(0, ...damageResults.map((entry: any) =>
+    const knownDamageResults = damageResults.filter((entry: any) => entry.damage);
+    const bestPlayerDamage = Math.max(0, ...knownDamageResults.map((entry: any) =>
       Math.floor(entry.damage.max * 0.96),
     ));
     const endTurnRecovery = getSwitchInEndOfTurnRecovery(candidate, battle, candidateHp);
@@ -1118,7 +1125,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
       Math.max(0, candidateHp - bestPlayerDamage + endTurnRecovery),
     );
     const canTwoHko = !canKo && bestPlayerDamage >= hpAfterFirstHitAndRecovery;
-    const priorityKo = damageResults.some((entry: any) =>
+    const priorityKo = knownDamageResults.some((entry: any) =>
       getEffectiveMovePriority(foe, entry.move, battle) > 0 &&
       !isMovePriorityBlocked(foe, entry.move, candidate, battle) &&
       Math.floor(entry.damage.max * 0.96) >= candidateHp,
@@ -1351,10 +1358,13 @@ export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score
       .map((slot: any) => rrDex.moves.get(slot.id))
       .filter((move: any) => isRrCalcDamageMove(move));
     const types = best.pokemon?.getTypes?.() ?? best.pokemon?.species?.types ?? [];
-    const effectiveness = moves.map((move: any) => ({
-      value: getTeamCheckTypeEffectiveness(move.type, types),
-      absorbed: isMoveAbsorbedByAbility(best.pokemon, move, battle, foe),
-    }));
+    const effectiveness = moves.map((move: any) => {
+      const damage = getDamage(foe, best.pokemon, move.name, battle, { defenderSwitching: 'in' });
+      return {
+        value: damage ? (damage.max <= 0 ? 0 : damage.effectiveness) : null,
+        absorbed: isMoveAbsorbedByAbility(best.pokemon, move, battle, foe),
+      };
+    });
     return effectiveness.length > 0 &&
       effectiveness.every((entry: any) =>
         entry.absorbed || (entry.value !== null && entry.value < 1),
