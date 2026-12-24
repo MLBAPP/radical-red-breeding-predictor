@@ -3,7 +3,6 @@ import { AlertTriangle, ShieldCheck, Skull } from 'lucide-react';
 import { useTeamCheckRunData } from '@/contexts/save-context';
 import SpeciesSprite from '@/components/species-sprite';
 import TeamCheckProfileEditor from '@/components/team-check-profile-editor';
-import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { encounterSourceRecords, speciesById } from '@/lib/run-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import type { CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
@@ -498,8 +497,8 @@ export default function TeamCheckPage() {
       // claims about the captured Pokémon's real IVs, EVs, nature or moves.
       // The battle runner chooses the legal randomized moves, best nature,
       // ability option and held-item loadout for each campaign checkpoint.
-      const baseStats = rrDex.species.get(entry.species.name)?.baseStats;
-      const offensiveStat = baseStats && baseStats.atk >= baseStats.spa ? 'atk' : 'spa';
+      const baseStats = entry.species.baseStats;
+      const offensiveStat = baseStats && baseStats.attack >= baseStats.specialAttack ? 'atk' : 'spa';
       const optimizedEvs: TeamCheckPlayerProfile['evs'] = runData.hardcore
         ? { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }
         : {
