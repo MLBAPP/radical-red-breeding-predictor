@@ -17,14 +17,7 @@ export function estimateRadicalRedTrainerAiDamage(maxDamageRoll: number): number
   return Math.floor(maxDamageRoll * 93 / 100);
 }
 
-export const RR_TRAINER_AI_MODEL = {
-  id: 'rr41-decompiled-policy-beta',
-  label: 'Radical Red trainer AI · source-based beta',
-  confidence: 'beta',
-  battleMode: 'Hardcore',
-  battleStyle: 'Set',
-  source: 'https://github.com/senorale/radical-red-battle-ai',
-} as const;
+export { RR_TRAINER_AI_MODEL } from './team-check-ai-model';
 
 type HardcoreSwitchState = {
   counter: number;
