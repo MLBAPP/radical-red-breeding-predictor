@@ -589,7 +589,7 @@ export async function simulateRadicalRedBattle(
         battleContext.teamCheckPendingPlayerSwitchWasForced = false;
       }
       lastChoiceBySide[side] = String(choice);
-      lastRequestBySide[side] = JSON.stringify(request).slice(0, 5000);
+      lastRequestBySide[side] = captureLog ? JSON.stringify(request).slice(0, 5000) : '[request details omitted for outcome-only trial]';
       if (choice && captureLog) choiceLog.push(side + ': ' + choice);
       if (choice) await stream.write(`>${side} ${choice}\n`);
     }
