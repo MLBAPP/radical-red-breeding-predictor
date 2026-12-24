@@ -555,16 +555,18 @@ async function main() {
   const ordinarySwitch = {
     pokemon: {
       species: { name: 'Snorlax' }, level: 50, hp: 100, maxhp: 100,
-      ability: 'Thick Fat', item: '', getTypes: () => ['Normal'],
-      moveSlots: [{ id: 'tackle', pp: 35 }],
+      ability: 'Thick Fat', item: '',
+      set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+      getTypes: () => ['Normal'], moveSlots: [{ id: 'tackle', pp: 35 }],
       side: { sideConditions: { stealthrock: true } },
     }, score: 20,
   };
   const hazardRemoverSwitch = {
     pokemon: {
       species: { name: 'Starmie' }, level: 50, hp: 100, maxhp: 100,
-      ability: 'Natural Cure', item: '', getTypes: () => ['Water', 'Psychic'],
-      moveSlots: [{ id: 'defog', pp: 15 }],
+      ability: 'Natural Cure', item: '',
+      set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+      getTypes: () => ['Water', 'Psychic'], moveSlots: [{ id: 'defog', pp: 15 }],
       side: { sideConditions: { stealthrock: true } },
     }, score: 5,
   };
