@@ -367,6 +367,7 @@ export default function TeamCheckPage() {
   const [simulationResult, setSimulationResult] = useState<any>(null);
   const [simulationError, setSimulationError] = useState<string | null>(null);
   const simulationWorkerRef = useRef<Worker | null>(null);
+  const simulationStartLockRef = useRef(false);
 
   useEffect(() => () => {
     simulationWorkerRef.current?.terminate();
@@ -534,7 +535,8 @@ export default function TeamCheckPage() {
   const canStartSimulation = ready && living.length > 0 && readyProfiles === living.length && Boolean(starterBranch) && !isRunning;
 
   const runSimulation = async () => {
-    if (!canStartSimulation || !runData) return;
+    if (!canStartSimulation || !runData || simulationStartLockRef.current) return;
+    simulationStartLockRef.current = true;
     setIsRunning(true);
     setSimulationResult(null);
     setSimulationError(null);
@@ -595,6 +597,7 @@ export default function TeamCheckPage() {
           if (message.type === 'error') reject(new Error(message.error || 'Team Check could not complete the campaign simulation.'));
         };
         worker.onerror = (event) => reject(new Error(event.message || 'The Team Check background worker stopped unexpectedly.'));
+        worker.onmessageerror = () => reject(new Error('The background simulation returned data the app could not read.'));
         worker.postMessage({
           type: 'start',
           routeChoice,
@@ -609,6 +612,7 @@ export default function TeamCheckPage() {
     } finally {
       simulationWorkerRef.current?.terminate();
       simulationWorkerRef.current = null;
+      simulationStartLockRef.current = false;
       setIsRunning(false);
     }
   };
