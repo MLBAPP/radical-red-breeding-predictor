@@ -55,6 +55,26 @@ async function main() {
     slowSpeedDropAttacker, { ...fasterSpeedDropTarget, ability: 'Contrary' },
     rockTombMove, { randomChance: () => true },
   ), 0, 'Speed-drop moves must not receive the bonus when Contrary reverses the drop');
+  const rainWeatherBallFoe = {
+    species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
+    ability: 'Cursed Body', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ghost', 'Poison'], getStat: (stat: string) => stat === 'spe' ? 100 : 100,
+    moveSlots: [{ id: 'weatherball', pp: 10 }],
+  };
+  const rockSwitchIn = {
+    species: { name: 'Rhyperior' }, level: 50, hp: 200, maxhp: 200,
+    ability: 'Solid Rock', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ground', 'Rock'], getStat: (stat: string) => stat === 'spe' ? 100 : 200,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+    side: { sideConditions: {} },
+  };
+  assert.equal(switchInScore(rockSwitchIn, [rainWeatherBallFoe], {
+    gameType: 'singles', field: { weather: 'raindance' },
+  }), 16,
+  'Singles switch-in scoring must use Weather Ball\'s resolved Water type rather than its base Normal type');
+
 
 
   const rivalSquirtleVariant = getVerifiedOpponentRecords('rr41-011')
