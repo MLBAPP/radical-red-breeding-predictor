@@ -1,5 +1,5 @@
 import { getAbilityPrediction } from '@/lib/ability-randomizer';
-import { speciesById } from '@/lib/run-data';
+import { speciesById } from '@/lib/team-check-species-data';
 import { buildInitialTeamCheckBattleState, createCampaignTrialRunner, type TeamCheckRandomizerContext, type TeamCheckSimulationRosterEntry, type TeamCheckPlayerProfiles } from '@/lib/team-check-simulation';
 import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, type CampaignBattle } from '@/lib/team-check-campaign-runner';
 import { resolveCampaignOpponentRecords, type CampaignRouteChoice } from '@/lib/team-check-data';
