@@ -63,10 +63,11 @@ async function main() {
     moveSlots: [{ id: 'weatherball', pp: 10 }],
   };
   const rockSwitchIn = {
-    species: { name: 'Rhyperior' }, level: 50, hp: 200, maxhp: 200,
+    species: { name: 'Bastiodon' }, level: 50, hp: 500, maxhp: 500,
     ability: 'Solid Rock', item: '',
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
-    getTypes: () => ['Ground', 'Rock'], getStat: (stat: string) => stat === 'spe' ? 100 : 200,
+    getTypes: () => ['Rock', 'Steel'],
+    getStat: (stat: string) => stat === 'spe' ? 100 : stat === 'spd' ? 300 : 200,
     moveSlots: [{ id: 'tackle', pp: 35 }],
     side: { sideConditions: {} },
   };
