@@ -258,29 +258,68 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
   );
 }
 
+function CampaignBattleListItem({
+  outcome,
+  index,
+  trainerName,
+  replay,
+}: {
+  outcome: CampaignTrialSummary['outcomesByTrainer'][number];
+  index: number;
+  trainerName: string;
+  replay: CampaignTrialSummary['trialLogs'][number]['battles'][number] | undefined;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  // Battle logs are intentionally converted only after the user opens this row.
+  // A campaign can contain hundreds of replays across ten trials; rendering every
+  // hidden event list up front made the results page stall, especially on mobile.
+  const events = useMemo(() => expanded && replay?.replay
+    ? replayEvents(replay.replay.battleLog, replay.replay.playerTeam, replay.replay.opponentTeam)
+    : [], [expanded, replay]);
+
+  return <details className="rr-team-battle-item" onToggle={(event) => setExpanded(event.currentTarget.open)}>
+    <summary><span>{index + 1}. {trainerName}</span><b>{outcome.wins}/{outcome.attempts}</b></summary>
+    {expanded && <div className="rr-team-battle-detail">
+      <p>{outcome.attempts === 0 ? 'Not reached in any trial' : `${outcome.wins} wins from ${outcome.attempts} attempts · ${outcome.qualifies ? 'Meets 8/10 threshold' : 'Below 8/10 threshold'}`}</p>
+      {replay?.replay ? <>
+        <div className="rr-team-battle-events">{events.map((event, eventIndex) => {
+          const playerEvent = event.startsWith('YOUR TEAM · ');
+          const opponentEvent = event.startsWith('OPPONENT · ');
+          return <div key={eventIndex} style={{
+            padding: '4px 7px', margin: '2px 0', borderRadius: 5,
+            background: playerEvent ? 'rgba(54, 145, 220, .13)' : opponentEvent ? 'rgba(218, 125, 65, .13)' : 'transparent',
+            borderLeft: playerEvent ? '3px solid #3995dc' : opponentEvent ? '3px solid #dc8a49' : '3px solid transparent',
+          }}>{event}</div>;
+        })}</div>
+        <details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team · nature and ability</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p><strong>Opponent team · nature and ability</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></div></details>
+      </> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
+    </div>}
+  </details>;
+}
+
 function CampaignBattleList({ summary, route }: { summary: CampaignTrialSummary; route: CampaignRouteChoice }) {
   const trainers = getMainStoryTrainerIndex(route);
+  const trainerNames = new Map(trainers.map((trainer) => [trainer.id, trainer.name]));
+  // Index the first recorded replay once instead of flattening/searching every
+  // trial for every trainer row (quadratic work on large campaigns).
+  const replayByTrainer = new Map<string, CampaignTrialSummary['trialLogs'][number]['battles'][number]>();
+  for (const trial of summary.trialLogs) {
+    for (const battle of trial.battles) {
+      if (!replayByTrainer.has(battle.trainerId)) replayByTrainer.set(battle.trainerId, battle);
+    }
+  }
+
   return <div className="rr-team-battle-list">
     <div className="rr-team-battle-list-heading"><strong>Main-story battles</strong><span>Tap a battle to expand its turn-by-turn events</span></div>
-    {summary.outcomesByTrainer.map((outcome, index) => {
-      const trainer = trainers.find((entry) => entry.id === outcome.trainerId);
-      const replay = summary.trialLogs.flatMap((entry) => entry.battles).find((entry) => entry.trainerId === outcome.trainerId);
-      return <details key={outcome.trainerId} className="rr-team-battle-item">
-        <summary><span>{index + 1}. {trainer?.name ?? outcome.trainerId}</span><b>{outcome.wins}/{outcome.attempts}</b></summary>
-        <div className="rr-team-battle-detail">
-          <p>{outcome.attempts === 0 ? 'Not reached in any trial' : `${outcome.wins} wins from ${outcome.attempts} attempts · ${outcome.qualifies ? 'Meets 8/10 threshold' : 'Below 8/10 threshold'}`}</p>
-          {replay?.replay ? <><div className="rr-team-battle-events">{replayEvents(replay.replay.battleLog, replay.replay.playerTeam, replay.replay.opponentTeam).map((event, eventIndex) => {
-            const playerEvent = event.startsWith('YOUR TEAM · ');
-            const opponentEvent = event.startsWith('OPPONENT · ');
-            return <div key={eventIndex} style={{
-              padding: '4px 7px', margin: '2px 0', borderRadius: 5,
-              background: playerEvent ? 'rgba(54, 145, 220, .13)' : opponentEvent ? 'rgba(218, 125, 65, .13)' : 'transparent',
-              borderLeft: playerEvent ? '3px solid #3995dc' : opponentEvent ? '3px solid #dc8a49' : '3px solid transparent',
-            }}>{event}</div>;
-          })}</div><details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team · nature and ability</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p><strong>Opponent team · nature and ability</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></div></details></> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
-        </div>
-      </details>;
-    })}
+    {summary.outcomesByTrainer.map((outcome, index) => (
+      <CampaignBattleListItem
+        key={outcome.trainerId}
+        outcome={outcome}
+        index={index}
+        trainerName={trainerNames.get(outcome.trainerId) ?? outcome.trainerId}
+        replay={replayByTrainer.get(outcome.trainerId)}
+      />
+    ))}
   </div>;
 }
 
@@ -493,7 +532,13 @@ export default function TeamCheckPage() {
     setIsRunning(true);
     setSimulationResult(null);
     setSimulationError(null);
-    setSimulationProgress(null);
+    // Show immediate feedback before campaign setup and the first battle run.
+    setSimulationProgress({
+      route: routeChoice === 'auto' ? 'west' : routeChoice,
+      trial: 1,
+      battle: 0,
+      totalBattles: campaignIndex.length,
+    });
     try {
       const simulationRoster = activeRoster.map((entry) => ({
         id: String(entry.routeId),
@@ -623,8 +668,8 @@ export default function TeamCheckPage() {
                     </select>
                   </label>
                 </div>
-                <button type="button" className="rr-team-run-button" onClick={runSimulation} disabled={!canStartSimulation}>
-                  {isRunning ? 'Running campaign simulation…' : routeChoice === 'auto' ? 'Start Team Check · Compare routes' : 'Start Team Check'}
+                <button type="button" className={isRunning ? 'rr-team-run-button is-running' : 'rr-team-run-button'} onClick={runSimulation} disabled={!canStartSimulation} aria-busy={isRunning}>
+                  {isRunning ? <><span className="rr-team-run-spinner" aria-hidden="true" />Running campaign simulation…</> : routeChoice === 'auto' ? 'Start Team Check · Compare routes' : 'Start Team Check'}
                 </button>
                 <div className="rr-team-run-hint">
                   {isRunning ? 'Keep this page open while the trials run.' :
@@ -634,7 +679,7 @@ export default function TeamCheckPage() {
                     !ready ? 'Required campaign data is not fully verified; simulation is unavailable.' :
                     'Runs 10 full-campaign trials using your captured living roster.'}
                 </div>
-                {isRunning && simulationProgress && <div className="rr-team-progress"><strong>{simulationProgress.route ? CAMPAIGN_ROUTE_CHOICES[simulationProgress.route].label : 'Campaign'} · Trial {simulationProgress.trial}/10</strong><span>Battle {simulationProgress.battle} of {simulationProgress.totalBattles}</span><progress value={simulationProgress.battle} max={simulationProgress.totalBattles} /></div>}
+                {isRunning && simulationProgress && <div className="rr-team-progress" role="status" aria-live="polite"><strong>{simulationProgress.battle === 0 ? 'Preparing Team Check…' : `${simulationProgress.route ? CAMPAIGN_ROUTE_CHOICES[simulationProgress.route].label : 'Campaign'} · Trial ${simulationProgress.trial}/10`}</strong><span>{simulationProgress.battle === 0 ? 'Preparing your team and battle data. The page remains responsive while it works.' : `Battle ${simulationProgress.battle} of ${simulationProgress.totalBattles}`}</span><progress value={simulationProgress.battle} max={simulationProgress.totalBattles || 1} /></div>}
                 {simulationError && <p role="alert" className="rr-team-error">{simulationError}</p>}
               </div>
 
