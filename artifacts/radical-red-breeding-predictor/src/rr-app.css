@@ -5377,3 +5377,9 @@ body { color:var(--rr-mock-text); }
 .rr-team-run-button.is-running{opacity:1;filter:none;cursor:progress;display:flex;align-items:center;justify-content:center;gap:10px}
 .rr-team-run-spinner{width:16px;height:16px;flex:0 0 16px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:rr-team-spin .75s linear infinite}
 @keyframes rr-team-spin{to{transform:rotate(360deg)}}
+
+
+/* Clear, touch-friendly control for progressively expanded battle logs. */
+
+.rr-team-events-more{display:block;width:100%;margin-top:8px;padding:9px 11px;border:1px solid var(--rr-border,#555);border-radius:8px;background:rgba(127,127,127,.08);color:inherit;font:inherit;font-size:12px;font-weight:700;text-align:center;cursor:pointer}
+.rr-team-events-more:focus-visible{outline:2px solid var(--rr-accent,#62a9e8);outline-offset:2px}
