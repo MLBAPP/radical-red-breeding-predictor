@@ -29,6 +29,7 @@ export type TeamCheckRunData = {
   trainerId: number;
   learnsetRandomizer: boolean;
   speciesRandomizer: boolean;
+  abilityRandomizer: boolean;
   restricted: boolean;
   hardcore: boolean;
   itemInventory: Record<string, number>;
@@ -194,6 +195,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
     trainerId: save.analysis.trainerId,
     learnsetRandomizer: save.analysis.flags.learnsetRandomizer,
     speciesRandomizer: save.analysis.flags.speciesRandomizer,
+    abilityRandomizer: save.analysis.flags.abilityRandomizer,
     restricted: save.analysis.flags.restricted,
     hardcore: save.analysis.flags.hardcore,
     itemInventory: (() => {
