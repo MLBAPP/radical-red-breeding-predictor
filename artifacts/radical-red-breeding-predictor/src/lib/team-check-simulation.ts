@@ -1110,6 +1110,10 @@ export function createCampaignTrialRunner(
       }]))
     : inputProfiles;
   const speciesNames = Object.fromEntries(roster.map((entry) => [entry.id, entry.speciesName]));
+  // Move availability depends on the caught profile and trainer data, not on
+  // trial HP/PP. Reuse it across the ten independent trials instead of
+  // rebuilding the same learnset candidates for every repeated trainer battle.
+  const moveCandidateCache = new Map<string, TeamCheckMoveCandidate[]>();
   const lastOrderByTrial = new Map<number, number>();
   const lastSequenceByTrial = new Map<number, string | null>();
   const partySelections = new Map<string, string[]>();
@@ -1216,7 +1220,13 @@ export function createCampaignTrialRunner(
     for (const member of preparedState.pokemon) {
       const profile = profiles[member.id];
       if (!profile) continue;
-      moveCandidatesByPokemon.set(member.id, getMoveCandidatesForBattle(profile, speciesNames[member.id], battle, randomizerContext));
+      const cacheKey = member.id + ':' + battle.trainer.id + ':' + (battle.routeChoice ?? battle.trainer.routeBranch ?? 'west');
+      let candidates = moveCandidateCache.get(cacheKey);
+      if (!candidates) {
+        candidates = getMoveCandidatesForBattle(profile, speciesNames[member.id], battle, randomizerContext);
+        moveCandidateCache.set(cacheKey, candidates);
+      }
+      moveCandidatesByPokemon.set(member.id, candidates);
     }
 
     let partyIds = partyKey ? partySelections.get(partyKey) : undefined;
