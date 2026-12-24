@@ -5373,7 +5373,10 @@ body { color:var(--rr-mock-text); }
 /* Keep the header dropdown anchored to the hamburger's left edge so its
    full width opens into the page instead of being clipped off-screen. */
 .rr-header-menu{left:0;right:auto;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
-\n\n/* Visible, animated feedback while the long-running campaign simulation is active. */\n
+
+
+/* Visible, animated feedback while the long-running campaign simulation is active. */
+
 .rr-team-run-button.is-running{opacity:1;filter:none;cursor:progress;display:flex;align-items:center;justify-content:center;gap:10px}
 .rr-team-run-spinner{width:16px;height:16px;flex:0 0 16px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:rr-team-spin .75s linear infinite}
 @keyframes rr-team-spin{to{transform:rotate(360deg)}}
