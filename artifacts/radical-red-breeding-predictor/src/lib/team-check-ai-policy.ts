@@ -733,7 +733,7 @@ const DOUBLES_DAMAGE_LADDERS: Record<RadicalRedDoublesRole, number[]> = {
   'team-support': [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 9, 16],
 };
 
-function getDoublesDamagePoints(
+export function getDoublesDamagePoints(
   attacker: any,
   target: any,
   moveName: string,
@@ -741,24 +741,37 @@ function getDoublesDamagePoints(
   strongestDamage: number,
   livingFoeCount: number,
 ): number {
+  const move = rrDex.moves.get(moveName);
   const damage = getDamage(attacker, target, moveName, battle);
-  if (!damage || damage.effectiveness === 0 || damage.max <= 0) return -30;
+  if (!damage || damage.effectiveness === 0 || damage.max <= 0) {
+    // Radical Red's doubles no-effect penalty is -30 for type immunity and
+    // -40 when an ability absorbs or blocks the move.
+    return isMoveAbsorbedByAbility(target, move, battle, attacker, damage?.type)
+      ? -40
+      : -30;
+  }
   const aiDamage = estimateRadicalRedTrainerAiDamage(damage.max);
   let points = 4;
-  if (aiDamage >= Number(target?.hp ?? 0) && Number(target?.hp ?? 0) > 0) points += 2;
+  const targetHp = Number(target?.hp ?? 0);
+  const targetHasDestinyBond = Boolean(target?.volatiles?.destinybond);
+  if (aiDamage >= targetHp && targetHp > 0 && !targetHasDestinyBond) points += 2;
   else if (damage.max >= strongestDamage && strongestDamage > 0) points += 1;
-  const targetMaxHp = Math.max(1, Number(target?.maxhp ?? target?.hp ?? 1));
+  const targetMaxHp = Math.max(1, Number(target?.maxhp ?? targetHp ?? 1));
   if (livingFoeCount > 1 && damage.max < targetMaxHp * 0.25) points = 1;
   else if (livingFoeCount > 1 && damage.max < targetMaxHp / 3) points = 2;
-  const move = rrDex.moves.get(moveName);
   const targetAbility = id(getEffectiveAbility(target, battle, [target]));
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
   const abilityIgnoresTarget = ['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility);
   const targetBlocksAddedEffects = ['shielddust', 'frozenmist'].includes(targetAbility) && !abilityIgnoresTarget;
-  if (!targetBlocksAddedEffects && move?.secondary?.chance >= 50 &&
-      (move.secondary.status || move.secondary.boosts)) {
-    points = Math.max(points, 4);
-  }
+  const secondaryEffects = Array.isArray(move?.secondaries)
+    ? move.secondaries
+    : move?.secondary ? [move.secondary] : [];
+  const hasUsefulSecondary = secondaryEffects.some((effect: any) => {
+    let chance = Number(effect?.chance ?? 100);
+    if (attackerAbility === 'serenegrace') chance = Math.min(100, chance * 2);
+    return chance >= 50 && (effect?.status || effect?.boosts);
+  });
+  if (!targetBlocksAddedEffects && hasUsefulSecondary) points = Math.max(points, 4);
   return points;
 }
 
