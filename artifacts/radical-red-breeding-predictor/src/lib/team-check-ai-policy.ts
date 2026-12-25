@@ -1338,15 +1338,17 @@ export function isMoveAbsorbedByAbility(
   return false;
 }
 
-export function predictPlayerMove(attacker: any, target: any, battle: any): any | null {
+export function predictPlayerMove(attacker: any, target: any, battle: any): any | null | undefined {
   let bestMove: any = null;
   let bestScore = -1000;
+  let scoredUsableMove = false;
   for (const slot of getUsableMoveSlots(attacker)) {
     const move = rrDex.moves.get(slot.id);
     // The trainer predicts from the player's full usable moveset, including
     // status moves. Unsupported damaging families are omitted until their
     // dedicated Radical Red scoring rules are modeled.
     if (!move?.exists || (!isRrCalcDamageMove(move) && move.category !== 'Status')) continue;
+    scoredUsableMove = true;
     const score = scoreMove(
       attacker, target, move.name, battle, true,
       Number(battle?.turn ?? 0) <= 1, false, false,
@@ -1358,6 +1360,7 @@ export function predictPlayerMove(attacker: any, target: any, battle: any): any 
   }
   // CFRU-derived prediction: if no usable move reaches the base score, assume
   // the player will switch rather than select a negative-value move.
+  if (!scoredUsableMove) return undefined;
   return bestScore >= 100 ? bestMove : null;
 }
 
