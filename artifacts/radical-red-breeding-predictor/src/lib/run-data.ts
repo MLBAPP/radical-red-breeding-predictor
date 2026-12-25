@@ -6,6 +6,7 @@ import evolutionData from '@/data/evolutions.json';
 import baseExpData from '@/data/radical-red-41-base-exp-v2.json';
 import wildEncounterLevelData from '@/data/rr-wild-encounter-levels.json';
 import expEncounterSlotData from '@/data/rr-exp-encounter-slots-v4.1.json';
+import type { AbilityPrediction } from './ability-randomizer';
 import {
   canBreedWithDitto,
   mapSpeciesFromRandomizerPool,
@@ -103,9 +104,18 @@ export type PreBrendanResearchEncounter = {
   maxLevel: number;
 };
 
+export type PreBrendanResearchSpecies = {
+  speciesId: number;
+  name: string;
+  types: string[];
+  baseStats: SpeciesRecord['baseStats'];
+  abilityPrediction: AbilityPrediction | null;
+};
+
 export type PreBrendanResearchPool = {
   slots: PreBrendanResearchEncounter[];
   speciesIds: number[];
+  species: PreBrendanResearchSpecies[];
 };
 
 /**
@@ -116,6 +126,7 @@ export type PreBrendanResearchPool = {
 export function buildPreBrendanResearchPool(
   trainerId: number,
   pool: SpeciesPool,
+  getAbilityPredictionForSpecies?: (speciesId: number) => AbilityPrediction | null,
 ): PreBrendanResearchPool {
   const slots: PreBrendanResearchEncounter[] = [];
   for (const areaId of PRE_BRENDAN_WILD_AREA_IDS) {
@@ -146,9 +157,22 @@ export function buildPreBrendanResearchPool(
       }
     }
   }
+  const speciesIds = [...new Set(slots.map((slot) => slot.actualSpeciesId))];
+  const researchSpecies = speciesIds.flatMap((speciesId) => {
+    const entry = speciesById.get(speciesId);
+    if (!entry) return [];
+    return [{
+      speciesId,
+      name: entry.name,
+      types: entry.types ?? [],
+      baseStats: entry.baseStats,
+      abilityPrediction: getAbilityPredictionForSpecies?.(speciesId) ?? null,
+    }];
+  });
   return {
     slots,
-    speciesIds: [...new Set(slots.map((slot) => slot.actualSpeciesId))],
+    speciesIds,
+    species: researchSpecies,
   };
 }
 

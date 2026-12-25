@@ -19,7 +19,17 @@ import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, re
 async function main() {
   const researchPoolSource = selectRandomizerSpeciesPool(randomizerMetadata as any);
   assert.ok(researchPoolSource, 'The research encounter pool requires the verified randomizer species pool');
-  const preBrendanResearchPool = buildPreBrendanResearchPool(3680165854, researchPoolSource.pool);
+  const preBrendanResearchPool = buildPreBrendanResearchPool(
+    3680165854,
+    researchPoolSource.pool,
+    () => ({
+      slots: [{ slot: 'Primary', originalId: 1, originalName: 'Overgrow', randomizedId: 2, randomizedName: 'Blaze' }],
+      isVerifiedForSave: true,
+      randomizationEnabled: true,
+      selectedPool: 'restricted',
+      verificationNote: null,
+    }),
+  );
   assert.ok(preBrendanResearchPool.slots.length > 0, 'The pre-Brendan research pool must include verified wild encounter slots');
   assert.deepEqual(
     [...new Set(preBrendanResearchPool.slots.map((slot) => slot.areaId))].sort((a, b) => a - b),
@@ -31,6 +41,12 @@ async function main() {
     slot.minLevel > 0 && slot.maxLevel >= slot.minLevel &&
     speciesById.has(slot.actualSpeciesId),
   ), 'The research pool must contain only verified land encounter slots with valid levels and randomized species');
+  assert.equal(preBrendanResearchPool.species.length, preBrendanResearchPool.speciesIds.length,
+    'Each randomized species must have a research profile');
+  assert.ok(preBrendanResearchPool.species.every((entry) =>
+    entry.abilityPrediction?.isVerifiedForSave === true &&
+    entry.abilityPrediction.slots[0]?.randomizedName === 'Blaze',
+  ), 'The research pool must carry the save-verified randomized ability slots for each species');
   assert.equal(
     preBrendanResearchPool.speciesIds.length,
     new Set(preBrendanResearchPool.speciesIds).size,
