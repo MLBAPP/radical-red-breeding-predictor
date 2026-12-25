@@ -11,6 +11,7 @@ import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './bre
 import randomizerMetadata from '../data/randomizer-metadata.json';
 import { buildPreBrendanResearchPool, PRE_BRENDAN_WILD_AREA_IDS, speciesById } from './run-data';
 import { buildPreBrendanResearchBattleSets, buildPreBrendanResearchMatrix, buildPreBrendanResearchTeams, simulatePreBrendanResearchTeam } from './team-check-ai-research';
+import { getSwitchInHpAfterEntry } from './team-check-ai-policy';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
@@ -74,6 +75,15 @@ async function main() {
   assert.ok(researchBattleSets.length >= 9 &&
     researchBattleSets.every((team) => team.sets.length === 6 && team.levelCap === 16),
   'Every research team must resolve to six legal level-16 battle sets for Brendan');
+  const staticSwitchCandidate = {
+    species: { name: 'Pidgeot', types: ['Normal', 'Flying'] },
+    hp: 100, maxhp: 100, ability: 'Keen Eye', item: '',
+    volatiles: {},
+    getTypes: () => { throw new Error('switch-in scoring must not recursively call battle getTypes'); },
+    isGrounded: () => { throw new Error('switch-in scoring must use safe static grounding'); },
+  };
+  assert.equal(getSwitchInHpAfterEntry(staticSwitchCandidate, { field: { pseudoWeather: {} } }), 100,
+    'Switch-in hazard scoring must use static species types and avoid recursive battle type events');
   const brendanResearchBattle = await simulatePreBrendanResearchTeam(
     researchBattleSets.find((team) => team.id === 'balanced-coverage') ?? researchBattleSets[0],
     { seed: [0x12345678, 0x23456789, 0x3456789a, 0x456789ab], captureLog: false, timeoutMs: 15000 },
