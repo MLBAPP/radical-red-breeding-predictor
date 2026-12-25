@@ -831,6 +831,29 @@ async function main() {
   }, {}), 'setup-attacker',
   'A phazer with two attacks and Protect must use the doubles Setup Attacker role');
 
+  const predictionOrderTrainer = {
+    ability: 'None', hp: 100, maxhp: 100,
+    getStat: (stat: string) => stat === 'spe' ? 60 : 100,
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  const predictionOrderPlayer = {
+    ability: 'None', hp: 100, maxhp: 100,
+    getStat: (stat: string) => stat === 'spe' ? 50 : 100,
+    moveSlots: [{ id: 'quickattack', pp: 30 }, { id: 'tackle', pp: 35 }],
+  };
+  assert.equal(actsBefore(
+    predictionOrderTrainer, rrDex.moves.get('Tackle'), predictionOrderPlayer, {},
+    rrDex.moves.get('Tackle'),
+  ), true, 'Trainer move order must use the player move the AI predicts, not the fastest theoretical option');
+  assert.equal(actsBefore(
+    predictionOrderTrainer, rrDex.moves.get('Tackle'), predictionOrderPlayer, {},
+    rrDex.moves.get('Quick Attack'),
+  ), false, 'A predicted priority move must outrank the trainer move even when the trainer is faster');
+  assert.equal(actsBefore(
+    { ...predictionOrderTrainer, getStat: (stat: string) => stat === 'spe' ? 20 : 100 },
+    rrDex.moves.get('Tackle'), predictionOrderPlayer, {}, null,
+  ), true, 'A predicted player switch must use switch priority rather than the bench Pokemon move set');
+
   const quickAttackMove = rrDex.moves.get('Quick Attack');
   const statusMove = rrDex.moves.get('Will-O-Wisp');
   const drainMove = rrDex.moves.get('Giga Drain');
