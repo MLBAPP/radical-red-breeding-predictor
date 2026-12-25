@@ -1320,12 +1320,15 @@ export function isMoveAbsorbedByAbility(
   return false;
 }
 
-function predictPlayerAttack(attacker: any, target: any, battle: any): any | null {
+export function predictPlayerMove(attacker: any, target: any, battle: any): any | null {
   let bestMove: any = null;
   let bestScore = -1000;
   for (const slot of getUsableMoveSlots(attacker)) {
     const move = rrDex.moves.get(slot.id);
-    if (!isRrCalcDamageMove(move)) continue;
+    // The trainer predicts from the player's full usable moveset, including
+    // status moves. Unsupported damaging families are omitted until their
+    // dedicated Radical Red scoring rules are modeled.
+    if (!move?.exists || (!isRrCalcDamageMove(move) && move.category !== 'Status')) continue;
     const score = scoreMove(
       attacker, target, move.name, battle, true, Number(battle?.turn ?? 0) <= 1,
     ).score;
@@ -1334,6 +1337,8 @@ function predictPlayerAttack(attacker: any, target: any, battle: any): any | nul
       bestMove = move;
     }
   }
+  // CFRU-derived prediction: if no usable move reaches the base score, assume
+  // the player will switch rather than select a negative-value move.
   return bestScore >= 100 ? bestMove : null;
 }
 
@@ -1344,6 +1349,8 @@ export function doesSwitchInSurvivePredictedMove(
   battle: any,
 ): boolean {
   if (!predictedMove) return true;
+  const predictedMoveData = rrDex.moves.get(predictedMove.id ?? predictedMove.name);
+  if (predictedMoveData?.category === 'Status') return true;
   const damage = getDamage(attacker, candidate, predictedMove.name, battle, {
     defenderSwitching: 'in',
   });
@@ -1730,7 +1737,7 @@ export function chooseSwitch(
     ? trainerCanKoBefore(active, foes[0], battle)
     : false;
   const predictedPlayerMove = isTrainer && !liveDoubles && foes.length === 1
-    ? predictPlayerAttack(foes[0], active, battle)
+    ? predictPlayerMove(foes[0], active, battle)
     : null;
   const switchInChoice = isTrainer
     ? chooseSwitchInWithHazardOverride(
@@ -1774,7 +1781,7 @@ export function chooseSwitch(
       !active?.volatiles?.substitute && getBestDoublesDamagePoints(active, foes, battle) < 10) {
     const predictions = foes.map((foe: any) => ({
       attacker: foe,
-      move: predictPlayerAttack(foe, active, battle),
+      move: predictPlayerMove(foe, active, battle),
     }));
     const selectedPrediction = chooseDoublesAbsorbPrediction(predictions, battle);
     if (selectedPrediction) {
