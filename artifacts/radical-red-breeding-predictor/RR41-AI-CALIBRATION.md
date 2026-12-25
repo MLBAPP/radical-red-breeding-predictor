@@ -44,7 +44,8 @@ The following are the main calibration gaps, ordered by likely impact:
 ### P0 — decision prediction and turn ordering
 
 - The beta says the AI scores the player's moveset and predicts the move it believes the player will choose. The current policy has a `predictPlayerAttack` helper for some switch checks, but its general `actsBefore` helper compares against the highest priority among all usable defender moves. That is not the same as comparing against the AI's predicted player move. It can therefore misjudge move order, KO-before-retaliation, Sucker Punch, and switch decisions when the player has priority options.
-- Add an explicit predicted-player-action result to the battle decision context. Keep the predicted action separate from the actual action selected by the player policy. Use it consistently for KO timing, move-priority comparisons, Sucker Punch, Protect, switch/absorb checks, and Hardcore re-picks.
+- Implemented on `cloudflare-workers-deploy` through commits `d2fe0f5`, `100cdc1`, and `9e450a1`: `predictPlayerMove` now considers usable damaging and status moves, predicts a switch when no move reaches 100, and trainer move-order / KO checks compare against that predicted move (or switch priority -6) rather than the opponent's highest theoretical priority move. The predicted action is kept separate from the player's actual selected action. Regression assertions cover status-move prediction and priority/switch ordering.
+- Remaining limitation: the prediction still uses the current simplified score rules and omits unsupported damaging move families until their dedicated Radical Red scoring is modeled. It is an improved prediction layer, not yet a full implementation of the ROM's move scorer.
 - Preserve the game's decision-before-player-choice order. Do not let the trainer policy read the player's actual current-turn choice except in the documented Hardcore re-pick path.
 
 ### P0 — singles role-aware scoring
