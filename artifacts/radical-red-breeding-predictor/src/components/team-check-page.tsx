@@ -698,6 +698,9 @@ export default function TeamCheckPage() {
 
               {simulationResult && <section className="rr-team-result-panel">
                 <span className="rr-eyebrow">SIMULATION RESULT</span>
+                <div className="rr-team-run-hint" role="note" style={{ margin: '8px 0 14px', padding: '10px 12px', border: '1px solid var(--rr-border, #555)', borderRadius: 8 }}>
+                  <strong>Optimized-build result:</strong> This campaign result assumes an optimized legal build at each checkpoint, not the exact stats, nature, ability, moves or held items your captured Pokémon currently have. The assumptions are listed under “Simulation assumptions and data notes.”
+                </div>
                 {simulationResult.mode === 'auto' ? (
                   <>
                     <div className="rr-team-result-overview">
@@ -730,7 +733,19 @@ export default function TeamCheckPage() {
               <details><summary>Simulation assumptions and data notes</summary>
                 <p>{ready ? 'Required trainer records and opponent IV spreads are verified. The trainer decision model is source-based and later-game/doubles decisions remain estimates.' : 'Required campaign records or opponent IV spreads are incomplete. Team Check will not guess missing battles or stats.'}</p>
                 {missingPartnerTrainerNames.length > 0 && <p>Partner team NOT AVAILABLE for: {missingPartnerTrainerNames.join(', ')}. Campaign simulation is blocked until the required NPC partner team can be verified.</p>}
-                <p>The uploaded save supplies the run identity and randomizer settings. Pokémon profiles are built from the app's Radical Red species data and the run's randomized ability and learnset mappings. The simulator uses an explicit optimized-build baseline (31 IVs and an offensive/speed EV spread), then selects legal moves, nature, ability, team composition and held items for each upcoming opponent. These are simulation assumptions, not claims about each captured Pokémon's exact in-game stats.</p>
+                <p><strong>Optimized-build assumptions used by the results:</strong></p>
+                <ul>
+                  <li><strong>IVs:</strong> 31 in all six stats.</li>
+                  <li><strong>EVs:</strong> Hardcore mode uses 0 EVs in every stat (Minimal Grinding rules). Outside Hardcore, the baseline uses 252 EVs in the species' higher attacking stat, 252 Speed and 4 HP.</li>
+                  <li><strong>Level:</strong> Each selected Pokémon is simulated at the applicable campaign level cap.</li>
+                  <li><strong>Nature:</strong> The simulator chooses the best of the 25 natures for each battle matchup.</li>
+                  <li><strong>Moves:</strong> It builds and selects the strongest legal four-move set available by that campaign checkpoint, using the run's learnset randomization when enabled.</li>
+                  <li><strong>Abilities:</strong> It selects from the run's verified randomized ability slots, but ability changes are limited by the Ability Pill/Dream Patch inventory and progression unlocks modeled by Team Check.</li>
+                  <li><strong>Held items:</strong> It equips the best modeled item loadout from save-owned inventory, eligible reached pickups, unlocked shops and recorded trainer rewards. It does not assume every item is available from the start.</li>
+                  <li><strong>Team:</strong> It chooses the battle party from the living Nuzlocke roster; excluded and permanently dead Pokémon are not selected.</li>
+                </ul>
+                <p>These are optimized simulation assumptions, not claims about each captured Pokémon's actual in-game build. The uploaded save supplies run identity and randomizer settings; the Nuzlocke tracker supplies captures and deaths.</p>
+                <p><strong>Availability note:</strong> Radical Red 4.1 has a Nature Changer in every Pokémon Center, so nature selection is obtainable throughout the campaign. Ability changes are not universally available from the beginning: Ability Pills and Dream Patches are limited by what is owned or unlocked; Team Check models the Saffron City Trainer Fan Club stock at its campaign unlock. Held items are progression- and source-gated as listed above, and some uncertain reward sources are deliberately excluded.</p>
                 <p>Decision model: {RR_TRAINER_AI_MODEL.label}. Results are estimates, not a byte-for-byte ROM emulation.</p>
               </details>
             </aside>
