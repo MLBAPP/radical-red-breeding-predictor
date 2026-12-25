@@ -92,6 +92,7 @@ async function main() {
       hp: 100, maxhp: 100, ability: 'Blaze', item: '',
       volatiles: {}, status: null, side: { active: [] },
       getTypes: () => { throw new Error('AI move scoring must not dispatch recursive battle type events'); },
+      isGrounded: () => { throw new Error('AI move scoring must not dispatch recursive isGrounded events'); },
     },
     { field: { weather: '', terrain: '' } },
   ) < 0, 'Active AI type checks must use safe species data instead of recursive getTypes events');
@@ -227,7 +228,9 @@ async function main() {
 
   const dazzlingAlly = { ability: 'Dazzling', hp: 100, volatiles: {} };
   const priorityTarget = {
-    ability: 'None', hp: 100, getTypes: () => ['Normal'],
+    ability: 'None', hp: 100, getTypes: () => { throw new Error('priority scoring must not dispatch recursive getTypes events'); },
+    isGrounded: () => { throw new Error('priority scoring must not dispatch recursive isGrounded events'); },
+    species: { types: ['Normal'] },
     side: { active: [{ ability: 'None', hp: 100 }, dazzlingAlly] },
   };
   assert.equal(isMovePriorityBlocked(
