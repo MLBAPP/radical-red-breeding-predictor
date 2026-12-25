@@ -1,0 +1,286 @@
+import type {
+  PreBrendanResearchPool,
+  PreBrendanResearchSpecies,
+} from './run-data';
+
+export type ResearchTeamObjective =
+  | 'balanced-coverage'
+  | 'fast-physical'
+  | 'fast-special'
+  | 'slow-bulk'
+  | 'physical-wall'
+  | 'special-wall'
+  | 'immunity-switch'
+  | 'ability-interactions';
+
+export type ResearchTeamMember = {
+  speciesId: number;
+  speciesName: string;
+  types: string[];
+  abilitySlot: 'Primary' | 'Secondary' | 'Hidden' | null;
+  abilityName: string | null;
+};
+
+export type ResearchTeamCoverage = {
+  types: string[];
+  fastCount: number;
+  slowCount: number;
+  physicalCount: number;
+  specialCount: number;
+  physicalWallCount: number;
+  specialWallCount: number;
+  randomizedAbilities: string[];
+};
+
+export type ResearchTeamVariant = {
+  id: string;
+  label: string;
+  objective: ResearchTeamObjective;
+  purpose: string;
+  members: ResearchTeamMember[];
+  coverage: ResearchTeamCoverage;
+};
+
+export type PreBrendanResearchTeamSet = {
+  poolSpeciesCount: number;
+  coverageTeams: ResearchTeamVariant[];
+  profileTeams: ResearchTeamVariant[];
+};
+
+const TEAM_SIZE = 6;
+const IMMUNITY_TYPES = new Set(['Normal', 'Flying', 'Ghost', 'Dark', 'Ground', 'Steel']);
+const SWITCH_ABILITIES = new Set([
+  'Levitate', 'Flash Fire', 'Water Absorb', 'Volt Absorb', 'Sap Sipper',
+  'Storm Drain', 'Lightning Rod', 'Motor Drive', 'Dry Skin', 'Earth Eater',
+  'Well-Baked Body', 'Intimidate', 'Unaware', 'Magic Bounce', 'Regenerator',
+  'Natural Cure', 'Prankster', 'Speed Boost', 'Swift Swim', 'Chlorophyll',
+  'Sand Rush', 'Slush Rush', 'Surge Surfer',
+]);
+
+function statsOf(species: PreBrendanResearchSpecies) {
+  return species.baseStats ?? {
+    hp: 1, attack: 1, defense: 1, specialAttack: 1, specialDefense: 1, speed: 1,
+  };
+}
+
+function rolesOf(species: PreBrendanResearchSpecies) {
+  const stats = statsOf(species);
+  return {
+    fast: stats.speed >= 100,
+    slow: stats.speed <= 60,
+    physical: stats.attack >= 80 && stats.attack >= stats.specialAttack + 15,
+    special: stats.specialAttack >= 80 && stats.specialAttack >= stats.attack + 15,
+    physicalWall: stats.defense >= 100,
+    specialWall: stats.specialDefense >= 100,
+  };
+}
+
+function abilityNamesOf(species: PreBrendanResearchSpecies): string[] {
+  return (species.abilityPrediction?.slots ?? [])
+    .map((slot) => slot.randomizedName)
+    .filter((name): name is string => Boolean(name));
+}
+
+function scoreCandidate(
+  candidate: PreBrendanResearchSpecies,
+  selected: PreBrendanResearchSpecies[],
+  objective: ResearchTeamObjective,
+): number {
+  const stats = statsOf(candidate);
+  const roles = rolesOf(candidate);
+  const selectedTypes = new Set(selected.flatMap((entry) => entry.types));
+  const newTypes = candidate.types.filter((type) => !selectedTypes.has(type)).length;
+  const selectedRoles = selected.map(rolesOf);
+  const hasRole = (key: keyof ReturnType<typeof rolesOf>) =>
+    selectedRoles.some((role) => role[key]);
+  const selectedAbilities = new Set(selected.flatMap(abilityNamesOf));
+  const newAbilities = abilityNamesOf(candidate).filter((name) => !selectedAbilities.has(name)).length;
+
+  let score = newTypes * 5 + newAbilities * 1.5;
+  switch (objective) {
+    case 'fast-physical':
+      score += stats.speed * 0.08 + stats.attack * 0.07 + (roles.fast ? 8 : 0) + (roles.physical ? 8 : 0);
+      break;
+    case 'fast-special':
+      score += stats.speed * 0.08 + stats.specialAttack * 0.07 + (roles.fast ? 8 : 0) + (roles.special ? 8 : 0);
+      break;
+    case 'slow-bulk':
+      score += (200 - Math.min(200, stats.speed)) * 0.06 +
+        (stats.hp + stats.defense + stats.specialDefense) * 0.045 +
+        (roles.slow ? 8 : 0);
+      break;
+    case 'physical-wall':
+      score += stats.hp * 0.05 + stats.defense * 0.12 + (roles.physicalWall ? 10 : 0);
+      break;
+    case 'special-wall':
+      score += stats.hp * 0.05 + stats.specialDefense * 0.12 + (roles.specialWall ? 10 : 0);
+      break;
+    case 'immunity-switch':
+      score += candidate.types.filter((type) => IMMUNITY_TYPES.has(type)).length * 7 +
+        abilityNamesOf(candidate).filter((name) => SWITCH_ABILITIES.has(name)).length * 10;
+      break;
+    case 'ability-interactions':
+      score += abilityNamesOf(candidate).filter((name) => SWITCH_ABILITIES.has(name)).length * 14;
+      break;
+    case 'balanced-coverage':
+      score += (roles.fast && !hasRole('fast') ? 5 : 0) +
+        (roles.slow && !hasRole('slow') ? 5 : 0) +
+        (roles.physical && !hasRole('physical') ? 5 : 0) +
+        (roles.special && !hasRole('special') ? 5 : 0) +
+        (roles.physicalWall && !hasRole('physicalWall') ? 4 : 0) +
+        (roles.specialWall && !hasRole('specialWall') ? 4 : 0);
+      if (selected.length) {
+        const averageSpeed = selected.reduce((sum, entry) => sum + statsOf(entry).speed, 0) / selected.length;
+        score += Math.abs(stats.speed - averageSpeed) * 0.025;
+      }
+      break;
+  }
+  return score;
+}
+
+function chooseMembers(
+  candidates: PreBrendanResearchSpecies[],
+  objective: ResearchTeamObjective,
+  teamIndex: number,
+): PreBrendanResearchSpecies[] {
+  const selected: PreBrendanResearchSpecies[] = [];
+  while (selected.length < TEAM_SIZE) {
+    const remaining = candidates.filter((candidate) =>
+      !selected.some((entry) => entry.speciesId === candidate.speciesId),
+    );
+    if (!remaining.length) break;
+    const ranked = remaining.map((candidate) => ({
+      candidate,
+      score: scoreCandidate(candidate, selected, objective),
+    })).sort((a, b) =>
+      b.score - a.score || a.candidate.speciesId - b.candidate.speciesId,
+    );
+    selected.push(ranked[0].candidate);
+  }
+  // The final coverage batch can be shorter than six; fill it from the full
+  // pool without duplicating a species inside the same team.
+  if (selected.length < TEAM_SIZE) {
+    const fillers = candidates
+      .filter((candidate) => !selected.some((entry) => entry.speciesId === candidate.speciesId))
+      .map((candidate) => ({
+        candidate,
+        score: scoreCandidate(candidate, selected, objective),
+      }))
+      .sort((a, b) => b.score - a.score || a.candidate.speciesId - b.candidate.speciesId);
+    for (const filler of fillers) {
+      if (selected.length >= TEAM_SIZE) break;
+      selected.push(filler.candidate);
+    }
+  }
+  return selected;
+}
+
+function buildVariant(
+  id: string,
+  label: string,
+  purpose: string,
+  objective: ResearchTeamObjective,
+  species: PreBrendanResearchSpecies[],
+  teamIndex: number,
+): ResearchTeamVariant {
+  const members = species.map((entry, memberIndex) => {
+    const slots = (entry.abilityPrediction?.slots ?? [])
+      .filter((slot) => Boolean(slot.randomizedName));
+    const preferred = objective === 'ability-interactions'
+      ? slots.find((slot) => SWITCH_ABILITIES.has(slot.randomizedName ?? ''))
+      : undefined;
+    const ability = preferred ?? (slots.length
+      ? slots[(teamIndex + memberIndex) % slots.length]
+      : undefined);
+    return {
+      speciesId: entry.speciesId,
+      speciesName: entry.name,
+      types: entry.types,
+      abilitySlot: ability?.slot ?? null,
+      abilityName: ability?.randomizedName ?? null,
+    };
+  });
+  const roleEntries = species.map(rolesOf);
+  return {
+    id,
+    label,
+    objective,
+    purpose,
+    members,
+    coverage: {
+      types: [...new Set(members.flatMap((member) => member.types))],
+      fastCount: roleEntries.filter((role) => role.fast).length,
+      slowCount: roleEntries.filter((role) => role.slow).length,
+      physicalCount: roleEntries.filter((role) => role.physical).length,
+      specialCount: roleEntries.filter((role) => role.special).length,
+      physicalWallCount: roleEntries.filter((role) => role.physicalWall).length,
+      specialWallCount: roleEntries.filter((role) => role.specialWall).length,
+      randomizedAbilities: [...new Set(members.map((member) => member.abilityName).filter((name): name is string => Boolean(name)))],
+    },
+  };
+}
+
+/**
+ * Generates a research matrix, not an optimized campaign team.
+ * Coverage batches include every available species at least once; profile
+ * teams deliberately vary speed, offense, defense, type immunities, and
+ * save-randomized ability interactions.
+ */
+export function buildPreBrendanResearchTeams(
+  pool: PreBrendanResearchPool,
+): PreBrendanResearchTeamSet {
+  const candidates = [...pool.species].sort((a, b) => a.speciesId - b.speciesId);
+  if (!candidates.length) {
+    return { poolSpeciesCount: 0, coverageTeams: [], profileTeams: [] };
+  }
+
+  const coverageTeams: ResearchTeamVariant[] = [];
+  const remaining = [...candidates];
+  let teamIndex = 0;
+  while (remaining.length) {
+    const members = chooseMembers(remaining, 'balanced-coverage', teamIndex);
+    if (!members.length) break;
+    const selectedIds = new Set(members.map((member) => member.speciesId));
+    coverageTeams.push(buildVariant(
+      `coverage-${teamIndex + 1}`,
+      `Pool coverage ${teamIndex + 1}`,
+      'Covers uncaught randomized species from the full pre-Brendan wild pool without ranking by total team strength.',
+      'balanced-coverage',
+      members,
+      teamIndex,
+    ));
+    for (let i = remaining.length - 1; i >= 0; i--) {
+      if (selectedIds.has(remaining[i].speciesId)) remaining.splice(i, 1);
+    }
+    teamIndex += 1;
+  }
+
+  const profiles: Array<{
+    id: string;
+    label: string;
+    purpose: string;
+    objective: ResearchTeamObjective;
+  }> = [
+    { id: 'fast-physical', label: 'Fast physical pressure', purpose: 'Test fast physical attackers, priority races, and offensive switch responses.', objective: 'fast-physical' },
+    { id: 'fast-special', label: 'Fast special pressure', purpose: 'Test fast special attackers, special bulk, and special-damage switch decisions.', objective: 'fast-special' },
+    { id: 'slow-bulk', label: 'Slow bulky team', purpose: 'Test slow attackers, bulky switch-ins, Trick Room sensitivity, and survival thresholds.', objective: 'slow-bulk' },
+    { id: 'physical-wall', label: 'Physical wall profile', purpose: 'Test physical walls, contact moves, setup opportunities, and physical damage prediction.', objective: 'physical-wall' },
+    { id: 'special-wall', label: 'Special wall profile', purpose: 'Test special walls, special damage prediction, and status/switch decisions.', objective: 'special-wall' },
+    { id: 'immunity-switch', label: 'Immunity and pivot profile', purpose: 'Test type immunities and randomized ability-based attack absorption or blocking.', objective: 'immunity-switch' },
+    { id: 'ability-interactions', label: 'Ability interaction profile', purpose: 'Test randomized immunities, speed abilities, status control, and switch-triggering abilities.', objective: 'ability-interactions' },
+    { id: 'balanced-coverage', label: 'Mixed type and role profile', purpose: 'Test varied types, speed tiers, offense, and defensive roles together.', objective: 'balanced-coverage' },
+  ];
+  const profileTeams = profiles.map((profile, index) => {
+    const members = chooseMembers(candidates, profile.objective, index + coverageTeams.length);
+    return buildVariant(
+      profile.id, profile.label, profile.purpose, profile.objective, members,
+      index + coverageTeams.length,
+    );
+  });
+
+  return {
+    poolSpeciesCount: candidates.length,
+    coverageTeams,
+    profileTeams,
+  };
+}

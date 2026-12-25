@@ -10,6 +10,7 @@ import { randomizeLearnsetMove } from './move-randomizer';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './breeding-engine';
 import randomizerMetadata from '../data/randomizer-metadata.json';
 import { buildPreBrendanResearchPool, PRE_BRENDAN_WILD_AREA_IDS, speciesById } from './run-data';
+import { buildPreBrendanResearchTeams } from './team-check-ai-research';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
@@ -47,6 +48,25 @@ async function main() {
     entry.abilityPrediction?.isVerifiedForSave === true &&
     entry.abilityPrediction.slots[0]?.randomizedName === 'Blaze',
   ), 'The research pool must carry the save-verified randomized ability slots for each species');
+  const researchTeamSet = buildPreBrendanResearchTeams(preBrendanResearchPool);
+  assert.ok(researchTeamSet.coverageTeams.length > 0 && researchTeamSet.profileTeams.length === 8,
+    'The research matrix must include full-pool coverage teams and eight targeted profile teams');
+  assert.equal(researchTeamSet.poolSpeciesCount, preBrendanResearchPool.speciesIds.length,
+    'Research teams must be built from the entire randomized pre-Brendan species pool');
+  const coveredResearchSpecies = new Set(researchTeamSet.coverageTeams.flatMap((team) =>
+    team.members.map((member) => member.speciesId),
+  ));
+  assert.deepEqual(
+    [...coveredResearchSpecies].sort((a, b) => a - b),
+    [...preBrendanResearchPool.speciesIds].sort((a, b) => a - b),
+    'Coverage teams must include every available species at least once');
+  assert.ok([...researchTeamSet.coverageTeams, ...researchTeamSet.profileTeams].every((team) =>
+    team.members.length === 6 &&
+    new Set(team.members.map((member) => member.speciesId)).size === 6,
+  ), 'Every research team must contain six distinct species');
+  assert.ok(researchTeamSet.coverageTeams.some((team) =>
+    team.members.some((member) => member.abilityName === 'Blaze'),
+  ), 'Research teams must carry randomized ability variants when verified ability data is available');
   assert.equal(
     preBrendanResearchPool.speciesIds.length,
     new Set(preBrendanResearchPool.speciesIds).size,
