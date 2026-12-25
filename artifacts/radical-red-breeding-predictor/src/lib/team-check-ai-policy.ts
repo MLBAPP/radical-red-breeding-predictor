@@ -389,10 +389,9 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   // mechanics represented by the live battle state and canonical move data.
   const targetAbility = id(getEffectiveAbility(target, battle));
   const status = id(String(move?.status ?? ''));
-  const grounded = typeof target?.isGrounded === 'function'
-    ? target.isGrounded()
-    : !targetTypes.includes('Flying') && targetAbility !== 'levitate' &&
-      id(String(target?.item ?? '')) !== 'airballoon';
+  // Pokemon.isGrounded() dispatches Battle.runEvent('Type'). Calling it
+  // from trainer move scoring re-enters the AI policy and can overflow the stack.
+  const grounded = isStaticGroundedForSwitch(target, battle);
   const statusImmunities: Record<string, string[]> = {
     par: ['limber'],
     slp: ['insomnia', 'vitalspirit', 'sweetveil'],
