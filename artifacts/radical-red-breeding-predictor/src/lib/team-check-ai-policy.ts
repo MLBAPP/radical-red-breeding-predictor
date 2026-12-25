@@ -1348,6 +1348,9 @@ export function predictPlayerMove(attacker: any, target: any, battle: any): any 
     // status moves. Unsupported damaging families are omitted until their
     // dedicated Radical Red scoring rules are modeled.
     if (!move?.exists || (!isRrCalcDamageMove(move) && move.category !== 'Status')) continue;
+    // A damage move that the calculator cannot resolve is unknown, not proof
+    // that the player has no worthwhile action and will switch.
+    if (isRrCalcDamageMove(move) && !getDamage(attacker, target, move.name, battle)) continue;
     scoredUsableMove = true;
     const score = scoreMove(
       attacker, target, move.name, battle, true,
