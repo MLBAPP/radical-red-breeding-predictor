@@ -2,7 +2,15 @@ import { selectRandomizerSpeciesPool, type RandomizerMetadata } from './breeding
 import randomizerMetadata from '@/data/randomizer-metadata.json';
 import { buildPreBrendanResearchPool } from './run-data';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
-import { toRadicalRedPlayerSet } from './team-check-sim-engine';
+import {
+  simulateRadicalRedBattle,
+  toRadicalRedOpponentSet,
+  toRadicalRedPlayerSet,
+  type RadicalRedBattleOutcome,
+  type RadicalRedChoicePolicy,
+} from './team-check-sim-engine';
+import { chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction } from './team-check-ai-policy';
+import { getVerifiedOpponentRecord } from './team-check-data';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 
 import type {
@@ -280,6 +288,58 @@ export function buildPreBrendanResearchBattleSets(
       });
     }),
   }));
+}
+
+export type BrendanResearchSimulationOptions = {
+  seed?: string | number[];
+  captureLog?: boolean;
+  choosePlayerAction?: RadicalRedChoicePolicy;
+  chooseOpponentAction?: RadicalRedChoicePolicy;
+  maxRequests?: number;
+  timeoutMs?: number;
+};
+
+export type BrendanResearchSimulationResult = {
+  teamId: string;
+  label: string;
+  trainerIndexId: 'rr41-002';
+  outcome: RadicalRedBattleOutcome;
+};
+
+/**
+ * Runs one research roster against the source-verified Brendan team.
+ * This tests our simulator's current AI policy; it is not a substitute for
+ * observing the actual game AI in Pizza Boy or the mGBA live viewer.
+ */
+export async function simulatePreBrendanResearchTeam(
+  team: ResearchBattleTeam,
+  options: BrendanResearchSimulationOptions = {},
+): Promise<BrendanResearchSimulationResult> {
+  const opponent = getVerifiedOpponentRecord(team.trainerIndexId);
+  if (!opponent) {
+    throw new Error('A single verified Brendan team record is required for this research battle.');
+  }
+  if (opponent.battleEffects.length) {
+    throw new Error('Brendan has battle effects that this research runner does not yet apply.');
+  }
+  const opponentTeam = opponent.team.map((pokemon) =>
+    toRadicalRedOpponentSet(pokemon, opponent.levelCap, opponent.trainerIndexId),
+  );
+  const outcome = await simulateRadicalRedBattle(team.sets, opponentTeam, {
+    gameType: 'singles',
+    seed: options.seed ?? 'brendan-research-' + team.id,
+    choosePlayerAction: options.choosePlayerAction ?? chooseRadicalRedPlayerAction,
+    chooseOpponentAction: options.chooseOpponentAction ?? chooseRadicalRedTrainerAction,
+    captureLog: options.captureLog ?? true,
+    maxRequests: options.maxRequests,
+    timeoutMs: options.timeoutMs,
+  });
+  return {
+    teamId: team.id,
+    label: team.label,
+    trainerIndexId: team.trainerIndexId,
+    outcome,
+  };
 }
 
 const TEAM_SIZE = 6;

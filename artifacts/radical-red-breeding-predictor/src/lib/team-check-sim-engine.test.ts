@@ -10,7 +10,7 @@ import { randomizeLearnsetMove } from './move-randomizer';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './breeding-engine';
 import randomizerMetadata from '../data/randomizer-metadata.json';
 import { buildPreBrendanResearchPool, PRE_BRENDAN_WILD_AREA_IDS, speciesById } from './run-data';
-import { buildPreBrendanResearchBattleSets, buildPreBrendanResearchMatrix, buildPreBrendanResearchTeams } from './team-check-ai-research';
+import { buildPreBrendanResearchBattleSets, buildPreBrendanResearchMatrix, buildPreBrendanResearchTeams, simulatePreBrendanResearchTeam } from './team-check-ai-research';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
@@ -74,6 +74,13 @@ async function main() {
   assert.ok(researchBattleSets.length >= 9 &&
     researchBattleSets.every((team) => team.sets.length === 6 && team.levelCap === 16),
   'Every research team must resolve to six legal level-16 battle sets for Brendan');
+  const brendanResearchBattle = await simulatePreBrendanResearchTeam(
+    researchBattleSets.find((team) => team.id === 'balanced-coverage') ?? researchBattleSets[0],
+    { seed: 'team-check-brendan-research-smoke', captureLog: false, timeoutMs: 15000 },
+  );
+  assert.ok(brendanResearchBattle.outcome.turns > 0 &&
+    brendanResearchBattle.outcome.winner !== null,
+  'A generated research roster must run through the model against the verified Brendan team');
   assert.ok(researchBattleSets.every((team) =>
     team.sets.every((set) => set.moves.length > 0 && set.moves.length <= 4 && set.ability === 'Blaze'),
   ), 'Research battle sets must carry randomized abilities and legal movesets');
