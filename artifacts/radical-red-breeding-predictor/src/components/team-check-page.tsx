@@ -741,7 +741,7 @@ export default function TeamCheckPage() {
                   <li><strong>Nature:</strong> The simulator chooses the best of the 25 natures for each battle matchup.</li>
                   <li><strong>Moves:</strong> It builds and selects the strongest legal four-move set available by that campaign checkpoint, using the run's learnset randomization when enabled.</li>
                   <li><strong>Abilities:</strong> It selects from the run's verified randomized ability slots, but ability changes are limited by the Ability Pill/Dream Patch inventory and progression unlocks modeled by Team Check.</li>
-                  <li><strong>Held items:</strong> It equips the best modeled item loadout from save-owned inventory, eligible reached pickups, unlocked shops and recorded trainer rewards. It does not assume every item is available from the start.</li>
+                  <li><strong>Held items:</strong> It equips the best modeled item loadout from save-owned inventory, eligible reached pickups, unlocked shops and recorded trainer rewards. It does not assume every item is available from the start. Shop stock is treated as purchasable after its unlock; the player's exact money balance is not simulated.</li>
                   <li><strong>Team:</strong> It chooses the battle party from the living Nuzlocke roster; excluded and permanently dead Pokémon are not selected.</li>
                 </ul>
                 <p>These are optimized simulation assumptions, not claims about each captured Pokémon's actual in-game build. The uploaded save supplies run identity and randomizer settings; the Nuzlocke tracker supplies captures and deaths.</p>
