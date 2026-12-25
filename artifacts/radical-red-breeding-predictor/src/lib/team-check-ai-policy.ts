@@ -744,6 +744,34 @@ function getDoublesDamagePoints(
   return points;
 }
 
+/**
+ * Radical Red awards doubles damage points to only one best damaging move
+ * per target. Equal-scoring moves are resolved randomly; all other damaging
+ * moves against that target stay at the base score (unless they have no effect).
+ */
+export function getBestDoublesDamageMoveForTarget(
+  attacker: any,
+  target: any,
+  battle: any,
+  livingFoeCount: number,
+): { moveId: string; points: number } | undefined {
+  const moves = getUsableMoveSlots(attacker)
+    .map((slot: any) => rrDex.moves.get(slot.id))
+    .filter((move: any) => isRrCalcDamageMove(move));
+  if (!moves.length) return undefined;
+  const strongestDamage = Math.max(0, ...moves.map((move: any) =>
+    getDamage(attacker, target, move.name, battle)?.max ?? 0,
+  ));
+  const scored = moves.map((move: any) => ({
+    moveId: String(move.id),
+    score: getDoublesDamagePoints(
+      attacker, target, move.name, battle, strongestDamage, livingFoeCount,
+    ),
+  }));
+  const best = chooseHighestScoringCandidate(scored, battle, true);
+  return best && best.score > 0 ? { moveId: best.moveId, points: best.score } : undefined;
+}
+
 export function getBestDoublesDamagePoints(
   attacker: any,
   foes: any[],
@@ -801,6 +829,15 @@ function bestMoveCandidates(
   const legalMoves = (activeRequest?.moves ?? []).map((move: any, index: number) => ({ move, index }))
     .filter((entry: any) => !entry.move.disabled);
   const candidates: CandidateMove[] = [];
+  const bestDamageMoveByTarget = new Map<number, string>();
+  if (isDoublesTrainer) {
+    foeActives.forEach((target: any, targetIndex: number) => {
+      const bestDamageMove = getBestDoublesDamageMoveForTarget(
+        attacker, target, battle, foeActives.length,
+      );
+      if (bestDamageMove) bestDamageMoveByTarget.set(targetIndex, bestDamageMove.moveId);
+    });
+  }
 
   for (let moveIndex = 0; moveIndex < legalMoves.length; moveIndex += 1) {
     const { move: requestMove, index: slotIndex } = legalMoves[moveIndex];
@@ -833,14 +870,22 @@ function bestMoveCandidates(
           let damagePoints = 0;
           for (const target of targetsToScore) {
             if (!target) continue;
+            const targetIndexForScore = spreadTarget
+              ? foeActives.indexOf(target)
+              : targetIndex;
             const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
               const candidateMove = rrDex.moves.get(slot.id);
               if (!isRrCalcDamageMove(candidateMove)) return 0;
               return getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0;
             }));
-            damagePoints += getDoublesDamagePoints(
+            const points = getDoublesDamagePoints(
               attacker, target, moveData.name, battle, strongestDamage, foeActives.length,
             );
+            if (points < 0) damagePoints += points;
+            else if (targetIndexForScore !== null &&
+                bestDamageMoveByTarget.get(targetIndexForScore) === moveData.id) {
+              damagePoints += points;
+            }
           }
           score = damagePoints < 0
             ? 70
@@ -907,9 +952,13 @@ function bestMoveCandidates(
             if (!isRrCalcDamageMove(move)) return 0;
             return getDamage(attacker, target, move.name, battle)?.max ?? 0;
           }));
-          remainingDamagePoints += getDoublesDamagePoints(
+          const points = getDoublesDamagePoints(
             attacker, target, candidateMove.name, battle, strongestDamage, foeActives.length,
           );
+          if (points < 0) remainingDamagePoints += points;
+          else if (bestDamageMoveByTarget.get(hit.targetIndex) === candidateMove.id) {
+            remainingDamagePoints += points;
+          }
         }
         return {
           ...candidate,
