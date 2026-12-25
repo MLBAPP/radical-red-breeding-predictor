@@ -363,7 +363,7 @@ export default function TeamCheckPage() {
   const [routeChoice, setRouteChoice] = useState<'auto' | CampaignRouteChoice>('auto');
   const [starterBranch, setStarterBranch] = useState('');
   const [isRunning, setIsRunning] = useState(false);
-  const [simulationProgress, setSimulationProgress] = useState<{ route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number } | null>(null);
+  const [simulationProgress, setSimulationProgress] = useState<{ route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number } | null>(null);
   const [simulationResult, setSimulationResult] = useState<any>(null);
   const [simulationError, setSimulationError] = useState<string | null>(null);
   const simulationWorkerRef = useRef<Worker | null>(null);
