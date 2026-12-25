@@ -9,7 +9,7 @@ import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move
 import { randomizeLearnsetMove } from './move-randomizer';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './breeding-engine';
 import randomizerMetadata from '../data/randomizer-metadata.json';
-import { speciesById } from './run-data';
+import { buildPreBrendanResearchPool, PRE_BRENDAN_WILD_AREA_IDS, speciesById } from './run-data';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
@@ -17,6 +17,25 @@ import { getPlayerProfileReadiness, matchTeamCheckSavedPokemon } from './team-ch
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  const researchPoolSource = selectRandomizerSpeciesPool(randomizerMetadata as any);
+  assert.ok(researchPoolSource, 'The research encounter pool requires the verified randomizer species pool');
+  const preBrendanResearchPool = buildPreBrendanResearchPool(3680165854, researchPoolSource.pool);
+  assert.ok(preBrendanResearchPool.slots.length > 0, 'The pre-Brendan research pool must include verified wild encounter slots');
+  assert.deepEqual(
+    [...new Set(preBrendanResearchPool.slots.map((slot) => slot.areaId))].sort((a, b) => a - b),
+    [...PRE_BRENDAN_WILD_AREA_IDS].sort((a, b) => a - b),
+    'The research pool must stay limited to the explicitly allowed pre-Brendan areas',
+  );
+  assert.ok(preBrendanResearchPool.slots.every((slot) =>
+    ['Day', 'Night'].includes(slot.time) && slot.method === 'Grass' &&
+    slot.minLevel > 0 && slot.maxLevel >= slot.minLevel &&
+    speciesById.has(slot.actualSpeciesId),
+  ), 'The research pool must contain only verified land encounter slots with valid levels and randomized species');
+  assert.equal(
+    preBrendanResearchPool.speciesIds.length,
+    new Set(preBrendanResearchPool.speciesIds).size,
+    'The research team species list must be unique while the underlying encounter slots remain preserved',
+  );
   assert.equal(estimateRadicalRedTrainerAiDamage(100), 93,
     'Radical Red trainer KO checks must use the maximum roll multiplied by 93%');
   assert.equal(estimateRadicalRedTrainerAiDamage(1), 0,

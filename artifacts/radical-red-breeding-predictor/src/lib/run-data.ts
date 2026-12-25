@@ -80,6 +80,78 @@ const wildLevelTables = wildEncounterLevelData as unknown as WildLevelData;
 const expEncounterSlots = (expEncounterSlotData as { slots: ExpEncounterSlot[] }).slots;
 const expValidationEncounterRecords = (encounterData as { records: EncounterSourceRecord[] }).records;
 
+/**
+ * Wild land encounters available by the Viridian Forest Brendan battle.
+ * This research-only pool intentionally excludes water/rod encounters,
+ * gifts, roaming encounters, raids, and static encounters.
+ *
+ * The five areas are kept explicit so this research pool cannot silently
+ * expand into post-Brendan routes when the source encounter index grows.
+ */
+export const PRE_BRENDAN_WILD_AREA_IDS = [4, 5, 10, 12, 13] as const;
+
+export type PreBrendanResearchEncounter = {
+  originalSpeciesId: number;
+  actualSpeciesId: number;
+  speciesName: string;
+  areaId: number;
+  areaName: string;
+  time: 'Day' | 'Night';
+  method: string;
+  rate: number;
+  minLevel: number;
+  maxLevel: number;
+};
+
+export type PreBrendanResearchPool = {
+  slots: PreBrendanResearchEncounter[];
+  speciesIds: number[];
+};
+
+/**
+ * Builds the full randomized wild encounter pool for early AI calibration.
+ * Duplicate encounter slots are preserved; speciesIds is the deduplicated
+ * roster source for constructing diverse research teams.
+ */
+export function buildPreBrendanResearchPool(
+  trainerId: number,
+  pool: SpeciesPool,
+): PreBrendanResearchPool {
+  const slots: PreBrendanResearchEncounter[] = [];
+  for (const areaId of PRE_BRENDAN_WILD_AREA_IDS) {
+    for (const time of ['Day', 'Night'] as const) {
+      for (const slot of getExpEncounterSlots(areaId, time)) {
+        const actualSpeciesId = mapSpeciesFromRandomizerPool(
+          slot.speciesId, trainerId, pool,
+        );
+        const actualSpecies = speciesById.get(actualSpeciesId);
+        if (!actualSpecies) {
+          throw new Error(
+            'Randomized pre-Brendan encounter species is missing from the verified species index: ' +
+            actualSpeciesId,
+          );
+        }
+        slots.push({
+          originalSpeciesId: slot.speciesId,
+          actualSpeciesId,
+          speciesName: actualSpecies.name,
+          areaId: slot.areaId,
+          areaName: slot.areaName,
+          time,
+          method: slot.method,
+          rate: slot.rate,
+          minLevel: slot.minLevel,
+          maxLevel: slot.maxLevel,
+        });
+      }
+    }
+  }
+  return {
+    slots,
+    speciesIds: [...new Set(slots.map((slot) => slot.actualSpeciesId))],
+  };
+}
+
 function getExpEncounterSlots(areaId: number, time: 'Day' | 'Night' | 'Other', methodFilter?: string) {
   if (time === 'Other' && !methodFilter) return [];
   const method = methodFilter ?? 'Grass';
