@@ -531,14 +531,22 @@ export function actsBefore(
   attackerMove: any,
   defender: any,
   battle: any,
+  predictedDefenderMove?: any | null,
 ): boolean | null {
   const attackerPriority = getEffectiveMovePriority(attacker, attackerMove, battle);
-  const defenderMoves = getUsableMoveSlots(defender)
-    .map((slot: any) => rrDex.moves.get(slot.id))
-    .filter((move: any) => move?.exists && !isMovePriorityBlocked(defender, move, attacker, battle));
-  const defenderPriority = defenderMoves.length
-    ? Math.max(...defenderMoves.map((move: any) => getEffectiveMovePriority(defender, move, battle)))
-    : 0;
+  // When the trainer has a prediction, compare against that one action rather
+  // than the highest-priority move the opponent could theoretically choose.
+  // A null prediction means the AI expects a switch (priority -6).
+  const defenderMoves = predictedDefenderMove === undefined
+    ? getUsableMoveSlots(defender)
+        .map((slot: any) => rrDex.moves.get(slot.id))
+        .filter((move: any) => move?.exists && !isMovePriorityBlocked(defender, move, attacker, battle))
+    : predictedDefenderMove ? [predictedDefenderMove] : [];
+  const defenderPriority = predictedDefenderMove === null
+    ? -6
+    : defenderMoves.length
+      ? Math.max(...defenderMoves.map((move: any) => getEffectiveMovePriority(defender, move, battle)))
+      : 0;
   if (attackerPriority !== defenderPriority) return attackerPriority > defenderPriority;
   const attackerSpeed = pokemonStat(attacker, 'spe');
   const defenderSpeed = pokemonStat(defender, 'spe');
@@ -591,7 +599,7 @@ export function getRadicalRedSpeedDropMoveBonus(
   if (attackerAbility === 'serenegrace') secondaryChance = Math.min(100, secondaryChance * 2);
   if (secondaryChance < 50) return 0;
   // The bonus is useful when the target currently acts before the AI.
-  if (actsBefore(attacker, move, target, battle) === true) return 0;
+  if (actsBefore(attacker, move, target, battle, predictPlayerMove(target, attacker, battle)) === true) return 0;
   return typeof battle?.randomChance === 'function' && battle.randomChance(1, 2) ? 3 : 0;
 }
 
@@ -603,6 +611,7 @@ function scoreMove(
   isTrainer: boolean,
   isFirstTurn: boolean,
   allowRandomBonuses = true,
+  usePredictedAction = true,
 ): { score: number; maxDamage: number } {
   const move = rrDex.moves.get(moveName);
   const metadata = getTeamCheckMoveMetadata(moveName);
@@ -628,7 +637,12 @@ function scoreMove(
     // prioritizes a KO it gets before the target. Otherwise it prefers its
     // strongest damaging move rather than simply maximizing raw damage.
     const aiDamage = estimateRadicalRedTrainerAiDamage(maxDamage);
-    const movesFirst = actsBefore(attacker, move, target, battle);
+    const predictedDefenderMove = usePredictedAction
+      ? predictPlayerMove(target, attacker, battle)
+      : undefined;
+    const movesFirst = actsBefore(
+      attacker, move, target, battle, predictedDefenderMove,
+    );
     if (aiDamage >= hp && hp > 0) {
       if (movesFirst === true && damage.accuracy >= 70) score += 9;
       else if (movesFirst === null) score += 6;
@@ -1330,7 +1344,8 @@ export function predictPlayerMove(attacker: any, target: any, battle: any): any 
     // dedicated Radical Red scoring rules are modeled.
     if (!move?.exists || (!isRrCalcDamageMove(move) && move.category !== 'Status')) continue;
     const score = scoreMove(
-      attacker, target, move.name, battle, true, Number(battle?.turn ?? 0) <= 1,
+      attacker, target, move.name, battle, true,
+      Number(battle?.turn ?? 0) <= 1, false, false,
     ).score;
     if (score > bestScore) {
       bestScore = score;
@@ -1360,12 +1375,13 @@ export function doesSwitchInSurvivePredictedMove(
 }
 
 function trainerCanKoBefore(attacker: any, target: any, battle: any): boolean {
+  const predictedTargetMove = predictPlayerMove(target, attacker, battle);
   for (const slot of getUsableMoveSlots(attacker)) {
     const move = rrDex.moves.get(slot.id);
     if (!isRrCalcDamageMove(move)) continue;
     const damage = getDamage(attacker, target, move.name, battle);
     if (!damage || estimateRadicalRedTrainerAiDamage(damage.max) < Number(target?.hp ?? 0)) continue;
-    if (actsBefore(attacker, move, target, battle) === true) return true;
+    if (actsBefore(attacker, move, target, battle, predictedTargetMove) === true) return true;
   }
   return false;
 }
