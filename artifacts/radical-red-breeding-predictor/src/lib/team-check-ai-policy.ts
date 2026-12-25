@@ -319,7 +319,7 @@ export function getDamage(
   defender: any,
   moveName: string,
   battle: any,
-  options: { defenderSwitching?: 'in' | 'out' } = {},
+  options: { defenderSwitching?: 'in' | 'out'; predictedDefenderMove?: any | null } = {},
 ): {
   min: number; max: number; accuracy: number; effectiveness: number; type: string;
 } | null {
@@ -333,7 +333,9 @@ export function getDamage(
   try {
     const rrField = getFieldOptions(battle, attacker, defender, options.defenderSwitching);
     const rrMove = rrDex.moves.get(moveName);
-    const moveOrder = rrMove?.exists ? actsBefore(attacker, rrMove, defender, battle) : null;
+    const moveOrder = rrMove?.exists
+      ? actsBefore(attacker, rrMove, defender, battle, options.predictedDefenderMove)
+      : null;
     if (moveOrder !== null) rrField.turnOrder = moveOrder ? 'first' : 'last';
     const result = calculateRrCalcMoveDamage({
       attacker: {
@@ -623,7 +625,12 @@ function scoreMove(
     return { score: moveStatusScore(move, attacker, target, battle), maxDamage: 0 };
   }
 
-  const damage = getDamage(attacker, target, moveName, battle);
+  const predictedDefenderMove = isTrainer && usePredictedAction
+    ? predictPlayerMove(target, attacker, battle)
+    : undefined;
+  const damage = getDamage(attacker, target, moveName, battle, {
+    predictedDefenderMove,
+  });
   if (!damage) return { score: -1000, maxDamage: 0 };
   const maxDamage = damage.max;
   const hp = Number(target?.hp ?? 0);
@@ -637,9 +644,6 @@ function scoreMove(
     // prioritizes a KO it gets before the target. Otherwise it prefers its
     // strongest damaging move rather than simply maximizing raw damage.
     const aiDamage = estimateRadicalRedTrainerAiDamage(maxDamage);
-    const predictedDefenderMove = usePredictedAction
-      ? predictPlayerMove(target, attacker, battle)
-      : undefined;
     const movesFirst = actsBefore(
       attacker, move, target, battle, predictedDefenderMove,
     );
