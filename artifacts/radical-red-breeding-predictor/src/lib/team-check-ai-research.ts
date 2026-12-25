@@ -1,3 +1,7 @@
+import { selectRandomizerSpeciesPool, type RandomizerMetadata } from './breeding-engine';
+import randomizerMetadata from '@/data/randomizer-metadata.json';
+import { buildPreBrendanResearchPool } from './run-data';
+
 import type {
   PreBrendanResearchPool,
   PreBrendanResearchSpecies,
@@ -46,6 +50,54 @@ export type PreBrendanResearchTeamSet = {
   coverageTeams: ResearchTeamVariant[];
   profileTeams: ResearchTeamVariant[];
 };
+
+export type PreBrendanResearchRunContext = {
+  ready: boolean;
+  trainerId: number;
+  speciesRandomizer: boolean;
+  scaledSpeciesRandomizer: boolean;
+  getAbilityPredictionForSpecies: (speciesId: number) => import('./ability-randomizer').AbilityPrediction | null;
+};
+
+export type PreBrendanResearchMatrix = {
+  randomizerPoolKey: string;
+  pool: PreBrendanResearchPool;
+  teams: PreBrendanResearchTeamSet;
+};
+
+/**
+ * Builds the research matrix from the currently loaded and confirmed save.
+ * It refuses scaled-species profiles because that mapping is not verified.
+ */
+export function buildPreBrendanResearchMatrix(
+  runData: PreBrendanResearchRunContext,
+): PreBrendanResearchMatrix {
+  if (!runData.ready) {
+    throw new Error('Confirm the Radical Red 4.1 save profile before building the Brendan research matrix.');
+  }
+  if (!runData.speciesRandomizer) {
+    throw new Error('The standard Species Randomizer must be enabled for the pre-Brendan research pool.');
+  }
+  if (runData.scaledSpeciesRandomizer) {
+    throw new Error('Scaled Species Randomizer mapping is not verified for this research matrix.');
+  }
+  const selectedPool = selectRandomizerSpeciesPool(
+    randomizerMetadata as RandomizerMetadata,
+  );
+  if (!selectedPool) {
+    throw new Error('The verified standard Radical Red species randomizer pool is unavailable.');
+  }
+  const pool = buildPreBrendanResearchPool(
+    runData.trainerId,
+    selectedPool.pool,
+    runData.getAbilityPredictionForSpecies,
+  );
+  return {
+    randomizerPoolKey: selectedPool.key,
+    pool,
+    teams: buildPreBrendanResearchTeams(pool),
+  };
+}
 
 const TEAM_SIZE = 6;
 const IMMUNITY_TYPES = new Set(['Normal', 'Flying', 'Ghost', 'Dark', 'Ground', 'Steel']);

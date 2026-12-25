@@ -10,7 +10,7 @@ import { randomizeLearnsetMove } from './move-randomizer';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './breeding-engine';
 import randomizerMetadata from '../data/randomizer-metadata.json';
 import { buildPreBrendanResearchPool, PRE_BRENDAN_WILD_AREA_IDS, speciesById } from './run-data';
-import { buildPreBrendanResearchTeams } from './team-check-ai-research';
+import { buildPreBrendanResearchMatrix, buildPreBrendanResearchTeams } from './team-check-ai-research';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
@@ -48,6 +48,28 @@ async function main() {
     entry.abilityPrediction?.isVerifiedForSave === true &&
     entry.abilityPrediction.slots[0]?.randomizedName === 'Blaze',
   ), 'The research pool must carry the save-verified randomized ability slots for each species');
+  const researchMatrix = buildPreBrendanResearchMatrix({
+    ready: true,
+    trainerId: 3680165854,
+    speciesRandomizer: true,
+    scaledSpeciesRandomizer: false,
+    getAbilityPredictionForSpecies: () => ({
+      slots: [{ slot: 'Primary', originalId: 1, originalName: 'Overgrow', randomizedId: 2, randomizedName: 'Blaze' }],
+      isVerifiedForSave: true,
+      randomizationEnabled: true,
+      selectedPool: 'restricted',
+      verificationNote: null,
+    }),
+  });
+  assert.equal(researchMatrix.randomizerPoolKey, 'pool_1032',
+    'The research matrix must use the same verified standard species pool as Team Check');
+  assert.equal(researchMatrix.pool.slots.length, 104,
+    'The pre-Brendan pool must include the verified day/night grass encounter slots from the five early areas');
+  assert.throws(() => buildPreBrendanResearchMatrix({
+    ready: true, trainerId: 3680165854, speciesRandomizer: true,
+    scaledSpeciesRandomizer: true, getAbilityPredictionForSpecies: () => null,
+  }), /Scaled Species Randomizer mapping is not verified/,
+  'Scaled species mode must not silently enter the standard research pool');
   const researchTeamSet = buildPreBrendanResearchTeams(preBrendanResearchPool);
   assert.ok(researchTeamSet.coverageTeams.length > 0 && researchTeamSet.profileTeams.length === 8,
     'The research matrix must include full-pool coverage teams and eight targeted profile teams');
