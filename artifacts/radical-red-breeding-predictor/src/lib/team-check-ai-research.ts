@@ -142,6 +142,7 @@ function chooseMembers(
   candidates: PreBrendanResearchSpecies[],
   objective: ResearchTeamObjective,
   teamIndex: number,
+  fillerCandidates: PreBrendanResearchSpecies[] = candidates,
 ): PreBrendanResearchSpecies[] {
   const selected: PreBrendanResearchSpecies[] = [];
   while (selected.length < TEAM_SIZE) {
@@ -160,7 +161,7 @@ function chooseMembers(
   // The final coverage batch can be shorter than six; fill it from the full
   // pool without duplicating a species inside the same team.
   if (selected.length < TEAM_SIZE) {
-    const fillers = candidates
+    const fillers = fillerCandidates
       .filter((candidate) => !selected.some((entry) => entry.speciesId === candidate.speciesId))
       .map((candidate) => ({
         candidate,
@@ -238,7 +239,7 @@ export function buildPreBrendanResearchTeams(
   const remaining = [...candidates];
   let teamIndex = 0;
   while (remaining.length) {
-    const members = chooseMembers(remaining, 'balanced-coverage', teamIndex);
+    const members = chooseMembers(remaining, 'balanced-coverage', teamIndex, candidates);
     if (!members.length) break;
     const selectedIds = new Set(members.map((member) => member.speciesId));
     coverageTeams.push(buildVariant(
