@@ -11,7 +11,7 @@ import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './bre
 import randomizerMetadata from '../data/randomizer-metadata.json';
 import { buildPreBrendanResearchPool, PRE_BRENDAN_WILD_AREA_IDS, speciesById } from './run-data';
 import { buildPreBrendanResearchBattleSets, buildPreBrendanResearchMatrix, buildPreBrendanResearchTeams, simulatePreBrendanResearchTeam } from './team-check-ai-research';
-import { getSwitchInHpAfterEntry } from './team-check-ai-policy';
+import { getSwitchInHpAfterEntry, moveStatusScore } from './team-check-ai-policy';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
@@ -84,6 +84,17 @@ async function main() {
   };
   assert.equal(getSwitchInHpAfterEntry(staticSwitchCandidate, { field: { pseudoWeather: {} } }), 100,
     'Switch-in hazard scoring must use static species types and avoid recursive battle type events');
+  assert.ok(moveStatusScore(
+    { id: 'willowisp', name: 'Will-O-Wisp', category: 'Status', status: 'brn', target: 'normal' },
+    { hp: 100, maxhp: 100, ability: 'Blaze', side: { active: [] } },
+    {
+      species: { name: 'Bulbasaur', types: ['Grass', 'Poison'] },
+      hp: 100, maxhp: 100, ability: 'Overcoat', item: '',
+      volatiles: {}, status: null, side: { active: [] },
+      getTypes: () => { throw new Error('AI move scoring must not dispatch recursive battle type events'); },
+    },
+    { field: { weather: '', terrain: '' } },
+  ) < 0, 'Active AI type checks must use safe species data instead of recursive getTypes events');
   const brendanResearchBattle = await simulatePreBrendanResearchTeam(
     researchBattleSets.find((team) => team.id === 'balanced-coverage') ?? researchBattleSets[0],
     { seed: [0x12345678, 0x23456789, 0x3456789a, 0x456789ab], captureLog: false, timeoutMs: 15000 },

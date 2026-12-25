@@ -382,7 +382,7 @@ export function getDamage(
 }
 
 export function moveStatusScore(move: any, attacker: any, target: any, battle: any): number {
-  const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
+  const targetTypes = getSafePokemonTypes(target);
 
   // Do not spend a turn on status moves that the target's ability or field
   // conditions make ineffective. These checks are deliberately limited to
@@ -510,7 +510,7 @@ export function isMovePriorityBlocked(
   if (priority <= 0) return false;
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
   const targetAbility = id(getEffectiveAbility(target, battle));
-  const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
+  const targetTypes = getSafePokemonTypes(target);
   if (attackerAbility === 'prankster' && move?.category === 'Status' && targetTypes.includes('Dark')) {
     return true;
   }
@@ -586,7 +586,7 @@ export function getRadicalRedSpeedDropMoveBonus(
   if (!ignoresAbility && ['clearbody', 'whitesmoke', 'fullmetalbody', 'mirrorarmor',
     'shielddust', 'frozenmist'].includes(targetAbility)) return 0;
 
-  const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
+  const targetTypes = getSafePokemonTypes(target);
   const flowerVeil = targetTypes.includes('Grass') &&
     (target?.side?.active ?? []).some((ally: any) =>
       id(getEffectiveAbility(ally, battle)) === 'flowerveil',
@@ -1027,13 +1027,30 @@ function bestMoveCandidates(
   });
 }
 
-function getStaticPokemonTypes(pokemon: any): string[] {
-  const types = pokemon?.species?.types ?? pokemon?.species?.baseSpecies?.types ?? [];
-  return Array.isArray(types) ? types : [];
+function getSafePokemonTypes(pokemon: any): string[] {
+  const baseTypes = pokemon?.species?.types ?? pokemon?.species?.baseSpecies?.types ?? [];
+  const types = Array.isArray(baseTypes) ? [...baseTypes] : [];
+  // Avoid Pokemon.getTypes() here: it dispatches Battle.runEvent('Type'),
+  // which can recursively re-enter the trainer policy during switch scoring.
+  if (pokemon?.terastallized && typeof pokemon?.teraType === 'string' && pokemon.teraType) {
+    return [pokemon.teraType];
+  }
+  const typeChange = pokemon?.volatiles?.typechange;
+  const changedTypes = Array.isArray(typeChange)
+    ? typeChange
+    : typeof typeChange?.type === 'string'
+      ? [typeChange.type]
+      : typeof typeChange === 'string' ? [typeChange] : null;
+  if (changedTypes?.length) return changedTypes.filter((type: any) => typeof type === 'string');
+  if (pokemon?.volatiles?.roost && types.includes('Flying')) {
+    const withoutFlying = types.filter((type) => type !== 'Flying');
+    return withoutFlying.length ? withoutFlying : ['Normal'];
+  }
+  return types;
 }
 
 function isStaticGroundedForSwitch(pokemon: any, battle: any): boolean {
-  const types = getStaticPokemonTypes(pokemon);
+  const types = getSafePokemonTypes(pokemon);
   const ability = id(getEffectiveAbility(pokemon, battle, [pokemon]));
   const item = id(String(pokemon?.item ?? ''));
   const volatiles = pokemon?.volatiles ?? {};
@@ -1052,7 +1069,7 @@ export function getSwitchInHpAfterEntry(candidate: any, battle: any): number {
   const maxHp = Math.max(1, Number(candidate?.maxhp ?? candidate?.hp ?? 1));
   let hp = Math.max(0, Number(candidate?.hp ?? 0));
   const conditions = candidate?.side?.sideConditions ?? {};
-  const types = getStaticPokemonTypes(candidate);
+  const types = getSafePokemonTypes(candidate);
   const item = id(String(candidate?.item ?? ''));
   const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
   const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
@@ -1080,7 +1097,7 @@ export function getSwitchInEndOfTurnRecovery(
   if (hpAfterEntry <= 0) return 0;
   const maxHp = Math.max(1, Number(candidate?.maxhp ?? candidate?.hp ?? 1));
   const conditions = candidate?.side?.sideConditions ?? {};
-  const types = getStaticPokemonTypes(candidate);
+  const types = getSafePokemonTypes(candidate);
   const item = id(String(candidate?.item ?? ''));
   const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
   const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
@@ -1115,7 +1132,7 @@ export function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
   const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
   const bootsActive = item === 'heavydutyboots' && !magicRoom;
   const clearAmuletActive = item === 'clearamulet' && !magicRoom;
-  const types = getStaticPokemonTypes(candidate);
+  const types = getSafePokemonTypes(candidate);
   const flowerVeilProtects = types.includes('Grass') &&
     (candidate?.side?.active ?? []).some((ally: any) => id(getEffectiveAbility(ally, battle, [candidate])) === 'flowerveil');
   const dropBlocked = Boolean(conditions.mist) || clearAmuletActive || flowerVeilProtects ||
@@ -1156,7 +1173,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const foeMoves = getUsableMoveSlots(foe)
       .map((slot: any) => rrDex.moves.get(slot.id))
       .filter((move: any) => isRrCalcDamageMove(move));
-    const candidateTypes = getStaticPokemonTypes(candidate);
+    const candidateTypes = getSafePokemonTypes(candidate);
     const damageResults = foeMoves.map((move: any) => ({
       move,
       damage: getDamage(foe, candidate, move.name, battle, { defenderSwitching: 'in' }),
@@ -1296,7 +1313,7 @@ const WONDER_GUARD_RESIDUAL_MOVES = new Set([
 export function hasWonderGuardCounter(pokemon: any, target: any, battle: any): boolean {
   const ability = id(getEffectiveAbility(pokemon, battle));
   if (['moldbreaker', 'teravolt', 'turboblaze'].includes(ability)) return true;
-  const targetTypes = target?.getTypes?.() ?? target?.species?.types ?? [];
+  const targetTypes = getSafePokemonTypes(target);
   for (const slot of getUsableMoveSlots(pokemon)) {
     const move = rrDex.moves.get(slot.id);
     if (!move?.exists) continue;
@@ -1337,7 +1354,7 @@ export function getLockedMoveSwitchMatch(
   const damage = getDamage(opposingPokemon, candidate, move.name, battle);
   const effectiveMove = { ...move, type: damage?.type ?? move.type };
   if (isMoveAbsorbedByAbility(candidate, effectiveMove, battle, opposingPokemon, damage?.type)) return 'immune';
-  const types = getStaticPokemonTypes(candidate);
+  const types = getSafePokemonTypes(candidate);
   const effectiveness = damage?.effectiveness ?? getTeamCheckTypeEffectiveness(effectiveMove.type, types);
   if (effectiveness === 0) return 'immune';
   return effectiveness !== null && effectiveness > 0 && effectiveness < 1 ? 'resist' : null;
@@ -1459,7 +1476,7 @@ export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score
     const moves = getUsableMoveSlots(foe)
       .map((slot: any) => rrDex.moves.get(slot.id))
       .filter((move: any) => isRrCalcDamageMove(move));
-    const types = getStaticPokemonTypes(best.pokemon);
+    const types = getSafePokemonTypes(best.pokemon);
     const effectiveness = moves.map((move: any) => {
       const damage = getDamage(foe, best.pokemon, move.name, battle, { defenderSwitching: 'in' });
       return {
@@ -1479,7 +1496,7 @@ export function chooseSwitchInWithHazardOverride<T extends { pokemon: any; score
     const knowsRemovalMove = getUsableMoveSlots(pokemon).some((slot: any) =>
       ['rapidspin', 'defog', 'mortalspin'].includes(id(slot.id)),
     );
-    const types = getStaticPokemonTypes(pokemon);
+    const types = getSafePokemonTypes(pokemon);
     const absorbsToxicSpikes = hasToxicSpikes && types.includes('Poison') &&
       isPokemonGroundedForSwitch(pokemon, battle);
     if (!knowsRemovalMove && !absorbsToxicSpikes) return false;
@@ -1703,7 +1720,7 @@ export function shouldSwitchForDoublesSevereStatDrop(
   if (!severeDrop || foes.some((foe: any) => trainerCanKoBefore(foe, active, battle))) return false;
   if (getSwitchInHpAfterEntry(incomingCandidate, battle) <= 0) return false;
 
-  const candidateTypes = getStaticPokemonTypes(incomingCandidate);
+  const candidateTypes = getSafePokemonTypes(incomingCandidate);
   return foes.every((foe: any) => {
     const foeMoves = getUsableMoveSlots(foe)
       .map((slot: any) => rrDex.moves.get(slot.id))
@@ -1899,7 +1916,7 @@ export function chooseSwitch(
         const move = rrDex.moves.get(slot.id);
         if (!isRrCalcDamageMove(move)) return false;
         const effectiveness = getTeamCheckTypeEffectiveness(
-          move.type, foes[0]?.getTypes?.() ?? foes[0]?.species?.types ?? [],
+          move.type, getSafePokemonTypes(foes[0]),
         );
         return effectiveness !== null && effectiveness > 1;
       });
