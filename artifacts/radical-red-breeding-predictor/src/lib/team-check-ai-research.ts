@@ -291,7 +291,7 @@ export function buildPreBrendanResearchBattleSets(
 }
 
 export type BrendanResearchSimulationOptions = {
-  seed?: string | number[];
+  seed?: number[];
   captureLog?: boolean;
   choosePlayerAction?: RadicalRedChoicePolicy;
   chooseOpponentAction?: RadicalRedChoicePolicy;
@@ -311,6 +311,19 @@ export type BrendanResearchSimulationResult = {
  * This tests our simulator's current AI policy; it is not a substitute for
  * observing the actual game AI in Pizza Boy or the mGBA live viewer.
  */
+function researchSeedForTeam(teamId: string): number[] {
+  let hash = 2166136261;
+  for (let index = 0; index < teamId.length; index += 1) {
+    hash = Math.imul(hash ^ teamId.charCodeAt(index), 16777619) >>> 0;
+  }
+  return [
+    hash,
+    (hash ^ 0x9e3779b9) >>> 0,
+    (hash ^ 0x85ebca6b) >>> 0,
+    (hash ^ 0xc2b2ae35) >>> 0,
+  ];
+}
+
 export async function simulatePreBrendanResearchTeam(
   team: ResearchBattleTeam,
   options: BrendanResearchSimulationOptions = {},
@@ -327,7 +340,7 @@ export async function simulatePreBrendanResearchTeam(
   );
   const outcome = await simulateRadicalRedBattle(team.sets, opponentTeam, {
     gameType: 'singles',
-    seed: options.seed ?? 'brendan-research-' + team.id,
+    seed: options.seed ?? researchSeedForTeam(team.id),
     choosePlayerAction: options.choosePlayerAction ?? chooseRadicalRedPlayerAction,
     chooseOpponentAction: options.chooseOpponentAction ?? chooseRadicalRedTrainerAction,
     captureLog: options.captureLog ?? true,

@@ -76,7 +76,7 @@ async function main() {
   'Every research team must resolve to six legal level-16 battle sets for Brendan');
   const brendanResearchBattle = await simulatePreBrendanResearchTeam(
     researchBattleSets.find((team) => team.id === 'balanced-coverage') ?? researchBattleSets[0],
-    { seed: 'team-check-brendan-research-smoke', captureLog: false, timeoutMs: 15000 },
+    { seed: [0x12345678, 0x23456789, 0x3456789a, 0x456789ab], captureLog: false, timeoutMs: 15000 },
   );
   assert.ok(brendanResearchBattle.outcome.turns > 0 &&
     brendanResearchBattle.outcome.winner !== null,
