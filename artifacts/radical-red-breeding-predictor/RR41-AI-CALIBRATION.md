@@ -1,0 +1,132 @@
+# Radical Red 4.1 Trainer AI Calibration
+
+Status: research specification; not a claim of byte-for-byte emulation.
+
+This document separates the public reverse-engineering beta's evidence from the current Team Check implementation. The calibration model must improve prediction of the game's decisions, not select a single strongest team. Calibration experiments may use the full randomized encounter pool available before Brendan; normal Nuzlocke campaign simulations must continue to use only Pokémon actually captured in that run.
+
+## Reference and confidence limits
+
+Primary reference: https://github.com/senorale/radical-red-battle-ai
+
+The reference is explicitly beta. Its README and findings document say that the in-game evidence came from one playthrough only through the second gym, with a few dozen trainer battles, a handful of doubles battles, and repeat tests from a few savestates. Most rules are code-derived hypotheses. It explicitly says later bosses, most abilities/items, weather, terrain, Hardcore Mode, and most doubles battles had not been tested in-game.
+
+Use its labels consistently:
+- VERIFIED: model predictions matched logged game decisions in the tested cases.
+- TESTED: code hypothesis supported by live viewer/repeat-test output.
+- OBSERVED: repeated game behavior not yet explained by code.
+- HYPOTHESIS: decompiled-code interpretation without adequate live validation.
+
+No beta finding should be promoted to production truth solely because it is in decompiled code. Keep source-derived hypotheses distinguishable from observed/verified behavior.
+
+## High-confidence findings to preserve
+
+1. The enemy selects its action before the player chooses that turn's action. It predicts the player's move from the player's move set; it does not wait to observe the actual selection. Hardcore may re-pick after a player switch under its anti-switch rule.
+2. On 25% of eligible turns, voluntary switch checks are skipped entirely.
+3. Trainer AI does not use trainer bag items, according to the decompile.
+4. Active-Pokémon KO estimates use floor(max-damage-roll × 93 / 100), not simply the ninth of sixteen damage rolls.
+5. Switch-in scoring has an observed bench-damage-cache bug: the incoming Pokémon's own damage/KO potential is read as zero. In practice, switch-in choice is dominated by Speed and how well the candidate takes the player's attacks.
+6. The switch-in score and the decision to switch are separate flows. Post-KO replacements do not run the voluntary switch checks.
+7. Hardcore anti-switch re-pick is distinct from ordinary switching and must not be confused with a general "AI knows the switch" rule.
+8. Doubles uses a separate role/damage/target system while both sides still have multiple usable Pokémon; 1-v-1 falls back to singles behavior.
+
+## Current Team Check implementation: comparison
+
+Relevant implementation:
+- `src/lib/team-check-ai-policy.ts`
+- `src/lib/team-check-ai-model.ts`
+- `src/lib/team-check-simulation.ts`
+- `src/lib/team-check-sim-engine.ts`
+
+The current model already includes useful parts of the beta: the 93% active damage estimate; the 25% voluntary-switch skip; many ability/type/terrain status immunities; Hardcore re-pick counter thresholds; switch-in scoring shaped around the bench-damage bug; hazard-aware entry; speed/priority calculations; a doubles role ladder; and some partner coordination.
+
+The following are the main calibration gaps, ordered by likely impact:
+
+### P0 — decision prediction and turn ordering
+
+- The beta says the AI scores the player's moveset and predicts the move it believes the player will choose. The current policy has a `predictPlayerAttack` helper for some switch checks, but its general `actsBefore` helper compares against the highest priority among all usable defender moves. That is not the same as comparing against the AI's predicted player move. It can therefore misjudge move order, KO-before-retaliation, Sucker Punch, and switch decisions when the player has priority options.
+- Add an explicit predicted-player-action result to the battle decision context. Keep the predicted action separate from the actual action selected by the player policy. Use it consistently for KO timing, move-priority comparisons, Sucker Punch, Protect, switch/absorb checks, and Hardcore re-picks.
+- Preserve the game's decision-before-player-choice order. Do not let the trainer policy read the player's actual current-turn choice except in the documented Hardcore re-pick path.
+
+### P0 — singles role-aware scoring
+
+- The current trainer damage scoring gives a generic +3 for a KO that goes second. The beta describes role-dependent slow-KO bonuses (observed examples include +8 for a setup-status sweeper and +6 for a setup-stats sweeper; other role values remain less validated).
+- The current policy does not reproduce the full singles role classifier from the trainer's moveset, item, and ability. Add role inference and role-specific scoring only with confidence labels and targeted tests.
+- Move selection must model the beta's rule that the AI favors its strongest move when it cannot secure the relevant KO bonus; raw maximum damage is not itself the entire scoring algorithm.
+
+### P1 — move-specific rules and prediction reactions
+
+The current status scoring is intentionally generic. The beta describes distinct conditions and score changes for setup, recovery, sleep/Yawn, Taunt, Protect, Sucker Punch, Counter/Mirror Coat, Encore, Explosion, hazards, Toxic, pivots, Destiny Bond, and other move families. Implement these as separate rule handlers with explicit prerequisites, not one broad "status move" bonus.
+
+Particularly important tests:
+- Taunt against a target with at least one usable status move.
+- Sucker Punch when the predicted player action is an attack, status move, or switch.
+- Protect on consecutive turns, including the Radical Red double-Protect behavior.
+- Setup only when the target cannot KO/2HKO in the relevant order and does not have Unaware or a reliable boost reset.
+- Recovery at full HP, high HP, and when healing changes a predicted KO/2HKO.
+- Pivot scoring when a switch is strategically good/bad or the AI is about to be KO'd.
+- Hazards when the player has 3 or fewer healthy Pokémon (the beta documents a possible re-use quirk).
+
+### P1 — switch-in and switch-out edge cases
+
+- Preserve the separate decision and replacement scorers.
+- Test the 25% skip, absorb abilities, Wish passing, locked moves, Perish Song, Wonder Guard, only-bad-moves checks, Natural Cure/Regenerator, Yawn/sleep, residual damage, emergency switching, severe stat drops, and the Hardcore anti-switch counter.
+- Verify the exact priority/accuracy conditions for "about to die" and "can survive switch-in damage".
+- Keep the 96% bench damage assumption marked unverified. The observed cache bug means a benched Pokémon's own damage must not be allowed to influence its replacement score unless the experiment explicitly changes the cache.
+
+### P1 — doubles
+
+The current implementation has role ladders and some partner coordination, but it still needs direct calibration for:
+- faster enemy acting first and slower partner using the faster partner's chosen move/target;
+- one best damaging move per target receiving the damage bonus;
+- spread-move scoring, partner damage, Wide Guard, ally-hit penalties, and retargeting;
+- attacker vs support-role target tie-breaks;
+- partner already KOing a target;
+- doubles post-KO switch-in scoring summed across both player actives;
+- doubles mid-turn switch checks and the recent-switch cooldown.
+
+Do not infer doubles correctness from singles tests.
+
+### P1 — field effects and boss exceptions
+
+The mechanics engine can represent weather, terrain, side conditions, and several pseudo-weather states. That does not prove the AI policy matches Radical Red's special scoring for them.
+
+Build explicit scenarios for Electric, Grassy, Misty, and Psychic Terrain; permanent/extended weather; Trick Room; Gravity; Magic Room; Wonder Room; screens; Tailwind; hazards; and boss-specific fields. Track both the mechanics effect and the AI's scoring reaction. The beta itself lists unresolved special battle IDs (0x10 and 0x12) and has not live-tested later-game field-heavy bosses.
+
+## Calibration matrix
+
+Use a controlled, diverse set of teams from the full randomized encounter pool available before Brendan. The goal is coverage, not a single optimized six.
+
+For each stage, vary:
+- type profiles: immunity/absorb, single resistance, multiple weaknesses, dual types, neutral matchups;
+- battle roles: fast attacker, slow attacker, bulky wall, setup sweeper, status support, pivot, hazard setter, priority user, weather/terrain abuser;
+- abilities: damage immunity/absorb, speed weather abilities, Unaware, Mold Breaker family, Magic Bounce, status immunity, contact punishment, Intimidate;
+- speed relationships: clearly faster/slower, ties, priority brackets, Trick Room;
+- move patterns: guaranteed KO, roll-dependent KO, strongest non-KO, status vs attack ties, multi-hit, recoil, fixed damage, protection, pivot, forced lock;
+- switch patterns: predicted attack into absorber, predicted switch, repeated A-B-A switches, faint replacement, hazards on entry, last healthy party member;
+- fields: no field, weather, each terrain, Trick Room, screens/Tailwind, hazards, and boss-specific persistent effects.
+
+Run the same scenarios at:
+1. early game / Brendan calibration;
+2. mid-game bosses;
+3. late-game bosses;
+4. Elite Four and Champion;
+5. doubles and special field-effect fights.
+
+For every scenario, record the game-observed action, model prediction, confidence label, and why they differ. A model that predicts the wrong action must be corrected at the rule level; do not tune campaign win rate to hide individual decision errors.
+
+## No-desktop workflow
+
+The beta's live viewer requires the mGBA 0.11 development build and its breakpoint API; Pizza Boy cannot run that Lua debugger. Without desktop mGBA, use:
+- the beta's decompiled/code-derived rules as hypotheses;
+- controlled battles on the user's Pizza Boy save;
+- a short manual decision record (battle state, player active/bench, enemy active/bench, field, move options, enemy action, player action);
+- simulator replays and targeted unit tests.
+
+Do not claim that manual observations expose internal move scores. They only establish the action the game actually chose.
+
+## Production boundaries
+
+- The full pre-Brendan randomized pool is for research/calibration only.
+- Production Nuzlocke Team Check continues to use only the user's actual captured living Pokémon, with deaths preserved.
+- Keep work on `cloudflare-workers-deploy`; do not modify `main`.
+- Do not deploy without explicit user authorization.
