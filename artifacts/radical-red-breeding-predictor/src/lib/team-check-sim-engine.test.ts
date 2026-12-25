@@ -188,6 +188,9 @@ async function main() {
     moveSlots: [{ id: 'tackle', pp: 35 }],
     getTypes: () => ['Normal'],
   };
+  assert.equal(predictPlayerMove(
+    fasterSpeedDropTarget, slowSpeedDropAttacker, {},
+  ), undefined, 'An unscorable move set must remain an unknown prediction, not become a predicted switch');
   assert.equal(getRadicalRedSpeedDropMoveBonus(
     slowSpeedDropAttacker, fasterSpeedDropTarget, rockTombMove,
     { randomChance: () => true },
