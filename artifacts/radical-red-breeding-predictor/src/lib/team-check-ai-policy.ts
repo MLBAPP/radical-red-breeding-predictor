@@ -514,10 +514,8 @@ export function isMovePriorityBlocked(
     return true;
   }
   const terrain = id(String(battle?.field?.terrain ?? ''));
-  const grounded = typeof target?.isGrounded === 'function'
-    ? target.isGrounded()
-    : !targetTypes.includes('Flying') && targetAbility !== 'levitate' &&
-      id(String(target?.item ?? '')) !== 'airballoon';
+  // Use static battle-state grounding here too; live isGrounded() recursively dispatches Type events.
+  const grounded = isStaticGroundedForSwitch(target, battle);
   if (terrain === 'psychicterrain' && grounded) return true;
   const priorityBlockers = ['queenlymajesty', 'dazzling', 'armortail'];
   return priorityBlockers.includes(targetAbility) ||
