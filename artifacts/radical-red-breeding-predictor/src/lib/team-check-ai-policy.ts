@@ -1765,7 +1765,8 @@ export function chooseSwitch(
   // 1. Absorb the player's predicted attack. This check is singles-only;
   // doubles uses a separate partner-aware condition.
   if (isTrainer && !recentlySwitchedIn && !liveDoubles && foes.length === 1 && !activeIsBoosted &&
-      !active?.volatiles?.substitute && !activeCanKoFirst && !activeSurvivesThreeHits && predictedPlayerMove) {
+      !active?.volatiles?.substitute && !activeCanKoFirst && !activeSurvivesThreeHits &&
+      predictedPlayerMove && isRrCalcDamageMove(predictedPlayerMove)) {
     const absorber = getAbsorbSwitchCandidateOrder(scored, battle)
       .find((entry) => isMoveAbsorbedByAbility(entry.pokemon, predictedPlayerMove, battle, foes[0]));
     if (absorber) {
@@ -1782,7 +1783,7 @@ export function chooseSwitch(
     const predictions = foes.map((foe: any) => ({
       attacker: foe,
       move: predictPlayerMove(foe, active, battle),
-    }));
+    })).filter((entry: any) => isRrCalcDamageMove(entry.move));
     const selectedPrediction = chooseDoublesAbsorbPrediction(predictions, battle);
     if (selectedPrediction) {
       const absorber = getAbsorbSwitchCandidateOrder(scored, battle)
