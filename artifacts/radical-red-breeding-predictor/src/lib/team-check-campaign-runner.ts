@@ -92,7 +92,7 @@ export async function evaluateCampaignProgress(
   simulateBattle: CampaignTrialRunner,
   trials = 10,
   routeChoice?: CampaignRouteChoice,
-  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => void,
+  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number }) => void,
 ): Promise<CampaignTrialSummary> {
   if (!Number.isInteger(trials) || trials !== 10) {
     throw new RangeError('Team Check reliability is defined as exactly 10 trials');
@@ -120,6 +120,7 @@ export async function evaluateCampaignProgress(
   }));
 
   const trialLogs: CampaignTrialSummary['trialLogs'] = [];
+  let completedBattles = 0;
   for (let trial = 0; trial < trials; trial += 1) {
     const battleEntries: CampaignTrialSummary['trialLogs'][number]['battles'] = [];
     // Avoid mutating caller-owned state or sharing trial state across attempts.
@@ -133,10 +134,11 @@ export async function evaluateCampaignProgress(
     };
 
     for (let index = 0; index < campaign.length; index += 1) {
-      onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length });
       outcomesByTrainer[index].attempts += 1;
       const result = await simulateBattle({ ...campaign[index], routeChoice: routeChoice ?? campaign[index].routeChoice }, state, trial);
       state = result.nextState;
+      completedBattles += 1;
+      onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length, completedBattles });
       battleEntries.push({
         trainerId: campaign[index].trainer.id,
         trainerName: campaign[index].trainer.name,
@@ -204,7 +206,7 @@ export async function evaluateBothCampaignRoutes(
   eastCampaign: CampaignBattle[],
   initialState: TeamCheckBattleState,
   simulateBattle: CampaignTrialRunner,
-  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => void,
+  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number }) => void,
 ): Promise<AutomaticRouteComparison> {
   const west = await evaluateCampaignProgress(westCampaign, initialState, simulateBattle, 10, 'west', onProgress);
   const east = await evaluateCampaignProgress(eastCampaign, initialState, simulateBattle, 10, 'east', onProgress);
@@ -256,7 +258,7 @@ export async function evaluateResolvedCampaignRoutes(
   starterBranch: string,
   initialState: TeamCheckBattleState,
   simulateBattle: CampaignTrialRunner,
-  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number }) => void,
+  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number }) => void,
 ): Promise<ResolvedAutomaticCampaignEvaluation> {
   const west = resolveCampaignOpponentRecords(starterBranch, 'west');
   const east = resolveCampaignOpponentRecords(starterBranch, 'east');
