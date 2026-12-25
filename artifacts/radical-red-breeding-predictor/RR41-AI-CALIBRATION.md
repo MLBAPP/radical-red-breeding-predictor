@@ -75,7 +75,7 @@ Particularly important tests:
 
 ### P1 — doubles
 
-The current implementation has role ladders and some partner coordination, but it also differs from a key documented beta rule: its `getDoublesDamagePoints` starts every damaging candidate at +4 for hitting, then adds KO/strongest bonuses. The beta says only the single best damaging move per target receives the damage ladder bonus; the other attacks stay at base score. This can make several attacks look equally attractive when the ROM would score only one. Correct this before treating doubles move-choice predictions as reliable. It still needs direct calibration for:
+The initial comparison found that the current implementation awarded damage points to every damaging candidate. This was corrected on `cloudflare-workers-deploy` in commit `30ba16d`: it now selects one best damaging move per target, uses the battle RNG to break equal-point move ties, leaves other effective attacks at the base score, and retains the no-effect penalty. A regression assertion was added in commit `71ca37f`. This correction is implemented but still awaits a fresh typecheck/test run and in-game validation. It still needs direct calibration for:
 - faster enemy acting first and slower partner using the faster partner's chosen move/target;
 - one best damaging move per target receiving the damage bonus;
 - spread-move scoring, partner damage, Wide Guard, ally-hit penalties, and retargeting;
