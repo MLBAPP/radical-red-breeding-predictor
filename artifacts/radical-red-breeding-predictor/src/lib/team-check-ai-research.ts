@@ -1,6 +1,9 @@
 import { selectRandomizerSpeciesPool, type RandomizerMetadata } from './breeding-engine';
 import randomizerMetadata from '@/data/randomizer-metadata.json';
 import { buildPreBrendanResearchPool } from './run-data';
+import { getTeamCheckMoveAvailability } from './team-check-move-pool';
+import { toRadicalRedPlayerSet } from './team-check-sim-engine';
+import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 
 import type {
   PreBrendanResearchPool,
@@ -109,6 +112,174 @@ export function buildPreBrendanResearchMatrix(
     pool,
     teams: buildPreBrendanResearchTeams(pool),
   };
+}
+
+export type ResearchBattleTeam = {
+  id: string;
+  label: string;
+  objective: ResearchTeamObjective;
+  trainerIndexId: 'rr41-002';
+  levelCap: 16;
+  sets: ReturnType<typeof toRadicalRedPlayerSet>[];
+};
+
+type ResearchMoveCandidate = {
+  moveId: string;
+  maxPp: number;
+  move: any;
+};
+
+function selectResearchMoves(
+  availableMoves: Array<{ moveId: string; maxPp: number }>,
+  objective: ResearchTeamObjective,
+): Array<{ moveId: string; maxPp: number }> {
+  const candidates: ResearchMoveCandidate[] = [];
+  const seen = new Set<string>();
+  for (const candidate of availableMoves) {
+    if (seen.has(candidate.moveId)) continue;
+    seen.add(candidate.moveId);
+    const move = rrDex.moves.get(candidate.moveId);
+    if (move?.exists) candidates.push({ ...candidate, move });
+  }
+  const selected: ResearchMoveCandidate[] = [];
+  const add = (candidate: ResearchMoveCandidate | undefined) => {
+    if (candidate && selected.length < 4 &&
+        !selected.some((entry) => entry.moveId === candidate.moveId)) {
+      selected.push(candidate);
+    }
+  };
+  const pick = (predicate: (candidate: ResearchMoveCandidate) => boolean) => {
+    add(candidates
+      .filter((candidate) => predicate(candidate) &&
+        !selected.some((entry) => entry.moveId === candidate.moveId))
+      .sort((a, b) =>
+        Number(b.move.basePower ?? 0) - Number(a.move.basePower ?? 0) ||
+        a.moveId.localeCompare(b.moveId),
+      )[0]);
+  };
+  const damaging = (candidate: ResearchMoveCandidate) =>
+    candidate.move.category === 'Physical' || candidate.move.category === 'Special';
+  const status = (candidate: ResearchMoveCandidate) => candidate.move.category === 'Status';
+
+  switch (objective) {
+    case 'fast-physical':
+      pick((candidate) => candidate.move.category === 'Physical');
+      pick((candidate) => damaging(candidate) && Number(candidate.move.priority ?? 0) > 0);
+      pick(status);
+      pick((candidate) => damaging(candidate) && !selected.some((entry) => entry.move.type === candidate.move.type));
+      break;
+    case 'fast-special':
+      pick((candidate) => candidate.move.category === 'Special');
+      pick((candidate) => damaging(candidate) && Number(candidate.move.priority ?? 0) > 0);
+      pick(status);
+      pick((candidate) => damaging(candidate) && !selected.some((entry) => entry.move.type === candidate.move.type));
+      break;
+    case 'slow-bulk':
+      pick((candidate) => status(candidate) && Boolean(candidate.move.heal));
+      pick((candidate) => status(candidate) && Boolean(candidate.move.boosts));
+      pick(status);
+      pick(damaging);
+      break;
+    case 'physical-wall':
+      pick((candidate) => status(candidate) && Boolean(candidate.move.heal));
+      pick(status);
+      pick((candidate) => candidate.move.category === 'Physical');
+      pick((candidate) => candidate.move.category === 'Special');
+      break;
+    case 'special-wall':
+      pick((candidate) => status(candidate) && Boolean(candidate.move.heal));
+      pick(status);
+      pick((candidate) => candidate.move.category === 'Special');
+      pick((candidate) => candidate.move.category === 'Physical');
+      break;
+    case 'immunity-switch':
+      pick((candidate) => damaging(candidate) &&
+        ['Fire', 'Water', 'Electric', 'Grass', 'Ground'].includes(candidate.move.type));
+      pick(status);
+      pick((candidate) => damaging(candidate) && Boolean(candidate.move.flags?.contact));
+      pick(damaging);
+      break;
+    case 'ability-interactions':
+      pick((candidate) => Boolean(
+        candidate.move.flags?.contact || candidate.move.flags?.powder ||
+        candidate.move.flags?.sound || candidate.move.flags?.bullet,
+      ));
+      pick(status);
+      pick((candidate) => damaging(candidate) && Number(candidate.move.priority ?? 0) > 0);
+      pick(damaging);
+      break;
+    case 'balanced-coverage':
+      pick((candidate) => candidate.move.category === 'Physical');
+      pick((candidate) => candidate.move.category === 'Special');
+      pick(status);
+      pick((candidate) => damaging(candidate) && Number(candidate.move.priority ?? 0) > 0);
+      break;
+  }
+  for (const candidate of candidates
+    .filter((entry) => !selected.some((chosen) => chosen.moveId === entry.moveId))
+    .sort((a, b) =>
+      Number(b.move.basePower ?? 0) - Number(a.move.basePower ?? 0) ||
+      a.moveId.localeCompare(b.moveId),
+    )) {
+    add(candidate);
+    if (selected.length >= 4) break;
+  }
+  return selected.map(({ moveId, maxPp }) => ({ moveId, maxPp }));
+}
+
+/**
+ * Resolves every generated research team into legal level-16 Radical Red
+ * battle sets using the current save's move-randomizer and ability mappings.
+ * These are research-only rosters; they never replace the captured Nuzlocke
+ * party used by normal Team Check.
+ */
+export function buildPreBrendanResearchBattleSets(
+  matrix: PreBrendanResearchMatrix,
+  runData: PreBrendanResearchRunContext,
+): ResearchBattleTeam[] {
+  const teams = [...matrix.teams.coverageTeams, ...matrix.teams.profileTeams];
+  return teams.map((team) => ({
+    id: team.id,
+    label: team.label,
+    objective: team.objective,
+    trainerIndexId: 'rr41-002',
+    levelCap: 16,
+    sets: team.members.map((member, memberIndex) => {
+      const availability = getTeamCheckMoveAvailability({
+        speciesName: member.speciesName,
+        speciesId: member.speciesId,
+        trainerId: runData.trainerId,
+        restricted: runData.restricted,
+        learnsetRandomizer: runData.learnsetRandomizer,
+        levelCap: 16,
+        trainerOrder: 2,
+        routeChoice: 'west',
+      });
+      const availableMoves = [
+        ...availability.levelUpMoves,
+        ...availability.relearnerMoves,
+        ...availability.availableTmMoves,
+      ];
+      const moves = selectResearchMoves(availableMoves, team.objective);
+      if (!moves.length) {
+        throw new Error('No legal pre-Brendan moves are available for ' + member.speciesName);
+      }
+      if (!member.abilityName) {
+        throw new Error('No save-verified ability is available for research species ' + member.speciesName);
+      }
+      return toRadicalRedPlayerSet({
+        id: team.id + '-' + member.speciesId + '-' + memberIndex,
+        species: member.speciesName,
+        level: 16,
+        nature: 'Hardy',
+        ability: member.abilityName,
+        item: null,
+        moves: moves.map((move) => ({ id: move.moveId, maxPp: move.maxPp })),
+        evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+        ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      });
+    }),
+  }));
 }
 
 const TEAM_SIZE = 6;

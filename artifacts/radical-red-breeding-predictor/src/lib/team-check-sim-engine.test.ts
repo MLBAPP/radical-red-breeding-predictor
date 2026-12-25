@@ -10,7 +10,7 @@ import { randomizeLearnsetMove } from './move-randomizer';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './breeding-engine';
 import randomizerMetadata from '../data/randomizer-metadata.json';
 import { buildPreBrendanResearchPool, PRE_BRENDAN_WILD_AREA_IDS, speciesById } from './run-data';
-import { buildPreBrendanResearchMatrix, buildPreBrendanResearchTeams } from './team-check-ai-research';
+import { buildPreBrendanResearchBattleSets, buildPreBrendanResearchMatrix, buildPreBrendanResearchTeams } from './team-check-ai-research';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
@@ -65,6 +65,18 @@ async function main() {
       verificationNote: null,
     }),
   });
+  const researchBattleSets = buildPreBrendanResearchBattleSets(researchMatrix, {
+    ready: true, trainerId: 3680165854, speciesRandomizer: true,
+    scaledSpeciesRandomizer: false, learnsetRandomizer: true,
+    abilityRandomizer: true, restricted: true, hardcore: true,
+    getAbilityPredictionForSpecies: () => null,
+  });
+  assert.ok(researchBattleSets.length >= 9 &&
+    researchBattleSets.every((team) => team.sets.length === 6 && team.levelCap === 16),
+  'Every research team must resolve to six legal level-16 battle sets for Brendan');
+  assert.ok(researchBattleSets.every((team) =>
+    team.sets.every((set) => set.moves.length > 0 && set.moves.length <= 4 && set.ability === 'Blaze'),
+  ), 'Research battle sets must carry randomized abilities and legal movesets');
   assert.equal(researchMatrix.randomizerPoolKey, 'pool_1032',
     'The research matrix must use the same verified standard species pool as Team Check');
   assert.equal(researchMatrix.pool.slots.length, 104,
