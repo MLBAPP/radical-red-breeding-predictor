@@ -88,8 +88,8 @@ async function main() {
     { id: 'willowisp', name: 'Will-O-Wisp', category: 'Status', status: 'brn', target: 'normal' },
     { hp: 100, maxhp: 100, ability: 'Blaze', side: { active: [] } },
     {
-      species: { name: 'Bulbasaur', types: ['Grass', 'Poison'] },
-      hp: 100, maxhp: 100, ability: 'Overcoat', item: '',
+      species: { name: 'Charizard', types: ['Fire', 'Flying'] },
+      hp: 100, maxhp: 100, ability: 'Blaze', item: '',
       volatiles: {}, status: null, side: { active: [] },
       getTypes: () => { throw new Error('AI move scoring must not dispatch recursive battle type events'); },
     },
