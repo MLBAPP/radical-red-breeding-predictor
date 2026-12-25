@@ -53,6 +53,10 @@ async function main() {
     trainerId: 3680165854,
     speciesRandomizer: true,
     scaledSpeciesRandomizer: false,
+    learnsetRandomizer: true,
+    abilityRandomizer: true,
+    restricted: true,
+    hardcore: true,
     getAbilityPredictionForSpecies: () => ({
       slots: [{ slot: 'Primary', originalId: 1, originalName: 'Overgrow', randomizedId: 2, randomizedName: 'Blaze' }],
       isVerifiedForSave: true,
@@ -67,7 +71,8 @@ async function main() {
     'The pre-Brendan pool must include the verified day/night grass encounter slots from the five early areas');
   assert.throws(() => buildPreBrendanResearchMatrix({
     ready: true, trainerId: 3680165854, speciesRandomizer: true,
-    scaledSpeciesRandomizer: true, getAbilityPredictionForSpecies: () => null,
+    scaledSpeciesRandomizer: true, learnsetRandomizer: true, abilityRandomizer: true,
+    restricted: true, hardcore: true, getAbilityPredictionForSpecies: () => null,
   }), /Scaled Species Randomizer mapping is not verified/,
   'Scaled species mode must not silently enter the standard research pool');
   const researchTeamSet = buildPreBrendanResearchTeams(preBrendanResearchPool);

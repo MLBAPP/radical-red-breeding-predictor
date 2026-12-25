@@ -56,6 +56,10 @@ export type PreBrendanResearchRunContext = {
   trainerId: number;
   speciesRandomizer: boolean;
   scaledSpeciesRandomizer: boolean;
+  learnsetRandomizer: boolean;
+  abilityRandomizer: boolean;
+  restricted: boolean;
+  hardcore: boolean;
   getAbilityPredictionForSpecies: (speciesId: number) => import('./ability-randomizer').AbilityPrediction | null;
 };
 
@@ -81,6 +85,9 @@ export function buildPreBrendanResearchMatrix(
   if (runData.scaledSpeciesRandomizer) {
     throw new Error('Scaled Species Randomizer mapping is not verified for this research matrix.');
   }
+  if (runData.abilityRandomizer && !runData.restricted) {
+    throw new Error('Only the Restricted Ability Randomizer pool is currently verified for this research matrix.');
+  }
   const selectedPool = selectRandomizerSpeciesPool(
     randomizerMetadata as RandomizerMetadata,
   );
@@ -92,6 +99,11 @@ export function buildPreBrendanResearchMatrix(
     selectedPool.pool,
     runData.getAbilityPredictionForSpecies,
   );
+  if (runData.abilityRandomizer && pool.species.some(
+    (entry) => !entry.abilityPrediction?.isVerifiedForSave,
+  )) {
+    throw new Error('Save-verified randomized abilities are unavailable for one or more pre-Brendan species.');
+  }
   return {
     randomizerPoolKey: selectedPool.key,
     pool,
@@ -237,10 +249,13 @@ function buildVariant(
   teamIndex: number,
 ): ResearchTeamVariant {
   const members = species.map((entry, memberIndex) => {
-    const slots = (entry.abilityPrediction?.slots ?? [])
-      .filter((slot) => Boolean(slot.randomizedName));
+    const allSlots = entry.abilityPrediction?.slots ?? [];
+    const randomizedSlots = allSlots.filter((slot) => Boolean(slot.randomizedName));
+    const slots = randomizedSlots.length
+      ? randomizedSlots
+      : allSlots.filter((slot) => Boolean(slot.originalName));
     const preferred = objective === 'ability-interactions'
-      ? slots.find((slot) => SWITCH_ABILITIES.has(slot.randomizedName ?? ''))
+      ? slots.find((slot) => SWITCH_ABILITIES.has(slot.randomizedName ?? slot.originalName))
       : undefined;
     const ability = preferred ?? (slots.length
       ? slots[(teamIndex + memberIndex) % slots.length]
@@ -250,7 +265,7 @@ function buildVariant(
       speciesName: entry.name,
       types: entry.types,
       abilitySlot: ability?.slot ?? null,
-      abilityName: ability?.randomizedName ?? null,
+      abilityName: ability?.randomizedName ?? ability?.originalName ?? null,
     };
   });
   const roleEntries = species.map(rolesOf);
