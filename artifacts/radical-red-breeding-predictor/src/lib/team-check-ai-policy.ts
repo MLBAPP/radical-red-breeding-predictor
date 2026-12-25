@@ -957,7 +957,10 @@ function bestMoveCandidates(
       if (partnerDecision.candidate.randomTarget || !partnerMove) continue;
       const target = foeActives[hit.targetIndex];
       if (!target) continue;
-      const partnerMovesFirst = actsBefore(partnerDecision.attacker, partnerMove, target, battle) === true;
+      const predictedTargetMove = predictPlayerMove(target, partnerDecision.attacker, battle);
+      const partnerMovesFirst = actsBefore(
+        partnerDecision.attacker, partnerMove, target, battle, predictedTargetMove,
+      ) === true;
       if (partnerMovesFirst && estimateRadicalRedTrainerAiDamage(hit.damage) >= Number(target.hp ?? 0)) {
         partnerHandledTargets.add(hit.targetIndex);
       }
