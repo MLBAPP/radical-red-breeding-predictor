@@ -18,14 +18,12 @@ type WorkerStartMessage = {
 };
 
 type WorkerMessage = WorkerStartMessage;
-type ProgressUpdate = { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number };
+type ProgressUpdate = { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number };
 
 function postProgress(progress: ProgressUpdate) {
-  // Keep the UI informed without flooding the main thread with a message for
-  // every single trainer battle in a ten-trial campaign.
-  if (progress.battle === 1 || progress.battle % 5 === 0 || progress.battle === progress.totalBattles) {
-    self.postMessage({ type: 'progress', progress });
-  }
+  // Progress is reported after each completed battle, so early trial losses
+  // still visibly advance the overall work counter.
+  self.postMessage({ type: 'progress', progress });
 }
 
 async function run(message: WorkerMessage) {
