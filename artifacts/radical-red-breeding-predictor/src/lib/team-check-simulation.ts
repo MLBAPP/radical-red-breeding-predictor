@@ -62,6 +62,17 @@ function moveId(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/** Enforce trainer-specific player-side type bans documented for Hardcore bosses. */
+export function isPlayerPokemonAllowedByBattleEffects(
+  speciesName: string,
+  battleEffects: string[] = [],
+): boolean {
+  const species = getRadicalRedSpecies(speciesName);
+  if (!species?.exists) return false;
+  const bansFairy = battleEffects.some((effect) => /cannot\s+use\s+fairy\s+types/i.test(effect));
+  return !bansFairy || !species.types.includes('Fairy');
+}
+
 export function inferTeamCheckAbilitySlot(
   profile: Pick<TeamCheckPlayerProfile, 'ability' | 'abilitySlot'>,
   prediction?: AbilityPrediction | null,
@@ -306,6 +317,7 @@ function selectPlayerParty(
   levelCap: number,
   moveCandidatesByPokemon: Map<string, TeamCheckMoveCandidate[]>,
   natureOpponentTeam: RadicalRedShowdownPokemonSet[],
+  battleEffects: string[] = [],
 ): string[] {
   const candidates = state.pokemon
     .filter((member) => !member.fainted && member.hp > 0)
@@ -317,7 +329,8 @@ function selectPlayerParty(
         moveCandidates, profile, speciesNames[member.id], natureOpponentTeam, levelCap,
       );
       const species = getRadicalRedSpecies(profile.form?.trim() || speciesNames[member.id]);
-      if (!species?.exists) return [];
+      if (!species?.exists ||
+          !isPlayerPokemonAllowedByBattleEffects(profile.form?.trim() || speciesNames[member.id], battleEffects)) return [];
       const moveTypes = new Set(bestMoves.map((entry) => rrDex.moves.get(entry.moveId)?.type).filter(Boolean) as string[]);
       const coveredOpponents = new Set<number>();
       opponentTeam.forEach((foe, index) => {
@@ -1250,6 +1263,7 @@ export function createCampaignTrialRunner(
         cap,
         moveCandidatesByPokemon,
         isE4 ? eliteFourOpponentTeams : opponentTeam,
+        selectedOpponent.battleEffects ?? [],
       );
       if (partyKey) partySelections.set(partyKey, partyIds);
     }
