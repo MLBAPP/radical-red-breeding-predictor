@@ -2775,6 +2775,9 @@ export function scoreMove(
   if (!move?.exists) return { score: -1000, maxDamage: 0 };
   if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
   if (targetIsPartner) {
+    // Source notes drop own-partner targets below 101. Keep ordinary attacks
+    // and harmful status moves at 100; only documented positive ability
+    // triggers are allowed through until support-move weights are confirmed.
     return {
       score: hasRadicalRedPartnerTargetSynergy(attacker, target, move, battle) ? 101 : 100,
       maxDamage: 0,
