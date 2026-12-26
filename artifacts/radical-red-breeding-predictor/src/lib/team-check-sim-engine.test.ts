@@ -1641,32 +1641,9 @@ async function main() {
     storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [{ id: 'mountaingale', pp: 10 }, { id: 'spiritchackle', pp: 10 }],
   };
-  const brendanKoffing = {
-    species: { name: 'Koffing', types: ['Poison'] }, ability: 'Flame Body', item: '',
-    level: 16, hp: 43, maxhp: 43,
-    storedStats: { spe: 23, atk: 30, def: 40, spa: 29, spd: 21 },
-    moveSlots: [
-      { id: 'lunge', pp: 20 }, { id: 'zenheadbutt', pp: 15 },
-      { id: 'fishiousrend', pp: 10 }, { id: 'landswrath', pp: 10 },
-    ],
-  };
-  const corphishVsKoffing = brendanObservedMovesets.corphish.map((move) => ({
-    moveId: move,
-    ...scoreMove(brendanCorphish, brendanKoffing, rrDex.moves.get(move)?.name ?? move, {}, true, true, false, false),
-  }));
-  const bestCorphishMoveVsKoffing = chooseHighestScoringCandidate(
-    corphishVsKoffing.map((candidate) => ({ ...candidate, choice: candidate.moveId })),
-    {},
-    false,
-  );
-  assert.ok(bestCorphishMoveVsKoffing,
-    'Brendan Corphish must have a scored move against the observed Koffing matchup');
-  assert.equal(bestCorphishMoveVsKoffing?.moveId, 'aquajet',
-    'The Brendan AI move scorer should select Aqua Jet against the observed Koffing, not merely list its moves');
-  assert.ok(
-    corphishVsKoffing.find((candidate) => candidate.moveId === 'aquajet')!.score >
-      corphishVsKoffing.find((candidate) => candidate.moveId === 'rocktomb')!.score,
-    'Aqua Jet should outscore Rock Tomb against the observed Koffing matchup');
+  // The observed Aqua Jet happened after the player switched Koffing to Tirtouga.
+  // Do not assert a Koffing-target move choice: the trainer may preselect before
+  // the player's switch, and the observed battle does not reveal that initial choice.
   assert.equal(isMoveAbsorbedByAbility(
     brendanTirtouga, rrDex.moves.get('Aqua Jet'), {}, brendanCorphish,
   ), true, 'The Brendan replay must recognize Tirtouga Dry Skin as an Aqua Jet immunity');
