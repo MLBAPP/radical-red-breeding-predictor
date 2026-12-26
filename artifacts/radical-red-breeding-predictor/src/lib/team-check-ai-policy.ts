@@ -874,10 +874,12 @@ export function getRadicalRedEntryHazardBonus(
     pokemon && Number(pokemon.hp ?? 0) > 0 &&
     !pokemon.fainted && !pokemon.isEgg,
   );
-  if (living.length <= 1) return 0;
+  const activeFoes = target?.side?.active ?? [target];
+  const reserveFoes = living.filter((pokemon: any) => !activeFoes.includes(pokemon));
+  if (reserveFoes.length === 0) return 0;
   const canBeAffected = (pokemon: any) =>
     id(String(pokemon?.item ?? '')) !== 'heavydutyboots';
-  const grounded = living.filter((pokemon: any) =>
+  const grounded = reserveFoes.filter((pokemon: any) =>
     isStaticGroundedForSwitch(pokemon, battle) && canBeAffected(pokemon),
   );
 
@@ -891,7 +893,7 @@ export function getRadicalRedEntryHazardBonus(
   if (hazard === 'toxicspikes') {
     // A grounded Poison type can absorb Toxic Spikes on entry, so do not
     // spend the setup turn if one is present in the opposing party.
-    if (living.some((pokemon: any) =>
+    if (reserveFoes.some((pokemon: any) =>
       getSafePokemonTypes(pokemon).includes('Poison') &&
       isStaticGroundedForSwitch(pokemon, battle) && canBeAffected(pokemon),
     )) return 0;
@@ -903,7 +905,7 @@ export function getRadicalRedEntryHazardBonus(
     });
     return susceptible ? 5 : 0;
   }
-  if (hazard === 'stealthrock') return living.some(canBeAffected) ? 6 : 0;
+  if (hazard === 'stealthrock') return reserveFoes.some(canBeAffected) ? 6 : 0;
   return grounded.length > 0 ? 4 : 0;
 }
 
