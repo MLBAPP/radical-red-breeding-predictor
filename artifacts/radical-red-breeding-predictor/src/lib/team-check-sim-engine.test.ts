@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { getRadicalRedSpecies, getTagBattleForcedSwitchCounts, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
+import { getRadicalRedSpecies, getTagBattleForcedSwitchCounts, applyTagBattleOwnedSwitchRules, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrainerIndex } from './team-check-data';
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 import { getTeamCheckBattleLevelCap, isPlayerPokemonAllowedByBattleEffects } from './team-check-simulation';
@@ -53,6 +53,39 @@ async function main() {
     { forcedSwitchesLeft: 0, forcedPassesLeft: 2 },
     'Both exhausted trainer rosters must receive forced passes',
   );
+  // Exercise the actual Showdown Side.clearChoice patch, not only its pure counter.
+  // Baseline Showdown sees two healthy player reserves and incorrectly assigns
+  // both forced replacements to the combined six-Pokémon side.
+  const forcedSwitchSide: any = {
+    active: [playerActiveNeedingSwitch, partnerActiveNeedingSwitch],
+    pokemon: [
+      playerActiveNeedingSwitch,
+      partnerActiveNeedingSwitch,
+      playerReserveOne,
+      playerReserveTwo,
+    ],
+    choice: { forcedSwitchesLeft: 0, forcedPassesLeft: 0 },
+    clearChoice() {
+      const pending = this.active.filter((pokemon: any) => pokemon.switchFlag).length;
+      const reserves = this.pokemon.filter((pokemon: any) =>
+        !pokemon.active && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+      ).length;
+      this.choice.forcedSwitchesLeft = Math.min(pending, reserves);
+      this.choice.forcedPassesLeft = pending - this.choice.forcedSwitchesLeft;
+    },
+  };
+  applyTagBattleOwnedSwitchRules({ sides: [forcedSwitchSide] });
+  const patchedClearChoice = forcedSwitchSide.clearChoice;
+  forcedSwitchSide.clearChoice();
+  assert.deepEqual(
+    forcedSwitchSide.choice,
+    { forcedSwitchesLeft: 1, forcedPassesLeft: 1 },
+    'The patched Showdown side must force the exhausted partner to pass despite two healthy player reserves',
+  );
+  applyTagBattleOwnedSwitchRules({ sides: [forcedSwitchSide] });
+  assert.equal(forcedSwitchSide.clearChoice, patchedClearChoice,
+    'The ownership-aware clearChoice wrapper must not be applied more than once');
+
   // Audit every Pokémon level in every source-backed trainer record and variant.
   const allTrainerRecords = (opponentData as {
     trainers: Array<{
