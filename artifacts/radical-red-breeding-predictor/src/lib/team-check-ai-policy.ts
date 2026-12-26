@@ -2951,6 +2951,25 @@ export function getDoublesDamagePoints(
  * per target. Equal-scoring moves are resolved randomly; all other damaging
  * moves against that target stay at the base score (unless they have no effect).
  */
+/**
+ * Radical Red's doubles damage scorer subtracts 3 points when a spread
+ * attack also hits the trainer's partner. This is separate from foe damage
+ * points: the ally is never treated as an opposing target.
+ */
+export function getDoublesAllyHitPenalty(
+  attacker: any,
+  allies: any[],
+  moveName: string,
+  battle: any,
+): number {
+  const move = rrDex.moves.get(moveName);
+  if (move?.target !== 'allAdjacent') return 0;
+  const partner = allies.find((pokemon) => pokemon && pokemon !== attacker && !pokemon.fainted);
+  if (!partner) return 0;
+  const damage = getDamage(attacker, partner, moveName, battle);
+  return damage && damage.max > 0 ? -3 : 0;
+}
+
 export function getBestDoublesDamageMoveForTarget(
   attacker: any,
   target: any,
@@ -3088,6 +3107,9 @@ function bestMoveCandidates(
                 bestDamageMoveByTarget.get(targetIndexForScore) === moveData.id) {
               damagePoints += points;
             }
+          }
+          if (damagePoints >= 0 && moveData.target === 'allAdjacent') {
+            damagePoints += getDoublesAllyHitPenalty(attacker, allyActives, moveData.name, battle);
           }
           score = damagePoints < 0
             ? 70
