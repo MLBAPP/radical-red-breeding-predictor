@@ -1721,6 +1721,9 @@ async function main() {
   assert.deepEqual(ceruleanGiovanniRecord?.partnerTeam?.map((pokemon) => pokemon.species),
     ['Dragapult', 'Dialga', 'Salamence-Mega'],
     'Giovanni must carry the documented Lance partner team');
+  assert.deepEqual(ceruleanGiovanniRecord?.partnerTeam?.map((pokemon) => pokemon.level),
+    [83, 83, 82],
+    'Lance partner levels must match the documented 83/83/82 lineup rather than Giovanni’s level-80 cap');
   assert.equal(ceruleanGiovanniRecord?.partnerTeamStatus, 'encoded');
   assert.equal(ceruleanGiovanniRecord?.requiresPartnerTeam, true);
   const convertedLancePartner = (ceruleanGiovanniRecord?.partnerTeam ?? []).map((pokemon) =>
