@@ -1382,9 +1382,10 @@ async function main() {
   };
   const brendanFlameCharge = rrDex.moves.get('Flame Charge');
   assert.ok(
-    (brendanFlameCharge?.secondaries ?? [brendanFlameCharge?.secondary]).some(
-      (secondary: any) => Number(secondary?.boosts?.spe ?? 0) > 0,
-    ),
+    [
+      ...(Array.isArray(brendanFlameCharge?.secondaries) ? brendanFlameCharge.secondaries : []),
+      ...(brendanFlameCharge?.secondary ? [brendanFlameCharge.secondary] : []),
+    ].some((secondary: any) => Number(secondary?.boosts?.spe ?? 0) > 0),
     'Flame Charge must expose its Speed-boost secondary in the Radical Red move dex',
   );
   assert.equal(getRadicalRedSecondaryStatBoostBonus(
