@@ -1087,8 +1087,17 @@ async function main() {
     moveSlots: [{ id: 'seismictoss', pp: 20 }],
   };
   slowKoTarget.side = { pokemon: [slowKoTarget] };
+  const seismictossMetadata = getTeamCheckMoveMetadata('Seismic Toss');
+  assert.deepEqual(
+    { id: seismictossMetadata?.id, type: seismictossMetadata?.type, category: seismictossMetadata?.category,
+      power: seismictossMetadata?.power, accuracy: seismictossMetadata?.accuracy },
+    { id: 'seismictoss', type: 'Fighting', category: 'physical', power: 0, accuracy: 100 },
+    'Seismic Toss must resolve canonical fixed-damage move metadata',
+  );
   const slowKoThreatDamage = getDamage(slowKoTarget, slowKoAttacker, 'Seismic Toss', {}, { skipTurnOrder: true });
-  assert.ok(slowKoThreatDamage && estimateRadicalRedTrainerAiDamage(slowKoThreatDamage.max) * 2 >= slowKoAttacker.hp,
+  assert.ok(slowKoThreatDamage, 'Seismic Toss fixed damage must be resolvable for KO threat checks');
+  assert.equal(slowKoThreatDamage!.max, 50, 'Seismic Toss must deal the trainer user’s level as fixed damage');
+  assert.ok(estimateRadicalRedTrainerAiDamage(slowKoThreatDamage!.max) * 2 >= slowKoAttacker.hp,
     'Seismic Toss should be recognized as a two-hit threat for the last-foe slow-KO rule');
   assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
     'Stall gets +9 when its slow KO removes the last opposing Pokémon and that target can 2HKO it');
