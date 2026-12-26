@@ -1790,6 +1790,7 @@ async function main() {
   );
   let rivalDroughtWeather = '';
   let rivalDroughtDuration: unknown;
+  let rivalDroughtDiagnostics: Record<string, unknown> = {};
   const rivalDroughtBattle = await simulateRadicalRedBattle(
     [calibrationYamask], [megaCharizardY], {
       seed: [4, 1, 1, 43],
@@ -1798,6 +1799,14 @@ async function main() {
         if (request.active?.length) {
           rivalDroughtWeather = battle.field.weather;
           rivalDroughtDuration = battle.field.weatherState?.duration;
+          const bossActive = battle.sides?.[1]?.active?.[0];
+          rivalDroughtDiagnostics = {
+            bossAbility: bossActive?.ability,
+            bossSide: bossActive?.side?.id,
+            weatherSourceSide: battle.field.weatherState?.source?.side?.id,
+            weatherSource: battle.field.weatherState?.source?.species?.name,
+            patched: battle.field.teamCheckPermanentAiFieldPatched,
+          };
         }
         return chooseRadicalRedPlayerAction(request, side, battle);
       },
@@ -1809,7 +1818,7 @@ async function main() {
   assert.equal(rivalDroughtWeather, 'sunnyday',
     'A boss Pokémon entering with Drought must set sun');
   assert.equal(rivalDroughtDuration, 0,
-    'Weather set by a boss ability must be permanent in Hardcore mode');
+    'Weather set by a boss ability must be permanent in Hardcore mode: ' + JSON.stringify(rivalDroughtDiagnostics));
   assert.ok(rivalDroughtBattle.turns > 0,
     'A boss battle with ability-set permanent weather must complete normally');
 
