@@ -1625,8 +1625,8 @@ async function main() {
   );
   assert.equal(giovanniDelphoxSet.ability, 'Magic Guard',
     'Boss ability randomization must not replace Giovanni Delphox’s source-listed ability');
-  assert.deepEqual(giovanniDelphoxSet.moves.map((move) => move.id),
-    giovanniDelphoxRecord!.moves.map((move) => move.toLowerCase().replace(/[^a-z0-9]/g, '')),
+  assert.deepEqual(giovanniDelphoxSet.moves,
+    giovanniDelphoxRecord!.moves,
     'Boss moveset randomization must not alter Giovanni Delphox’s source-listed moves');
   const brendanTrainerRecord = getVerifiedOpponentRecord('rr41-002', 'Standard');
   assert.ok(brendanTrainerRecord, 'The verified Viridian Forest Brendan record is available to Team Check');
