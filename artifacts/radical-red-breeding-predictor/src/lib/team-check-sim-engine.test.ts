@@ -3720,13 +3720,19 @@ async function main() {
   for (const trainer of campaignIndex.values()) {
     for (const record of getVerifiedOpponentRecords(trainer.id)) {
       for (const pokemon of record.team) {
-        resolveRadicalRedOpponentLevel(pokemon.levelRule, record.levelCap, pokemon.level);
+        const isPlayerScaled = /^player\s+max\s+level$/i.test(pokemon.levelRule?.trim() ?? '');
+        if (!isPlayerScaled) {
+          resolveRadicalRedOpponentLevel(pokemon.levelRule, record.levelCap, pokemon.level);
+        }
         if (!pokemon.ivs) {
           trainerPokemonMissingIvs += 1;
           continue;
         }
         try {
-          toRadicalRedOpponentSet(pokemon, record.levelCap, record.trainerIndexId);
+          const set = toRadicalRedOpponentSet(
+            pokemon, record.levelCap, record.trainerIndexId, isPlayerScaled ? 30 : undefined,
+          );
+          if (isPlayerScaled) assert.equal(set.level, 30, 'Player Max Level uses the supplied current party maximum');
           convertedTrainerPokemon += 1;
         } catch (error) {
           trainerConversionErrors.push(`${record.name} / ${pokemon.species}: ${error instanceof Error ? error.message : String(error)}`);
