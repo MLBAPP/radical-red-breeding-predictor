@@ -319,7 +319,7 @@ export function getDamage(
   defender: any,
   moveName: string,
   battle: any,
-  options: { defenderSwitching?: 'in' | 'out'; predictedDefenderMove?: any | null } = {},
+  options: { defenderSwitching?: 'in' | 'out'; predictedDefenderMove?: any | null; skipTurnOrder?: boolean } = {},
 ): {
   min: number; max: number; accuracy: number; effectiveness: number; type: string;
 } | null {
@@ -333,7 +333,10 @@ export function getDamage(
   try {
     const rrField = getFieldOptions(battle, attacker, defender, options.defenderSwitching);
     const rrMove = rrDex.moves.get(moveName);
-    const moveOrder = rrMove?.exists
+    // Secondary AI viability checks compare raw damage thresholds only.
+    // Skipping turn-order resolution here avoids recursively dispatching
+    // battle events while the trainer is already constructing its move request.
+    const moveOrder = !options.skipTurnOrder && rrMove?.exists
       ? actsBefore(attacker, rrMove, defender, battle, options.predictedDefenderMove)
       : null;
     if (moveOrder !== null) rrField.turnOrder = moveOrder ? 'first' : 'last';
@@ -700,7 +703,7 @@ function getTargetTrainerDamage(target: any, attacker: any, battle: any): number
   return Math.max(0, ...getUsableMoveSlots(target).map((slot: any) => {
     const move = rrDex.moves.get(slot.id);
     if (!isRrCalcDamageMove(move)) return 0;
-    const damage = getDamage(target, attacker, move.name, battle);
+    const damage = getDamage(target, attacker, move.name, battle, { skipTurnOrder: true });
     return damage ? estimateRadicalRedTrainerAiDamage(damage.max) : 0;
   }));
 }
