@@ -79,7 +79,7 @@ The following are the main calibration gaps, ordered by likely impact:
 
 ### P1 — move-specific rules and prediction reactions
 
-The earlier generic-status gap is now partially addressed with separate handlers for setup, recovery, sleep/Yawn, Taunt, Protect, Sucker Punch, First Impression, Counter/Mirror Coat/Metal Burst, Destiny Bond, Encore, Disable, Torment, pivots, Knock Off, Trick/Switcheroo, weather setters, and terrain setters. These are source-derived approximations with targeted regression tests, not live-verified parity. Remaining move families still needing dedicated handlers or deeper validation include Explosion tradeoffs outside Protect, phazing edge cases, and additional item/field interactions.
+The earlier generic-status gap is now partially addressed with separate handlers for setup, recovery, sleep/Yawn, Taunt, Protect, Sucker Punch, First Impression, Counter/Mirror Coat/Metal Burst, Destiny Bond, Encore, Disable, Torment, pivots, Knock Off, Trick/Switcheroo, weather setters, and terrain setters. Roar/Whirlwind phazing now checks for useful raised stats, existing entry hazards, Dynamax/Substitute protection, imminent Perish Song, and whether the attacker can simply KO instead. These are source-derived approximations with targeted regression tests, not live-verified parity. Remaining move families still needing dedicated handlers or deeper validation include Explosion tradeoffs outside Protect, phazing edge cases, and additional item/field interactions.
 
 Particularly important tests:
 - Taunt against a target with at least one usable status move.
