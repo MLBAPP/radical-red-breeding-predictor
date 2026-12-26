@@ -14,7 +14,7 @@ const canonical = (value: string) => aliases[normalize(value)] ?? normalize(valu
 
 const HARDCORE_UNOBTAINABLE_ITEM_KEYS = new Set([
   'weaknesspolicy', 'throatspray', 'airballoon', 'lightclay',
-  'heatrock', 'damprock', 'smoothrock', 'icyrock',
+  'heatrock', 'damprock', 'smoothrock', 'icyrock', 'ejectbutton', 'boosterenergy',
 ]);
 
 type FieldMoveName = 'Cut' | 'Surf' | 'Rock Smash' | 'Strength';
