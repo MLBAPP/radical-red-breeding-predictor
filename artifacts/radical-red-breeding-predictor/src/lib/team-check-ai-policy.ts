@@ -3918,7 +3918,8 @@ export function chooseDoublesTrainerTargetCandidate(
   const koWinners = koCounts.filter((entry) => entry.count === mostKOs).map((entry) => entry.candidate);
   if (koWinners.length === 1) return koWinners[0];
 
-  const damagePercents = koWinners.map((candidate) => {
+  let preferredTargets = koWinners;
+  const damagePercents = preferredTargets.map((candidate) => {
     const targetIndex = candidate.targetIndex as number;
     const target = foes[targetIndex];
     const maxHp = Math.max(1, Number(target?.maxhp ?? target?.hp ?? 1));
@@ -3940,33 +3941,37 @@ export function chooseDoublesTrainerTargetCandidate(
     });
     const threatening = threatScores.filter((entry) => entry.canKoAttacker).map((entry) => entry.candidate);
     if (threatening.length === 1) return threatening[0];
-    if (threatening.length > 1) {
-      return chooseHighestScoringCandidate(threatening, battle, true);
-    }
+    if (threatening.length > 1) preferredTargets = threatening;
   }
 
   // When tied attacker targets would each be KO'd, Radical Red next prefers
   // the Mega-Evolved foe after its threat check, before the weighted damage roll.
   if (mostKOs > 0) {
-    const megaTargets = koWinners.filter((candidate) => {
+    const megaTargets = preferredTargets.filter((candidate) => {
       const target = foes[candidate.targetIndex as number];
       return Boolean(target?.species?.isMega || /-mega(?:-|$)/i.test(pokemonName(target)));
     });
     if (megaTargets.length === 1) return megaTargets[0];
-    if (megaTargets.length > 1 && megaTargets.length < koWinners.length) {
-      return chooseHighestScoringCandidate(megaTargets, battle, true);
+    if (megaTargets.length > 1 && megaTargets.length < preferredTargets.length) {
+      preferredTargets = megaTargets;
     }
   }
 
+  const preferredDamagePercents = preferredTargets.map((candidate) => {
+    const targetIndex = candidate.targetIndex as number;
+    const target = foes[targetIndex];
+    const maxHp = Math.max(1, Number(target?.maxhp ?? target?.hp ?? 1));
+    return { candidate, percent: damageForTarget(candidate, targetIndex) / maxHp };
+  });
   const preferHarderHit = typeof battle?.randomChance === 'function' && battle.randomChance(1, 4);
   if (preferHarderHit) {
-    const highestPercent = Math.max(...damagePercents.map((entry) => entry.percent));
-    const harderHit = damagePercents.filter((entry) => entry.percent === highestPercent)
+    const highestPercent = Math.max(...preferredDamagePercents.map((entry) => entry.percent));
+    const harderHit = preferredDamagePercents.filter((entry) => entry.percent === highestPercent)
       .map((entry) => entry.candidate);
     if (harderHit.length === 1) return harderHit[0];
     return chooseHighestScoringCandidate(harderHit, battle, true);
   }
-  return chooseHighestScoringCandidate(koWinners, battle, true);
+  return chooseHighestScoringCandidate(preferredTargets, battle, true);
 }
 
 export function canSurviveThreePredictedHits(active: any, predictedDamage: any): boolean {
