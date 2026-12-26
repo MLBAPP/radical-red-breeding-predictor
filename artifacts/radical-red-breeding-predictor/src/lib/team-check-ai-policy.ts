@@ -774,8 +774,34 @@ export function getRadicalRedPhazingMoveBonus(
   battle: any,
 ): number {
   const moveId = id(String(move?.id ?? move?.name ?? ''));
-  if (!['roar', 'whirlwind', 'dragon tail', 'circle throw'].map(id).includes(moveId)) return 0;
+  const isHaze = moveId === 'haze';
+  const isPhazingMove = ['roar', 'whirlwind', 'dragontail', 'circlethrow'].includes(moveId);
+  if (!isHaze && !isPhazingMove) return 0;
   if (target?.volatiles?.dynamax || target?.volatiles?.gigantamax) return -8;
+
+  const boosts = target?.boosts ?? {};
+  const hasUsefulBoost = Object.values(boosts).some((stage: any) => Number(stage) > 0);
+  const ownDebuffs = Object.values(attacker?.boosts ?? {}).some((stage: any) => Number(stage) < 0);
+  if (isHaze) {
+    const partnerHasUsefulBoost = battle?.gameType === 'doubles' &&
+      (attacker?.side?.active ?? []).some((ally: any) =>
+        ally && ally !== attacker && Number(ally.hp ?? 0) > 0 &&
+        Object.values(ally.boosts ?? {}).some((stage: any) => Number(stage) > 0),
+      );
+    if (partnerHasUsefulBoost) {
+      return ownDebuffs ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 1) : -8;
+    }
+    if (!hasUsefulBoost) {
+      return ownDebuffs ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 1) : -8;
+    }
+    if (battle?.gameType === 'doubles') {
+      const doublesRole = getRadicalRedDoublesAiRole(attacker, battle);
+      if (doublesRole === 'phazer') return 15;
+      if (doublesRole === 'setup-attacker') return 12;
+    }
+    return getRadicalRedSinglesAiRole(attacker, battle) === 'phazing-support'
+      ? 8 : getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+  }
 
   const attackerCanKo = getUsableMoveSlots(attacker).some((slot: any) => {
     const candidate = rrDex.moves.get(slot.id);
@@ -789,8 +815,6 @@ export function getRadicalRedPhazingMoveBonus(
     target?.volatiles?.perishsong?.turns ?? target?.perishSongTimer ?? 0);
   if (perishSongTimer === 1) return -8;
 
-  const boosts = target?.boosts ?? {};
-  const hasUsefulBoost = Object.values(boosts).some((stage: any) => Number(stage) > 0);
   const conditions = target?.side?.sideConditions ?? {};
   const hasEntryHazards = Boolean(conditions.stealthrock || conditions.stickyweb ||
     Number(conditions.spikes?.layers ?? conditions.spikes ?? 0) > 0 ||
@@ -1047,7 +1071,7 @@ export function moveStatusScore(
   if (volatile === 'destinybond') {
     score += getRadicalRedDestinyBondBonus(move, attacker, target, battle, predictedDefenderMove);
   }
-  if (['roar', 'whirlwind', 'dragontail', 'circlethrow'].includes(moveId)) {
+  if (['roar', 'whirlwind', 'dragontail', 'circlethrow', 'haze'].includes(moveId)) {
     score += getRadicalRedPhazingMoveBonus(move, attacker, target, battle);
   }
   if (['trick', 'switcheroo'].includes(id(String(move.id ?? move.name ?? ''))) ) {
