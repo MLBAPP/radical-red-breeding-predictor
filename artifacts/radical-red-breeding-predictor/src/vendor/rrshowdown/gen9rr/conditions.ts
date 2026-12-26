@@ -95,6 +95,49 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 			if (move.self?.chance) move.self.chance *= 2;
 		},
 	},
+	radicalredomniboosted: {
+		name: 'Radical Red Omni-Boosted',
+		effectType: 'PseudoWeather',
+		duration: 0,
+		onSwitchIn(pokemon) {
+			if (pokemon.side.id === 'p2') {
+				pokemon.boostBy({ atk: 1, def: 1, spa: 1, spd: 1, spe: 1 });
+			}
+		},
+	},
+	radicalredstatlock: {
+		name: 'Radical Red Boss Stat Lock',
+		effectType: 'PseudoWeather',
+		duration: 0,
+		onTryBoost(boost, target) {
+			if (target.side.id !== 'p2') return;
+			for (const stat in boost) {
+				if (boost[stat as keyof typeof boost]! < 0) delete boost[stat as keyof typeof boost];
+			}
+		},
+	},
+	radicalredmagnetrise: {
+		name: 'Radical Red Permanent Magnet Rise',
+		effectType: 'PseudoWeather',
+		duration: 0,
+		onSwitchIn(pokemon) {
+			if (pokemon.side.id !== 'p2') return;
+			if (pokemon.addVolatile('magnetrise', pokemon)) {
+				const state = pokemon.volatiles.magnetrise;
+				if (state) state.duration = 0;
+			}
+		},
+	},
+	radicalredbrockresistance: {
+		name: 'Radical Red Brock Super-Effective Damage Reduction',
+		effectType: 'PseudoWeather',
+		duration: 0,
+		onSourceModifyDamage(damage, source, target, move) {
+			if (source.side.id === 'p1' && target.side.id === 'p2' && target.runEffectiveness(move) > 0) {
+				return this.chainModify(2 / 3);
+			}
+		},
+	},
 	desolateland: {
 		name: 'DesolateLand',
 		effectType: 'Weather',
