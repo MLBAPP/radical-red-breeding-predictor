@@ -1587,6 +1587,7 @@ async function main() {
     ],
   });
   let brendanPlayerChoices = 0;
+  const brendanPreSwitchTargets: string[] = [];
   const observedFirstSwitchBattle = await simulateRadicalRedBattle(
     [observedKoffing, observedTirtouga],
     [toRadicalRedOpponentSet(
@@ -1599,7 +1600,11 @@ async function main() {
         brendanPlayerChoices += 1;
         return brendanPlayerChoices === 1 ? 'switch 2' : 'move 1';
       },
-      chooseOpponentAction: chooseRadicalRedTrainerAction,
+      chooseOpponentAction: (request, side, battle) => {
+        const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
+        brendanPreSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
+        return chooseRadicalRedTrainerAction(request, side, battle);
+      },
     },
   );
   const expectedCorphishAquaJetSlot = brendanCorphishRecord.moves.findIndex((move) => move === 'Aqua Jet') + 1;
@@ -1611,7 +1616,8 @@ async function main() {
   assert.ok(
     observedFirstSwitchBattle.choiceLog.includes('p2: move ' + expectedCorphishAquaJetSlot),
     'Brendan Corphish must preselect Aqua Jet against Koffing before the first player switch; actual choices: ' +
-      observedFirstSwitchBattle.choiceLog.join(' | ') + '; battle: ' + observedFirstSwitchBattle.battleLog.join(' '),
+      observedFirstSwitchBattle.choiceLog.join(' | ') + '; pre-switch targets: ' +
+      brendanPreSwitchTargets.join(', ') + '; battle: ' + observedFirstSwitchBattle.battleLog.join(' '),
   );
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
