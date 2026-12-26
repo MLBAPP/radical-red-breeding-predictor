@@ -1842,9 +1842,14 @@ export function getRadicalRedSubstituteMoveBonus(
   } else if (predictedDefenderMove === null) {
     shouldUse = true;
   } else if (predictedDefenderMove) {
-    const predictedDamage = isRrCalcDamageMove(predictedDefenderMove)
-      ? getDamage(target, attacker, predictedDefenderMove.name, battle, { skipTurnOrder: true })?.max ?? 0
-      : 0;
+    const predictedIsStatus = String(predictedDefenderMove.category ?? '').toLowerCase() === 'status';
+    let predictedDamage = 0;
+    if (!predictedIsStatus) {
+      if (!isRrCalcDamageMove(predictedDefenderMove)) return -8;
+      const damage = getDamage(target, attacker, predictedDefenderMove.name, battle, { skipTurnOrder: true });
+      if (!damage) return -8;
+      predictedDamage = damage.max;
+    }
     const maxHp = Math.max(1, Number(attacker?.maxhp ?? attacker?.maxHp ?? 1));
     const movesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
     if (movesFirst === true) {
