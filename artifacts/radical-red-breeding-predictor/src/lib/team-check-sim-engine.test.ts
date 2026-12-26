@@ -3967,6 +3967,38 @@ async function main() {
   assert.equal(neutralFlamethrowerScore - steamEngineTwoHitScore, 5,
     'Steam Engine uses the smaller -5 penalty when the move can KO in two hits but not one');
 
+  const thawingFireAttacker = {
+    ...eruptionAttacker(135),
+    status: 'frz',
+    moveSlots: [{ id: 'flamethrower', pp: 15 }],
+  };
+  const thawingFireHealthy = { ...thawingFireAttacker, status: '' };
+  const thawingSinglesBonus = scoreMove(
+    thawingFireAttacker, eruptionDefender, 'Flamethrower', {}, true, false, false, false,
+  ).score - scoreMove(
+    thawingFireHealthy, eruptionDefender, 'Flamethrower', {}, true, false, false, false,
+  ).score;
+  assert.equal(thawingSinglesBonus, 10,
+    'A frozen trainer receives the +10 thaw bonus for a damaging Fire move in singles');
+  const thawingDoublesBonus = scoreMove(
+    thawingFireAttacker, eruptionDefender, 'Flamethrower', { gameType: 'doubles' }, true, false, false, false,
+  ).score - scoreMove(
+    thawingFireHealthy, eruptionDefender, 'Flamethrower', { gameType: 'doubles' }, true, false, false, false,
+  ).score;
+  assert.equal(thawingDoublesBonus, 20,
+    'A frozen trainer receives the +20 thaw bonus for a damaging Fire move in doubles');
+  const frozenElectricAttacker = {
+    ...thawingFireAttacker,
+    moveSlots: [{ id: 'thunderbolt', pp: 15 }],
+  };
+  const healthyElectricAttacker = { ...frozenElectricAttacker, status: '' };
+  assert.equal(
+    scoreMove(frozenElectricAttacker, eruptionDefender, 'Thunderbolt', {}, true, false, false, false).score -
+      scoreMove(healthyElectricAttacker, eruptionDefender, 'Thunderbolt', {}, true, false, false, false).score,
+    0,
+    'A non-thawing damaging move must not receive the frozen-trainer thaw bonus',
+  );
+
   const destinyBondMove = rrDex.moves.get('Destiny Bond');
   const destinyBondTrainer: any = {
     ...safeSetupAttacker,
