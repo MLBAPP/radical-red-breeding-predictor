@@ -788,9 +788,14 @@ export function getRadicalRedScreenMoveBonus(
     if (conditions[screenId] || conditions.auroraveil) return -8;
   }
 
-  const opposingActive = (target?.side?.active ?? [target]).filter((pokemon: any) =>
-    pokemon && Number(pokemon.hp ?? 0) > 0,
-  );
+  const activeOpponents = target?.side?.active ?? [];
+  const opposingActive = [
+    ...activeOpponents.filter((pokemon: any) =>
+      pokemon && Number(pokemon.hp ?? 0) > 0,
+    ),
+    ...(activeOpponents.includes(target) ? [] :
+      (target && Number(target.hp ?? 0) > 0 ? [target] : [])),
+  ];
   const opposingMoves = opposingActive.flatMap((pokemon: any) =>
     getUsableMoveSlots(pokemon).map((slot: any) => rrDex.moves.get(slot.id)),
   ).filter((candidate: any) => isRrCalcDamageMove(candidate));
