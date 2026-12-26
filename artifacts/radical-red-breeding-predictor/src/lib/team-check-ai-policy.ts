@@ -3151,10 +3151,17 @@ function bestMoveCandidates(
           target: entry.pokemon, targetIndex: -1 - index, targetPosition: -(entry.slotIndex + 1), partnerTarget: true,
         }))
       : [];
+    const selfActiveSlotIndex = (sideObject?.active ?? []).findIndex((pokemon: any) => pokemon === attacker);
+    const selfTargetEntry = {
+      target: attacker,
+      targetIndex: -100,
+      targetPosition: -(Math.max(0, selfActiveSlotIndex) + 1),
+      partnerTarget: false,
+    };
     const targets = spreadTarget ? [null]
       : requestMove.target === 'adjacentAlly' ? partnerTargetEntries
         : requestMove.target === 'adjacentAllyOrSelf'
-          ? [{ target: attacker, targetIndex: null, targetPosition: null, partnerTarget: false }, ...partnerTargetEntries]
+          ? [selfTargetEntry, ...partnerTargetEntries]
           : needsTarget
             ? [...foeTargetEntries, ...(
                 ['normal', 'any'].includes(requestMove.target) ? partnerTargetEntries : []
@@ -4591,7 +4598,13 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
           )
         : chooseHighestScoringCandidate(scoredAfterSwitch, battle, activeUsesTrainerPolicy);
     choices[activeIndex] = switchChoice ?? bestMove?.choice ?? 'move 1';
-    if (!switchChoice && activeUsesTrainerPolicy && side === 'p2' && bestMove && !bestMove.partnerTarget) {
+    const bestMoveTargetsFoe = Boolean(bestMove) && (
+      bestMove!.targetIndex === null
+        ? bestMove!.targetedDamage.length > 0
+        : bestMove!.targetIndex >= 0
+    );
+    if (!switchChoice && activeUsesTrainerPolicy && side === 'p2' &&
+        bestMove && !bestMove.partnerTarget && bestMoveTargetsFoe) {
       partnerDecision = { attacker: activePokemon, candidate: bestMove };
     }
   }
