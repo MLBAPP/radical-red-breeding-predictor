@@ -1230,9 +1230,13 @@ export function moveStatusScore(
   } else if (move.status || move.volatileStatus) {
     const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(volatile);
     if (!lockVolatile && (target?.status || target?.statusState?.status)) score -= 10;
-    else if (!lockVolatile && id(String(move.id ?? move.name ?? '')) !== 'toxic') {
+    else if (!lockVolatile &&
+        !['toxic', 'leechseed'].includes(id(String(move.id ?? move.name ?? '')))) {
       score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
     }
+  }
+  if (id(String(move.id ?? move.name ?? '')) === 'leechseed') {
+    score += getRadicalRedLeechSeedMoveBonus(attacker, target, battle);
   }
   if (id(String(move.id ?? move.name ?? '')) === 'toxic') {
     score += getRadicalRedToxicMoveBonus(attacker, target, battle);
@@ -1802,6 +1806,21 @@ export function getRadicalRedRecoveryMoveBonus(
   if (!shouldRecover) return -8;
   const role = getRadicalRedSinglesAiRole(attacker, battle);
   if (role === 'stall' || role === 'phazing-support') return 8;
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+}
+
+/** CFRU Leech Seed viability: reject Grass, existing seeds, Rapid Spin, and healing counterplay. */
+export function getRadicalRedLeechSeedMoveBonus(
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const targetAbility = id(getEffectiveAbility(target, battle));
+  const targetMoves = getUsableMoveSlots(target).map((slot: any) => id(String(slot.id)));
+  if (getSafePokemonTypes(target).includes('Grass') ||
+      target?.volatiles?.leechseed ||
+      targetMoves.includes('rapidspin') ||
+      ['liquidooze', 'magicguard'].includes(targetAbility)) return -8;
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
 }
 
