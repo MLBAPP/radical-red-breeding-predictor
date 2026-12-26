@@ -96,6 +96,23 @@ async function main() {
     },
     { field: { weather: '', terrain: '' } },
   ) < 0, 'Active AI type checks must use safe species data instead of recursive getTypes events');
+
+  const reflectMove = rrDex.moves.get('Reflect');
+  const stealthRockMove = rrDex.moves.get('Stealth Rock');
+  assert.ok(reflectMove?.exists && stealthRockMove?.exists,
+    'Role-specific side-condition scoring requires Reflect and Stealth Rock data');
+  assert.equal(moveStatusScore(reflectMove, {
+    moveSlots: [{ id: 'reflect', pp: 20 }, { id: 'tackle', pp: 35 }],
+    side: { sideConditions: {} },
+  }, {}, {}), 107, 'A screens-role trainer should receive the documented +7 for setting a screen');
+  assert.equal(moveStatusScore(stealthRockMove, {
+    moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }],
+    side: { sideConditions: {} },
+  }, {}, {}), 103, 'A hazard setter should receive +3 for setting an available hazard');
+  assert.equal(moveStatusScore(stealthRockMove, {
+    moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }],
+    side: { sideConditions: { stealthrock: true } },
+  }, {}, {}), 92, 'An already-active hazard should be penalized rather than set again');
   const brendanResearchBattle = await simulatePreBrendanResearchTeam(
     researchBattleSets.find((team) => team.id === 'balanced-coverage') ?? researchBattleSets[0],
     { seed: [0x12345678, 0x23456789, 0x3456789a, 0x456789ab], captureLog: false, timeoutMs: 15000 },
