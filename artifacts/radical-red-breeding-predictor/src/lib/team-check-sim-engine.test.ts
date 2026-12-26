@@ -955,10 +955,13 @@ async function main() {
     ability: 'Gorilla Tactics',
     moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 }],
   }), 'pure-attacker', 'Gorilla Tactics takes priority over move-count setup classification');
-  assert.equal(getRadicalRedSinglesAiRole({
+  const batonPassAlone: any = {
+    hp: 50, fainted: false,
     moveSlots: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }],
-    side: { pokemon: [{ hp: 50, fainted: false }] },
-  }), 'stall', 'Baton Pass without another living teammate does not receive the support role');
+  };
+  batonPassAlone.side = { pokemon: [batonPassAlone] };
+  assert.equal(getRadicalRedSinglesAiRole(batonPassAlone), 'stall',
+    'Baton Pass without another living teammate does not receive the support role');
   const hazardRoleMoves = [
     { id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 },
     { id: 'shadowball', pp: 15 }, { id: 'quickattack', pp: 30 },
