@@ -2760,6 +2760,51 @@ export function getRadicalRedFirstTurnMoveBonus(
   return isFirstTurn ? (isTrainer ? 8 : 10) : (isTrainer ? -10 : -12);
 }
 
+/**
+ * CFRU AI negative scoring for moves that activate an opposing ability.
+ * The partner-target path is handled separately and intentionally does not
+ * apply these penalties.
+ */
+function getRadicalRedAbilityTriggerPenalty(
+  attacker: any,
+  target: any,
+  move: any,
+  damage: any,
+  battle: any,
+): number {
+  const ability = id(getEffectiveAbility(target, battle));
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  if (['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility)) return 0;
+  const moveType = id(String(damage?.type ?? move?.type ?? ''));
+  const targetHp = Number(target?.hp ?? 0);
+  if (targetHp <= 0 || !Number.isFinite(targetHp)) return 0;
+  const aiDamage = estimateRadicalRedTrainerAiDamage(Number(damage?.max ?? 0));
+  const oneHitKo = aiDamage >= targetHp;
+  const twoHitKo = aiDamage * 2 >= targetHp;
+  const canRaise = (stat: string) =>
+    ability !== 'contrary' && Number(target?.boosts?.[stat] ?? 0) < 6;
+  const attackerFaster = pokemonStat(attacker, 'spe') > pokemonStat(target, 'spe');
+
+  if (ability === 'justified' && moveType === 'dark' && canRaise('atk') &&
+      !twoHitKo) {
+    const hasRealPhysicalMove = getUsableMoveSlots(target).some((slot: any) => {
+      const targetMove = rrDex.moves.get(slot.id);
+      return targetMove?.category === 'Physical' && Number(targetMove.basePower ?? 0) > 0 &&
+        !['counter', 'fakeout', 'foulplay', 'bodypress'].includes(id(String(targetMove.id ?? targetMove.name ?? '')));
+    });
+    if (hasRealPhysicalMove) return -4;
+  }
+  if (ability === 'rattled' && ['dark', 'ghost', 'bug'].includes(moveType) &&
+      canRaise('spe') && !oneHitKo && attackerFaster) {
+    return twoHitKo ? -1 : -9;
+  }
+  if (ability === 'steamengine' && ['fire', 'water'].includes(moveType) &&
+      canRaise('spe') && !oneHitKo && attackerFaster) {
+    return twoHitKo ? -5 : -9;
+  }
+  return 0;
+}
+
 export function scoreMove(
   attacker: any,
   target: any,
@@ -2904,6 +2949,9 @@ export function scoreMove(
     if (metadata.priority > 0) score += 1;
   }
 
+  if (isTrainer) {
+    score += getRadicalRedAbilityTriggerPenalty(attacker, target, move, damage, battle);
+  }
   if (isTrainer && allowRandomBonuses) {
     score += getRadicalRedSpeedDropMoveBonus(attacker, target, move, battle);
   }
