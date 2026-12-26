@@ -374,7 +374,10 @@ export function applyRadicalRedInitialFieldEffects(
   };
   for (const rawEffect of effects) {
     const effect = rawEffect.trim().toLowerCase();
-    const weather = permanentWeather[effect];
+    const weatherKey = Object.keys(permanentWeather).find((key) =>
+      effect === key || effect.startsWith(key + ' +'),
+    );
+    const weather = weatherKey ? permanentWeather[weatherKey] : undefined;
     if (weather) {
       if (field.weather !== weather && !field.setWeather?.(weather, source, getCondition(weather))) {
         throw new Error('Could not apply Hardcore weather effect: ' + rawEffect);
@@ -399,10 +402,20 @@ export function applyRadicalRedInitialFieldEffects(
       continue;
     }
     if (effect === 'permanent trick room') {
-      if (!field.addPseudoWeather?.('trickroom', source, getCondition('trickroom'))) {
+      if (!field.pseudoWeather?.trickroom &&
+          !field.addPseudoWeather?.('trickroom', source, getCondition('trickroom'))) {
         throw new Error('Could not apply Hardcore Trick Room');
       }
       const state = field.pseudoWeather?.trickroom;
+      if (state) state.duration = 0;
+      continue;
+    }
+    if (effect.startsWith('permanent swamp')) {
+      if (!field.pseudoWeather?.rrpermanentswamp &&
+          !field.addPseudoWeather?.('rrpermanentswamp', source, getCondition('rrpermanentswamp'))) {
+        throw new Error('Could not apply Hardcore Permanent Swamp');
+      }
+      const state = field.pseudoWeather?.rrpermanentswamp;
       if (state) state.duration = 0;
       continue;
     }
