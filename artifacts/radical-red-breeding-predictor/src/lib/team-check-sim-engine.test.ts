@@ -1108,6 +1108,7 @@ async function main() {
   const disableMove = rrDex.moves.get('Disable');
   const tormentMove = rrDex.moves.get('Torment');
   const tauntMove = rrDex.moves.get('Taunt');
+  const lockPredictedTackle = rrDex.moves.get('Tackle');
   const fastLockAttacker = {
     ...safeSetupAttacker,
     storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
@@ -1123,7 +1124,7 @@ async function main() {
     moveSlots: [{ id: 'swordsdance', pp: 20 }],
   };
   assert.equal(getRadicalRedLockMoveBonus(
-    encoreMove, fastLockAttacker, targetUsedStatusMove, {}, predictedTackle,
+    encoreMove, fastLockAttacker, targetUsedStatusMove, {}, lockPredictedTackle,
   ), 3, 'Encore is favored when the faster trainer can lock the opponent into its last status move');
   assert.equal(getRadicalRedLockMoveBonus(
     encoreMove, slowLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
@@ -1131,7 +1132,7 @@ async function main() {
   assert.equal(getRadicalRedLockMoveBonus(
     encoreMove, fastLockAttacker, {
       ...targetUsedStatusMove, volatiles: { encore: { move: 'swordsdance' } },
-    }, {}, predictedTackle,
+    }, {}, lockPredictedTackle,
   ), -8, 'Encore is discouraged when the target is already Encored');
   assert.equal(getRadicalRedLockMoveBonus(
     disableMove, fastLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
@@ -1144,7 +1145,7 @@ async function main() {
   assert.equal(getRadicalRedLockMoveBonus(
     tormentMove, fastLockAttacker, {
       ...safeSetupTarget, item: 'Choice Band',
-    }, {}, predictedTackle,
+    }, {}, lockPredictedTackle,
   ), 2, 'Torment is favored against a Choice-locked target');
   assert.equal(getRadicalRedLockMoveBonus(
     tauntMove, fastLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
@@ -1152,7 +1153,7 @@ async function main() {
   assert.equal(getRadicalRedLockMoveBonus(
     tauntMove, fastLockAttacker, {
       ...safeSetupTarget, item: 'Choice Band', moveSlots: [{ id: 'tackle', pp: 35 }],
-    }, {}, predictedTackle,
+    }, {}, lockPredictedTackle,
   ), -8, 'Taunt is discouraged when the target is Choice-locked into a damaging move');
 
   const roleSleepSporeMove = rrDex.moves.get('Spore');
