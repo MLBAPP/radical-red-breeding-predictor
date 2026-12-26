@@ -235,13 +235,35 @@ async function main() {
     moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }],
     side: { sideConditions: { stealthrock: true } },
   }, {}, {}), 92, 'An already-active hazard should be penalized rather than set again');
-  const brendanResearchBattle = await simulatePreBrendanResearchTeam(
-    researchBattleSets.find((team) => team.id === 'balanced-coverage') ?? researchBattleSets[0],
-    { seed: [0x12345678, 0x23456789, 0x3456789a, 0x456789ab], captureLog: false, timeoutMs: 15000 },
-  );
-  assert.ok(brendanResearchBattle.outcome.turns > 0 &&
-    brendanResearchBattle.outcome.winner !== null,
-  'A generated research roster must run through the model against the verified Brendan team');
+  const profileIds = [
+    'fast-physical', 'fast-special', 'slow-bulk', 'physical-wall',
+    'special-wall', 'immunity-switch', 'ability-interactions', 'balanced-coverage',
+  ];
+  const profileResearchTeams = profileIds.map((id) =>
+    researchBattleSets.find((team) => team.id === id),
+  ).filter((team): team is NonNullable<typeof team> => Boolean(team));
+  const coverageResearchTeams = researchBattleSets.filter((team) => team.id.startsWith('coverage-'));
+  const sampledCoverageTeams = coverageResearchTeams.length > 2
+    ? [coverageResearchTeams[0], coverageResearchTeams[Math.floor(coverageResearchTeams.length / 2)],
+      coverageResearchTeams[coverageResearchTeams.length - 1]]
+    : coverageResearchTeams;
+  const researchSimulationTeams = [...new Map(
+    [...profileResearchTeams, ...sampledCoverageTeams].map((team) => [team.id, team]),
+  ).values()];
+  assert.equal(profileResearchTeams.length, profileIds.length,
+    'Every designed speed, offense, defense, immunity, and ability profile must be generated');
+  const researchOutcomes = [];
+  for (const researchTeam of researchSimulationTeams) {
+    const result = await simulatePreBrendanResearchTeam(researchTeam, {
+      captureLog: false,
+      timeoutMs: 15000,
+    });
+    assert.ok(result.outcome.turns > 0 && result.outcome.winner !== null,
+      'Research roster ' + researchTeam.id + ' must complete a model battle against Brendan');
+    researchOutcomes.push({ teamId: result.teamId, turns: result.outcome.turns, winner: result.outcome.winner });
+  }
+  assert.ok(researchOutcomes.length >= 8,
+    'The calibration smoke test must exercise multiple distinct research team compositions');
   assert.ok(researchBattleSets.every((team) =>
     team.sets.every((set) => set.moves.length > 0 && set.moves.length <= 4 && set.ability === 'Blaze'),
   ), 'Research battle sets must carry randomized abilities and legal movesets');
