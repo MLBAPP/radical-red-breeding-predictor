@@ -352,6 +352,8 @@ export function applyRadicalRedInitialFieldEffects(
 ): void {
   const field = battle?.field;
   if (!field) throw new Error('Radical Red battle field is unavailable');
+  const source = battle.sides?.[1]?.active?.[0] ?? battle.sides?.[1]?.pokemon?.[0];
+  if (!source) throw new Error('Hardcore field effects require the active boss Pokémon as their source');
   const permanentWeather: Record<string, string> = {
     'permanent sandstorm': 'sandstorm',
     'permanent rain': 'raindance',
@@ -370,7 +372,7 @@ export function applyRadicalRedInitialFieldEffects(
     const effect = rawEffect.trim().toLowerCase();
     const weather = permanentWeather[effect];
     if (weather) {
-      if (!field.setWeather?.(weather, null, null)) {
+      if (!field.setWeather?.(weather, source, null)) {
         throw new Error('Could not apply Hardcore weather effect: ' + rawEffect);
       }
       if (field.weatherState) field.weatherState.duration = 0;
@@ -378,14 +380,14 @@ export function applyRadicalRedInitialFieldEffects(
     }
     const terrain = permanentTerrain[effect];
     if (terrain) {
-      if (!field.setTerrain?.(terrain, null, null)) {
+      if (!field.setTerrain?.(terrain, source, null)) {
         throw new Error('Could not apply Hardcore terrain effect: ' + rawEffect);
       }
       if (field.terrainState) field.terrainState.duration = 0;
       continue;
     }
     if (effect === 'permanent trick room') {
-      if (!field.addPseudoWeather?.('trickroom', null, null)) {
+      if (!field.addPseudoWeather?.('trickroom', source, null)) {
         throw new Error('Could not apply Hardcore Trick Room');
       }
       const state = field.pseudoWeather?.trickroom;
@@ -394,7 +396,7 @@ export function applyRadicalRedInitialFieldEffects(
     }
     if (effect === 'permanent tailwind') {
       const bossSide = battle.sides?.[1];
-      if (!bossSide?.addSideCondition?.('tailwind', null, null)) {
+      if (!bossSide?.addSideCondition?.('tailwind', source, null)) {
         throw new Error('Could not apply Hardcore Tailwind');
       }
       const state = bossSide.sideConditions?.tailwind;
