@@ -468,7 +468,87 @@ export function getDamage(
   }
 }
 
-export function moveStatusScore(move: any, attacker: any, target: any, battle: any): number {
+/** Role-aware scoring for status-locking moves based on the foe's last/predicted action. */
+export function getRadicalRedLockMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const targetItem = id(String(target?.item ?? ''));
+  const mentalHerb = targetItem === 'mentalherb';
+  const lastMoveId = id(String(
+    target?.lastMove?.id ?? target?.lastMove?.name ??
+    target?.lastMove ?? target?.lastMoveUsed?.id ?? target?.lastMoveUsed ?? '',
+  ));
+  const lastMove = lastMoveId ? rrDex.moves.get(lastMoveId) : null;
+  const predictedMoveId = id(String(predictedDefenderMove?.id ?? predictedDefenderMove?.name ?? ''));
+  const targetAlreadyHasVolatile = Boolean(target?.volatiles?.[moveId]);
+  const choiceLocked = ['choiceband', 'choicespecs', 'choicescarf'].includes(targetItem) ||
+    id(getEffectiveAbility(target, battle)) === 'gorillatactics' ||
+    Boolean(target?.volatiles?.choicelock);
+
+  if (moveId === 'taunt') {
+    const targetHasStatusMove = getUsableMoveSlots(target).some((slot: any) =>
+      String(rrDex.moves.get(slot.id)?.category ?? '').toLowerCase() === 'status',
+    );
+    if (choiceLocked && !targetHasStatusMove) return -8;
+    if (String(predictedDefenderMove?.category ?? '').toLowerCase() === 'status') {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    }
+    return targetHasStatusMove
+      ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 2)
+      : -5;
+  }
+
+  if (moveId === 'encore') {
+    if (targetAlreadyHasVolatile || mentalHerb) return -8;
+    const movesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+    if (movesFirst === true && lastMove &&
+        (String(lastMove.category ?? '').toLowerCase() === 'status' ||
+          (isRrCalcDamageMove(lastMove) &&
+            getDamage(target, attacker, lastMove.name, battle, { skipTurnOrder: true })?.effectiveness === 0))) {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    }
+    if (movesFirst !== true &&
+        String(predictedDefenderMove?.category ?? '').toLowerCase() === 'status') {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    }
+    return -8;
+  }
+
+  if (moveId === 'disable') {
+    if (targetAlreadyHasVolatile || mentalHerb) return -8;
+    const movesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+    if (movesFirst === true && lastMoveId && lastMove) {
+      if (lastMoveId === predictedMoveId) {
+        return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+      }
+      const lastMoveDamage = isRrCalcDamageMove(lastMove)
+        ? getDamage(target, attacker, lastMove.name, battle, { skipTurnOrder: true })
+        : null;
+      if (lastMoveDamage &&
+          estimateRadicalRedTrainerAiDamage(lastMoveDamage.max) >= Number(attacker?.hp ?? Infinity)) {
+        return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+      }
+    } else if (String(predictedDefenderMove?.category ?? '').toLowerCase() === 'status') {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+    }
+    return -8;
+  }
+
+  if (moveId === 'torment') {
+    if (targetAlreadyHasVolatile || mentalHerb) return -8;
+    return choiceLocked ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 2) : 0;
+  }
+  return 0;
+}
+
+export function moveStatusScore(
+  move: any, attacker: any, target: any, battle: any, predictedDefenderMove?: any,
+): number {
   const targetTypes = getSafePokemonTypes(target);
 
   // Do not spend a turn on status moves that the target's ability or field
@@ -565,11 +645,8 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     if (target?.status || target?.statusState?.status) score -= 10;
     else score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
   }
-  if (move.volatileStatus === 'taunt') {
-    const targetHasStatusMove = getUsableMoveSlots(target).some((slot: any) =>
-      rrDex.moves.get(slot.id)?.category === 'Status',
-    );
-    score += targetHasStatusMove ? 8 : -5;
+  if (['taunt', 'encore', 'disable', 'torment'].includes(volatile)) {
+    score += getRadicalRedLockMoveBonus(move, attacker, target, battle, predictedDefenderMove);
   }
   if (move.sideCondition) {
     const conditions = attacker?.side?.sideConditions ?? {};
@@ -1495,15 +1572,16 @@ function scoreMove(
   const metadata = getTeamCheckMoveMetadata(moveName);
   if (!move?.exists || !metadata) return { score: -1000, maxDamage: 0 };
   if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
-  if (metadata.category === 'status' ||
-      RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(id(metadata.id)) ||
-      (metadata.power <= 0 && !RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(id(metadata.id)))) {
-    return { score: moveStatusScore(move, attacker, target, battle), maxDamage: 0 };
-  }
-
   const predictedDefenderMove = isTrainer && usePredictedAction
     ? predictPlayerMove(target, attacker, battle)
     : undefined;
+  if (metadata.category === 'status' ||
+      RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(id(metadata.id)) ||
+      (metadata.power <= 0 && !RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(id(metadata.id)))) {
+    return { score: moveStatusScore(move, attacker, target, battle, predictedDefenderMove), maxDamage: 0 };
+  }
+
+  
   if (isTrainer && usePredictedAction && id(moveName) === 'suckerpunch' &&
       !isRadicalRedSuckerPunchValid(predictedDefenderMove, battle)) {
     return { score: -1000, maxDamage: 0 };
