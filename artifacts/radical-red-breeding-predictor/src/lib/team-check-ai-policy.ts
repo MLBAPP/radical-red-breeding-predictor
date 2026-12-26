@@ -425,12 +425,20 @@ export function getDamage(
       metadata.accuracy ??
       (typeof fixedMove?.accuracy === 'number' ? fixedMove.accuracy :
         fixedMove?.accuracy === true ? 100 : null);
-    if (['fissure', 'guillotine', 'horndrill', 'sheercold'].includes(moveId)) {
-      fixedAccuracy = attackerLevel < defenderLevel
-        ? 0
-        : Math.max(0, Math.min(100,
-            Number(fixedAccuracy ?? 0) + attackerLevel - defenderLevel,
-          ));
+    const ohkoMove = ['fissure', 'guillotine', 'horndrill', 'sheercold'].includes(moveId);
+    if (ohkoMove) {
+      if (attackerLevel < defenderLevel) {
+        fixedAccuracy = 0;
+      } else {
+        const noGuard = id(getEffectiveAbility(attacker, battle)) === 'noguard' ||
+          id(getEffectiveAbility(defender, battle)) === 'noguard';
+        const lockOn = Boolean(attacker?.volatiles?.lockon || attacker?.volatiles?.mindreader);
+        fixedAccuracy = noGuard || lockOn
+          ? 100
+          : Math.max(0, Math.min(100,
+              Number(fixedAccuracy ?? 0) + attackerLevel - defenderLevel,
+            ));
+      }
     }
     const fixedType = canonicalFixedType[moveId] || metadata.type || fixedMove?.type;
     if (!fixedType || fixedAccuracy === null || fixedAccuracy === undefined) return null;
@@ -442,7 +450,6 @@ export function getDamage(
     const abilityBlocked = isMoveAbsorbedByAbility(
       defender, fixedMove ?? { type: fixedType }, battle, attacker, fixedType,
     );
-    const ohkoMove = ['fissure', 'guillotine', 'horndrill', 'sheercold'].includes(moveId);
     const ohkoBlocked = ohkoMove && (
       id(getEffectiveAbility(defender, battle)) === 'sturdy' ||
       (moveId === 'sheercold' && resolvedDefenderTypes.includes('Ice'))
