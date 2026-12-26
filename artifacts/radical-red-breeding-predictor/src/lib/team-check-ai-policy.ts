@@ -566,7 +566,6 @@ export function getRadicalRedWeatherMoveBonus(
   const hasOwnMoveType = (type: string) => ownMoves.some((candidate: any) =>
     id(String(candidate?.type ?? '')) === id(type),
   );
-  const foeHasMove = (moveId: string) => ownMoveIds.has(moveId);
   const targetHasMove = (moveId: string) => foeMoves.some((candidate: any) =>
     id(String(candidate?.id ?? '')) === moveId,
   );
