@@ -4023,6 +4023,26 @@ async function main() {
   ).score, 90,
   'Bulletproof receives the source-backed -10 viability penalty');
 
+  const flyingGroundTarget = {
+    ...abilityTriggerTarget,
+    species: { name: 'Charizard', types: ['Fire', 'Flying'] },
+    getTypes: () => ['Fire', 'Flying'],
+    ability: 'Blaze',
+  };
+  const groundMoveAttacker = {
+    ...abilityTriggerAttacker,
+    moveSlots: [{ id: 'earthquake', pp: 10 }],
+  };
+  assert.equal(scoreMove(
+    groundMoveAttacker, flyingGroundTarget, 'Earthquake', {}, true, false, false, false,
+  ).score, 85,
+  'A type-immune damaging move receives the source-backed -15 no-effect penalty');
+  assert.equal(scoreMove(
+    groundMoveAttacker, { ...abilityTriggerTarget, ability: 'Levitate' },
+    'Earthquake', {}, true, false, false, false,
+  ).score, 85,
+  'Levitate receives the source-backed -15 no-effect penalty rather than being treated as impossible');
+
   const destinyBondMove = rrDex.moves.get('Destiny Bond');
   const destinyBondTrainer: any = {
     ...safeSetupAttacker,
