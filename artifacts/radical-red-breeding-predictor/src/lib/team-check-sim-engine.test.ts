@@ -1662,9 +1662,13 @@ async function main() {
           fieldEffectProbe.terrainAfterClear = battle.field.terrain;
           fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
           fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
-          const swampConditionId = battle.dex.conditions.get('rrpermanentswamp').id;
+          const swampCondition = battle.dex.conditions.get('rrpermanentswamp');
+          const swampConditionId = swampCondition.id;
+          fieldEffectProbe.swampId = swampConditionId;
+          fieldEffectProbe.swampCallback = typeof swampCondition.onModifySpe;
           fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.[swampConditionId]?.duration;
           const activePlayer = battle.sides?.[0]?.active?.[0];
+          fieldEffectProbe.playerSide = activePlayer?.side?.id;
           fieldEffectProbe.playerSpeed = activePlayer?.getStat?.('spe');
           fieldEffectProbe.playerBaseSpeed = activePlayer?.storedStats?.spe;
         }
@@ -1693,7 +1697,7 @@ async function main() {
     'Hardcore permanent Swamp must remain active for the entire battle');
   assert.ok(
     Math.abs(Number(fieldEffectProbe.playerSpeed) - Number(fieldEffectProbe.playerBaseSpeed) / 4) <= 1,
-    'Hardcore Swamp must quarter the player Pokémon Speed stat',
+    'Hardcore Swamp must quarter the player Pokémon Speed stat: ' + JSON.stringify(fieldEffectProbe),
   );
   assert.ok(fieldEffectBattle.turns > 0,
     'A battle with source-listed permanent field effects must complete normally');
