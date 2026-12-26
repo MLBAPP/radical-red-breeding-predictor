@@ -933,6 +933,10 @@ async function main() {
     moveSlots: [{ id: 'wish', pp: 10 }, { id: 'protect', pp: 10 }],
   }), 'cleric', 'Wish classifies as cleric support');
   assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'quickattack', pp: 30 }, { id: 'firespin', pp: 15 }],
+  }), 'stall', 'A trapping attack takes priority over an otherwise pure-attacker move count');
+  assert.equal(getRadicalRedSinglesAiRole({
     moveSlots: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }],
     side: { pokemon: [{ hp: 50, fainted: false }, { hp: 30, fainted: false }] },
   }), 'baton-pass-support', 'Baton Pass classifies as support when another teammate is available');
