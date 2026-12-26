@@ -878,6 +878,8 @@ export function willFaintFromSecondaryDamage(attacker: any, battle: any): boolea
   if (hp <= 0) return true;
   const volatiles = attacker?.volatiles ?? {};
   const types = getSafePokemonTypes(attacker);
+  const item = id(String(attacker?.item ?? ''));
+  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
   let residual = 0;
 
   if (volatiles.curse) residual += Math.floor(maxHp / 4);
@@ -885,8 +887,23 @@ export function willFaintFromSecondaryDamage(attacker: any, battle: any): boolea
     residual += Math.floor(maxHp / 4);
   }
   if (volatiles.leechseed) residual += Math.floor(maxHp / 8);
+  if (volatiles.partiallytrapped) {
+    residual += Math.floor(maxHp / (!magicRoom && item === 'bindingband' ? 6 : 8));
+  }
+  if (volatiles.saltcure) {
+    residual += Math.floor(maxHp * (types.some((type) => ['Water', 'Steel'].includes(type)) ? 1 / 4 : 1 / 8));
+  }
+  if (attacker?.side?.sideConditions?.seaoffire && !types.includes('Fire')) {
+    residual += Math.floor(maxHp / 8);
+  }
 
   const status = id(String(attacker?.status ?? ''));
+  const opposingSide = (battle?.sides ?? []).find((side: any) => side && side !== attacker?.side);
+  if (status === 'slp' && opposingSide?.active?.some((pokemon: any) =>
+    id(getEffectiveAbility(pokemon, battle)) === 'baddreams',
+  )) {
+    residual += Math.floor(maxHp / 8);
+  }
   if (status === 'tox' && ability !== 'poisonheal') {
     const toxicTurns = Math.max(1, Number(
       attacker?.statusState?.toxicTurns ?? attacker?.statusState?.time ?? 1,
@@ -900,8 +917,6 @@ export function willFaintFromSecondaryDamage(attacker: any, battle: any): boolea
   const weather = id(String(battle?.field?.weather ?? ''));
   const weatherDuration = Number(battle?.field?.weatherState?.duration ?? 0);
   const weatherEndsThisTurn = weatherDuration === 1;
-  const item = id(String(attacker?.item ?? ''));
-  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
   const weatherProtected = ability === 'overcoat' || ability === 'magicguard' ||
     (weather === 'hail' && ability === 'icebody') ||
     (!magicRoom && item === 'safetygoggles');
@@ -925,6 +940,16 @@ export function willFaintFromSecondaryDamage(attacker: any, battle: any): boolea
   if (ability === 'poisonheal' && ['psn', 'tox'].includes(status)) {
     recovery += Math.floor(maxHp / 8);
   }
+  if (volatiles.aquaring || volatiles.ingrain) recovery += Math.floor(maxHp / 16);
+  const terrain = id(String(battle?.field?.terrain ?? ''));
+  if (terrain === 'grassyterrain' && isStaticGroundedForSwitch(attacker, battle)) {
+    recovery += Math.floor(maxHp / 16);
+  }
+  if (weather === 'raindance' && ability === 'raindish') recovery += Math.floor(maxHp / 16);
+  if (weather === 'raindance' && ability === 'dryskin') recovery += Math.floor(maxHp / 8);
+  if (weather === 'hail' && ability === 'icebody') recovery += Math.floor(maxHp / 16);
+  if (weather === 'sunnyday' && ability === 'dryskin') residual += Math.floor(maxHp / 8);
+  if (weather === 'sunnyday' && ability === 'solarpower') residual += Math.floor(maxHp / 8);
   const effectiveHp = Math.min(maxHp, hp + recovery);
   return residual >= effectiveHp;
 }
