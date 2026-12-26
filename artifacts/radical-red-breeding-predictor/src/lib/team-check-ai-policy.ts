@@ -603,45 +603,91 @@ export function getRadicalRedSpeedDropMoveBonus(
 }
 
 /**
- * Partial Radical Red singles fighting-style classifier used by the slow-KO
- * bonus. The beta documents additional item/ability and support-role rules;
- * those remain on the conservative fallback until separately implemented.
+ * Radical Red singles fighting-style classifier. Priority rules are evaluated
+ * before move counts, matching the order documented by the ROM research.
+ * Battle-dependent role changes (already-set hazards/screens and available
+ * Baton Pass recipients) are evaluated from the live side state.
  */
 export type RadicalRedSinglesAiRole =
   | 'pure-attacker'
   | 'setup-stats-sweeper'
   | 'setup-status-sweeper'
-  | 'other';
+  | 'stall'
+  | 'baton-pass-support'
+  | 'cleric'
+  | 'screens-support'
+  | 'phazing-support'
+  | 'hazard-setter';
 
-export function getRadicalRedSinglesAiRole(attacker: any): RadicalRedSinglesAiRole {
+function hasPositiveBoosts(boosts: any): boolean {
+  return Boolean(boosts && Object.values(boosts).some((value: any) => Number(value) > 0));
+}
+
+function hasAnotherLivingTeammate(attacker: any): boolean {
+  const party = attacker?.side?.pokemon;
+  return Array.isArray(party) && party.some((pokemon: any) =>
+    pokemon && pokemon !== attacker && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+  );
+}
+
+function sideConditionLayers(side: any, condition: string): number {
+  const value = side?.sideConditions?.[condition];
+  return Number(value?.layers ?? value ?? 0);
+}
+
+export function getRadicalRedSinglesAiRole(attacker: any, battle?: any): RadicalRedSinglesAiRole {
   const slots = getUsableMoveSlots(attacker);
   const moves = slots.map((slot: any) => rrDex.moves.get(slot.id)).filter((move: any) => move?.exists);
-  const attacks = moves.filter((move: any) => isRrCalcDamageMove(move)).length;
+  const moveIds = new Set(moves.map((move: any) => id(String(move.id ?? move.name ?? ''))));
+  const attacks = moves.filter((move: any) => move.category !== 'Status').length;
   const hasStatusMove = moves.some((move: any) => move.category === 'Status');
   const hasBoostingMove = moves.some((move: any) =>
-    Boolean(move.boosts && Object.values(move.boosts).some((value: any) => Number(value) > 0)) ||
-    (Array.isArray(move.secondaries) && move.secondaries.some((effect: any) =>
-      Boolean(effect.boosts && Object.values(effect.boosts).some((value: any) => Number(value) > 0)),
-    )) ||
-    Boolean(move.secondary?.boosts && Object.values(move.secondary.boosts).some((value: any) => Number(value) > 0)),
+    hasPositiveBoosts(move.boosts) ||
+    (Array.isArray(move.secondaries) && move.secondaries.some((effect: any) => hasPositiveBoosts(effect.boosts))) ||
+    hasPositiveBoosts(move.secondary?.boosts),
   );
+
+  // Immediate-return roles in the ROM's singles classifier.
+  if (moveIds.has('batonpass') && hasAnotherLivingTeammate(attacker)) return 'baton-pass-support';
+  if (moveIds.has('haze') || moveIds.has('clearsmog')) return 'phazing-support';
+  if (moveIds.has('wish') || moveIds.has('healbell')) return 'cleric';
+  if (['meanlook', 'block', 'spiderweb', 'jawlock'].some((moveId) => moveIds.has(moveId))) return 'stall';
+
+  const itemId = id(String(attacker?.item ?? ''));
+  const abilityId = id(String(attacker?.ability ?? ''));
+  if (['choiceband', 'choicespecs', 'choicescarf', 'assaultvest'].includes(itemId) ||
+      ['gorillatactics'].includes(abilityId)) return 'pure-attacker';
+
+  const side = attacker?.side;
+  const conditions = side?.sideConditions ?? {};
+  if (moveIds.has('reflect') || moveIds.has('lightscreen') ||
+      (moveIds.has('auroraveil') && !conditions.auroraveil)) return 'screens-support';
+
+  const hasUnfinishedHazard = (
+    (moveIds.has('stealthrock') && !conditions.stealthrock) ||
+    (moveIds.has('stickyweb') && !conditions.stickyweb) ||
+    (moveIds.has('toxicspikes') && sideConditionLayers(side, 'toxicspikes') < 2) ||
+    (moveIds.has('spikes') && sideConditionLayers(side, 'spikes') < 3)
+  );
+  if (hasUnfinishedHazard) {
+    return moveIds.has('roar') || moveIds.has('whirlwind') ? 'phazing-support' : 'hazard-setter';
+  }
+
   if (attacks >= 3 && attacks <= 4) {
     if (hasBoostingMove) return 'setup-stats-sweeper';
     if (hasStatusMove) return 'setup-status-sweeper';
     return 'pure-attacker';
   }
-  if (attacks === 2) {
+  if (attacks === 2 && !(moveIds.has('leechseed') && moveIds.has('protect'))) {
     if (hasBoostingMove) return 'setup-stats-sweeper';
-    if (hasStatusMove || moves.some((move: any) => id(move.id) === 'roar')) {
-      return 'setup-status-sweeper';
-    }
+    if (hasStatusMove || moveIds.has('roar')) return 'setup-status-sweeper';
   }
-  return 'other';
+  return 'stall';
 }
 
-/** Role-dependent slow-KO bonus; unmodeled support roles retain a conservative placeholder. */
-export function getRadicalRedSlowKoBonus(attacker: any, target: any): number {
-  const role = getRadicalRedSinglesAiRole(attacker);
+/** Role-dependent slow-KO bonus; support-role values remain conservative until their ROM table is modeled. */
+export function getRadicalRedSlowKoBonus(attacker: any, target: any, battle?: any): number {
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
   if (role === 'pure-attacker' || role === 'setup-status-sweeper') return 8;
   if (role === 'setup-stats-sweeper') {
     const party = target?.side?.pokemon;
@@ -700,7 +746,7 @@ function scoreMove(
       if (movesFirst === true && damage.accuracy >= 70) score += 9;
       else if (movesFirst === null) score += 6;
       else if (predictedDefenderMove && !getUsableMoveSlots(attacker).some((slot: any) => id(slot.id) === 'protect')) {
-        score += getRadicalRedSlowKoBonus(attacker, target);
+        score += getRadicalRedSlowKoBonus(attacker, target, battle);
       }
     } else {
       const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
