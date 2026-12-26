@@ -93,10 +93,18 @@ export function getRandomizedOpponentAbility(
   const prediction = context.getAbilityPredictionForSpecies?.(species.id);
   if (!prediction?.isVerifiedForSave) return pokemon.ability;
 
-  const originalSlot = prediction.slots.find((slot) => slot.originalName === pokemon.ability);
+  // Trainer sheets sometimes use the Gen 3 name "Pure Power" for the
+  // same ability slot exposed as "Huge Power" by the Radical Red species dex.
+  const normalizeAbilityName = (name: string) =>
+    moveId(name) === 'purepower' ? 'hugepower' : moveId(name);
+  const sourceAbility = normalizeAbilityName(pokemon.ability);
+  const originalSlot = prediction.slots.find((slot) =>
+    normalizeAbilityName(slot.originalName) === sourceAbility,
+  );
   const randomizedSlot = originalSlot ?? prediction.slots.find((slot) =>
-    slot.randomizedName === pokemon.ability ||
-    (context.hardcore && applyHardcoreAbilityReplacement(slot.originalName, species.name) === pokemon.ability),
+    normalizeAbilityName(slot.randomizedName ?? '') === sourceAbility ||
+    (context.hardcore &&
+      normalizeAbilityName(applyHardcoreAbilityReplacement(slot.originalName, species.name)) === sourceAbility),
   );
   return randomizedSlot?.randomizedName ?? pokemon.ability;
 }
