@@ -1354,7 +1354,7 @@ async function main() {
   assert.deepEqual(
     brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Corphish')?.moves,
     ['Aqua Jet', 'Aerial Ace', 'Rock Tomb', 'Knock Off'],
-    'The verified Corphish moveset matches the user's observed battle data',
+    "The verified Corphish moveset matches the user's observed battle data",
   );
   assert.deepEqual(
     brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Numel')?.moves,
