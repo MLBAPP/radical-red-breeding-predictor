@@ -5921,8 +5921,7 @@ async function main() {
       timeoutMs: 10000,
       choosePlayerAction: (request: any, side: string, battle: any) => {
         if (request?.teamPreview) return 'default';
-        if (side === 'p1' && !forcedPassWasAttempted) {
-          forcedPassWasAttempted = true;
+        if (side === 'p1' && !request?.forceSwitch && !forcedPassWasAttempted) {
           const alliedSide = battle.sides[0];
           const partnerPokemon = alliedSide.pokemon.find((pokemon: any) =>
             String(pokemon?.set?.name ?? '').startsWith('partner-'));
@@ -5935,9 +5934,16 @@ async function main() {
           partnerPokemon.hp = 0;
           partnerPokemon.fainted = true;
           partnerPokemon.switchFlag = true;
+          // Ask the real Battle instance to emit a forced-switch request after
+          // the partner faints, rather than pretending a move request is one.
+          battle.makeRequest('switch');
+          return null;
+        }
+        if (side === 'p1' && request?.forceSwitch) {
+          forcedPassWasAttempted = true;
           return 'pass, pass';
         }
-        if (request?.forceSwitch) return request.forceSwitch.map((forced: boolean) => forced ? 'pass' : 'pass').join(', ');
+        if (request?.forceSwitch) return 'pass, pass';
         return 'move 1, move 1';
       },
       chooseOpponentAction: (request: any) => request?.teamPreview ? 'default' : 'move 1, move 1',
