@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1103,6 +1103,57 @@ async function main() {
   };
   assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, batonPassSetupAttacker, safeSetupTarget, {}), 5,
     'Baton Pass support receives +5 for passing an offensive stat boost');
+
+  const encoreMove = rrDex.moves.get('Encore');
+  const disableMove = rrDex.moves.get('Disable');
+  const tormentMove = rrDex.moves.get('Torment');
+  const tauntMove = rrDex.moves.get('Taunt');
+  const fastLockAttacker = {
+    ...safeSetupAttacker,
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
+  };
+  const slowLockAttacker = {
+    ...safeSetupAttacker,
+    storedStats: { spe: 30, atk: 100, def: 100, spa: 100, spd: 100 },
+  };
+  const targetUsedStatusMove = {
+    ...safeSetupTarget,
+    lastMove: 'swordsdance',
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'swordsdance', pp: 20 }],
+  };
+  assert.equal(getRadicalRedLockMoveBonus(
+    encoreMove, fastLockAttacker, targetUsedStatusMove, {}, predictedTackle,
+  ), 3, 'Encore is favored when the faster trainer can lock the opponent into its last status move');
+  assert.equal(getRadicalRedLockMoveBonus(
+    encoreMove, slowLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
+  ), 3, 'Encore is favored when the slower trainer predicts the opponent will use a status move');
+  assert.equal(getRadicalRedLockMoveBonus(
+    encoreMove, fastLockAttacker, {
+      ...targetUsedStatusMove, volatiles: { encore: { move: 'swordsdance' } },
+    }, {}, predictedTackle,
+  ), -8, 'Encore is discouraged when the target is already Encored');
+  assert.equal(getRadicalRedLockMoveBonus(
+    disableMove, fastLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
+  ), 3, 'Disable is favored when the target is predicted to repeat its last move');
+  assert.equal(getRadicalRedLockMoveBonus(
+    disableMove, fastLockAttacker, {
+      ...targetUsedStatusMove, item: 'Mental Herb',
+    }, {}, swordsDanceMove,
+  ), -8, 'Disable is discouraged against Mental Herb');
+  assert.equal(getRadicalRedLockMoveBonus(
+    tormentMove, fastLockAttacker, {
+      ...safeSetupTarget, item: 'Choice Band',
+    }, {}, predictedTackle,
+  ), 2, 'Torment is favored against a Choice-locked target');
+  assert.equal(getRadicalRedLockMoveBonus(
+    tauntMove, fastLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
+  ), 3, 'Taunt receives its stronger bonus when the predicted opponent action is a status move');
+  assert.equal(getRadicalRedLockMoveBonus(
+    tauntMove, fastLockAttacker, {
+      ...safeSetupTarget, item: 'Choice Band', moveSlots: [{ id: 'tackle', pp: 35 }],
+    }, {}, predictedTackle,
+  ), -8, 'Taunt is discouraged when the target is Choice-locked into a damaging move');
 
   const roleSleepSporeMove = rrDex.moves.get('Spore');
   const roleSleepHypnosisMove = rrDex.moves.get('Hypnosis');
