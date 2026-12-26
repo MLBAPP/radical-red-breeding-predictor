@@ -1588,6 +1588,7 @@ async function main() {
   });
   let brendanPlayerChoices = 0;
   const brendanPreSwitchTargets: string[] = [];
+  const brendanNoBonusChoices: string[] = [];
   const observedFirstSwitchBattle = await simulateRadicalRedBattle(
     [observedKoffing, observedTirtouga],
     [toRadicalRedOpponentSet(
@@ -1603,6 +1604,18 @@ async function main() {
       chooseOpponentAction: (request, side, battle) => {
         const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
         brendanPreSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
+        if (snapshot && battle?.sides?.[1]?.active?.[0]) {
+          const noBonusBattle = Object.create(Object.getPrototypeOf(battle));
+          Object.assign(noBonusBattle, battle);
+          noBonusBattle.sides = [...battle.sides];
+          noBonusBattle.sides[0] = { ...battle.sides[0], active: [snapshot] };
+          noBonusBattle.teamCheckPreSwitchTargets = null;
+          noBonusBattle.teamCheckPendingPlayerChoice = '';
+          noBonusBattle.randomChance = () => false;
+          brendanNoBonusChoices.push(
+            String(chooseRadicalRedTrainerAction(request, side, noBonusBattle)),
+          );
+        }
         return chooseRadicalRedTrainerAction(request, side, battle);
       },
     },
@@ -1621,6 +1634,11 @@ async function main() {
   assert.ok(
     observedFirstSwitchBattle.choiceLog.includes('p2: move 3'),
     'This fixed seed exercises the Rock Tomb speed-drop bonus branch after the pre-switch Koffing decision',
+  );
+  assert.equal(
+    brendanNoBonusChoices[0],
+    'move ' + expectedCorphishAquaJetSlot,
+    'With the optional speed-drop roll disabled, the same live Corphish and pre-switch Koffing state must choose Aqua Jet',
   );
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
@@ -1710,40 +1728,8 @@ async function main() {
     storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [{ id: 'mountaingale', pp: 10 }, { id: 'spiritchackle', pp: 10 }],
   };
-  const brendanKoffingTarget = {
-    species: { name: 'Koffing', types: ['Poison'] }, ability: 'Flame Body', item: '',
-    level: 16, hp: 43, maxhp: 43,
-    storedStats: { spe: 23, atk: 30, def: 40, spa: 29, spd: 21 },
-    moveSlots: [
-      { id: 'lunge', pp: 20 }, { id: 'zenheadbutt', pp: 15 },
-      { id: 'fishiousrend', pp: 10 }, { id: 'landswrath', pp: 10 },
-    ],
-  };
-  const brendanKoffingDecisionBattle = {
-    turn: 1,
-    gameType: 'singles',
-    field: { weather: '', pseudoWeather: {} },
-    sides: [
-      { active: [brendanKoffingTarget], pokemon: [brendanKoffingTarget], sideConditions: {} },
-      { active: [brendanCorphish], pokemon: [brendanCorphish], sideConditions: {} },
-    ],
-    randomChance: () => false,
-  };
-  const brendanKoffingChoice = chooseRadicalRedTrainerAction({
-    active: [{
-      moves: brendanObservedMovesets.corphish.map((id) => ({
-        id, target: 'normal', disabled: false,
-      })),
-    }],
-  }, 'p2', brendanKoffingDecisionBattle);
-  assert.equal(
-    brendanKoffingChoice,
-    'move 1',
-    'Without the optional Rock Tomb speed-drop roll, Corphish should choose its stronger Adaptability + Mystic Water Aqua Jet against Koffing',
-  );
-  // The observed Aqua Jet happened after the player switched Koffing to Tirtouga.
-  // Do not assert a Koffing-target move choice: the trainer may preselect before
-  // the player's switch, and the observed battle does not reveal that initial choice.
+  // Aqua Jet was used after the switch to Tirtouga. The replay above separates
+  // the pre-switch Koffing decision from the later Dry Skin absorption check.
   assert.equal(isMoveAbsorbedByAbility(
     brendanTirtouga, rrDex.moves.get('Aqua Jet'), {}, brendanCorphish,
   ), true, 'The Brendan replay must recognize Tirtouga Dry Skin as an Aqua Jet immunity');
