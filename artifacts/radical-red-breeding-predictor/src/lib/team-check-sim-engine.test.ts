@@ -1763,6 +1763,40 @@ async function main() {
   assert.ok(sereneGraceBattle.turns > 0,
     'The permanent rain and Serene Grace battle must complete normally');
 
+  const route22CharmanderHardcoreRecord = getVerifiedOpponentRecords('rr41-101')
+    .find((record) => record.teamVariant === 'Rival has Charmander');
+  assert.ok(route22CharmanderHardcoreRecord,
+    'The Route 22 Charmander-branch Rival source record must exist');
+  const megaCharizardY = toRadicalRedOpponentSet(
+    route22CharmanderHardcoreRecord!.team[0],
+    route22CharmanderHardcoreRecord!.levelCap,
+    route22CharmanderHardcoreRecord!.trainerIndexId,
+  );
+  let rivalDroughtWeather = '';
+  let rivalDroughtDuration: unknown;
+  const rivalDroughtBattle = await simulateRadicalRedBattle(
+    [calibrationYamask], [megaCharizardY], {
+      seed: [4, 1, 1, 43],
+      battleEffects: route22CharmanderHardcoreRecord!.battleEffects,
+      choosePlayerAction: (request, side, battle) => {
+        if (request.active?.length) {
+          rivalDroughtWeather = battle.field.weather;
+          rivalDroughtDuration = battle.field.weatherState?.duration;
+        }
+        return chooseRadicalRedPlayerAction(request, side, battle);
+      },
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+    },
+  );
+  assert.equal(megaCharizardY.ability, 'Drought',
+    'The documented Mega Charizard Y must retain its source-listed Drought ability');
+  assert.equal(rivalDroughtWeather, 'sunnyday',
+    'A boss Pokémon entering with Drought must set sun');
+  assert.equal(rivalDroughtDuration, 0,
+    'Weather set by a boss ability must be permanent in Hardcore mode');
+  assert.ok(rivalDroughtBattle.turns > 0,
+    'A boss battle with ability-set permanent weather must complete normally');
+
   assert.equal(soupercellBattle.opponentParty[0]?.level, 250,
     'The battle engine must preserve the documented level-250 Soupercell Pokémon');
 
