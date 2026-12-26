@@ -371,22 +371,24 @@ export function applyRadicalRedInitialFieldEffects(
         return result;
       };
     }
-    const bossActive = battle.sides?.[1]?.active?.[0];
-    const bossAbility = String(bossActive?.ability ?? '').toLowerCase();
-    const weatherAbilities = new Set([
-      'drought', 'drizzle', 'sandstream', 'snowwarning', 'orichalcumpulse',
-      'desolateland', 'primordialsea', 'deltastream',
-    ]);
-    const terrainAbilities = new Set([
-      'electricsurge', 'grassysurge', 'psychicsurge', 'mistysurge',
-    ]);
-    if (field.weatherState?.source?.side?.id === 'p2' || weatherAbilities.has(bossAbility)) {
-      if (field.weatherState) field.weatherState.duration = 0;
-    }
-    if (field.terrainState?.source?.side?.id === 'p2' || terrainAbilities.has(bossAbility)) {
-      if (field.terrainState) field.terrainState.duration = 0;
-    }
     field.teamCheckPermanentAiFieldPatched = true;
+  }
+  // Re-check every request: the first invocation can happen during team
+  // preview, before the boss's weather/terrain ability has activated.
+  const bossActive = battle.sides?.[1]?.active?.[0];
+  const bossAbility = String(bossActive?.ability ?? '').toLowerCase();
+  const weatherAbilities = new Set([
+    'drought', 'drizzle', 'sandstream', 'snowwarning', 'orichalcumpulse',
+    'desolateland', 'primordialsea', 'deltastream',
+  ]);
+  const terrainAbilities = new Set([
+    'electricsurge', 'grassysurge', 'psychicsurge', 'mistysurge',
+  ]);
+  if (field.weatherState?.source?.side?.id === 'p2' || weatherAbilities.has(bossAbility)) {
+    if (field.weatherState) field.weatherState.duration = 0;
+  }
+  if (field.terrainState?.source?.side?.id === 'p2' || terrainAbilities.has(bossAbility)) {
+    if (field.terrainState) field.terrainState.duration = 0;
   }
   if (effects.some((effect) => /cannot\s+remove\s+hazards/i.test(effect)) &&
       !battle.teamCheckHazardRemovalBlocked) {
