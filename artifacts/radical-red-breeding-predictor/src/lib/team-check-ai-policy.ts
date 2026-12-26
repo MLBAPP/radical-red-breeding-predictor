@@ -215,11 +215,16 @@ function pokemonName(pokemon: any): string {
 }
 
 function pokemonStat(pokemon: any, stat: string): number {
-  try {
-    return Number(pokemon.getStat(stat));
-  } catch {
-    return Number(pokemon?.stats?.[stat] ?? 0);
-  }
+  // Do not call Pokemon.getStat() from a choice policy. It dispatches
+  // battle events, whose priority calculation can request moves again and
+  // recursively re-enter Side.chooseMove while a request is being built.
+  const base = Number(pokemon?.storedStats?.[stat] ?? pokemon?.stats?.[stat] ?? 0);
+  if (!Number.isFinite(base) || base <= 0) return 0;
+  const stage = Math.max(-6, Math.min(6, Number(pokemon?.boosts?.[stat] ?? 0)));
+  const boosted = stage >= 0
+    ? base * (2 + stage) / 2
+    : base * 2 / (2 - stage);
+  return Math.floor(boosted);
 }
 
 /** Return the move forced by a lock-in volatile, if one is active. */
