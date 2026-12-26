@@ -31,8 +31,8 @@ async function main() {
       trainerIndexId: string;
       name: string;
       levelCap: number;
-      team: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number>; nature?: string; baseStats?: { spe?: number }; speedStat?: number }>;
-      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number>; nature?: string; baseStats?: { spe?: number }; speedStat?: number }>;
+      team: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number>; moves?: string[]; nature?: string; baseStats?: { spe?: number }; speedStat?: number }>;
+      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number>; moves?: string[]; nature?: string; baseStats?: { spe?: number }; speedStat?: number }>;
     }>;
   }).trainers;
   let auditedTrainerPokemon = 0;
