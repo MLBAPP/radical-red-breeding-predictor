@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1260,6 +1260,52 @@ async function main() {
   assert.equal(getRadicalRedProtectMoveBonus(protectMove, yawnProtectAttacker, {
     ...protectTarget, moveSlots: [{ id: 'seismictoss', pp: 20 }],
   }, {}), 8, 'The last living trainer Pokémon protects to force sleep when the foe can KO it');
+
+  const pivotMove = rrDex.moves.get('U-turn');
+  const pivotAttacker: any = {
+    species: { name: 'Venusaur', types: ['Grass', 'Poison'] },
+    level: 50, hp: 100, maxhp: 100, ability: 'None', item: '',
+    status: null, volatiles: {}, boosts: {},
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs },
+    storedStats: { spe: 30, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [
+      { id: 'uturn', pp: 20 }, { id: 'tackle', pp: 35 },
+      { id: 'swordsdance', pp: 20 }, { id: 'willowisp', pp: 15 },
+    ],
+  };
+  const pivotCandidate: any = {
+    species: { name: 'Swampert', types: ['Water', 'Ground'] },
+    level: 50, hp: 100, maxhp: 100, ability: 'Torrent', item: '',
+    status: null, volatiles: {}, boosts: {},
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs },
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  const pivotTarget: any = {
+    species: { name: 'Charizard', types: ['Fire', 'Flying'] },
+    level: 50, hp: 100, maxhp: 100, ability: 'Blaze', item: '',
+    status: null, volatiles: {}, boosts: {},
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs },
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'flamethrower', pp: 15 }],
+  };
+  pivotAttacker.side = { pokemon: [pivotAttacker, pivotCandidate], active: [pivotAttacker], sideConditions: {} };
+  assert.equal(getRadicalRedPivotMoveBonus(pivotMove, pivotAttacker, pivotTarget, {}), 9,
+    'A setup-stats attacker pivots to a faster bench Pokémon that resists the opponent when it is threatened by a 2HKO');
+  assert.equal(getRadicalRedPivotMoveBonus(pivotMove, {
+    ...pivotAttacker, side: { pokemon: [pivotAttacker], active: [pivotAttacker], sideConditions: {} },
+  }, pivotTarget, {}), 0, 'A pivot move receives no switch bonus when there is no bench Pokémon');
+  assert.ok(getRadicalRedPivotMoveBonus(pivotMove, {
+    ...pivotAttacker,
+    boosts: { atk: 1 },
+    side: { pokemon: [pivotAttacker, pivotCandidate], active: [pivotAttacker], sideConditions: {} },
+  }, pivotTarget, {}) <= 0, 'A useful offensive setup boost discourages pivoting away');
+  assert.equal(getRadicalRedPivotMoveBonus(pivotMove, {
+    ...pivotAttacker,
+    species: { name: 'Charizard', types: ['Fire', 'Flying'] },
+    side: { pokemon: [pivotAttacker, pivotCandidate], active: [pivotAttacker],
+      sideConditions: { stealthrock: true } },
+  }, pivotTarget, {}), -9, 'A pivot is rejected when re-entry hazards would remove at least a quarter of the active Pokémon HP');
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }] },
