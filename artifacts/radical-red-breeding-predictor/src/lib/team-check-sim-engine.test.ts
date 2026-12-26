@@ -4793,11 +4793,13 @@ async function main() {
   };
   const initialCampaignState = buildInitialTeamCheckBattleState(campaignRoster, campaignProfiles);
   const mainStoryTrainers = getMainStoryTrainerIndex('west');
-  assert.equal(mainStoryTrainers.some((trainer) => trainer.id === 'rr41-044'), false,
-    'Optional Grunt 3 partner battle is excluded from the real main-story campaign');
+  assert.equal(mainStoryTrainers.some((trainer) => trainer.id === 'rr41-044'), true,
+    'Required Pokémon Tower Grunt 3 must remain in the main-story progression');
   const resolvedMainStory = resolveCampaignOpponentRecords('rival-has-squirtle', 'west');
-  assert.equal(resolvedMainStory.records.some((entry) => entry.trainer.id === 'rr41-044'), false,
-    'Optional Grunt 3 partner battle must not enter the campaign simulation');
+  assert.equal(resolvedMainStory.records.some((entry) => entry.trainer.id === 'rr41-044'), true,
+    'Required Grunt 3 must not be silently skipped when its partner data is incomplete');
+  assert.ok(resolvedMainStory.partnerSourceLimitations.includes('rr41-044'),
+    'The missing Brendan partner team must be reported as an explicit source limitation');
   assert.equal(initialCampaignState.pokemon[0].pp.thunderbolt, 4, 'Initial Team Check state should preserve decoded remaining PP');
   const firstTrainer = getMainStoryTrainerIndex('west')[0];
   const firstOpponent = getVerifiedOpponentRecords(firstTrainer.id)[0];
