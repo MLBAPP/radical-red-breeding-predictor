@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1258,6 +1258,43 @@ async function main() {
   }, {
     ...safeSetupTarget, item: 'Ultra Necrozium Z',
   }, {}), -8, 'Trick is rejected when the target item cannot be transferred');
+
+  const rainDanceMove = rrDex.moves.get('Rain Dance');
+  const sunnyDayMove = rrDex.moves.get('Sunny Day');
+  const sandstormMove = rrDex.moves.get('Sandstorm');
+  const hailMove = rrDex.moves.get('Hail');
+  assert.equal(getRadicalRedWeatherMoveBonus(rainDanceMove, {
+    ...safeSetupAttacker, ability: 'Swift Swim',
+  }, safeSetupTarget, {}), 3, 'Rain Dance is favored with Swift Swim');
+  assert.equal(getRadicalRedWeatherMoveBonus(rainDanceMove, safeSetupAttacker, {
+    ...safeSetupTarget, moveSlots: [{ id: 'morningsun', pp: 5 }],
+  }, {}), 3, 'Rain Dance is favored when it weakens the opponent Morning Sun');
+  assert.equal(getRadicalRedWeatherMoveBonus(rainDanceMove, safeSetupAttacker, safeSetupTarget, {
+    field: { weather: 'raindance' },
+  }), -8, 'Rain Dance is discouraged when rain is already active');
+  assert.equal(getRadicalRedWeatherMoveBonus(rainDanceMove, {
+    ...safeSetupAttacker, item: 'Utility Umbrella', ability: 'Swift Swim',
+  }, safeSetupTarget, {}), -8, 'Utility Umbrella prevents the trainer from benefiting from its own rain');
+  assert.equal(getRadicalRedWeatherMoveBonus(sunnyDayMove, {
+    ...safeSetupAttacker, ability: 'Solar Power',
+  }, safeSetupTarget, {}), 3, 'Sunny Day is favored with Solar Power');
+  assert.equal(getRadicalRedWeatherMoveBonus(sunnyDayMove, safeSetupAttacker, {
+    ...safeSetupTarget, moveSlots: [{ id: 'thunder', pp: 10 }],
+  }, {}), 3, 'Sunny Day is favored when it weakens the opponent Thunder');
+  assert.equal(getRadicalRedWeatherMoveBonus(sandstormMove, {
+    ...safeSetupAttacker, species: { types: ['Rock'] },
+  }, safeSetupTarget, {}), 3, 'Sandstorm is favored for a Rock-type trainer Pokémon');
+  const hailScreener = {
+    ...safeSetupAttacker,
+    moveSlots: [
+      { id: 'auroraveil', pp: 20 }, { id: 'reflect', pp: 20 },
+      { id: 'lightscreen', pp: 20 }, { id: 'tackle', pp: 35 },
+    ],
+  };
+  assert.equal(getRadicalRedWeatherMoveBonus(hailMove, hailScreener, safeSetupTarget, {}), 8,
+    'Hail receives the stronger bonus for an Aurora Veil screener');
+  assert.equal(getRadicalRedWeatherMoveBonus(rainDanceMove, safeSetupAttacker, safeSetupTarget, {}), -8,
+    'Weather is discouraged when neither side has a useful rain interaction');
 
   const roleSleepSporeMove = rrDex.moves.get('Spore');
   const roleSleepHypnosisMove = rrDex.moves.get('Hypnosis');
