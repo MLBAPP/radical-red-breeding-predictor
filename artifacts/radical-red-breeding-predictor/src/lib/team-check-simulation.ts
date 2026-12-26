@@ -88,7 +88,9 @@ export function getRandomizedOpponentAbility(
   pokemon: Pick<HardcoreOpponentPokemon, 'species' | 'ability'>,
   context: Pick<TeamCheckRandomizerContext, 'getAbilityPredictionForSpecies' | 'hardcore'>,
 ): string {
-  const species = speciesByNormalizedName.get(moveId(pokemon.species));
+  const dexSpecies = getRadicalRedSpecies(pokemon.species);
+  const species = speciesByNormalizedName.get(moveId(pokemon.species)) ??
+    (dexSpecies?.exists ? speciesByNormalizedName.get(moveId(dexSpecies.name)) : undefined);
   if (!species) return pokemon.ability;
   const prediction = context.getAbilityPredictionForSpecies?.(species.id);
   if (!prediction?.isVerifiedForSave) return pokemon.ability;
@@ -97,7 +99,14 @@ export function getRandomizedOpponentAbility(
   // same ability slot exposed as "Huge Power" by the Radical Red species dex.
   const normalizeAbilityName = (name: string) =>
     moveId(name) === 'purepower' ? 'hugepower' : moveId(name);
-  const sourceAbility = normalizeAbilityName(pokemon.ability);
+  const abilityParts = pokemon.ability.split(/[;/]/)
+    .map((part) => part.replace(/\s*\([^)]*\)/g, '').trim())
+    .filter(Boolean);
+  const isFinalForm = /-(?:mega(?:-[xy])?|ultra)$/i.test(dexSpecies?.name ?? pokemon.species);
+  const selectedAbility = isFinalForm
+    ? (abilityParts.at(-1) ?? '')
+    : (abilityParts[0] ?? '');
+  const sourceAbility = normalizeAbilityName(selectedAbility);
   const originalSlot = prediction.slots.find((slot) =>
     normalizeAbilityName(slot.originalName) === sourceAbility,
   );
