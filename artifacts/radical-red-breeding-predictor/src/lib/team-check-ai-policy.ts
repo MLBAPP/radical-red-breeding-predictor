@@ -1535,6 +1535,23 @@ export function shouldApplyRadicalRedSlowKoBonus(
   return !predictedFoeWillFaint || predictedMoveHeals || trainerHasMoxie;
 }
 
+function isRadicalRedItemUnremovable(itemId: string, itemData: any): boolean {
+  return Boolean(itemData?.megaStone || itemData?.isMegaStone ||
+    itemData?.zMove || itemData?.isZ || itemData?.isMail) ||
+    itemId.endsWith('iumz') ||
+    ['mail', 'griseousorb', 'rustedsword', 'rustedshield', 'redorb', 'blueorb'].includes(itemId);
+}
+
+export function getRadicalRedKnockOffBonus(attacker: any, target: any): number {
+  const itemId = id(String(target?.item ?? ''));
+  if (!itemId || target?.itemState?.knockedOff) return 0;
+  const itemData = rrDex.items.get(itemId);
+  if (isRadicalRedItemUnremovable(itemId, itemData)) return 0;
+  if (['stickybarb', 'laggingtail', 'ironball'].includes(itemId)) return 0;
+  if (getUsableMoveSlots(attacker).some((slot: any) => id(String(slot.id)) === 'poltergeist')) return 0;
+  return 3;
+}
+
 /** Sucker Punch only works if the predicted target action deals damage this turn. */
 export function isRadicalRedSuckerPunchValid(predictedMove: any, battle?: any): boolean {
   if (!predictedMove) return false;
@@ -1593,6 +1610,9 @@ function scoreMove(
       !isRadicalRedSuckerPunchValid(predictedDefenderMove, battle)) {
     return { score: -1000, maxDamage: 0 };
   }
+  if (id(moveName) === 'poltergeist' && !target?.item) {
+    return { score: -1000, maxDamage: 0 };
+  }
   const damage = getDamage(attacker, target, moveName, battle, {
     predictedDefenderMove,
   });
@@ -1648,6 +1668,9 @@ function scoreMove(
     score += getRadicalRedSpeedDropMoveBonus(attacker, target, move, battle);
   }
   score += getRadicalRedFirstTurnMoveBonus(move, isFirstTurn, isTrainer);
+  if (isTrainer && id(moveName) === 'knockoff') {
+    score += getRadicalRedKnockOffBonus(attacker, target);
+  }
   if (move.selfSwitch) score += isTrainer ? 3 : 2;
   if (move.recoil && attacker?.hp / Math.max(1, attacker?.maxhp) < 0.35 && maxDamage < hp) score -= 6;
   return { score, maxDamage };
