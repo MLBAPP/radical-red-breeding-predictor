@@ -597,8 +597,11 @@ export function getRadicalRedWeatherMoveBonus(
   }
 
   if (!synergy) return -8;
-  if (battle?.gameType === 'doubles' &&
-      getRadicalRedDoublesAiRole(attacker, battle) === 'team-support') return 17;
+  if (battle?.gameType === 'doubles') {
+    const doublesRole = getRadicalRedDoublesAiRole(attacker, battle);
+    if (doublesRole === 'team-support') return 17;
+    if (doublesRole === 'setup-attacker') return 9;
+  }
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
 }
 
