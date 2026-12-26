@@ -426,9 +426,11 @@ export function getDamage(
       (typeof fixedMove?.accuracy === 'number' ? fixedMove.accuracy :
         fixedMove?.accuracy === true ? 100 : null);
     if (['fissure', 'guillotine', 'horndrill', 'sheercold'].includes(moveId)) {
-      fixedAccuracy = Math.max(0, Math.min(100,
-        Number(fixedAccuracy ?? 0) + attackerLevel - defenderLevel,
-      ));
+      fixedAccuracy = attackerLevel < defenderLevel
+        ? 0
+        : Math.max(0, Math.min(100,
+            Number(fixedAccuracy ?? 0) + attackerLevel - defenderLevel,
+          ));
     }
     const fixedType = canonicalFixedType[moveId] || metadata.type || fixedMove?.type;
     if (!fixedType || fixedAccuracy === null || fixedAccuracy === undefined) return null;
