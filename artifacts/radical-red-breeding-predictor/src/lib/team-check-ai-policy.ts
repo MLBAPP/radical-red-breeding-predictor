@@ -691,19 +691,65 @@ export function getRadicalRedSinglesAiRole(attacker: any, battle?: any): Radical
   return 'stall';
 }
 
-/** Role-dependent slow-KO bonus; support-role values remain conservative until their ROM table is modeled. */
+/**
+ * The ROM's CanKnockOut/Can2HKO checks compare the target's strongest usable
+ * move against the trainer Pokemon. Use the same RRCalc damage path and 93%
+ * trainer estimate used by move scoring; unknown damage is not treated as a KO.
+ */
+function getTargetTrainerDamage(target: any, attacker: any, battle: any): number {
+  return Math.max(0, ...getUsableMoveSlots(target).map((slot: any) => {
+    const move = rrDex.moves.get(slot.id);
+    if (!isRrCalcDamageMove(move)) return 0;
+    const damage = getDamage(target, attacker, move.name, battle);
+    return damage ? estimateRadicalRedTrainerAiDamage(damage.max) : 0;
+  }));
+}
+
+function canTargetKnockOutTrainer(target: any, attacker: any, battle: any, hits: 1 | 2): boolean {
+  const hp = Number(attacker?.hp ?? 0);
+  if (hp <= 0) return false;
+  const damage = getTargetTrainerDamage(target, attacker, battle);
+  return damage > 0 && damage * hits >= hp;
+}
+
+function isBetterToKnockOutLastFoe(attacker: any, target: any, battle: any): boolean {
+  const party = target?.side?.pokemon;
+  const livingTargets = Array.isArray(party)
+    ? party.filter((pokemon: any) => pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0).length
+    : 0;
+  return livingTargets <= 1 &&
+    (canTargetKnockOutTrainer(target, attacker, battle, 1) ||
+      canTargetKnockOutTrainer(target, attacker, battle, 2));
+}
+
+/** Role-dependent slow-KO bonus transcribed from CFRU IncreaseViabilityForSlowKOMove. */
 export function getRadicalRedSlowKoBonus(attacker: any, target: any, battle?: any): number {
   const role = getRadicalRedSinglesAiRole(attacker, battle);
-  if (role === 'pure-attacker' || role === 'setup-status-sweeper') return 8;
-  if (role === 'setup-stats-sweeper') {
-    const party = target?.side?.pokemon;
-    if (!Array.isArray(party)) return 6;
-    const livingTargets = party.filter((pokemon: any) =>
-      pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
-    ).length;
-    return livingTargets === 1 ? 8 : 6;
+  const betterToKoLastFoe = isBetterToKnockOutLastFoe(attacker, target, battle);
+
+  switch (role) {
+    case 'pure-attacker':
+    case 'setup-status-sweeper':
+      return 8;
+    case 'setup-stats-sweeper':
+      return betterToKoLastFoe ? 8 : 6;
+    case 'stall':
+      return betterToKoLastFoe ? 9 : 8;
+    case 'phazing-support':
+      return betterToKoLastFoe ? 9 : 8;
+    case 'baton-pass-support':
+      if (betterToKoLastFoe) return 9;
+      return canTargetKnockOutTrainer(target, attacker, battle, 2) ? 8 : 3;
+    case 'cleric':
+      if (betterToKoLastFoe) return 9;
+      return canTargetKnockOutTrainer(target, attacker, battle, 2) ? 7 : 6;
+    case 'screens-support':
+      if (betterToKoLastFoe) return 9;
+      return canTargetKnockOutTrainer(target, attacker, battle, 2) ? 9 : 6;
+    case 'hazard-setter':
+      if (betterToKoLastFoe) return 9;
+      return canTargetKnockOutTrainer(target, attacker, battle, 2) ? 6 : 3;
   }
-  return 3;
 }
 
 function scoreMove(
