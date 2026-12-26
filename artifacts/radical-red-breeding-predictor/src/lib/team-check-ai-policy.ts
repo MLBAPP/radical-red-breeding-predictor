@@ -796,6 +796,45 @@ export function getRadicalRedFieldEffectMoveBonus(
   if (moveId === 'magicroom') {
     return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
   }
+
+  if (moveId === 'magnetrise') {
+    if (attackerAbility === 'levitate' || attacker?.volatiles?.magnetrise ||
+        !isStaticGroundedForSwitch(attacker, battle) ||
+        !targetMoves.some((candidate: any) => isRrCalcDamageMove(candidate) &&
+          id(String(candidate?.type ?? '')) === 'ground')) return 0;
+    if (id(String(target?.lastMove?.type ?? '')) === 'ground') {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+    }
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+  }
+
+  if (moveId === 'iondeluge') {
+    if (!['voltabsorb', 'motordrive', 'lightningrod'].includes(attackerAbility) ||
+        id(String(battle?.field?.pseudoWeather?.iondeluge ?? ''))) return 0;
+    const predictedType = id(String(battle?.predictedDefenderMove?.type ??
+      battle?.ai?.predictedDefenderMove?.type ?? ''));
+    return predictedType === 'normal'
+      ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 2)
+      : 0;
+  }
+
+  if (moveId === 'courtchange') {
+    const own = attacker?.side?.sideConditions ?? {};
+    const foe = target?.side?.sideConditions ?? {};
+    if (attacker?.side === target?.side) return -10;
+    const beneficial = ['reflect', 'lightscreen', 'auroraveil', 'safeguard', 'mist', 'tailwind'];
+    const harmful = ['stealthrock', 'spikes', 'toxicspikes', 'stickyweb', 'steelsurge'];
+    const ownHasBad = harmful.some((key) => Boolean(own[key]));
+    const foeHasGood = beneficial.some((key) => Boolean(foe[key]));
+    const foeHasBad = harmful.some((key) => Boolean(foe[key]));
+    const ownHasGood = beneficial.some((key) => Boolean(own[key]));
+    const helpsAttacker = ownHasBad || foeHasGood;
+    const helpsDefender = foeHasBad || ownHasGood;
+    if (helpsAttacker && !helpsDefender) {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+    }
+    return -10;
+  }
   return 0;
 }
 
@@ -1209,7 +1248,7 @@ export function moveStatusScore(
   if (['electricterrain', 'grassyterrain', 'mistyterrain', 'psychicterrain'].includes(id(String(move.id ?? move.name ?? '')))) {
     score += getRadicalRedTerrainMoveBonus(move, attacker, target, battle);
   }
-  if (['trickroom', 'tailwind', 'gravity', 'magicroom', 'wonderroom'].includes(id(String(move.id ?? move.name ?? '')))) {
+  if (['trickroom', 'tailwind', 'gravity', 'magicroom', 'wonderroom', 'magnetrise', 'iondeluge', 'courtchange'].includes(id(String(move.id ?? move.name ?? '')))) {
     score += getRadicalRedFieldEffectMoveBonus(move, attacker, target, battle);
   }
   if (['taunt', 'encore', 'disable', 'torment'].includes(volatile)) {
@@ -2273,8 +2312,11 @@ function scoreMove(
   const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
   );
+  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise'].includes(
+    id(String(move.id ?? move.name ?? '')),
+  );
   const predictedDefenderMove = isTrainer && usePredictedAction &&
-      (metadata.category !== 'status' || statusLockMove)
+      (metadata.category !== 'status' || statusLockMove || statusPredictionMove)
     ? predictPlayerMove(target, attacker, battle)
     : undefined;
   if (metadata.category === 'status' ||
