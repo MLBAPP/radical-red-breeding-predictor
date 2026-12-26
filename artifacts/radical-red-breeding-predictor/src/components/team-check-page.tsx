@@ -194,6 +194,22 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                       </div>
                     ))}
                   </div>
+                  {battle.replay.partnerTeam?.length ? (
+                    <>
+                      <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>NPC partner team · battle sets</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 7 }}>
+                        {battle.replay.partnerTeam.map((member, memberIndex) => (
+                          <div key={member.name ?? member.species + memberIndex} style={{ padding: 8, borderRadius: 7, background: 'rgba(127,127,127,.09)', fontSize: 12 }}>
+                            <strong>{member.species} · Lv. {member.level}</strong>
+                            <div>Nature: {member.nature}</div>
+                            <div>Ability: {member.ability}</div>
+                            <div>Item: {member.item || 'None'}</div>
+                            <div>Moves: {member.moves.join(', ')}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  ) : null}
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Opponent team · battle sets</div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 7 }}>
                     {battle.replay.opponentTeam.map((member, memberIndex) => (
@@ -237,7 +253,7 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                   </details>
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Turn-by-turn battle events</div>
                   <ol style={{ margin: 0, paddingLeft: 22, fontSize: 12, lineHeight: 1.55 }}>
-                    {replayEvents(battle.replay.battleLog, battle.replay.playerTeam, battle.replay.opponentTeam).map((event, eventIndex) => {
+                    {replayEvents(battle.replay.battleLog, [...battle.replay.playerTeam, ...(battle.replay.partnerTeam ?? [])], battle.replay.opponentTeam).map((event, eventIndex) => {
                       const playerEvent = event.startsWith('YOUR TEAM · ');
                       const opponentEvent = event.startsWith('OPPONENT · ');
                       return <li key={eventIndex} style={{
@@ -285,7 +301,7 @@ function CampaignBattleListItem({
   // Render them in small batches so a very long battle cannot lock up mobile
   // browsers while the details panel is opening.
   const events = useMemo(() => expanded && replay?.replay
-    ? replayEvents(replay.replay.battleLog, replay.replay.playerTeam, replay.replay.opponentTeam)
+    ? replayEvents(replay.replay.battleLog, [...replay.replay.playerTeam, ...(replay.replay.partnerTeam ?? [])], replay.replay.opponentTeam)
     : [], [expanded, replay]);
   const visibleEvents = events.slice(0, visibleEventCount);
 
@@ -304,7 +320,7 @@ function CampaignBattleListItem({
           }}>{event}</div>;
         })}</div>
         {events.length > visibleEvents.length && <button type="button" className="rr-team-events-more" onClick={() => setVisibleEventCount((count) => Math.min(count + 80, events.length))}>Show next {Math.min(80, events.length - visibleEvents.length)} events · {events.length - visibleEvents.length} remaining</button>}
-        <details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team · nature and ability</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p><strong>Opponent team · nature and ability</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></div></details>
+        <details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team · nature and ability</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p>{replay.replay.partnerTeam?.length ? <><strong>NPC partner team · nature and ability</strong><p>{replay.replay.partnerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></> : null}<strong>Opponent team · nature and ability</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></div></details>
       </> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
     </div>}
   </details>;
