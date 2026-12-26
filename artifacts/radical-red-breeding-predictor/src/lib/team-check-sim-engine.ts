@@ -356,6 +356,7 @@ export function applyRadicalRedInitialFieldEffects(
   // This lets us install the boss conditions on the first request, before
   // either side has necessarily sent out its first active Pokémon.
   const source = 'debug';
+  const getCondition = (id: string) => battle.dex?.conditions?.get?.(id) ?? null;
   const permanentWeather: Record<string, string> = {
     'permanent sandstorm': 'sandstorm',
     'permanent rain': 'raindance',
@@ -374,7 +375,7 @@ export function applyRadicalRedInitialFieldEffects(
     const effect = rawEffect.trim().toLowerCase();
     const weather = permanentWeather[effect];
     if (weather) {
-      if (!field.setWeather?.(weather, source, null)) {
+      if (!field.setWeather?.(weather, source, getCondition(weather))) {
         throw new Error('Could not apply Hardcore weather effect: ' + rawEffect);
       }
       if (field.weatherState) field.weatherState.duration = 0;
@@ -382,7 +383,7 @@ export function applyRadicalRedInitialFieldEffects(
     }
     const terrain = permanentTerrain[effect];
     if (terrain) {
-      if (!field.setTerrain?.(terrain, source, null)) {
+      if (!field.setTerrain?.(terrain, source, getCondition(terrain))) {
         throw new Error('Could not apply Hardcore terrain effect: ' + rawEffect);
       }
       if (field.terrainState) field.terrainState.duration = 0;
@@ -397,7 +398,7 @@ export function applyRadicalRedInitialFieldEffects(
       continue;
     }
     if (effect === 'permanent trick room') {
-      if (!field.addPseudoWeather?.('trickroom', source, null)) {
+      if (!field.addPseudoWeather?.('trickroom', source, getCondition('trickroom'))) {
         throw new Error('Could not apply Hardcore Trick Room');
       }
       const state = field.pseudoWeather?.trickroom;
@@ -406,7 +407,7 @@ export function applyRadicalRedInitialFieldEffects(
     }
     if (effect === 'permanent tailwind') {
       const bossSide = battle.sides?.[1];
-      if (!bossSide?.addSideCondition?.('tailwind', source, null)) {
+      if (!bossSide?.addSideCondition?.('tailwind', source, getCondition('tailwind'))) {
         throw new Error('Could not apply Hardcore Tailwind');
       }
       const state = bossSide.sideConditions?.tailwind;
