@@ -5752,8 +5752,8 @@ async function main() {
       'The complete tag battle must retain the source partner lineup for ' + trainerId,
     );
     assert.deepEqual(
-      fullTagResult.replay?.opponentTeam?.map((pokemon) => pokemon.species),
-      tagBattle!.opponent.team.map((pokemon) => pokemon.species),
+      fullTagResult.replay?.opponentTeam?.map((pokemon) => getRadicalRedSpecies(pokemon.species)),
+      tagBattle!.opponent.team.map((pokemon) => getRadicalRedSpecies(pokemon.species)),
       'The complete tag battle must use the actual source opponent lineup, not substitute test targets, for ' + trainerId,
     );
     assert.ok(fullTagResult.replay?.battleLog.some((line) => line.startsWith('|turn|')),
