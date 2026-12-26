@@ -2509,6 +2509,23 @@ async function main() {
   assert.equal(brendanTrainerChoice, 'move ' + brendanKnockOffSlot,
     'The full trainer decision policy must reject Aqua Jet into Tirtouga Dry Skin and choose the viable Knock Off');
 
+  const brendanPartnerCorphish = {
+    ...brendanCorphish,
+    set: { ...(brendanCorphish.set ?? {}), name: 'partner-brendan-1' },
+  };
+  const brendanPartnerDecisionBattle = {
+    ...brendanDecisionBattle,
+    sides: [
+      { ...brendanDecisionBattle.sides[1], active: [brendanPartnerCorphish], pokemon: [brendanPartnerCorphish] },
+      brendanDecisionBattle.sides[0],
+    ],
+  };
+  const brendanPartnerChoice = chooseRadicalRedPlayerAction(
+    brendanCorphishRequest, 'p1', brendanPartnerDecisionBattle,
+  );
+  assert.equal(brendanPartnerChoice, brendanTrainerChoice,
+    'Partner-controlled Pokémon on the player side must use the trainer AI policy, not the player policy');
+
   const trickMove = rrDex.moves.get('Trick');
   const switcherooMove = rrDex.moves.get('Switcheroo');
   assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
