@@ -712,8 +712,14 @@ function applyInitialOpponentBattleState(battle: any, opponentTeam: RadicalRedSh
     if (!status) continue;
     const pokemon = party[index];
     if (!pokemon || pokemon.status) continue;
-    if (typeof pokemon.setStatus === 'function') pokemon.setStatus(status, pokemon);
-    else pokemon.status = status;
+    // Apply source-listed trainer status through the battle API so status
+    // state and protocol effects are initialized. Some custom battle mods
+    // reject setStatus during the initial request phase; retain the verified
+    // major-status value as a fallback so the opening state is not lost.
+    const applied = typeof pokemon.setStatus === 'function'
+      ? pokemon.setStatus(status, pokemon)
+      : false;
+    if (!applied || pokemon.status !== status) pokemon.status = status;
   }
 }
 
