@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1149,6 +1149,67 @@ async function main() {
   assert.equal(getRadicalRedRecoveryMoveBonus(recoverMove, recoveryStall, {
     ...recoveryTarget, status: 'slp',
   }, {}), -8, 'Recovery is not selected against an incapacitated target that cannot attack');
+
+  const wishMove = rrDex.moves.get('Wish');
+  const healBellMove = rrDex.moves.get('Heal Bell');
+  const clericAttacker: any = {
+    species: { name: 'Blissey', types: ['Normal'] },
+    level: 50, hp: 100, maxhp: 100, ability: 'None', item: '',
+    status: null, volatiles: {}, boosts: {},
+    moveSlots: [{ id: 'wish', pp: 10 }, { id: 'tackle', pp: 35 }],
+  };
+  const clericParty = [
+    clericAttacker,
+    { hp: 50, maxhp: 100, fainted: false, status: null, ability: 'None' },
+  ];
+  clericAttacker.side = { pokemon: clericParty };
+  assert.equal(getRadicalRedClericMoveBonus(wishMove, clericAttacker, recoveryTarget, {}), 6,
+    'Clerics use Wish when a living teammate is below 65% HP');
+  assert.equal(getRadicalRedClericMoveBonus(wishMove, {
+    ...clericAttacker,
+    side: { pokemon: [clericAttacker, { hp: 90, maxhp: 100, fainted: false }] },
+  }, recoveryTarget, {}), -8, 'Wish is discouraged when no party member needs healing');
+  const lastMonWishAttacker: any = {
+    ...clericAttacker, hp: 50,
+    moveSlots: [{ id: 'wish', pp: 10 }, { id: 'tackle', pp: 35 }],
+    side: { pokemon: [{ hp: 50, maxhp: 100, fainted: false }] },
+  };
+  assert.equal(getRadicalRedClericMoveBonus(wishMove, lastMonWishAttacker, recoveryTarget, {}), -8,
+    'The last living trainer Pokémon avoids Wish if the foe can 2HKO before it resolves and no Protect is available');
+  assert.equal(getRadicalRedClericMoveBonus(wishMove, {
+    ...lastMonWishAttacker,
+    moveSlots: [{ id: 'wish', pp: 10 }, { id: 'protect', pp: 10 }, { id: 'tackle', pp: 35 }],
+  }, recoveryTarget, {}), 6, 'A last-mon cleric may use Wish when Protect can cover the delay');
+  const clericWithEruption: any = {
+    ...eruptionAttacker(135),
+    moveSlots: [{ id: 'wish', pp: 10 }, { id: 'eruption', pp: 5 }, { id: 'tackle', pp: 35 }],
+    side: { pokemon: [
+      { hp: 135, maxhp: 135, fainted: false },
+      { hp: 50, maxhp: 100, fainted: false },
+    ] },
+  };
+  assert.equal(getRadicalRedClericMoveBonus(wishMove, clericWithEruption, {
+    ...eruptionDefender, hp: 1,
+    side: { pokemon: [{ hp: 1, maxhp: 100, fainted: false }] },
+  }, {}), -8, 'Clerics do not waste Wish when they can KO the last opposing Pokémon');
+  const healBellParty = [
+    { hp: 100, maxhp: 100, fainted: false, status: null, ability: 'None' },
+    { hp: 100, maxhp: 100, fainted: false, status: 'psn', ability: 'None' },
+  ];
+  const healBellAttacker = {
+    ...clericAttacker,
+    moveSlots: [{ id: 'healbell', pp: 5 }, { id: 'tackle', pp: 35 }],
+    side: { pokemon: healBellParty },
+  };
+  assert.equal(getRadicalRedClericMoveBonus(healBellMove, healBellAttacker, recoveryTarget, {}), 6,
+    'Clerics use Heal Bell when a party member has a curable status');
+  assert.equal(getRadicalRedClericMoveBonus(healBellMove, {
+    ...healBellAttacker,
+    side: { pokemon: [
+      { hp: 100, maxhp: 100, fainted: false, status: null, ability: 'None' },
+      { hp: 100, maxhp: 100, fainted: false, status: 'psn', ability: 'Soundproof' },
+    ] },
+  }, recoveryTarget, {}), -8, 'Heal Bell does not count a Soundproof teammate as a valid cure target');
 
   const protectMove = { id: 'protect', name: 'Protect', stallingMove: true, priority: 4 };
   const protectAttacker: any = {
