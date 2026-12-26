@@ -833,6 +833,36 @@ async function main() {
   );
   assert.equal(
     getDamage(
+      { ...fixedDamageAttacker, ability: 'No Guard' },
+      fixedDamageTarget,
+      'Fissure',
+      {},
+    )?.accuracy,
+    100,
+    'No Guard must remove the accuracy check for an OHKO move when the level requirement is met',
+  );
+  assert.equal(
+    getDamage(
+      { ...fixedDamageAttacker, volatiles: { lockon: {} } },
+      fixedDamageTarget,
+      'Fissure',
+      {},
+    )?.accuracy,
+    100,
+    'Lock-On must remove the accuracy check for an OHKO move when the level requirement is met',
+  );
+  assert.equal(
+    getDamage(
+      fixedDamageAttacker,
+      { ...fixedDamageTarget, getTypes: () => ['Ice'] },
+      'Sheer Cold',
+      {},
+    )?.max,
+    0,
+    'Ice types must be immune to Sheer Cold',
+  );
+  assert.equal(
+    getDamage(
       fixedDamageAttacker,
       { ...fixedDamageTarget, species: { name: 'Gengar' }, getTypes: () => ['Ghost', 'Poison'] },
       'Super Fang',
