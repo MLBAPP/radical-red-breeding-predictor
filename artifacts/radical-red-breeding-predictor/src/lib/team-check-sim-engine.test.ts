@@ -2764,16 +2764,17 @@ async function main() {
     eruptionDefender, 'Shadow Ball', { gameType: 'doubles' }, 100, 2,
   ), -30, 'Doubles moves blocked by a type immunity must receive the -30 no-effect penalty');
 
+  const allyHitAttacker = eruptionAttacker(135);
   assert.equal(getDoublesAllyHitPenalty(
-    eruptionAttacker(135), [eruptionAttacker(135), eruptionDefender], 'Earthquake', {},
+    allyHitAttacker, [allyHitAttacker, eruptionDefender], 'Earthquake', {},
   ), -3, 'A spread move that damages the trainer partner receives the documented -3 doubles penalty');
+  const levitatePartner = { ...eruptionDefender, ability: 'Levitate' };
   assert.equal(getDoublesAllyHitPenalty(
-    eruptionAttacker(135),
-    [eruptionAttacker(135), { ...eruptionDefender, ability: 'Levitate' }],
+    allyHitAttacker, [allyHitAttacker, levitatePartner],
     'Earthquake', {},
   ), 0, 'A spread move does not receive an ally-hit penalty when the partner is immune');
   assert.equal(getDoublesAllyHitPenalty(
-    eruptionAttacker(135), [eruptionAttacker(135), eruptionDefender], 'Thunderbolt', {},
+    allyHitAttacker, [allyHitAttacker, eruptionDefender], 'Thunderbolt', {},
   ), 0, 'Single-target and spread-to-foes moves do not receive the ally-hit penalty');
 
   const bestDamageMove = getBestDoublesDamageMoveForTarget(
