@@ -931,13 +931,13 @@ async function main() {
     { side: { pokemon: [{ hp: 20, fainted: false }, { hp: 0, fainted: true }] } },
   ), 8, 'A pure attacker receives the documented +8 slow-KO bonus');
   assert.equal(getRadicalRedSlowKoBonus(
-    { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 },
-      { id: 'protect', pp: 10 }, { id: 'willowisp', pp: 15 }] },
+    { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'swordsdance', pp: 20 }, { id: 'willowisp', pp: 15 }] },
     { side: { pokemon: [{ hp: 20, fainted: false }, { hp: 30, fainted: false }] } },
   ), 6, 'A setup-stats sweeper receives +6 when the target has other living party members');
   assert.equal(getRadicalRedSlowKoBonus(
-    { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 },
-      { id: 'protect', pp: 10 }, { id: 'willowisp', pp: 15 }] },
+    { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'swordsdance', pp: 20 }, { id: 'willowisp', pp: 15 }] },
     { side: { pokemon: [{ hp: 20, fainted: false }] } },
   ), 8, 'A setup-stats sweeper receives +8 when it would knock out the last opposing Pokémon');
 
