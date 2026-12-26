@@ -775,8 +775,9 @@ export function getRadicalRedPhazingMoveBonus(
 ): number {
   const moveId = id(String(move?.id ?? move?.name ?? ''));
   const isHaze = moveId === 'haze';
+  const isClearSmog = moveId === 'clearsmog';
   const isPhazingMove = ['roar', 'whirlwind', 'dragontail', 'circlethrow'].includes(moveId);
-  if (!isHaze && !isPhazingMove) return 0;
+  if (!isHaze && !isClearSmog && !isPhazingMove) return 0;
   if (target?.volatiles?.dynamax || target?.volatiles?.gigantamax) return -8;
 
   const boosts = target?.boosts ?? {};
@@ -784,14 +785,14 @@ export function getRadicalRedPhazingMoveBonus(
   const ownDebuffs = Object.values(attacker?.boosts ?? {}).some((stage: any) => Number(stage) < 0);
   const attackerCanKo = getUsableMoveSlots(attacker).some((slot: any) => {
     const candidate = rrDex.moves.get(slot.id);
-    if (!isRrCalcDamageMove(candidate)) return false;
+    if (id(String(slot.id)) === moveId || !isRrCalcDamageMove(candidate)) return false;
     const damage = getDamage(attacker, target, candidate.name, battle, { skipTurnOrder: true });
     return Boolean(damage && estimateRadicalRedTrainerAiDamage(damage.max) >= Number(target?.hp ?? Infinity));
   });
   if (attackerCanKo) return -8;
 
-  if (isHaze) {
-    const partnerHasUsefulBoost = battle?.gameType === 'doubles' &&
+  if (isHaze || isClearSmog) {
+    const partnerHasUsefulBoost = isHaze && battle?.gameType === 'doubles' &&
       (attacker?.side?.active ?? []).some((ally: any) =>
         ally && ally !== attacker && Number(ally.hp ?? 0) > 0 &&
         Object.values(ally.boosts ?? {}).some((stage: any) => Number(stage) > 0),
@@ -800,9 +801,11 @@ export function getRadicalRedPhazingMoveBonus(
       return ownDebuffs ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 1) : -8;
     }
     if (!hasUsefulBoost) {
-      return ownDebuffs ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 1) : -8;
+      return isHaze && ownDebuffs
+        ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 1)
+        : -8;
     }
-    if (battle?.gameType === 'doubles') {
+    if (battle?.gameType === 'doubles' && isHaze) {
       const doublesRole = getRadicalRedDoublesAiRole(attacker, battle);
       if (doublesRole === 'phazer') return 15;
       if (doublesRole === 'setup-attacker') return 12;
@@ -1071,7 +1074,7 @@ export function moveStatusScore(
   if (volatile === 'destinybond') {
     score += getRadicalRedDestinyBondBonus(move, attacker, target, battle, predictedDefenderMove);
   }
-  if (['roar', 'whirlwind', 'dragontail', 'circlethrow', 'haze'].includes(moveId)) {
+  if (['roar', 'whirlwind', 'dragontail', 'circlethrow', 'haze', 'clearsmog'].includes(moveId)) {
     score += getRadicalRedPhazingMoveBonus(move, attacker, target, battle);
   }
   if (['trick', 'switcheroo'].includes(id(String(move.id ?? move.name ?? ''))) ) {
