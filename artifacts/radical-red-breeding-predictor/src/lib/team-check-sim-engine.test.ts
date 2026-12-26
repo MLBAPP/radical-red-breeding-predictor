@@ -80,8 +80,21 @@ async function main() {
     44,
     'Mary must not be downgraded to the first 36/44 index cap',
   );
-  const brockRematch = getVerifiedOpponentRecord('rr41-076');
-  assert.equal(brockRematch?.levelCap, 68, 'Brock rematch uses the later level-68 cap');
+  for (const [id, name] of [
+    ['rr41-076', 'Brock'],
+    ['rr41-077', 'Misty'],
+    ['rr41-078', 'Lt. Surge'],
+  ] as const) {
+    const rematch = getVerifiedOpponentRecord(id);
+    assert.equal(rematch?.levelCap, 68, name + ' rematch uses the source level-68 cap');
+    assert.equal(
+      getTeamCheckBattleLevelCap({
+        trainer: trainerIndexEntry(id), opponent: rematch!, sequenceGroup: null,
+      }),
+      68,
+      name + ' rematch must not be downgraded to the first 59/68 index cap',
+    );
+  }
   const replayWithPartialHp = [
     '|switch|p1a: Yamask|Yamask, L16, F|18/43',
     '|switch|p2a: Meditite|Meditite, L14, M|36/36',
