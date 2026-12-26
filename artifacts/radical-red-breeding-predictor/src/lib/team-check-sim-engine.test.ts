@@ -1602,22 +1602,7 @@ async function main() {
       },
       chooseOpponentAction: (request, side, battle) => {
         const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
-        const attacker = battle?.sides?.[1]?.active?.[0];
-        let scoreDiagnostic = '';
-        if (snapshot && attacker) {
-          const decisionBattle = Object.create(Object.getPrototypeOf(battle));
-          Object.assign(decisionBattle, battle);
-          decisionBattle.sides = [...battle.sides];
-          decisionBattle.sides[0] = { ...battle.sides[0], active: [snapshot] };
-          scoreDiagnostic = ['aquajet', 'aerialace', 'rocktomb', 'knockoff']
-            .map((move) => move + '=' + scoreMove(
-              attacker, snapshot, move, decisionBattle, true, decisionBattle.turn <= 1, false,
-            ).score)
-            .join('/');
-        }
-        brendanPreSwitchTargets.push(
-          (snapshot?.species?.name ?? snapshot?.name ?? 'missing') + '[' + scoreDiagnostic + ']',
-        );
+        brendanPreSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
         return chooseRadicalRedTrainerAction(request, side, battle);
       },
     },
@@ -1628,11 +1613,14 @@ async function main() {
     observedFirstSwitchBattle.choiceLog.includes('p1: switch 2'),
     'The controlled Brendan replay must switch from Koffing to Tirtouga on turn one',
   );
+  assert.equal(
+    brendanPreSwitchTargets[1],
+    'Koffing',
+    'The trainer decision after the player's switch must retain Koffing as the original target',
+  );
   assert.ok(
-    observedFirstSwitchBattle.choiceLog.includes('p2: move ' + expectedCorphishAquaJetSlot),
-    'Brendan Corphish must preselect Aqua Jet against Koffing before the first player switch; actual choices: ' +
-      observedFirstSwitchBattle.choiceLog.join(' | ') + '; pre-switch targets: ' +
-      brendanPreSwitchTargets.join(', ') + '; battle: ' + observedFirstSwitchBattle.battleLog.join(' '),
+    observedFirstSwitchBattle.choiceLog.includes('p2: move 3'),
+    'This fixed seed exercises the Rock Tomb speed-drop bonus branch after the pre-switch Koffing decision',
   );
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
@@ -1722,6 +1710,37 @@ async function main() {
     storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [{ id: 'mountaingale', pp: 10 }, { id: 'spiritchackle', pp: 10 }],
   };
+  const brendanKoffingTarget = {
+    species: { name: 'Koffing', types: ['Poison'] }, ability: 'Flame Body', item: '',
+    level: 16, hp: 43, maxhp: 43,
+    storedStats: { spe: 23, atk: 30, def: 40, spa: 29, spd: 21 },
+    moveSlots: [
+      { id: 'lunge', pp: 20 }, { id: 'zenheadbutt', pp: 15 },
+      { id: 'fishiousrend', pp: 10 }, { id: 'landswrath', pp: 10 },
+    ],
+  };
+  const brendanKoffingDecisionBattle = {
+    turn: 1,
+    gameType: 'singles',
+    field: { weather: '', pseudoWeather: {} },
+    sides: [
+      { active: [brendanKoffingTarget], pokemon: [brendanKoffingTarget], sideConditions: {} },
+      { active: [brendanCorphish], pokemon: [brendanCorphish], sideConditions: {} },
+    ],
+    randomChance: () => false,
+  };
+  const brendanKoffingChoice = chooseRadicalRedTrainerAction({
+    active: [{
+      moves: brendanObservedMovesets.corphish.map((id) => ({
+        id, target: 'normal', disabled: false,
+      })),
+    }],
+  }, 'p2', brendanKoffingDecisionBattle);
+  assert.equal(
+    brendanKoffingChoice,
+    'move 1',
+    'Without the optional Rock Tomb speed-drop roll, Corphish should choose its stronger Adaptability + Mystic Water Aqua Jet against Koffing',
+  );
   // The observed Aqua Jet happened after the player switched Koffing to Tirtouga.
   // Do not assert a Koffing-target move choice: the trainer may preselect before
   // the player's switch, and the observed battle does not reveal that initial choice.
