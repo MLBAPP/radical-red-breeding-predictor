@@ -1665,6 +1665,51 @@ async function main() {
     evs: fixedDamageEvs,
     moves: [{ id: 'Shadow Ball', maxPp: 15 }],
   });
+  const giovanniMewtwoRecord = ceruleanGiovanniRecord!.team.find((pokemon) => pokemon.species === 'Mewtwo-MegaY');
+  assert.ok(giovanniMewtwoRecord, 'Giovanni's Mewtwo-MegaY source set is available');
+  const giovanniMewtwoSet = toRadicalRedOpponentSet(
+    giovanniMewtwoRecord!, ceruleanGiovanniRecord!.levelCap, ceruleanGiovanniRecord!.trainerIndexId,
+  );
+  let mewtwoInitialForm = '';
+  let mewtwoInitialAbility = '';
+  let mewtwoRevivedForm = '';
+  let mewtwoRevivedAbility = '';
+  let mewtwoRevivedHp = 0;
+  let mewtwoRevivedMaxHp = 0;
+  const mewtwoRevivalBattle = await simulateRadicalRedBattle(
+    [calibrationYamask], [giovanniMewtwoSet], {
+      seed: [4, 1, 1, 44],
+      battleEffects: ['Mewtwo Mega Evolves after fainting for first time'],
+      choosePlayerAction: (request, side, battle) => {
+        if (request.active?.length && !mewtwoRevivedForm) {
+          const bossMewtwo = battle.sides[1].pokemon.find((pokemon: any) => pokemon.species.baseSpecies === 'Mewtwo');
+          assert.ok(bossMewtwo, 'Giovanni Mewtwo is present in the opponent party');
+          mewtwoInitialForm = bossMewtwo.species.forme;
+          mewtwoInitialAbility = bossMewtwo.ability;
+          battle.damage(bossMewtwo.hp, bossMewtwo, battle.sides[0].active[0], null);
+          mewtwoRevivedForm = bossMewtwo.species.forme;
+          mewtwoRevivedAbility = bossMewtwo.ability;
+          mewtwoRevivedHp = bossMewtwo.hp;
+          mewtwoRevivedMaxHp = bossMewtwo.maxhp;
+        }
+        return chooseRadicalRedPlayerAction(request, side, battle);
+      },
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+    },
+  );
+  assert.equal(mewtwoInitialForm, '',
+    'Giovanni Mewtwo must begin in its base form before the first faint');
+  assert.equal(mewtwoInitialAbility, 'unnerve',
+    'Giovanni Mewtwo must begin with its source-listed base ability');
+  assert.match(mewtwoRevivedForm, /mega.?y/i,
+    'Giovanni Mewtwo must return as Mega Y after the first otherwise-fatal hit');
+  assert.equal(mewtwoRevivedAbility, 'insomnia',
+    'Giovanni Mewtwo must receive the Mega Y ability after revival');
+  assert.equal(mewtwoRevivedHp, mewtwoRevivedMaxHp,
+    'Giovanni Mewtwo must return at full HP after its Mega Evolution');
+  assert.ok(mewtwoRevivalBattle.turns > 0,
+    'Giovanni Mewtwo revival battle must complete normally');
+
   const soupercellBattle = await simulateRadicalRedBattle(
     [calibrationYamask], [level250Gigalith], {
       seed: [1, 2, 1, 250],
