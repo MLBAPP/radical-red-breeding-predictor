@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1469,6 +1469,36 @@ async function main() {
   )?.max, 0, 'Seismic Toss must still respect Ghost-type immunity');
   assert.ok(estimateRadicalRedTrainerAiDamage(slowKoThreatDamage!.max) * 2 >= slowKoAttacker.hp,
     'Seismic Toss should be recognized as a two-hit threat for the last-foe slow-KO rule');
+
+  const predictedTackle = rrDex.moves.get('Tackle');
+  const predictedRest = rrDex.moves.get('Rest');
+  const slowKoTrainer: any = {
+    ...slowKoAttacker, ability: 'None',
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  const poisonedPredictedFoe: any = {
+    hp: 5, maxhp: 100, status: 'psn', ability: 'None',
+    species: { types: ['Normal'] }, volatiles: {},
+  };
+  assert.equal(shouldApplyRadicalRedSlowKoBonus(
+    slowKoTrainer, poisonedPredictedFoe, predictedTackle, {},
+  ), false, 'The slow-KO bonus is suppressed if the predicted foe will faint from its own residual damage');
+  assert.equal(shouldApplyRadicalRedSlowKoBonus(
+    { ...slowKoTrainer, ability: 'Moxie' }, poisonedPredictedFoe, predictedTackle, {},
+  ), true, 'Moxie is an exception to the predicted-foe self-faint gate');
+  assert.equal(shouldApplyRadicalRedSlowKoBonus(
+    slowKoTrainer, poisonedPredictedFoe, predictedRest, {},
+  ), true, 'A predicted healing move is an exception to the self-faint gate');
+  assert.equal(shouldApplyRadicalRedSlowKoBonus(
+    slowKoTrainer, contactAttacker, contactMove, {},
+  ), false, 'The slow-KO bonus is suppressed if the predicted contact move faints its user to Rough Skin');
+  assert.equal(shouldApplyRadicalRedSlowKoBonus(
+    { ...slowKoTrainer, moveSlots: [{ id: 'protect', pp: 10 }] },
+    { hp: 100, maxhp: 100 }, predictedTackle, {},
+  ), false, 'The slow-KO bonus is suppressed when the trainer knows Protect');
+  assert.equal(shouldApplyRadicalRedSlowKoBonus(
+    slowKoTrainer, { hp: 100, maxhp: 100 }, null, {},
+  ), false, 'The slow-KO bonus requires a predicted opposing move');
   assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
     'Stall gets +9 when its slow KO removes the last opposing Pokémon and that target can 2HKO it');
 
