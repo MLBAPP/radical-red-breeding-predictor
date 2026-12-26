@@ -317,7 +317,7 @@ async function main() {
     {
       species: { name: 'Charizard', types: ['Fire', 'Flying'] },
       hp: 100, maxhp: 100, ability: 'Blaze', item: '',
-      volatiles: {}, status: null, side: { active: [] },
+      volatiles: {}, status: null, battle: {}, side: { active: [], battle: {} },
       getTypes: () => { throw new Error('AI move scoring must not dispatch recursive battle type events'); },
       isGrounded: () => { throw new Error('AI move scoring must not dispatch recursive isGrounded events'); },
     },
