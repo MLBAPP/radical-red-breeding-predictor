@@ -378,7 +378,7 @@ export function applyRadicalRedInitialFieldEffects(
     const effect = rawEffect.trim().toLowerCase();
     const weather = permanentWeather[effect];
     if (weather) {
-      if (!field.setWeather?.(weather, source, getCondition(weather))) {
+      if (field.weather !== weather && !field.setWeather?.(weather, source, getCondition(weather))) {
         throw new Error('Could not apply Hardcore weather effect: ' + rawEffect);
       }
       if (field.weatherState) field.weatherState.duration = 0;
@@ -386,7 +386,7 @@ export function applyRadicalRedInitialFieldEffects(
     }
     const terrain = permanentTerrain[effect];
     if (terrain) {
-      if (!field.setTerrain?.(terrain, source, getCondition(terrain))) {
+      if (field.terrain !== terrain && !field.setTerrain?.(terrain, source, getCondition(terrain))) {
         throw new Error('Could not apply Hardcore terrain effect: ' + rawEffect);
       }
       if (field.terrainState) field.terrainState.duration = 0;
