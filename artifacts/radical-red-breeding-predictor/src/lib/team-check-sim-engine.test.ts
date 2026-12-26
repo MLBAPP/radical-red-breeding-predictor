@@ -1616,7 +1616,7 @@ async function main() {
   assert.equal(
     brendanPreSwitchTargets[1],
     'Koffing',
-    'The trainer decision after the player's switch must retain Koffing as the original target',
+    "The trainer decision after the player's switch must retain Koffing as the original target",
   );
   assert.ok(
     observedFirstSwitchBattle.choiceLog.includes('p2: move 3'),
