@@ -187,6 +187,30 @@ async function main() {
     ...phazer, moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'roar', pp: 20 }],
   }, { ...hazardFoeA, hp: 1 }, {}), -8,
   'Roar is rejected when the attacker can simply KO the target instead');
+
+  const hazeMove = rrDex.moves.get('Haze');
+  const hazeUser = {
+    moveSlots: [{ id: 'haze', pp: 30 }, { id: 'tackle', pp: 35 }],
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    side: { sideConditions: {}, active: [] as any[] },
+  };
+  assert.equal(getRadicalRedPhazingMoveBonus(hazeMove, hazeUser, {
+    ...hazardFoeA, boosts: { atk: 2, spe: 1 },
+  }, {}), 8, 'Haze is favored to clear useful opposing stat boosts');
+  assert.ok(getRadicalRedPhazingMoveBonus(hazeMove, {
+    ...hazeUser, boosts: { def: -2 },
+  }, hazardFoeA, {}) > 0, 'Haze can reset the trainer’s own harmful stat drops');
+  const boostedPartner = {
+    hp: 100, boosts: { atk: 2 }, moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  hazeUser.side.active = [hazeUser, boostedPartner];
+  assert.equal(getRadicalRedPhazingMoveBonus(hazeMove, hazeUser, {
+    ...hazardFoeA, boosts: { atk: 2 },
+  }, { gameType: 'doubles' }), -8,
+  'Haze is rejected when it would erase the active partner’s useful boosts');
+  assert.equal(getRadicalRedPhazingMoveBonus(hazeMove, hazeUser, {
+    ...hazardFoeA, boosts: { atk: 2 }, volatiles: { dynamax: { turns: 2 } },
+  }, {}), -8, 'Haze is rejected against a Dynamaxed target');
   assert.equal(moveStatusScore(stealthRockMove, {
     moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }],
     side: { sideConditions: { stealthrock: true } },
