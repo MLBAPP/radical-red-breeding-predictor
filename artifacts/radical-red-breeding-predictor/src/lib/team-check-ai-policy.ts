@@ -2768,6 +2768,7 @@ export function scoreMove(
   isFirstTurn: boolean,
   allowRandomBonuses = true,
   usePredictedAction = true,
+  targetIsPartner = false,
 ): { score: number; maxDamage: number } {
   const move = rrDex.moves.get(moveName);
   const metadata = getTeamCheckMoveMetadata(moveName);
@@ -2797,6 +2798,20 @@ export function scoreMove(
 
   if (isMoveAbsorbedByAbility(target, move, battle, attacker)) {
     return { score: -1000, maxDamage: 0 };
+  }
+
+  if (targetIsPartner) {
+    if (hasRadicalRedPartnerTargetSynergy(attacker, target, move, battle)) {
+      return { score: 101, maxDamage: 0 };
+    }
+    if (metadata.category === 'Status' ||
+        RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(id(metadata.id)) ||
+        (metadata.power <= 0 && !RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(id(metadata.id)))) {
+      return { score: moveStatusScore(move, attacker, target, battle, predictedDefenderMove), maxDamage: 0 };
+    }
+    // The trainer's own partner is not a normal damage target. The game drops
+    // partner targets below 101, reserving them for positive ability synergies.
+    return { score: 100, maxDamage: 0 };
   }
 
   if (isTrainer && usePredictedAction && id(moveName) === 'suckerpunch' &&
@@ -3647,6 +3662,34 @@ export function isMoveAbsorbedByAbility(
   if (move?.flags?.powder && ability === 'overcoat') return true;
   if (move?.flags?.sound && ability === 'soundproof') return true;
   if (move?.flags?.bullet && ability === 'bulletproof') return true;
+  return false;
+}
+
+/** A partner target is only selected when the move activates a useful ally ability. */
+export function hasRadicalRedPartnerTargetSynergy(
+  attacker: any,
+  partner: any,
+  move: any,
+  battle: any,
+): boolean {
+  const ability = id(getEffectiveAbility(partner, battle, [partner]));
+  const moveType = move?.type;
+  if (Object.values(ABSORB_ABILITIES_BY_TYPE).some((abilities) => abilities.includes(ability)) &&
+      (ABSORB_ABILITIES_BY_TYPE[moveType] ?? []).includes(ability)) return true;
+  if (ability === 'justified' && moveType === 'Dark') return true;
+  if (ability === 'rattled' && ['Bug', 'Dark', 'Ghost'].includes(moveType)) return true;
+  if (ability === 'steamengine' && ['Fire', 'Water'].includes(moveType)) return true;
+  if (ability === 'defiant' || ability === 'competitive') {
+    const secondaryEffects = [
+      ...(Array.isArray(move?.secondaries) ? move.secondaries : []),
+      ...(move?.secondary ? [move.secondary] : []),
+    ];
+    const lowersTarget = Object.values(move?.boosts ?? {}).some((value: any) => Number(value) < 0) ||
+      secondaryEffects.some((effect: any) =>
+        Object.values(effect?.boosts ?? {}).some((value: any) => Number(value) < 0),
+      );
+    if (lowersTarget) return true;
+  }
   return false;
 }
 
