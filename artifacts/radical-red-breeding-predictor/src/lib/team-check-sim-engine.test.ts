@@ -43,10 +43,11 @@ async function main() {
     ];
     for (const { pokemon } of entries) {
       const rule = pokemon.levelRule?.trim() ?? '';
-      const resolved = /^player\s+max\s+level$/i.test(rule)
-        ? 30
+      const isPlayerMaxLevel = /^player\s+max\s+level$/i.test(rule);
+      const resolved = isPlayerMaxLevel
+        ? trainer.levelCap
         : resolveRadicalRedOpponentLevel(rule, trainer.levelCap, pokemon.level);
-      let expected = /^player\s+max\s+level$/i.test(rule) ? 30 : pokemon.level;
+      let expected = isPlayerMaxLevel ? trainer.levelCap : pokemon.level;
       if (expected === undefined && !/^player\s+max\s+level$/i.test(rule)) {
         const relative = rule.match(/^(?:highest\s*lv|cap)(?:\s*([+-])\s*(\d+))?$/i);
         assert.ok(relative, 'Trainer level rule is documented for ' + trainer.name + ' ' + pokemon.species);
@@ -62,6 +63,14 @@ async function main() {
   }
   assert.equal(auditedTrainerPokemon, 560,
     'All 560 Pokémon across every encoded trainer and documented partner team are included in the level audit');
+  const ssAnneBrendan = allTrainerRecords.find((trainer) => trainer.id === 'brendan-ss-anne');
+  assert.ok(ssAnneBrendan, 'Brendan’s S.S. Anne trainer record must be present');
+  const ssAnneCrawdaunt = ssAnneBrendan!.team.find((pokemon) => pokemon.species === 'Crawdaunt');
+  assert.ok(ssAnneCrawdaunt, 'Brendan’s S.S. Anne Crawdaunt must be present');
+  assert.equal(toRadicalRedOpponentSet(ssAnneCrawdaunt as any, 28, 'rr41-024', 27).level, 27,
+    'Player Max Level trainer sets must use the current party maximum, not a stored placeholder level');
+  assert.equal(toRadicalRedOpponentSet(ssAnneCrawdaunt as any, 28, 'rr41-024', 28).level, 28,
+    'Player Max Level trainer sets must scale to the current party maximum at the level cap');
   const nonzeroTrainerEvSpreads = allTrainerRecords.flatMap((trainer) =>
     [...trainer.team, ...(trainer.partnerTeam ?? [])]
       .filter((pokemon) => pokemon.evs && Object.values(pokemon.evs).some((value) => value !== 0))
