@@ -3134,7 +3134,7 @@ async function main() {
     'Yawn remains viable when the trainer cannot KO the target immediately');
   assert.equal(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
     ...eruptionDefender, hp: 1,
-  }, {}), 100, 'Yawn receives no sleep bonus when the trainer can KO the target instead of delaying sleep');
+  }, {}), -1000, 'Yawn is rejected when the trainer can KO the target instead of delaying sleep');
   assert.ok(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
     ...eruptionDefender, hp: 1,
   }, {}, null) > 100,
