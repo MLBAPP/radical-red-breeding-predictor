@@ -15333,7 +15333,7 @@
             "spe": 30
           },
           "nature": "Timid",
-          "ability": "Technician (Mega)",
+          "ability": "Unburden; Technician (Mega)",
           "item": "Sceptilite",
           "moves": [
             "Mega Drain",
@@ -15627,7 +15627,7 @@
             "spe": 30
           },
           "nature": "Timid",
-          "ability": "Technician (Mega)",
+          "ability": "Unburden; Technician (Mega)",
           "item": "Sceptilite",
           "moves": [
             "Mega Drain",
