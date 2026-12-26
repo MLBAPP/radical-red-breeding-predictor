@@ -1542,6 +1542,7 @@ async function main() {
   const courtChangeMove = rrDex.moves.get('Court Change');
   const magnetRiseAttacker = {
     ...safeSetupAttacker,
+    species: { name: 'Snorlax', types: ['Normal'] },
     storedStats: { spe: 120, atk: 100, def: 100, spa: 100, spd: 100 },
   };
   const groundMoveTarget = {
