@@ -2796,7 +2796,12 @@ export function scoreMove(
     if (!isRadicalRedCounterMoveValid(move, attacker, target, predicted, battle)) {
       return { score: -1000, maxDamage: 0 };
     }
-    return { score: 100, maxDamage: 0 };
+    // Radical Red applies a 50% -10 viability penalty to Counter and Mirror
+    // Coat. Metal Burst shares the hit/turn-order check but not this penalty.
+    const counterPenalty = ['counter', 'mirrorcoat'].includes(id(moveName)) &&
+      allowRandomBonuses && typeof battle?.randomChance === 'function' &&
+      battle.randomChance(1, 2) ? -10 : 0;
+    return { score: 100 + counterPenalty, maxDamage: 0 };
   }
   const metadata = getTeamCheckMoveMetadata(moveName);
   if (!metadata) {
