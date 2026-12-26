@@ -3865,6 +3865,18 @@ async function main() {
   ).score, 100,
   'A valid Counter must be scored as a damaging counter move, not as a generic status move');
   assert.equal(scoreMove(
+    counterAttacker, counterTarget, 'Counter', { randomChance: () => true }, true, true, true, true,
+  ).score, 90,
+  'Counter receives Radical Red’s 50 percent -10 viability penalty when the penalty roll succeeds');
+  assert.equal(scoreMove(
+    counterAttacker, counterTarget, 'Mirror Coat', { randomChance: () => false }, true, true, true, true,
+  ).score, 100,
+  'Mirror Coat keeps its base score when the 50 percent penalty roll does not trigger');
+  assert.equal(scoreMove(
+    slowerCounterAttacker, counterTarget, 'Metal Burst', { randomChance: () => true }, true, true, true, true,
+  ).score, 100,
+  'Metal Burst does not inherit Counter and Mirror Coat’s separate -10 penalty');
+  assert.equal(scoreMove(
     counterAttacker, targetSpecialMove, 'Counter', {}, true, true, false, true,
   ).score, -1000,
   'Counter must be rejected when the predicted incoming attack is special');
