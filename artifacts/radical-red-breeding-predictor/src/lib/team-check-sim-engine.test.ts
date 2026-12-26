@@ -1359,7 +1359,7 @@ async function main() {
   assert.deepEqual(
     brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Numel')?.moves,
     ['Ancient Power', 'Flame Charge', 'Rock Tomb', 'Bulldoze'],
-    'The verified Numel moveset matches the user's observed battle data',
+    "The verified Numel moveset matches the user's observed battle data",
   );
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Numel')?.ability, 'Simple');
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Treecko')?.ability, 'Unburden');
