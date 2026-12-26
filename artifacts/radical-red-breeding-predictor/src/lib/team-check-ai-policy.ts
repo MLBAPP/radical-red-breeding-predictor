@@ -651,7 +651,13 @@ export function getRadicalRedSinglesAiRole(attacker: any, battle?: any): Radical
   if (moveIds.has('batonpass') && hasAnotherLivingTeammate(attacker)) return 'baton-pass-support';
   if (moveIds.has('haze') || moveIds.has('clearsmog')) return 'phazing-support';
   if (moveIds.has('wish') || moveIds.has('healbell')) return 'cleric';
-  if (['meanlook', 'block', 'spiderweb', 'jawlock'].some((moveId) => moveIds.has(moveId))) return 'stall';
+  const hasTrappingMove = moves.some((move: any) =>
+    ['meanlook', 'block', 'spiderweb', 'jawlock', 'anchorshot', 'spiritshackle',
+      'thousandwaves', 'octolock'].includes(id(String(move.id ?? move.name ?? ''))) ||
+    id(String(move.volatileStatus ?? '')) === 'partiallytrapped' ||
+    id(String(move.volatileStatus ?? '')) === 'trapped',
+  );
+  if (hasTrappingMove) return 'stall';
 
   const itemId = id(String(attacker?.item ?? ''));
   const abilityId = id(String(attacker?.ability ?? ''));
