@@ -1102,7 +1102,7 @@ export function getRadicalRedEntryHazardBonus(
   );
 
   if (hazard === 'stickyweb') {
-    const attackerSpeed = getSwitchInEffectiveSpeed(attacker, battle);
+    const attackerSpeed = getRadicalRedEffectiveSpeed(attacker, battle);
     const fasterFoeExists = grounded.some((pokemon: any) =>
       getSwitchInEffectiveSpeed(pokemon, battle) > attackerSpeed,
     );
@@ -2415,7 +2415,7 @@ export function getRadicalRedPivotMoveBonus(
   const activeScore = switchInScore(attacker, [target], battle);
   const candidateScore = best.score;
   const candidateOutspeeds =
-    getSwitchInEffectiveSpeed(best.pokemon, battle) >= getSwitchInEffectiveSpeed(target, battle);
+    getSwitchInEffectiveSpeed(best.pokemon, battle) >= getRadicalRedEffectiveSpeed(target, battle);
   const candidateResistsAll = candidateScore >= 17;
   const candidateCanRemoveHazards = getUsableMoveSlots(best.pokemon).some((slot: any) =>
     ['rapidspin', 'defog', 'mortalspin'].includes(id(String(slot.id))),
@@ -3786,7 +3786,7 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
     const resistsAll = effectiveness.length > 0 &&
       effectiveness.every((value: number | null) => value !== null && value < 1);
     const candidateSpeed = getSwitchInEffectiveSpeed(candidate, battle);
-    const foeSpeed = getSwitchInEffectiveSpeed(foe, battle);
+    const foeSpeed = getRadicalRedEffectiveSpeed(foe, battle);
     if (candidateSpeed >= foeSpeed) score += 14;
     if (resistsAll) score += 17;
 
