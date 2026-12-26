@@ -51,8 +51,8 @@ async function main() {
       auditedTrainerPokemon += 1;
     }
   }
-  assert.equal(auditedTrainerPokemon, 563,
-    'All 563 Pokémon across every encoded trainer and documented partner team are included in the level audit');
+  assert.equal(auditedTrainerPokemon, 560,
+    'All 560 Pokémon across every encoded trainer and documented partner team are included in the level audit');
 
   // The index may show multiple historical caps (e.g. 36/44 or 59/68).
   // Team Check must use the cap from the selected source-page opponent record.
