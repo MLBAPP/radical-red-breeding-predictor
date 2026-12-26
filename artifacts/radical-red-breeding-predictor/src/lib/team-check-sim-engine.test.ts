@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, isRadicalRedCounterMoveValid, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1773,6 +1773,48 @@ async function main() {
     'Trainer First Impression receives the first-turn bonus');
   assert.equal(getRadicalRedFirstTurnMoveBonus(rrDex.moves.get('First Impression'), false, true), -10,
     'Trainer First Impression is penalized after its first active turn');
+
+  const counterMove = rrDex.moves.get('Counter');
+  const mirrorCoatMove = rrDex.moves.get('Mirror Coat');
+  const metalBurstMove = rrDex.moves.get('Metal Burst');
+  const targetPhysicalMove = {
+    ...safeSetupTarget,
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  const targetSpecialMove = {
+    ...targetPhysicalMove,
+    moveSlots: [{ id: 'thunderbolt', pp: 15 }],
+  };
+  assert.equal(isRadicalRedCounterMoveValid(
+    counterMove, fastLockAttacker, targetPhysicalMove, lockPredictedTackle, {},
+  ), true, 'Counter is valid against a predicted damaging physical move');
+  assert.equal(isRadicalRedCounterMoveValid(
+    mirrorCoatMove, fastLockAttacker, targetSpecialMove, rrDex.moves.get('Thunderbolt'), {},
+  ), true, 'Mirror Coat is valid against a predicted damaging special move');
+  assert.equal(isRadicalRedCounterMoveValid(
+    counterMove, fastLockAttacker, targetSpecialMove, rrDex.moves.get('Thunderbolt'), {},
+  ), false, 'Counter is invalid against a predicted special move');
+  assert.equal(isRadicalRedCounterMoveValid(
+    mirrorCoatMove, fastLockAttacker, targetPhysicalMove, lockPredictedTackle, {},
+  ), false, 'Mirror Coat is invalid against a predicted physical move');
+  assert.equal(isRadicalRedCounterMoveValid(
+    counterMove, fastLockAttacker, targetPhysicalMove, rrDex.moves.get('Thunder Wave'), {},
+  ), false, 'Counter is invalid against a predicted status move');
+  assert.equal(isRadicalRedCounterMoveValid(
+    counterMove, fastLockAttacker, targetPhysicalMove, null, {},
+  ), false, 'Counter is invalid when the opponent is predicted to switch');
+  assert.equal(isRadicalRedCounterMoveValid(
+    counterMove, fastLockAttacker, {
+      ...targetPhysicalMove, volatiles: { substitute: true },
+    }, lockPredictedTackle, {},
+  ), false, 'Counter is invalid when the predicted attack is blocked by Substitute');
+  assert.equal(isRadicalRedCounterMoveValid(
+    metalBurstMove, fastLockAttacker, targetPhysicalMove, lockPredictedTackle, {},
+  ), false, 'Metal Burst is invalid if the trainer would move before the opponent');
+  assert.equal(isRadicalRedCounterMoveValid(
+    metalBurstMove, slowLockAttacker, targetPhysicalMove, lockPredictedTackle, {},
+  ), true, 'Metal Burst is valid when the opponent moves before the trainer');
   assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
     'Stall gets +9 when its slow KO removes the last opposing Pokémon and that target can 2HKO it');
 
