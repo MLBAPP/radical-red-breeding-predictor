@@ -1566,6 +1566,9 @@ export function createCampaignTrialRunner(
           name, species, level, nature, ability, item, moves,
           shopSource: item ? getTeamCheckShopHeldItemSource(moveId(item), battle.trainer.order) : null,
         })),
+        partnerTeam: partnerSets.map(({ name, species, level, nature, ability, item, moves }) => ({
+          name, species, level, nature, ability, item, moves,
+        })),
         opponentTeam: opponentTeam.map(({ species, level, nature, ability, item, moves }) => ({
           species, level, nature, ability, item, moves,
         })),
