@@ -1135,6 +1135,9 @@ async function main() {
     }, {}, lockPredictedTackle,
   ), -8, 'Encore is discouraged when the target is already Encored');
   assert.equal(getRadicalRedLockMoveBonus(
+    encoreMove, fastLockAttacker, targetUsedStatusMove, {}, null,
+  ), -8, 'Encore is rejected when the opponent is predicted to switch');
+  assert.equal(getRadicalRedLockMoveBonus(
     disableMove, fastLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
   ), 3, 'Disable is favored when the target is predicted to repeat its last move');
   assert.equal(getRadicalRedLockMoveBonus(
@@ -1165,6 +1168,9 @@ async function main() {
       ...targetUsedStatusMove, volatiles: { taunt: true },
     }, {}, swordsDanceMove,
   ), -8, 'Taunt is discouraged when the target is already Taunted');
+  assert.equal(getRadicalRedLockMoveBonus(
+    lockTauntMove, fastLockAttacker, targetUsedStatusMove, {}, null,
+  ), -8, 'Taunt is rejected when the opponent is predicted to switch');
 
   const roleSleepSporeMove = rrDex.moves.get('Spore');
   const roleSleepHypnosisMove = rrDex.moves.get('Hypnosis');
