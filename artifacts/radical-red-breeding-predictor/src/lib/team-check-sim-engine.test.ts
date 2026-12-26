@@ -635,7 +635,7 @@ async function main() {
     incomingDamageAttacker, rrDex.moves.get('Tackle'), {},
   ), false, 'An incoming teammate that is KOed by the predicted attack must not be treated as a safe switch');
   assert.equal(doesSwitchInSurvivePredictedMove(
-    safeIncomingCandidate, incomingDamageAttacker, rrDex.moves.get('Super Fang'), {},
+    safeIncomingCandidate, incomingDamageAttacker, rrDex.moves.get('Counter'), {},
   ), false, 'Unsupported predicted damage must not be treated as proof that a switch-in survives');
 
   const pursuitAttacker = {
