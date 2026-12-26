@@ -35,6 +35,7 @@ Do not deploy through Vercel or introduce Vercel configuration. Work on the spec
 - Include only required trainer/boss battles, including required rivals, Gym Leaders, required bosses, Elite Four and Champion.
 - Exclude optional trainers, optional bosses and wild battles.
 - Use the supplied Radical Red 4.1 Hardcore Bosses reference PDF as internal opponent data. Never display opponent movesets, stats, held items, abilities, battle effects or detailed battle guides in the user-facing app.
+- Pokémon Tower Grunt 3 is a required campaign battle and must not be skipped. The reference identifies Brendan as the doubles partner but does not provide his partner team; keep the battle in progression and block full-campaign simulation with an explicit NOT AVAILABLE partner-data warning until that team is verified. Never substitute another Brendan team.
 - Trainer index notes: Brock, Misty and Lt. Surge rematches are required to unlock Koga and should be included; Erika rematch is marked optional and should be skipped. Juggler Kayden and Koga are included.
 - Rival branch is determined by the player's selected starter. The three reference branches correspond to rival Squirtle, Charmander or Bulbasaur; randomized species replace the rival's starter slot.
 - Route 21's early grass encounter must be placed immediately after Pallet Town becomes available following delivery of Oak's Parcel. Do not leave it only in the later surfing/fishing progression.
