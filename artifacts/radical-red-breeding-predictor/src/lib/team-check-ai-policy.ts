@@ -1219,7 +1219,9 @@ export function moveStatusScore(
   )) {
     score += getRadicalRedRecoveryMoveBonus(move, attacker, target, battle);
   }
-  if (move.boosts) {
+  if (moveId === 'bellydrum') {
+    score += getRadicalRedBellyDrumMoveBonus(move, attacker, target, battle);
+  } else if (move.boosts) {
     score += getRadicalRedStatBoostMoveBonus(move, attacker, target, battle);
     if (target?.hp && target.hp / Math.max(1, target.maxhp) < 0.25) score -= 5;
   }
@@ -1893,6 +1895,34 @@ export function getRadicalRedSpiteMoveBonus(
   return predictedSlot && Number(predictedSlot.pp ?? 0) <= 4
     ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 3)
     : 0;
+}
+
+/** CFRU Belly Drum: require a usable physical follow-up and enough HP to pay the cost. */
+export function getRadicalRedBellyDrumMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const maxHp = Math.max(1, Number(attacker?.maxhp ?? attacker?.maxHp ?? 1));
+  if (Number(attacker?.hp ?? 0) <= Math.floor(maxHp / 2) ||
+      id(getEffectiveAbility(attacker, battle)) === 'contrary' ||
+      Number(attacker?.boosts?.atk ?? 0) >= 6) return -8;
+  const hasPhysicalFollowUp = getUsableMoveSlots(attacker).some((slot: any) => {
+    const candidate = rrDex.moves.get(slot.id);
+    return isRrCalcDamageMove(candidate) &&
+      String(candidate?.category ?? '').toLowerCase() === 'physical';
+  });
+  if (!hasPhysicalFollowUp) return -8;
+
+  const setupScore = getRadicalRedStatBoostMoveBonus(
+    { ...move, boosts: { atk: 6 } }, attacker, target, battle,
+  );
+  if (setupScore <= -8) return -8;
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  return ['pure-attacker', 'setup-stats-sweeper'].includes(role)
+    ? setupScore + 1
+    : setupScore;
 }
 
 /** CFRU Leech Seed viability: reject Grass, existing seeds, Rapid Spin, and healing counterplay. */
