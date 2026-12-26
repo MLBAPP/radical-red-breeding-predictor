@@ -1706,7 +1706,9 @@ async function main() {
   const numelSwitchScores: Array<Record<string, number>> = [];
   const numelIncomingScores: Array<Record<string, number>> = [];
   const numelSecondaryDiagnostics: Array<Record<string, unknown>> = [];
+  const numelTirtougaTurns: Array<{ choice: string; scores: Record<string, number> }> = [];
   let numelPlayerChoices = 0;
+  let numelTirtougaMoveChoices = 0;
   const observedNumelSwitchBattle = await simulateRadicalRedBattle(
     [observedTotodile, observedKoffing, observedTirtouga],
     [toRadicalRedOpponentSet(
@@ -1723,14 +1725,30 @@ async function main() {
           if (reserve < 0) return 'pass';
           return 'switch ' + (reserve + 1);
         }
-        numelPlayerChoices += 1;
-        if (numelPlayerChoices === 1) return 'switch 2';
-        if (numelPlayerChoices === 2) return 'switch 3';
-        return 'move 1';
+        if (numelPlayerChoices < 2) {
+          numelPlayerChoices += 1;
+          if (numelPlayerChoices === 1) return 'switch 2';
+          if (numelPlayerChoices === 2) return 'switch 3';
+        }
+        numelTirtougaMoveChoices += 1;
+        return numelTirtougaMoveChoices === 1 ? 'move 1' : 'move 2';
       },
       chooseOpponentAction: (request, side, battle) => {
         const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
         const choice = chooseRadicalRedTrainerAction(request, side, battle);
+        const activeTarget = battle?.sides?.[0]?.active?.[0];
+        if (!snapshot && activeTarget?.species?.name === 'Tirtouga') {
+          const attacker = battle?.sides?.[1]?.active?.[0];
+          numelTirtougaTurns.push({
+            choice: String(choice),
+            scores: Object.fromEntries(
+              brendanNumelRecord.moves.map((move) => [
+                move,
+                scoreMove(attacker, activeTarget, move, battle, true, false, false).score,
+              ]),
+            ),
+          });
+        }
         if (snapshot) {
           numelSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
           numelSwitchChoices.push(String(choice));
@@ -1795,6 +1813,7 @@ async function main() {
     outgoingTargetScores: numelSwitchScores,
     incomingTargetScores: numelIncomingScores,
     secondaryDiagnostics: numelSecondaryDiagnostics,
+    laterTirtougaTurns: numelTirtougaTurns,
   }));
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
