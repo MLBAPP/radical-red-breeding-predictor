@@ -800,7 +800,8 @@ export function getRadicalRedFieldEffectMoveBonus(
   if (moveId === 'magnetrise') {
     if (attackerAbility === 'levitate' || attacker?.volatiles?.magnetrise ||
         !isStaticGroundedForSwitch(attacker, battle) ||
-        !targetMoves.some((candidate: any) => isRrCalcDamageMove(candidate) &&
+        !targetMoves.some((candidate: any) =>
+          String(candidate?.category ?? '').toLowerCase() !== 'status' &&
           id(String(candidate?.type ?? '')) === 'ground')) return 0;
     const predictedType = id(String(predictedDefenderMove?.type ?? ''));
     const predictsGround = predictedType === 'ground';
