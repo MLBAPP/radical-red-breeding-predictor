@@ -810,7 +810,10 @@ export function getRadicalRedEntryHazardBonus(
   if (hazard === 'toxicspikes') {
     // A grounded Poison type can absorb Toxic Spikes on entry, so do not
     // spend the setup turn if one is present in the opposing party.
-    if (living.some((pokemon: any) => getSafePokemonTypes(pokemon).includes('Poison'))) return 0;
+    if (living.some((pokemon: any) =>
+      getSafePokemonTypes(pokemon).includes('Poison') &&
+      isStaticGroundedForSwitch(pokemon, battle) && canBeAffected(pokemon),
+    )) return 0;
     const susceptible = grounded.some((pokemon: any) => {
       const types = getSafePokemonTypes(pokemon);
       const ability = id(getEffectiveAbility(pokemon, battle));
