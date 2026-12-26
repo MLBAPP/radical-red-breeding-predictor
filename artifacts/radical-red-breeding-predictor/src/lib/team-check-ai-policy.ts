@@ -1201,6 +1201,9 @@ export function moveStatusScore(
 
   let score = 100;
   const moveId = id(String(move.id ?? move.name ?? ''));
+  if (moveId === 'painsplit') {
+    score += getRadicalRedPainSplitMoveBonus(move, attacker, target, battle, predictedDefenderMove);
+  }
   if (moveId === 'wish' || moveId === 'healbell' || moveId === 'aromatherapy') {
     score += getRadicalRedClericMoveBonus(move, attacker, target, battle);
   } else if (moveId === 'rest' || (
@@ -1802,6 +1805,50 @@ export function getRadicalRedRecoveryMoveBonus(
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
 }
 
+/** CFRU Pain Split's HP-equalization threshold and recovery turn-order checks. */
+export function getRadicalRedPainSplitMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): number {
+  const hp = Math.max(0, Number(attacker?.hp ?? 0));
+  const targetHp = Math.max(0, Number(target?.hp ?? 0));
+  const maxHp = Math.max(1, Number(attacker?.maxhp ?? attacker?.maxHp ?? 1));
+  const newHealth = Math.floor((hp + targetHp) / 2);
+  const healthBenchmark = Math.floor(hp * 12 / 10);
+  if (newHealth <= healthBenchmark || hp >= maxHp) return -8;
+  const healAmount = Math.min(maxHp - hp, Math.max(0, newHealth - hp));
+  if (healAmount <= 0) return -8;
+
+  const incapacitated = ['slp', 'frz'].includes(id(String(target?.status ?? ''))) ||
+    Boolean(target?.volatiles?.flinch);
+  const targetDamage = incapacitated ? 0 : getTargetTrainerDamage(target, attacker, battle);
+  if (targetDamage <= 0) return -8;
+  const targetCanKo = targetDamage >= hp;
+  const targetCan2Hko = targetDamage * 2 >= hp;
+  const movesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+  let shouldRecover = false;
+  if (movesFirst === true) {
+    if (targetCanKo && hp + healAmount > targetDamage) shouldRecover = true;
+    else if (targetCan2Hko && !incapacitated && healAmount > hp) shouldRecover = true;
+  } else if (movesFirst === false && !targetCanKo && !incapacitated &&
+      targetCan2Hko && hp - targetDamage + healAmount > targetDamage) {
+    shouldRecover = true;
+  }
+  if (!shouldRecover) return -8;
+
+  if (battle?.gameType === 'doubles') {
+    const role = getRadicalRedDoublesAiRole(attacker, battle);
+    if (role === 'trick-room-setter') return 16;
+    return doublesRoleBonus(role, 5);
+  }
+  return getRadicalRedSinglesAiRole(attacker, battle) === 'stall'
+    ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 2)
+    : 3;
+}
+
 /** CFRU ShouldUseWishAromatherapy and cleric refresh viability. */
 export function getRadicalRedClericMoveBonus(
   move: any,
@@ -2313,7 +2360,7 @@ function scoreMove(
   const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
   );
-  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise'].includes(
+  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit'].includes(
     id(String(move.id ?? move.name ?? '')),
   );
   const predictedDefenderMove = isTrainer && usePredictedAction &&
