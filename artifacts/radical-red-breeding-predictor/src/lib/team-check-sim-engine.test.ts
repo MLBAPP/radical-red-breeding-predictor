@@ -1385,7 +1385,9 @@ async function main() {
     [
       ...(Array.isArray(brendanFlameCharge?.secondaries) ? brendanFlameCharge.secondaries : []),
       ...(brendanFlameCharge?.secondary ? [brendanFlameCharge.secondary] : []),
-    ].some((secondary: any) => Number(secondary?.boosts?.spe ?? 0) > 0),
+    ].some((secondary: any) =>
+      Number(secondary?.boosts?.spe ?? secondary?.self?.boosts?.spe ?? 0) > 0,
+    ),
     'Flame Charge must expose its Speed-boost secondary in the Radical Red move dex',
   );
   assert.equal(getRadicalRedSecondaryStatBoostBonus(
