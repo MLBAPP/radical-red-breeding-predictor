@@ -5901,10 +5901,10 @@ async function main() {
   // player-owned reserves healthy. The actual Showdown choice parser must accept
   // the partner slot's pass rather than borrowing one of those player reserves.
   const forcedPassProbeTeam: any[] = [
-    { name: 'player-active-probe', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Psystrike'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
-    { name: 'partner-lance-3', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Psystrike'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
-    { name: 'player-reserve-1', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Psystrike'], ivs: { hp: 31, atk: 31, def: 31, spa: 0, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
-    { name: 'player-reserve-2', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Psystrike'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'player-active-probe', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'partner-lance-3', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'player-reserve-1', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 0, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'player-reserve-2', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
   ];
   const harmlessProbeTeam: any[] = [1, 2].map((index) => ({
     name: 'probe-opponent-' + index, species: 'Magikarp', level: 1,
