@@ -503,6 +503,48 @@ export function applyRadicalRedInitialFieldEffects(
       if (state) state.duration = 0;
     }
   }
+  const bossSide = battle.sides?.[1];
+  const addBossPseudoWeather = (id: string) => {
+    const condition = getCondition(id);
+    const conditionId = condition?.id ?? id;
+    if (!field.pseudoWeather?.[conditionId] &&
+        !field.addPseudoWeather?.(id, source, condition)) {
+      throw new Error('Could not apply Hardcore boss field effect: ' + id);
+    }
+    const state = field.pseudoWeather?.[conditionId];
+    if (state) state.duration = 0;
+  };
+  if (effects.some((effect) => /omni[- ]boosted/i.test(effect))) {
+    addBossPseudoWeather('radicalredomniboosted');
+    for (const pokemon of bossSide?.active ?? []) {
+      if (pokemon && !pokemon.teamCheckOmniBoostApplied) {
+        pokemon.boostBy({ atk: 1, def: 1, spa: 1, spd: 1, spe: 1 });
+        pokemon.teamCheckOmniBoostApplied = true;
+      }
+    }
+  }
+  if (effects.some((effect) => /stats? cannot be reduced/i.test(effect))) {
+    addBossPseudoWeather('radicalredstatlock');
+  }
+  if (effects.some((effect) => /magnet rise/i.test(effect))) {
+    addBossPseudoWeather('radicalredmagnetrise');
+    for (const pokemon of bossSide?.active ?? []) {
+      if (pokemon && !pokemon.volatiles?.magnetrise) {
+        pokemon.addVolatile?.('magnetrise', pokemon, getCondition('magnetrise'));
+        if (pokemon.volatiles?.magnetrise) pokemon.volatiles.magnetrise.duration = 0;
+      }
+    }
+  }
+  if (effects.some((effect) => /safeguard/i.test(effect))) {
+    if (!bossSide?.sideConditions?.safeguard &&
+        !bossSide?.addSideCondition?.('safeguard', source, getCondition('safeguard'))) {
+      throw new Error('Could not apply Hardcore boss Safeguard');
+    }
+    if (bossSide.sideConditions?.safeguard) bossSide.sideConditions.safeguard.duration = 0;
+  }
+  if (effects.some((effect) => /super[- ]effective moves deal 33% less damage/i.test(effect))) {
+    addBossPseudoWeather('radicalredbrockresistance');
+  }
   return true;
 }
 
