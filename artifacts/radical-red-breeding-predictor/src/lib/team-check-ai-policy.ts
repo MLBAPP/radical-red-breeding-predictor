@@ -537,7 +537,6 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   if ((status || inflictsSleep) && target?.status) return -1000;
 
   let score = 100;
-  const hpRatio = attacker?.maxhp ? attacker.hp / attacker.maxhp : 1;
   if (move.heal || id(String(move.id ?? move.name ?? '')) === 'rest' ||
       id(String(move.id ?? move.name ?? '')) === 'wish') {
     score += getRadicalRedRecoveryMoveBonus(move, attacker, target, battle);
