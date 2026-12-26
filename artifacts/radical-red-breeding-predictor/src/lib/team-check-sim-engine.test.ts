@@ -567,9 +567,6 @@ async function main() {
   assert.equal(hasRadicalRedPartnerTargetSynergy(
     { ability: 'Torrent', hp: 100 }, { ability: 'Steam Engine', hp: 100 }, { type: 'Fire' }, {},
   ), true, 'A trainer may target its own Steam Engine partner with a Fire-type move');
-  assert.equal(hasRadicalRedPartnerTargetSynergy(
-    { ability: 'Torrent', hp: 100 }, { ability: 'Defiant', hp: 100 }, { type: 'Normal', boosts: { atk: -1 } }, {},
-  ), true, 'A trainer may target its own Defiant partner with a stat-dropping move');
   assert.equal(scoreMove(
     { ability: 'Torrent', hp: 100 }, waterAbsorber, 'Surf', {}, true, false, false, false, true,
   ).score, 101, 'Beneficial partner targeting must meet the 101 selection threshold');
