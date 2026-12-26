@@ -1756,13 +1756,12 @@ async function main() {
   assert.equal(getRadicalRedSubstituteMoveBonus(
     substituteMove, fastSubstituteAttacker, statusMoveTarget, {}, null,
   ), 8, 'Substitute is favored when the opponent is predicted to switch');
-  assert.ok((getDamage(
-    recoveryTarget, recoveryStall, 'Seismic Toss', {},
-    { skipTurnOrder: true },
-  )?.max ?? 0) >= 25, 'The Substitute test fixture must deal at least one-quarter maximum HP');
+  const unsupportedOhkoTarget = {
+    ...safeSetupTarget, moveSlots: [{ id: 'fissure', pp: 5 }],
+  };
   assert.equal(getRadicalRedSubstituteMoveBonus(
-    substituteMove, recoveryStall, recoveryTarget, {}, rrDex.moves.get('Seismic Toss'),
-  ), -8, 'Substitute is rejected when the faster trainer would take at least one-quarter maximum HP');
+    substituteMove, fastSubstituteAttacker, unsupportedOhkoTarget, {}, rrDex.moves.get('Fissure'),
+  ), -8, 'Substitute is rejected rather than assuming an unsupported damaging move is safe');
   const allOutSubstituteAttacker = {
     ...fastSubstituteAttacker,
     moveSlots: [
