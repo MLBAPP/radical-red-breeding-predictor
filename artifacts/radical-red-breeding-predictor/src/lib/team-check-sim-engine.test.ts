@@ -162,6 +162,9 @@ async function main() {
   assert.equal(getRadicalRedEntryHazardBonus(stealthRockMove, hazardSetter, {
     ...hazardTarget, side: { sideConditions: { stealthrock: true }, pokemon: [hazardFoeA, hazardFoeB] },
   }, {}), -8, 'Stealth Rock is discouraged when it is already active');
+  assert.equal(getRadicalRedEntryHazardBonus(stealthRockMove, hazardSetter, {
+    ...hazardTarget, lastMove: 'Magic Coat',
+  }, {}), 0, 'Hazards are discouraged after the opponent has revealed Magic Coat');
 
   const roarMove = rrDex.moves.get('Roar');
   const phazer = {
