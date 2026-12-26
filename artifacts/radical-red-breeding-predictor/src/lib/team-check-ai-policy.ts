@@ -3946,7 +3946,7 @@ export function chooseDoublesTrainerTargetCandidate(
 
   // When tied attacker targets would each be KO'd, Radical Red next prefers
   // the Mega-Evolved foe after its threat check, before the weighted damage roll.
-  if (mostKOs > 0) {
+  if (mostKOs > 0 || bothHitsAreHeavy) {
     const megaTargets = preferredTargets.filter((candidate) => {
       const target = foes[candidate.targetIndex as number];
       return Boolean(
