@@ -1684,6 +1684,9 @@ async function main() {
           fieldEffectProbe.magmaStormDuration = battle.field.pseudoWeather?.[magmaCondition.id]?.duration;
           battle.runEvent('FoeTrapPokemon', activePlayer);
           fieldEffectProbe.playerTrapped = activePlayer?.trapped;
+          const magmaHpBefore = activePlayer?.hp ?? 0;
+          battle.runEvent('Residual', activePlayer);
+          fieldEffectProbe.magmaResidualDamage = magmaHpBefore - (activePlayer?.hp ?? 0);
           fieldEffectProbe.playerSpeed = activePlayer?.getStat?.('spe');
           fieldEffectProbe.playerBaseSpeed = activePlayer?.storedStats?.spe;
         }
@@ -1714,6 +1717,8 @@ async function main() {
     'Hardcore permanent Magma Storm must remain active for the entire battle');
   assert.equal(fieldEffectProbe.playerTrapped, true,
     'Hardcore permanent Magma Storm must trap a non-Fire player Pokémon');
+  assert.ok(Number(fieldEffectProbe.magmaResidualDamage) > 0,
+    'Hardcore permanent Magma Storm must deal residual damage to a non-Fire player Pokémon');
   assert.ok(
     Math.abs(Number(fieldEffectProbe.playerSpeed) - Number(fieldEffectProbe.playerBaseSpeed) / 4) <= 1,
     'Hardcore Swamp must quarter the player Pokémon Speed stat: ' + JSON.stringify(fieldEffectProbe),
