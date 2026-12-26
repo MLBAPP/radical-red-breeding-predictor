@@ -1264,7 +1264,7 @@ async function main() {
   const pivotMove = rrDex.moves.get('U-turn');
   const pivotAttacker: any = {
     species: { name: 'Venusaur', types: ['Grass', 'Poison'] },
-    level: 50, hp: 100, maxhp: 100, ability: 'None', item: '',
+    level: 50, hp: 200, maxhp: 200, ability: 'None', item: '',
     status: null, volatiles: {}, boosts: {},
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs },
     storedStats: { spe: 30, atk: 100, def: 100, spa: 100, spd: 100 },
