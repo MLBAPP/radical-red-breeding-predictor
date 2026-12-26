@@ -1651,7 +1651,7 @@ async function main() {
   const fieldEffectBattle = await simulateRadicalRedBattle(
     [calibrationYamask], [level250Gigalith], {
       seed: [4, 1, 1, 41],
-      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind', "Permanent Swamp; player's Pokémon Speed stat is quartered"],
+      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind', 'Permanent Magma Storm (Fire types are immune)', "Permanent Swamp; player's Pokémon Speed stat is quartered"],
       choosePlayerAction: (request, side, battle) => {
         if (request.active?.length) {
           fieldEffectProbe.weather = battle.field.weather;
@@ -1669,6 +1669,9 @@ async function main() {
           fieldEffectProbe.swampCallback = typeof swampCondition.onModifySpe;
           fieldEffectProbe.swampByIdCallback = typeof battle.dex.conditions.getByID(swampConditionId).onModifySpe;
           fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.[swampConditionId]?.duration;
+          const magmaCondition = battle.dex.conditions.get('radicalredpermanentmagmastorm');
+          fieldEffectProbe.magmaStormDuration = battle.field.pseudoWeather?.[magmaCondition.id]?.duration;
+          fieldEffectProbe.playerTrapped = activePlayer?.trapped;
           fieldEffectProbe.playerSpeed = activePlayer?.getStat?.('spe');
           fieldEffectProbe.playerBaseSpeed = activePlayer?.storedStats?.spe;
         }
@@ -1695,6 +1698,10 @@ async function main() {
     'Hardcore permanent Tailwind must remain active on the boss side');
   assert.equal(fieldEffectProbe.swampDuration, 0,
     'Hardcore permanent Swamp must remain active for the entire battle: ' + JSON.stringify(fieldEffectProbe));
+  assert.equal(fieldEffectProbe.magmaStormDuration, 0,
+    'Hardcore permanent Magma Storm must remain active for the entire battle');
+  assert.equal(fieldEffectProbe.playerTrapped, true,
+    'Hardcore permanent Magma Storm must trap a non-Fire player Pokémon');
   assert.ok(
     Math.abs(Number(fieldEffectProbe.playerSpeed) - Number(fieldEffectProbe.playerBaseSpeed) / 4) <= 1,
     'Hardcore Swamp must quarter the player Pokémon Speed stat: ' + JSON.stringify(fieldEffectProbe),
