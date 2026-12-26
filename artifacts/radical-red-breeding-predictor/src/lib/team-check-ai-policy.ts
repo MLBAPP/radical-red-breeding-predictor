@@ -405,7 +405,6 @@ export function getDamage(
       naturesmadness: 'Fairy',
       ruination: 'Dark',
     };
-    const fixedType = canonicalFixedType[moveId] || metadata.type || fixedMove?.type;
     const canonicalFixedAccuracy: Record<string, number> = {
       seismictoss: 100,
       nightshade: 100,
