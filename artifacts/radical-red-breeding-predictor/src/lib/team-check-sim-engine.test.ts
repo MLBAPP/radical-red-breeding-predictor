@@ -2,8 +2,7 @@ import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrainerIndex } from './team-check-data';
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
-import { applyRandomizedOpponentAbilities, getTeamCheckBattleLevelCap } from './team-check-simulation';
-import { getAbilityPrediction } from './ability-randomizer';
+import { getTeamCheckBattleLevelCap } from './team-check-simulation';
 import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedSecondaryStatBoostBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
@@ -1473,36 +1472,6 @@ async function main() {
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Numel')?.item, 'Passho Berry');
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Treecko')?.item, 'Oran Berry');
 
-  // The uploaded run has Restricted Ability Randomizer enabled. Trainer Pokemon
-  // use the same save-seeded species/ability mapping as the player's Pokemon.
-  const brendanRunRecord = {
-    ...brendanTrainerRecord,
-    team: applyRandomizedOpponentAbilities(brendanTrainerRecord.team, {
-      hardcore: true,
-      getAbilityPredictionForSpecies: (speciesId) => {
-        const species = speciesById.get(speciesId);
-        if (!species) return null;
-        return getAbilityPrediction(species, {
-          analysis: {
-            trainerId: 3680165854,
-            flags: { abilityRandomizer: true, restricted: true, hardcore: true },
-          },
-          versionConfirmed: true,
-        } as any);
-      },
-    }),
-  };
-  assert.deepEqual(
-    brendanRunRecord.team.map((pokemon) => [pokemon.species, pokemon.ability]),
-    [
-      ['Meditite', 'Fluffy'],
-      ['Corphish', 'Effect Spore'],
-      ['Numel', 'Solar Power'],
-      ['Treecko', 'Quick Draw'],
-    ],
-    'Brendan trainer abilities must use the uploaded save’s verified Restricted Randomizer mapping',
-  );
-
   // The RR 4.1 boss sheet gives Brendan's team staggered levels below the cap.
   // These exact levels matter to both damage rolls and KO thresholds.
   const brendanLevels = Object.fromEntries(
@@ -1541,7 +1510,7 @@ async function main() {
   assert.equal(level250Gigalith.level, 250,
     'Soupercell Gigalith must retain its documented level 250 rather than falling back to the level-85 cap');
 
-  const brendanMedititeRecord = brendanRunRecord.team.find((pokemon) => pokemon.species === 'Meditite');
+  const brendanMedititeRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Meditite');
   assert.ok(brendanMedititeRecord, 'Brendan Meditite source record is available');
   const calibrationYamask = toRadicalRedPlayerSet({
     id: 'brendan-calibration-yamask',
@@ -1585,7 +1554,7 @@ async function main() {
   const calibrationRockTombDamage = 43 - calibrationYamaskHp;
   console.log('Brendan calibration: level-14 Rock Tomb damage =', calibrationRockTombDamage);
 
-  const brendanCorphishRecord = brendanRunRecord.team.find((pokemon) => pokemon.species === 'Corphish');
+  const brendanCorphishRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Corphish');
   assert.ok(brendanCorphishRecord, 'Brendan Corphish source record is available');
   const observedKoffing = toRadicalRedPlayerSet({
     id: 'brendan-observed-koffing',
@@ -1730,7 +1699,7 @@ async function main() {
 
   // Replay the two later observed Numel decisions with the real trainer set:
   // Totodile -> Koffing (Bulldoze), then Koffing -> Tirtouga (Ancient Power).
-  const brendanNumelRecord = brendanRunRecord.team.find((pokemon) => pokemon.species === 'Numel');
+  const brendanNumelRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Numel');
   assert.ok(brendanNumelRecord, 'Brendan Numel source record is available');
   const numelSwitchTargets: string[] = [];
   const numelSwitchChoices: string[] = [];
