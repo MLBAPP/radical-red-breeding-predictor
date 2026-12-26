@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1089,6 +1089,30 @@ async function main() {
   };
   assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, batonPassSetupAttacker, safeSetupTarget, {}), 5,
     'Baton Pass support receives +5 for passing an offensive stat boost');
+
+  const sporeMove = rrDex.moves.get('Spore');
+  const hypnosisMove = rrDex.moves.get('Hypnosis');
+  const yawnMove = rrDex.moves.get('Yawn');
+  assert.equal(getRadicalRedSleepMoveBonus(sporeMove, safeSetupAttacker, safeSetupTarget, {}), 9,
+    'Accurate sleep moves receive +9 for setup-stats sweepers');
+  assert.equal(getRadicalRedSleepMoveBonus(hypnosisMove, safeSetupAttacker, safeSetupTarget, {}), 3,
+    'Low-accuracy sleep moves use the lower status-viability table');
+  assert.equal(getRadicalRedSleepMoveBonus(sporeMove, {
+    ...safeSetupAttacker, moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }],
+  }, safeSetupTarget, {}), 6, 'Stall receives +6 status viability for an accurate sleep move');
+  assert.equal(getRadicalRedSleepMoveBonus(sporeMove, batonPassSetupAttacker, safeSetupTarget, {}), 9,
+    'Baton Pass support receives +9 for accurate sleep');
+  assert.equal(moveStatusScore(sporeMove, safeSetupAttacker, {
+    ...safeSetupTarget, ability: 'Insomnia',
+  }, {}), -1000, 'Sleep moves are rejected against Insomnia');
+  assert.equal(moveStatusScore(sporeMove, safeSetupAttacker, safeSetupTarget, {
+    field: { terrain: 'electricterrain', weather: '' },
+  }), -1000, 'Sleep moves are rejected against grounded targets in Electric Terrain');
+  assert.ok(moveStatusScore(yawnMove, safeSetupAttacker, safeSetupTarget, {}) > 100,
+    'Yawn remains viable when the trainer cannot KO the target immediately');
+  assert.equal(moveStatusScore(yawnMove, eruptionAttacker(135), {
+    ...safeSetupTarget, hp: 20,
+  }, {}), -1000, 'Yawn is rejected when the trainer can KO the target instead of delaying sleep');
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }] },
