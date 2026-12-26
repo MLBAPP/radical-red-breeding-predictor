@@ -1380,6 +1380,15 @@ async function main() {
     storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: brendanObservedMovesets.numel.map((id) => ({ id, pp: 10 })),
   };
+  const brendanTreecko = {
+    species: { name: 'Treecko', types: ['Grass'] },
+    ability: 'Unburden', item: 'Oran Berry', level: 50, hp: 100, maxhp: 100,
+    moveSlots: brendanObservedMovesets.treecko.map((id) => ({ id, pp: 10 })),
+  };
+  assert.equal(getRadicalRedSinglesAiRole(brendanNumel), 'setup-stats-sweeper',
+    'Simple Numel with Flame Charge is classified as a setup-stats sweeper');
+  assert.equal(getRadicalRedSinglesAiRole(brendanTreecko), 'setup-stats-sweeper',
+    'Treecko with Power-Up Punch is classified as a setup-stats sweeper');
   const brendanFlameCharge = rrDex.moves.get('Flame Charge');
   assert.ok(
     [
