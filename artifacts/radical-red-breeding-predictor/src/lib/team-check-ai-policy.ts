@@ -1247,7 +1247,11 @@ export function moveStatusScore(
         const damage = getDamage(attacker, target, candidate.name, battle, { skipTurnOrder: true });
         return Boolean(damage && estimateRadicalRedTrainerAiDamage(damage.max) >= Number(target?.hp ?? Infinity));
       });
-      if (canKoNow) return -1000;
+      const predictedId = id(String(predictedDefenderMove?.id ?? predictedDefenderMove?.name ?? ''));
+      const predictedSwitch = predictedDefenderMove === null;
+      const predictedHealing = Boolean(predictedDefenderMove?.heal) ||
+        ['rest', 'wish'].includes(predictedId);
+      if (canKoNow && !predictedSwitch && !predictedHealing) return -1000;
     }
     score += getRadicalRedSleepMoveBonus(move, attacker, target, battle);
   } else if (move.status || move.volatileStatus) {
@@ -2608,7 +2612,7 @@ function scoreMove(
   const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
   );
-  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit', 'spite', 'substitute', 'imprison', 'laserfocus', 'snatch'].includes(
+  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit', 'spite', 'substitute', 'imprison', 'laserfocus', 'snatch', 'yawn'].includes(
     id(String(move.id ?? move.name ?? '')),
   );
   const predictedDefenderMove = isTrainer && usePredictedAction &&
