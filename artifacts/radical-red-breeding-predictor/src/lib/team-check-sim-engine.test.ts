@@ -180,6 +180,9 @@ async function main() {
   assert.equal(getRadicalRedPhazingMoveBonus(roarMove, phazer, {
     ...hazardFoeA, volatiles: { dynamax: { turns: 2 } },
   }, {}), -8, 'Roar is rejected against a Dynamaxed target');
+  assert.ok(getRadicalRedPhazingMoveBonus(roarMove, phazer, {
+    ...hazardFoeA, boosts: { atk: 2 }, volatiles: { substitute: true },
+  }, {}) > 0, 'Roar can still phaze through Substitute');
   assert.equal(getRadicalRedPhazingMoveBonus(roarMove, {
     ...phazer, moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'roar', pp: 20 }],
   }, { ...hazardFoeA, hp: 1 }, {}), -8,
