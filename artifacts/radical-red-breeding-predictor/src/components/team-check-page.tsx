@@ -9,6 +9,7 @@ import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAY
 import type { CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
 import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-model';
 import { getTeamCheckItemAcquisitionSources } from '@/lib/team-check-item-sources';
+import { getReplayHpChanges, type ReplayHpChange } from '@/lib/team-check-replay';
 import {
   canRunCampaignTeamCheck,
   CAMPAIGN_ROUTE_CHOICES,
@@ -68,16 +69,17 @@ function replayEvents(
     if (natures.length === 1) actorNatures.set(slot, natureAbbreviation(natures[0]));
   }
   const events: string[] = [];
-  for (const line of battleLog) {
-    const event = replayEventText(line, actorNames, actorNatures);
+  const hpChanges = getReplayHpChanges(battleLog);
+  battleLog.forEach((line, index) => {
+    const event = replayEventText(line, actorNames, actorNatures, hpChanges.get(index));
     // The battle engine can emit the same protocol event twice in a row.
     // Keep one visible copy while preserving later, genuinely repeated actions.
     if (event && events[events.length - 1] !== event) events.push(event);
-  }
+  });
   return events;
 }
 
-function replayEventText(line: string, actorNames: Map<string, string>, actorNatures: Map<string, string>): string | null {
+function replayEventText(line: string, actorNames: Map<string, string>, actorNatures: Map<string, string>, hpChange?: ReplayHpChange): string | null {
   const parts = line.split('|');
   const tag = parts[1];
   const actor = (value: string) => {
@@ -99,8 +101,19 @@ function replayEventText(line: string, actorNames: Map<string, string>, actorNat
       if (nature && details.length >= 3 && /^[MF]$/.test(details[2].trim())) details[2] = ' ' + nature;
       return actor(slot) + ' entered the battle (' + details.join(',') + ')';
     }
-    case '-damage': { const cause = parts.slice(4).find((part) => part.startsWith('[from] ')); return actor(parts[2]) + ' took damage · ' + parts[3] + (cause ? ' · ' + cause.slice(7) : ''); }
-    case '-heal': return actor(parts[2]) + ' recovered HP · ' + parts[3] + sourceLabel;
+    case '-damage': {
+      const cause = parts.slice(4).find((part) => part.startsWith('[from] '));
+      const detail = hpChange?.kind === 'damage'
+        ? hpChange.amount + ' HP damage · ' + hpChange.condition + ' remaining'
+        : 'damage · ' + parts[3] + ' remaining (amount unavailable)';
+      return actor(parts[2]) + ' took ' + detail + (cause ? ' · ' + cause.slice(7) : '');
+    }
+    case '-heal': {
+      const detail = hpChange?.kind === 'heal'
+        ? hpChange.amount + ' HP · ' + hpChange.condition + ' remaining'
+        : parts[3] + ' remaining (amount unavailable)';
+      return actor(parts[2]) + ' recovered ' + detail + sourceLabel;
+    }
     case 'faint': return actor(parts[2]) + ' fainted';
     case '-status': return actor(parts[2]) + ' was afflicted with ' + parts[3];
     case '-curestatus': return actor(parts[2]) + ' recovered from ' + parts[3];
