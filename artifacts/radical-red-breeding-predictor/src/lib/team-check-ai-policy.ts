@@ -2760,6 +2760,26 @@ export function getRadicalRedFirstTurnMoveBonus(
   return isFirstTurn ? (isTrainer ? 8 : 10) : (isTrainer ? -10 : -12);
 }
 
+/** CFRU's source-backed penalties for damaging moves blocked by abilities. */
+function getRadicalRedAbsorbAbilityPenalty(
+  attacker: any,
+  target: any,
+  move: any,
+  battle: any,
+): number | null {
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  if (['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility)) return null;
+  const ability = id(getEffectiveAbility(target, battle, [target]));
+  const resolvedType = move?.name
+    ? getDamage(attacker, target, move.name, battle)?.type ?? move.type
+    : move?.type;
+  if ((ABSORB_ABILITIES_BY_TYPE[resolvedType] ?? []).includes(ability)) return -20;
+  if (move?.flags?.sound && ability === 'soundproof') return -10;
+  if (move?.flags?.bullet && ability === 'bulletproof') return -10;
+  if (move?.flags?.powder && ability === 'overcoat') return -10;
+  return null;
+}
+
 /**
  * CFRU AI negative scoring for moves that activate an opposing ability.
  * The partner-target path is handled separately and intentionally does not
@@ -2872,7 +2892,11 @@ export function scoreMove(
   }
 
   if (isMoveAbsorbedByAbility(target, move, battle, attacker)) {
-    return { score: -1000, maxDamage: 0 };
+    const abilityPenalty = getRadicalRedAbsorbAbilityPenalty(attacker, target, move, battle);
+    // The CFRU trainer scorer penalizes known absorb/block abilities by 20
+    // (type absorbers) or 10 (sound/bullet/powder blockers); they are not
+    // automatically treated as impossible choices. Unknown hard blocks remain invalid.
+    return { score: abilityPenalty === null ? -1000 : 100 + abilityPenalty, maxDamage: 0 };
   }
 
 
