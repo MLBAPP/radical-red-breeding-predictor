@@ -29,8 +29,8 @@ async function main() {
     trainers: Array<{
       name: string;
       levelCap: number;
-      team: Array<{ species: string; level?: number; levelRule?: string }>;
-      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string }>;
+      team: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number> }>;
+      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number> }>;
     }>;
   }).trainers;
   let auditedTrainerPokemon = 0;
@@ -48,6 +48,9 @@ async function main() {
       }
       assert.equal(resolved, expected,
         'Trainer Pokémon level resolves from its source rule: ' + trainer.name + ' ' + pokemon.species);
+      assert.ok(pokemon.ivs && ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].every((stat) =>
+        Number.isInteger(pokemon.ivs?.[stat]) && pokemon.ivs![stat] >= 0 && pokemon.ivs![stat] <= 31,
+      ), 'Every source-backed trainer and partner Pokémon must have a complete valid IV spread: ' + trainer.name + ' ' + pokemon.species);
       auditedTrainerPokemon += 1;
     }
   }
@@ -1632,6 +1635,16 @@ async function main() {
   assert.deepEqual(ceruleanGiovanniRecord?.partnerTeam?.map((pokemon) => pokemon.species),
     ['Dragapult', 'Dialga', 'Salamence-Mega'],
     'Giovanni must carry the documented Lance partner team');
+  assert.equal(ceruleanGiovanniRecord?.partnerTeamStatus, 'encoded');
+  assert.equal(ceruleanGiovanniRecord?.requiresPartnerTeam, true);
+  const convertedLancePartner = (ceruleanGiovanniRecord?.partnerTeam ?? []).map((pokemon) =>
+    toRadicalRedOpponentSet(pokemon, 85, 'cerulean-giovanni-partner'),
+  );
+  assert.deepEqual(convertedLancePartner.map((pokemon) => pokemon.ivs), [
+    { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+  ], 'Lance partner Pokémon must preserve their source-backed IV spreads');
   assert.ok(ceruleanGiovanniRecord?.team.some((pokemon) => pokemon.species === 'Mewtwo-MegaY'),
     'Giovanni’s team must include the documented Mewtwo-MegaY');
   const giovanniDelphoxRecord = ceruleanGiovanniRecord!.team.find((pokemon) => pokemon.species === 'Delphox');
