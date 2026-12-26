@@ -17,7 +17,6 @@ import { getCampaignOpponentForTrial, type CampaignBattle, type CampaignTrialRun
 import { resolveCampaignOpponentRecords, type CampaignRouteChoice, type HardcoreOpponentPokemon, type HardcoreOpponentRecord } from './team-check-data';
 import type { TeamCheckPlayerProfile } from './team-check-player-data';
 import type { AbilityPrediction } from './ability-randomizer';
-import { applyHardcoreAbilityReplacement } from './hardcore-rules';
 import {
   calculateRadicalRedMaxHp,
   simulateRadicalRedBattle,
@@ -78,60 +77,6 @@ const normalSpeciesRandomizerPool =
 const speciesByNormalizedName = new Map(
   [...speciesById.values()].map((species) => [moveId(species.name), species] as const),
 );
-
-/**
- * Resolve the save-seeded ability for a source-listed trainer Pokemon.
- * The same per-species mapping applies to trainer teams as to player-owned
- * Pokemon; without a verified save prediction, preserve the documented ability.
- */
-export function getRandomizedOpponentAbility(
-  pokemon: Pick<HardcoreOpponentPokemon, 'species' | 'ability'>,
-  context: Pick<TeamCheckRandomizerContext, 'getAbilityPredictionForSpecies' | 'hardcore'>,
-): string {
-  const dexSpecies = getRadicalRedSpecies(pokemon.species);
-  const species = speciesByNormalizedName.get(moveId(pokemon.species)) ??
-    (dexSpecies?.exists ? speciesByNormalizedName.get(moveId(dexSpecies.name)) : undefined);
-  if (!species) return pokemon.ability;
-  const prediction = context.getAbilityPredictionForSpecies?.(species.id);
-  if (!prediction?.isVerifiedForSave) return pokemon.ability;
-
-  // Trainer sheets sometimes use the Gen 3 name "Pure Power" for the
-  // same ability slot exposed as "Huge Power" by the Radical Red species dex.
-  const normalizeAbilityName = (name: string) =>
-    moveId(name) === 'purepower' ? 'hugepower' : moveId(name);
-  const abilityParts = pokemon.ability.split(/[;/]/)
-    .map((part) => part.replace(/\s*\([^)]*\)/g, '').trim())
-    .filter(Boolean);
-  const isFinalForm = /-(?:mega(?:-[xy])?|ultra)$/i.test(dexSpecies?.name ?? pokemon.species);
-  const selectedAbility = isFinalForm
-    ? (abilityParts.at(-1) ?? '')
-    : (abilityParts[0] ?? '');
-  const sourceAbility = normalizeAbilityName(selectedAbility);
-  // Rival starter remapping may already have supplied the randomized ability
-  // for the mapped species. Avoid applying the same slot mapping twice.
-  const alreadyRandomizedSlot = prediction.slots.find((slot) =>
-    normalizeAbilityName(slot.randomizedName ?? '') === sourceAbility,
-  );
-  if (alreadyRandomizedSlot?.randomizedName) return alreadyRandomizedSlot.randomizedName;
-  const originalSlot = prediction.slots.find((slot) =>
-    normalizeAbilityName(slot.originalName) === sourceAbility,
-  );
-  const randomizedSlot = originalSlot ?? prediction.slots.find((slot) =>
-    context.hardcore &&
-    normalizeAbilityName(applyHardcoreAbilityReplacement(slot.originalName, species.name)) === sourceAbility,
-  );
-  return randomizedSlot?.randomizedName ?? pokemon.ability;
-}
-
-export function applyRandomizedOpponentAbilities<T extends Pick<HardcoreOpponentPokemon, 'species' | 'ability'>>(
-  team: T[],
-  context: Pick<TeamCheckRandomizerContext, 'getAbilityPredictionForSpecies' | 'hardcore'>,
-): T[] {
-  return team.map((pokemon) => ({
-    ...pokemon,
-    ability: getRandomizedOpponentAbility(pokemon, context),
-  }));
-}
 
 const RIVAL_STARTER_FAMILIES: Record<string, Set<string>> = {
   'rival-has-squirtle': new Set(['squirtle', 'wartortle', 'blastoise', 'blastoisemega']),
@@ -1023,12 +968,8 @@ function buildPartnerSet(
   trainerId: string,
   cap: number,
   previousState?: RadicalRedBattlePokemonState,
-  randomizerContext?: Pick<TeamCheckRandomizerContext, 'getAbilityPredictionForSpecies' | 'hardcore'>,
 ): RadicalRedShowdownPokemonSet {
-  const randomizedEntry = randomizerContext
-    ? { ...entry, ability: getRandomizedOpponentAbility(entry, randomizerContext) }
-    : entry;
-  const set = toRadicalRedOpponentSet(randomizedEntry, cap, trainerId + '-partner');
+  const set = toRadicalRedOpponentSet(entry, cap, trainerId + '-partner');
   const stableId = 'partner-' + moveId(partnerName || 'ally') + '-' + (index + 1);
   const maxHp = previousState?.maxHp ??
     calculateRadicalRedMaxHp(set.species, set.level, set.ivs, set.evs);
@@ -1194,10 +1135,7 @@ export function createCampaignTrialRunner(
   const eliteFourRecords = e4Resolved.records.filter((entry) => entry.trainer.order >= 111 && entry.trainer.order <= 115);
   const eliteFourOpponentTeams = eliteFourRecords
     .flatMap((entry) => (entry.opponentVariants ?? [entry.opponent]).flatMap((opponent) =>
-      opponent.team.map((pokemon) => toRadicalRedOpponentSet({
-        ...pokemon,
-        ability: getRandomizedOpponentAbility(pokemon, randomizerContext),
-      }, 85, entry.trainer.id)),
+      opponent.team.map((pokemon) => toRadicalRedOpponentSet(pokemon, 85, entry.trainer.id)),
     ));
   const eliteFourBattleEffects = eliteFourRecords.flatMap((entry) =>
     (entry.opponentVariants ?? [entry.opponent]).flatMap((opponent) => opponent.battleEffects),
@@ -1274,10 +1212,7 @@ export function createCampaignTrialRunner(
       ...preparedState.pokemon.map((member) => profiles[member.id]?.level ?? 1),
     );
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
-      toRadicalRedOpponentSet({
-        ...pokemon,
-        ability: getRandomizedOpponentAbility(pokemon, randomizerContext),
-      }, cap, battle.trainer.id, playerMaxLevel),
+      toRadicalRedOpponentSet(pokemon, cap, battle.trainer.id, playerMaxLevel),
     );
     const partnerEntries = selectedOpponent.partnerTeam ?? [];
     const hasPartner = partnerEntries.length > 0;
@@ -1560,10 +1495,7 @@ export function createCampaignTrialRunner(
     const partnerSets = partnerEntries.map((entry, index) => {
       const stableId = 'partner-' + moveId(battle.opponent.partnerName || 'ally') + '-' + (index + 1);
       const previous = previousPartnerState?.find((member) => member.id === stableId);
-      return buildPartnerSet(
-        entry, index, battle.opponent.partnerName || 'Partner', battle.trainer.id, cap, previous,
-        randomizerContext,
-      );
+      return buildPartnerSet(entry, index, battle.opponent.partnerName || 'Partner', battle.trainer.id, cap, previous);
     });
     const playerSideTeam = interleaveTeams(playerSets, partnerSets);
 
