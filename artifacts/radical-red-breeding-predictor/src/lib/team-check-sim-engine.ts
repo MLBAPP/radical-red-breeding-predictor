@@ -288,9 +288,10 @@ export function toRadicalRedOpponentSet(
       : (() => { throw new Error('Player Max Level requires a valid current party maximum level'); })())
     : resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
   if (!input.ivs) throw new Error('Verified trainer IV spread is unavailable: ' + input.species);
-  // Radical Red Hardcore forces Minimal Grinding Mode: all trainer
-  // Pokémon have 31 IVs in every stat.
-  const ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
+  // Hardcore automatically uses Minimal Grinding Mode, but preserve the
+  // exact trainer IVs: Hidden Power and Trick Room sets have documented
+  // non-perfect IVs that materially affect type and Speed calculations.
+  const ivs = { ...input.ivs };
   const ivValues = Object.values(ivs);
   if (ivValues.length !== 6 || ivValues.some((value) => !Number.isInteger(value) || value < 0 || value > 31)) {
     throw new RangeError('Trainer IV spread is invalid: ' + input.species);
