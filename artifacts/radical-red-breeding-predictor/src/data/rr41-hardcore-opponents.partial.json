@@ -211,7 +211,7 @@
       "team": [
         {
           "species": "Trumbeak",
-          "levelRule": "cap-1",
+          "levelRule": "Highest Lv -2",
           "nature": "Bashful",
           "ability": "Skill Link",
           "item": "Lum Berry",
