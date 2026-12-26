@@ -449,7 +449,7 @@ export function getDamage(
     const wonderGuardBlocked = id(getEffectiveAbility(defender, battle)) === 'wonderguard' &&
       !(typeof effectiveness === 'number' && effectiveness > 1) &&
       moveId !== 'guardianofalola';
-    const blocked = typeImmune || abilityBlocked || ohkoBlocked || wonderGuardBlocked;
+    const blocked = fixedAccuracy <= 0 || typeImmune || abilityBlocked || ohkoBlocked || wonderGuardBlocked;
     return {
       min: blocked ? 0 : fixedDamage.min,
       max: blocked ? 0 : fixedDamage.max,
