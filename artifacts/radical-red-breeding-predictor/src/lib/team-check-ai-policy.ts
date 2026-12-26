@@ -2772,15 +2772,21 @@ export function scoreMove(
   targetIsPartner = false,
 ): { score: number; maxDamage: number } {
   const move = rrDex.moves.get(moveName);
-  const metadata = getTeamCheckMoveMetadata(moveName);
   if (!move?.exists) return { score: -1000, maxDamage: 0 };
+  if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
+  if (targetIsPartner) {
+    return {
+      score: hasRadicalRedPartnerTargetSynergy(attacker, target, move, battle) ? 101 : 100,
+      maxDamage: 0,
+    };
+  }
+  const metadata = getTeamCheckMoveMetadata(moveName);
   if (!metadata) {
     if (id(moveName) === 'knockoff') {
       return { score: 100 + getRadicalRedKnockOffBonus(attacker, target), maxDamage: 0 };
     }
     return { score: -1000, maxDamage: 0 };
   }
-  if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
   const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
   );
@@ -2801,15 +2807,6 @@ export function scoreMove(
     return { score: -1000, maxDamage: 0 };
   }
 
-  if (targetIsPartner) {
-    if (hasRadicalRedPartnerTargetSynergy(attacker, target, move, battle)) {
-      return { score: 101, maxDamage: 0 };
-    }
-    // The trainer's own partner is not a normal damage/status target. The game
-    // drops partner targets below 101; only verified positive ability triggers
-    // are modeled here until partner-support move weights are source-confirmed.
-    return { score: 100, maxDamage: 0 };
-  }
 
   if (isTrainer && usePredictedAction && id(moveName) === 'suckerpunch' &&
       !isRadicalRedSuckerPunchValid(predictedDefenderMove, battle)) {
