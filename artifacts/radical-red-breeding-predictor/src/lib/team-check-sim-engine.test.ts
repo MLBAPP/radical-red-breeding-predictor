@@ -31,8 +31,8 @@ async function main() {
       trainerIndexId: string;
       name: string;
       levelCap: number;
-      team: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number> }>;
-      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number> }>;
+      team: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number>; nature?: string; baseStats?: { spe?: number }; speedStat?: number }>;
+      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number>; nature?: string; baseStats?: { spe?: number }; speedStat?: number }>;
     }>;
   }).trainers;
   let auditedTrainerPokemon = 0;
@@ -55,6 +55,18 @@ async function main() {
       }
       assert.equal(resolved, expected,
         'Trainer Pokémon level resolves from its source rule: ' + trainer.name + ' ' + pokemon.species);
+      if (pokemon.speedStat !== undefined && pokemon.baseStats?.spe !== undefined && pokemon.ivs?.spe !== undefined) {
+        const speedUp = ['Timid', 'Jolly', 'Hasty', 'Naive'].includes(pokemon.nature ?? '');
+        const speedDown = ['Brave', 'Quiet', 'Relaxed', 'Sassy'].includes(pokemon.nature ?? '');
+        const rawSpeed = Math.floor((
+          2 * pokemon.baseStats.spe + pokemon.ivs.spe + Math.floor((pokemon.evs?.spe ?? 0) / 4)
+        ) * resolved / 100) + 5;
+        const calculatedSpeed = speedUp
+          ? Math.floor(rawSpeed * 1.1)
+          : speedDown ? Math.floor(rawSpeed * 0.9) : rawSpeed;
+        assert.equal(calculatedSpeed, pokemon.speedStat,
+          'Source-sheet Speed stat must match the trainer level, IV, and nature: ' + trainer.name + ' ' + pokemon.species);
+      }
       assert.ok(pokemon.ivs && ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].every((stat) =>
         Number.isInteger(pokemon.ivs?.[stat]) && pokemon.ivs![stat] >= 0 && pokemon.ivs![stat] <= 31,
       ), 'Every source-backed trainer and partner Pokémon must have a complete valid IV spread: ' + trainer.name + ' ' + pokemon.species);
