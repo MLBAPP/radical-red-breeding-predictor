@@ -778,7 +778,7 @@ export function getRadicalRedPhazingMoveBonus(
   const isClearSmog = moveId === 'clearsmog';
   const isPhazingMove = ['roar', 'whirlwind', 'dragontail', 'circlethrow'].includes(moveId);
   if (!isHaze && !isClearSmog && !isPhazingMove) return 0;
-  if (target?.volatiles?.dynamax || target?.volatiles?.gigantamax) return -8;
+  if (!isClearSmog && (target?.volatiles?.dynamax || target?.volatiles?.gigantamax)) return -8;
 
   const boosts = target?.boosts ?? {};
   const hasUsefulBoost = Object.values(boosts).some((stage: any) => Number(stage) > 0);
@@ -803,7 +803,7 @@ export function getRadicalRedPhazingMoveBonus(
     if (!hasUsefulBoost) {
       return isHaze && ownDebuffs
         ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 1)
-        : -8;
+        : isClearSmog ? 0 : -8;
     }
     if (battle?.gameType === 'doubles' && isHaze) {
       const doublesRole = getRadicalRedDoublesAiRole(attacker, battle);
@@ -2230,6 +2230,9 @@ function scoreMove(
   }
   if (isTrainer && ['explosion', 'selfdestruct', 'mistyexplosion'].includes(id(moveName))) {
     score += getRadicalRedExplosionMoveBonus(move, attacker, target, battle, predictedDefenderMove);
+  }
+  if (isTrainer && id(moveName) === 'clearsmog') {
+    score += getRadicalRedPhazingMoveBonus(move, attacker, target, battle);
   }
   if (move.selfSwitch) score += isTrainer ? 3 : 2;
   if (move.recoil && attacker?.hp / Math.max(1, attacker?.maxhp) < 0.35 && maxDamage < hp) score -= 6;
