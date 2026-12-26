@@ -1678,9 +1678,11 @@ async function main() {
       ['Flamethrower', 'Surf', 'Focus Blast', 'Hyper Voice'],
       ['Mega Drain', 'Dragon Breath', 'Focus Blast', 'Hidden Power Fire'],
     ], `${label} must convert every documented Brendan move into a battle-ready move`);
-    assert.ok(convertedPartnerSets.every((pokemon) =>
-      Object.values(pokemon.ivs).every((value) => value === 31),
-    ), `${label} must apply Hardcore Minimal Grinding trainer IV rules`);
+    assert.deepEqual(convertedPartnerSets.map((pokemon) => pokemon.ivs), [
+      { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      { hp: 31, atk: 30, def: 31, spa: 30, spd: 31, spe: 30 },
+    ], `${label} must preserve the exact Hardcore trainer IVs, including Mega Sceptile's Hidden Power Fire spread`);
   }
   const brendanTrainerRecord = getVerifiedOpponentRecord('rr41-002', 'Standard');
   assert.ok(brendanTrainerRecord, 'The verified Viridian Forest Brendan record is available to Team Check');
