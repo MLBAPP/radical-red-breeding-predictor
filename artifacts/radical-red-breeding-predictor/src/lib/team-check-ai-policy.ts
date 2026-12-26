@@ -1294,6 +1294,16 @@ function bestMoveCandidates(
 }
 
 function getSafePokemonTypes(pokemon: any): string[] {
+  // Detached fixtures may safely expose getTypes(); live Showdown Pokemon
+  // must use static species/volatile data to avoid recursive Type events.
+  if (!pokemon?.battle && !pokemon?.side?.battle && typeof pokemon?.getTypes === 'function') {
+    try {
+      const resolved = pokemon.getTypes();
+      if (Array.isArray(resolved)) return resolved.filter((type: any) => typeof type === 'string');
+    } catch {
+      // Fall through to canonical static types.
+    }
+  }
   const baseTypes = pokemon?.species?.types ?? pokemon?.species?.baseSpecies?.types ?? [];
   const types = Array.isArray(baseTypes) ? [...baseTypes] : [];
   // Avoid Pokemon.getTypes() here: it dispatches Battle.runEvent('Type'),
