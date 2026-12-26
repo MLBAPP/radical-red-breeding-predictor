@@ -1543,6 +1543,7 @@ async function main() {
   const magnetRiseAttacker = {
     ...safeSetupAttacker,
     species: { name: 'Snorlax', types: ['Normal'] },
+    moveSlots: [{ id: 'magnetrise', pp: 10 }],
     storedStats: { spe: 120, atk: 100, def: 100, spa: 100, spd: 100 },
   };
   const groundMoveTarget = {
@@ -1550,6 +1551,8 @@ async function main() {
     storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [{ id: 'earthquake', pp: 10 }],
   };
+  assert.equal(getUsableMoveSlots(groundMoveTarget).length, 1,
+    'The Magnet Rise fixture exposes its usable Ground attack');
   assert.equal(getRadicalRedFieldEffectMoveBonus(
     magnetRiseMove, magnetRiseAttacker, groundMoveTarget, {}, rrDex.moves.get('Earthquake'),
   ), getRadicalRedStatusViabilityBonus(
