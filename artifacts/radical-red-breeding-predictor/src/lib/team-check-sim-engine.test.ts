@@ -1387,6 +1387,16 @@ async function main() {
     Meditite: 14, Corphish: 15, Numel: 15, Treecko: 16,
   }, "Brendan's level offsets must match the RR 4.1 boss sheet");
 
+  const falknerRecord = getVerifiedOpponentRecord('rr41-006');
+  const falknerTrumbeak = falknerRecord?.team.find((pokemon) => pokemon.species === 'Trumbeak');
+  assert.equal(
+    falknerTrumbeak && resolveRadicalRedOpponentLevel(
+      falknerTrumbeak.levelRule, falknerRecord.levelCap, falknerTrumbeak.level,
+    ),
+    14,
+    'Falkner Pewter Museum Trumbeak is Highest Lv -2, not cap -1',
+  );
+
   const brendanMedititeRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Meditite');
   assert.ok(brendanMedititeRecord, 'Brendan Meditite source record is available');
   const calibrationYamask = toRadicalRedPlayerSet({
