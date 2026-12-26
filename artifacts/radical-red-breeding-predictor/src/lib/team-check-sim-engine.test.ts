@@ -5943,7 +5943,7 @@ async function main() {
           assert.notEqual(playerActive, partnerPokemon,
             'The player-owned active slot must remain separate from the partner-owned slot');
           // The partner is the second active slot; the first remains player-owned.
-          return 'move 1, pass';
+          return 'pass, move 1';
         }
         return request?.forceSwitch
           ? request.forceSwitch.map((forced: boolean) => forced ? 'pass' : 'move 1').join(', ')
