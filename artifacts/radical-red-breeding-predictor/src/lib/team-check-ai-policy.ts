@@ -383,9 +383,11 @@ export function getDamage(
       (typeof fixedMove?.accuracy === 'number' ? fixedMove.accuracy :
         fixedMove?.accuracy === true ? 100 : null);
     if (!fixedType || fixedAccuracy === null || fixedAccuracy === undefined) return null;
+    const defenderTypes = getSafePokemonTypes(defender);
+    const canonicalDefenderTypes = rrDex.species.get(pokemonName(defender))?.types ?? [];
     const effectiveness = getTeamCheckTypeEffectiveness(
       fixedType,
-      getSafePokemonTypes(defender),
+      defenderTypes.length ? defenderTypes : canonicalDefenderTypes,
     );
     if (effectiveness === null) return null;
     const abilityBlocked = isMoveAbsorbedByAbility(
