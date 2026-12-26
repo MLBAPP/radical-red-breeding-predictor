@@ -290,7 +290,7 @@ async function main() {
   }, { volatiles: { lockedmove: { move: 'Surf' } } }, {}), 'immune',
   'A switch-in ability that absorbs a locked Water move should count as an immunity');
   assert.equal(getLockedMoveSwitchMatch({
-    ability: 'None', getTypes: () => ['Rock'],
+    ability: 'None', species: { types: ['Rock'] },
   }, { volatiles: { lockedmove: { move: 'Flamethrower' } } }, {}), 'resist',
   'A switch-in that resists the locked move should be a secondary counter choice');
   assert.equal(getLockedMoveSwitchMatch({
