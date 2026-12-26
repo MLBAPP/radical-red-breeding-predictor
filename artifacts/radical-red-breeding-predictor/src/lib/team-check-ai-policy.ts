@@ -480,7 +480,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   }
   if (move.status || move.volatileStatus) {
     if (target?.status || target?.statusState?.status) score -= 10;
-    else score += 8;
+    else score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
   }
   if (move.volatileStatus === 'taunt') {
     const targetHasStatusMove = getUsableMoveSlots(target).some((slot: any) =>
@@ -833,6 +833,40 @@ export function willFaintFromSecondaryDamage(attacker: any, battle: any): boolea
   }
   const effectiveHp = Math.min(maxHp, hp + recovery);
   return residual >= effectiveHp;
+}
+
+/**
+ * Role-specific status-move viability from CFRU IncreaseStatusViability.
+ * The boost parameter is the effect-specific weight supplied by the ROM;
+ * callers use 1 only for generic status/volatile effects not yet mapped to
+ * a more specific effect handler.
+ */
+export function getRadicalRedStatusViabilityBonus(
+  attacker: any,
+  target: any,
+  battle: any,
+  boost = 1,
+): number {
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  switch (role) {
+    case 'pure-attacker':
+      return 0;
+    case 'setup-stats-sweeper':
+      return canTargetKnockOutTrainer(target, attacker, battle, 2) ? 0 : 3;
+    case 'setup-status-sweeper':
+    case 'phazing-support':
+      return 4 + boost;
+    case 'stall':
+    case 'cleric':
+      return 3 + boost;
+    case 'baton-pass-support':
+      return boost >= 3 ? 1 : 0;
+    case 'screens-support':
+      return 2 + boost;
+    case 'hazard-setter':
+      return 3;
+  }
+  return 0;
 }
 
 function scoreMove(
