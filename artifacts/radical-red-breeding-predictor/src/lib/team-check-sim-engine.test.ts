@@ -1760,6 +1760,38 @@ async function main() {
   assert.ok(mewtwoRevivalBattle.turns > 0,
     'Giovanni Mewtwo revival battle must complete normally');
 
+  const ceruleanGruntTwoRecord = getVerifiedOpponentRecord('rr41-093');
+  const preBurnedUrsaringRecord = ceruleanGruntTwoRecord?.team.find((pokemon) => pokemon.species === 'Ursaring');
+  assert.equal(preBurnedUrsaringRecord?.status, 'pre-burned',
+    'Cerulean Cave Grunt 2 Ursaring must retain its source-listed pre-burned status');
+  const preBurnedUrsaringSet = toRadicalRedOpponentSet(
+    preBurnedUrsaringRecord!, ceruleanGruntTwoRecord!.levelCap, ceruleanGruntTwoRecord!.trainerIndexId,
+  );
+  assert.equal(preBurnedUrsaringSet.status, 'brn',
+    'The pre-burned source status must map to the battle burn status');
+  let ursaringBattleStatus = '';
+  let ursaringBattleAbility = '';
+  const ursaringStatusBattle = await simulateRadicalRedBattle(
+    [calibrationYamask], [preBurnedUrsaringSet], {
+      seed: [4, 1, 1, 45],
+      choosePlayerAction: (request, side, battle) => {
+        if (request.active?.length) {
+          const ursaring = battle.sides[1].pokemon.find((pokemon: any) => pokemon.species.baseSpecies === 'Ursaring');
+          ursaringBattleStatus = ursaring?.status ?? '';
+          ursaringBattleAbility = ursaring?.ability ?? '';
+        }
+        return chooseRadicalRedPlayerAction(request, side, battle);
+      },
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+    },
+  );
+  assert.equal(ursaringBattleStatus, 'brn',
+    'The simulator must apply Ursaring’s pre-burned status before player actions');
+  assert.equal(ursaringBattleAbility, 'Guts',
+    'The pre-burned Ursaring must retain its source-listed Guts ability');
+  assert.ok(ursaringStatusBattle.turns > 0,
+    'The pre-burned Ursaring battle must complete normally');
+
   const soupercellBattle = await simulateRadicalRedBattle(
     [calibrationYamask], [level250Gigalith], {
       seed: [1, 2, 1, 250],
