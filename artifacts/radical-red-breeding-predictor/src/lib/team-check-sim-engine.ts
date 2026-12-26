@@ -411,10 +411,10 @@ export function applyRadicalRedInitialFieldEffects(
       continue;
     }
     if (effect.startsWith('permanent swamp')) {
-      const swampCondition = getCondition('rrpermanentswamp');
-      const swampId = swampCondition?.id ?? 'rrpermanentswamp';
+      const swampCondition = getCondition('radicalredpermanentswamp');
+      const swampId = swampCondition?.id ?? 'radicalredpermanentswamp';
       if (!field.pseudoWeather?.[swampId] &&
-          !field.addPseudoWeather?.('rrpermanentswamp', source, swampCondition)) {
+          !field.addPseudoWeather?.('radicalredpermanentswamp', source, swampCondition)) {
         throw new Error('Could not apply Hardcore Permanent Swamp');
       }
       const state = field.pseudoWeather?.[swampId];
