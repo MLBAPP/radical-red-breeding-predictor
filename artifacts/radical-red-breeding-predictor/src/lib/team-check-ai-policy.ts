@@ -782,6 +782,14 @@ export function getRadicalRedPhazingMoveBonus(
   const boosts = target?.boosts ?? {};
   const hasUsefulBoost = Object.values(boosts).some((stage: any) => Number(stage) > 0);
   const ownDebuffs = Object.values(attacker?.boosts ?? {}).some((stage: any) => Number(stage) < 0);
+  const attackerCanKo = getUsableMoveSlots(attacker).some((slot: any) => {
+    const candidate = rrDex.moves.get(slot.id);
+    if (!isRrCalcDamageMove(candidate)) return false;
+    const damage = getDamage(attacker, target, candidate.name, battle, { skipTurnOrder: true });
+    return Boolean(damage && estimateRadicalRedTrainerAiDamage(damage.max) >= Number(target?.hp ?? Infinity));
+  });
+  if (attackerCanKo) return -8;
+
   if (isHaze) {
     const partnerHasUsefulBoost = battle?.gameType === 'doubles' &&
       (attacker?.side?.active ?? []).some((ally: any) =>
@@ -802,14 +810,6 @@ export function getRadicalRedPhazingMoveBonus(
     return getRadicalRedSinglesAiRole(attacker, battle) === 'phazing-support'
       ? 8 : getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
   }
-
-  const attackerCanKo = getUsableMoveSlots(attacker).some((slot: any) => {
-    const candidate = rrDex.moves.get(slot.id);
-    if (!isRrCalcDamageMove(candidate)) return false;
-    const damage = getDamage(attacker, target, candidate.name, battle, { skipTurnOrder: true });
-    return Boolean(damage && estimateRadicalRedTrainerAiDamage(damage.max) >= Number(target?.hp ?? Infinity));
-  });
-  if (attackerCanKo) return -8;
 
   const perishSongTimer = Number(target?.volatiles?.perishsong?.[0] ??
     target?.volatiles?.perishsong?.turns ?? target?.perishSongTimer ?? 0);
