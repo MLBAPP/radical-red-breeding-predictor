@@ -110,6 +110,18 @@ Particularly important tests:
 - Pivot scoring when a switch is strategically good/bad or the AI is about to be KO'd.
 - Hazards when the player has 3 or fewer healthy Pokémon (the beta documents a possible re-use quirk); verify the existing hazard-setter role scoring and its live side-condition checks.
 
+### P1 — damaging-move viability and secondary effects
+
+Additional source-derived scoring corrections now have regression coverage:
+
+- Counter, Mirror Coat and Metal Burst are treated as counterattacks rather than generic status moves. They require a predicted damaging hit; Counter requires physical, Mirror Coat special, and Metal Burst requires the trainer to move after the incoming hit. Counter and Mirror Coat receive the documented 50% −10 penalty; Metal Burst does not inherit that penalty.
+- Known opposing ability interactions use source-backed viability penalties instead of being treated as impossible choices: type-absorbing abilities −20; Soundproof and Bulletproof −10; Levitate and ordinary type immunity / no-effect moves −15. Mold Breaker, Teravolt and Turboblaze bypass the relevant ability blocks.
+- Dark attacks that trigger Justified, Bug/Dark/Ghost attacks that trigger Rattled, and Fire/Water attacks that trigger Steam Engine receive conditional −4 to −9 penalties, reduced when the move can 2HKO. Regression tests cover the ability, speed and KO thresholds.
+- A frozen trainer receives +10 for a damaging Fire move in singles and +20 in doubles.
+- Doubles damage scoring now preserves the full hit points for a 50%+ flinch secondary only when the attacker moves first and the target is not protected by Inner Focus or Substitute.
+
+These are source-derived model improvements, not proof of complete ROM parity. Remaining ability-trigger cases—especially Defiant and Competitive—and live-battle confirmation still need work.
+
 ### P1 — switch-in and switch-out edge cases
 
 - Preserve the separate decision and replacement scorers.
