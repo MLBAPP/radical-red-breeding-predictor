@@ -4895,6 +4895,12 @@ async function main() {
   assert.deepEqual(resolvedGruntThree?.opponent.partnerTeam?.map((pokemon) => pokemon.species),
     ['Masquerain', 'Exploud', 'Sceptile-Mega'],
     'The campaign resolver must pass Brendan’s complete verified partner lineup into Grunt 3');
+  const resolvedSilphTagBattle = resolvedMainStory.records.find((entry) => entry.trainer.id === 'rr41-046');
+  assert.deepEqual(resolvedSilphTagBattle?.opponent.partnerTeam?.map((pokemon) => pokemon.species),
+    ['Masquerain', 'Exploud', 'Sceptile-Mega'],
+    'The campaign resolver must pass Brendan’s complete verified partner lineup into the Silph Co. tag battle');
+  assert.equal(resolvedMainStory.partnerSourceLimitations.includes('rr41-046'), false,
+    'The Silph Co. tag battle must not be blocked by missing Brendan partner data');
   assert.equal(initialCampaignState.pokemon[0].pp.thunderbolt, 4, 'Initial Team Check state should preserve decoded remaining PP');
   const firstTrainer = getMainStoryTrainerIndex('west')[0];
   const firstOpponent = getVerifiedOpponentRecords(firstTrainer.id)[0];
