@@ -3970,6 +3970,16 @@ async function main() {
   assert.equal(koTargetChoice?.targetIndex, 0,
     'Doubles attackers must prefer the tied target their move can KO');
 
+  const megaTargetChoice = chooseDoublesTrainerTargetCandidate([
+    { choice: 'move 1 1', score: 110, maxDamage: 50, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 50 }], moveId: 'tackle', randomTarget: false },
+    { choice: 'move 1 2', score: 110, maxDamage: 50, targetIndex: 1, targetedDamage: [{ targetIndex: 1, damage: 50 }], moveId: 'tackle', randomTarget: false },
+  ], targetTieAttacker, [
+    { hp: 40, maxhp: 100, species: { name: 'Pikachu' }, moveSlots: [], storedStats: { spe: 80 }, volatiles: {} },
+    { hp: 40, maxhp: 100, species: { name: 'Charizard-Mega-X', isMega: true }, moveSlots: [], storedStats: { spe: 80 }, volatiles: {} },
+  ], { randomChance: () => { throw new Error('Mega target tie-break should not roll'); } }, 'all-out-attacker');
+  assert.equal(megaTargetChoice?.targetIndex, 1,
+    'When attacker targets tie on KOs and threat, prefer the Mega-Evolved foe');
+
   const partnerKoTargetChoice = chooseDoublesTrainerTargetCandidate([
     { choice: 'move 1 1', score: 110, maxDamage: 20, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 20 }], moveId: 'tackle', randomTarget: false },
     { choice: 'move 1 2', score: 110, maxDamage: 35, targetIndex: 1, targetedDamage: [{ targetIndex: 1, damage: 35 }], moveId: 'tackle', randomTarget: false },
