@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1463,6 +1463,80 @@ async function main() {
   assert.equal(getRadicalRedWeatherMoveBonus(hailMove, doublesWeatherScreener, safeSetupTarget, {
     gameType: 'doubles',
   }), 17, 'A doubles Aurora Veil team-support Pokémon receives the stronger hail bonus');
+
+  const trickRoomMove = rrDex.moves.get('Trick Room');
+  const tailwindMove = rrDex.moves.get('Tailwind');
+  const gravityMove = rrDex.moves.get('Gravity');
+  const magicRoomMove = rrDex.moves.get('Magic Room');
+  const wonderRoomMove = rrDex.moves.get('Wonder Room');
+  const slowTrickRoomSetter: any = {
+    ...safeSetupAttacker,
+    storedStats: { spe: 30, atk: 100, def: 80, spa: 100, spd: 120 },
+    moveSlots: [{ id: 'trickroom', pp: 5 }, { id: 'tackle', pp: 35 }],
+    side: { active: [] },
+  };
+  const fastTrickRoomFoe: any = {
+    ...safeSetupTarget,
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
+    side: { active: [] },
+  };
+  slowTrickRoomSetter.side.active = [slowTrickRoomSetter];
+  fastTrickRoomFoe.side.active = [fastTrickRoomFoe];
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    trickRoomMove, slowTrickRoomSetter, fastTrickRoomFoe, { gameType: 'doubles' },
+  ), 19, 'A slower doubles Trick Room setter receives the strong setup bonus');
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    trickRoomMove, fastTrickRoomFoe, slowTrickRoomSetter, { gameType: 'doubles' },
+  ), 0, 'Trick Room is not favored when the trainer side is already faster');
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    trickRoomMove, slowTrickRoomSetter, fastTrickRoomFoe, {
+      gameType: 'doubles', field: { pseudoWeather: { trickroom: true } },
+    },
+  ), -10, 'A slower side avoids resetting its own active Trick Room');
+  const doublesTailwindSupport: any = {
+    ...safeSetupAttacker,
+    moveSlots: [
+      { id: 'tailwind', pp: 15 }, { id: 'reflect', pp: 20 },
+      { id: 'lightscreen', pp: 20 }, { id: 'tackle', pp: 35 },
+    ],
+    side: { active: [] },
+  };
+  doublesTailwindSupport.side.active = [doublesTailwindSupport];
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    tailwindMove, doublesTailwindSupport, fastTrickRoomFoe, { gameType: 'doubles' },
+  ), 18, 'Doubles team-support roles strongly favor Tailwind');
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    tailwindMove, {
+      ...doublesTailwindSupport, side: { active: [doublesTailwindSupport], sideConditions: { tailwind: true } },
+    }, fastTrickRoomFoe, { gameType: 'doubles' },
+  ), -8, 'Tailwind is rejected when already active on the trainer side');
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    gravityMove, { ...safeSetupAttacker, ability: 'Levitate' }, safeSetupTarget, {},
+  ), 0, 'Gravity is not favored when it would ground the trainer without a useful accuracy benefit');
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    gravityMove, { ...safeSetupAttacker, ability: 'Levitate' }, safeSetupTarget, {
+      field: { pseudoWeather: { gravity: true } },
+    }), getRadicalRedStatusViabilityBonus(
+      { ...safeSetupAttacker, ability: 'Levitate' }, safeSetupTarget, {
+        field: { pseudoWeather: { gravity: true } },
+      }, 2,
+    ), 'Gravity can be used to undo an active Gravity effect for a Levitate user');
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    wonderRoomMove, {
+      ...safeSetupAttacker,
+      storedStats: { spe: 100, atk: 100, def: 80, spa: 100, spd: 120 },
+    }, {
+      ...safeSetupTarget, moveSlots: [{ id: 'tackle', pp: 35 }],
+    }, {},
+  ), getRadicalRedStatusViabilityBonus({
+    ...safeSetupAttacker,
+    storedStats: { spe: 100, atk: 100, def: 80, spa: 100, spd: 120 },
+  }, { ...safeSetupTarget, moveSlots: [{ id: 'tackle', pp: 35 }] }, {}, 2),
+  'Wonder Room is favored when the target threatens physical damage and the trainer has weaker Defense');
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    magicRoomMove, safeSetupAttacker, safeSetupTarget, {},
+  ), getRadicalRedStatusViabilityBonus(safeSetupAttacker, safeSetupTarget, {}, 1),
+  'Magic Room uses the CFRU base status viability');
 
   const screenReflectMove = rrDex.moves.get('Reflect');
   const lightScreenMove = rrDex.moves.get('Light Screen');
