@@ -4695,6 +4695,32 @@ async function main() {
     ...statusPenaltyTarget, ability: 'Big Pecks',
   }, {}), 90,
     'Big Pecks receives the source-backed -10 penalty for Defense-lowering moves');
+  assert.equal(scoreMove(
+    {}, { ...statusPenaltyTarget, ability: 'Contrary' }, 'Growl',
+    { gameType: 'doubles' }, true, false, false, false, true,
+  ).score, 100,
+  'The AI does not penalize stat drops into its own partner when Contrary would reverse them');
+  assert.equal(scoreMove(
+    {}, { ...statusPenaltyTarget, ability: 'Mirror Armor' }, 'Growl',
+    { gameType: 'doubles' }, true, false, false, false, true,
+  ).score, 80,
+  'Mirror Armor remains a bad partner target even when the target is the trainer ally');
+  const neutralCrunchScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Natural Cure' },
+    'Crunch', {}, true, false, false, false,
+  ).score;
+  const clearBodyCrunchScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Clear Body' },
+    'Crunch', {}, true, false, false, false,
+  ).score;
+  assert.equal(neutralCrunchScore - clearBodyCrunchScore, 10,
+    'Clear Body penalizes damaging moves with a stat-lowering secondary effect');
+  const defiantCrunchScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Defiant' },
+    'Crunch', {}, true, false, false, false,
+  ).score;
+  assert.equal(neutralCrunchScore, defiantCrunchScore,
+    'Defiant does not receive its status-move-only penalty from a damaging secondary effect');
 
   const tauntMove = rrDex.moves.get('Taunt');
   assert.ok(tauntMove?.exists, 'Taunt immunity tests require Taunt data');
