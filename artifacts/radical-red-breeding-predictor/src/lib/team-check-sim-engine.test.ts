@@ -4,7 +4,7 @@ import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrai
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 import { getTeamCheckBattleLevelCap, isPlayerPokemonAllowedByBattleEffects } from './team-check-simulation';
 import { getLegalMoveCandidates, isHardcoreBannedMove } from './team-check-move-legality';
-import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, shouldIgnoreDoublesSpreadMoves, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, chooseDoublesTrainerTargetCandidate, shouldUseRadicalRedDoublesTrainerPolicy, isPartnerControlledPokemon, getOwnedBenchCandidates, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, shouldIgnoreDoublesSpreadMoves, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, chooseDoublesTrainerTargetCandidate, shouldUseRadicalRedDoublesTrainerPolicy, isPartnerControlledPokemon, getOwnedBenchCandidates, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, hasRadicalRedPartnerTargetSynergy, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -552,6 +552,30 @@ async function main() {
     'A normal Water-type attack should be predicted as absorbed by Water Absorb');
   assert.equal(isMoveAbsorbedByAbility(waterAbsorber, waterMove, {}, { ability: 'Mold Breaker', hp: 100 }), false,
     'Mold Breaker must bypass the predicted absorption ability');
+  assert.equal(hasRadicalRedPartnerTargetSynergy(
+    { ability: 'Torrent', hp: 100 }, waterAbsorber, waterMove, {},
+  ), true, 'A trainer may target its own Water Absorb partner to trigger the beneficial ability');
+  assert.equal(hasRadicalRedPartnerTargetSynergy(
+    { ability: 'Mold Breaker', hp: 100 }, waterAbsorber, waterMove, {},
+  ), false, 'Mold Breaker must not score an absorb-ability partner synergy');
+  assert.equal(hasRadicalRedPartnerTargetSynergy(
+    { ability: 'Torrent', hp: 100 }, { ability: 'Justified', hp: 100 }, { type: 'Dark' }, {},
+  ), true, 'A trainer may target its own Justified partner with a Dark-type move');
+  assert.equal(hasRadicalRedPartnerTargetSynergy(
+    { ability: 'Torrent', hp: 100 }, { ability: 'Rattled', hp: 100 }, { type: 'Ghost' }, {},
+  ), true, 'A trainer may target its own Rattled partner with a Ghost-type move');
+  assert.equal(hasRadicalRedPartnerTargetSynergy(
+    { ability: 'Torrent', hp: 100 }, { ability: 'Steam Engine', hp: 100 }, { type: 'Fire' }, {},
+  ), true, 'A trainer may target its own Steam Engine partner with a Fire-type move');
+  assert.equal(hasRadicalRedPartnerTargetSynergy(
+    { ability: 'Torrent', hp: 100 }, { ability: 'Defiant', hp: 100 }, { type: 'Normal', boosts: { atk: -1 } }, {},
+  ), true, 'A trainer may target its own Defiant partner with a stat-dropping move');
+  assert.equal(scoreMove(
+    { ability: 'Torrent', hp: 100 }, waterAbsorber, 'Surf', {}, true, false, false, false, true,
+  ).score, 101, 'Beneficial partner targeting must meet the 101 selection threshold');
+  assert.equal(scoreMove(
+    { ability: 'Torrent', hp: 100 }, { ability: 'Intimidate', hp: 100 }, 'Surf', {}, true, false, false, false, true,
+  ).score, 100, 'A damaging move into a partner without positive synergy must remain below the selection threshold');
 
   const dazzlingAlly = { ability: 'Dazzling', hp: 100, volatiles: {} };
   const priorityTarget = {
@@ -4031,6 +4055,12 @@ async function main() {
     'The player-controlled Pokémon must retain player policy in tag battles');
   assert.equal(shouldUseRadicalRedDoublesTrainerPolicy(true, { gameType: 'singles' }, 1, 1), false,
     'Trainer-controlled Pokémon must not use doubles scoring in singles');
+  const positivePartnerTarget = chooseDoublesTrainerTargetCandidate([
+    { choice: 'move 1 -2', score: 101, maxDamage: 0, targetIndex: -1, targetedDamage: [], moveId: 'surf', randomTarget: false, partnerTarget: true },
+    { choice: 'move 1 1', score: 100, maxDamage: 20, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 20 }], moveId: 'surf', randomTarget: false },
+  ], targetTieAttacker, targetTieFoes, { randomChance: () => { throw new Error('Unique partner synergy should not roll'); } }, 'all-out-attacker');
+  assert.equal(positivePartnerTarget?.partnerTarget, true,
+    'A partner target with a positive ability-synergy score should be selectable above the 101 threshold');
 
   const tagPlayerActive = { set: { name: 'player-roster-1' }, hp: 100 };
   const tagPartnerActive = { set: { name: 'partner-brendan-1' }, hp: 100 };
