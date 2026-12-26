@@ -1665,7 +1665,7 @@ async function main() {
           const swampCondition = battle.dex.conditions.get('rrpermanentswamp');
           const swampConditionId = swampCondition.id;
           fieldEffectProbe.swampId = swampConditionId;
-          fieldEffectProbe.swampCallback = typeof swampCondition.onFieldModifySpe;
+          fieldEffectProbe.swampCallback = typeof swampCondition.onModifySpe;
           fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.[swampConditionId]?.duration;
           const activePlayer = battle.sides?.[0]?.active?.[0];
           fieldEffectProbe.playerSide = activePlayer?.side?.id;
