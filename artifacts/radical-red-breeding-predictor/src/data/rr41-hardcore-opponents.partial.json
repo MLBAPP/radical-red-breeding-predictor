@@ -8295,10 +8295,7 @@
       "levelCap": 79,
       "sourcePage": 44,
       "battleEffects": [
-        "Back-to-back battle: follows Archer immediately",
-        "Doubles with partner Lance; partner team is encoded in partnerTeam",
-        "Permanent Psychic Terrain",
-        "Mewtwo Mega Evolves after fainting for first time"
+        "Back-to-back battle: follows Archer immediately"
       ],
       "trainerIndexId": "rr41-095",
       "team": [
@@ -8421,75 +8418,6 @@
             "spd": 31,
             "spe": 31
           }
-        }
-      ],
-      "partnerName": "Lance",
-      "partnerTeam": [
-        {
-          "species": "Dragapult",
-          "levelRule": "Highest Lv",
-          "nature": "Hasty",
-          "ability": "Clear Body",
-          "item": "Spell Tag",
-          "moves": [
-            "Spirit Shackle",
-            "Dragon Darts",
-            "Flamethrower",
-            "Thunderbolt"
-          ],
-          "baseStats": {
-            "hp": 88,
-            "atk": 120,
-            "def": 75,
-            "spa": 100,
-            "spd": 75,
-            "spe": 142
-          },
-          "speedStat": 292
-        },
-        {
-          "species": "Dialga",
-          "levelRule": "Highest Lv",
-          "nature": "Modest",
-          "ability": "Telepathy",
-          "item": "Assault Vest",
-          "moves": [
-            "Body Press",
-            "Dragon Pulse",
-            "Flash Cannon",
-            "Flamethrower"
-          ],
-          "baseStats": {
-            "hp": 100,
-            "atk": 120,
-            "def": 120,
-            "spa": 150,
-            "spd": 100,
-            "spe": 90
-          },
-          "speedStat": 180
-        },
-        {
-          "species": "Salamence-Mega",
-          "levelRule": "Highest Lv",
-          "nature": "Naive",
-          "ability": "Intimidate; Aerilate (Mega)",
-          "item": "Salamencite",
-          "moves": [
-            "Double-Edge",
-            "Aqua Tail",
-            "Hyper Voice",
-            "Flamethrower"
-          ],
-          "baseStats": {
-            "hp": 95,
-            "atk": 145,
-            "def": 130,
-            "spa": 120,
-            "spd": 90,
-            "spe": 120
-          },
-          "speedStat": 249
         }
       ],
       "sequenceGroup": "cerulean-cave-archer-ariana",
@@ -8683,6 +8611,80 @@
             "spd": 31,
             "spe": 31
           }
+        }
+      ],
+      "battleEffects": [
+        "Doubles with partner Lance; partner team is encoded in partnerTeam",
+        "Permanent Psychic Terrain",
+        "Mewtwo Mega Evolves after fainting for first time"
+      ],
+      "partnerName": "Lance",
+      "partnerTeam": [
+        {
+          "species": "Dragapult",
+          "levelRule": "Highest Lv",
+          "nature": "Hasty",
+          "ability": "Clear Body",
+          "item": "Spell Tag",
+          "moves": [
+            "Spirit Shackle",
+            "Dragon Darts",
+            "Flamethrower",
+            "Thunderbolt"
+          ],
+          "baseStats": {
+            "hp": 88,
+            "atk": 120,
+            "def": 75,
+            "spa": 100,
+            "spd": 75,
+            "spe": 142
+          },
+          "speedStat": 292
+        },
+        {
+          "species": "Dialga",
+          "levelRule": "Highest Lv",
+          "nature": "Modest",
+          "ability": "Telepathy",
+          "item": "Assault Vest",
+          "moves": [
+            "Body Press",
+            "Dragon Pulse",
+            "Flash Cannon",
+            "Flamethrower"
+          ],
+          "baseStats": {
+            "hp": 100,
+            "atk": 120,
+            "def": 120,
+            "spa": 150,
+            "spd": 100,
+            "spe": 90
+          },
+          "speedStat": 180
+        },
+        {
+          "species": "Salamence-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Naive",
+          "ability": "Intimidate; Aerilate (Mega)",
+          "item": "Salamencite",
+          "moves": [
+            "Double-Edge",
+            "Aqua Tail",
+            "Hyper Voice",
+            "Flamethrower"
+          ],
+          "baseStats": {
+            "hp": 95,
+            "atk": 145,
+            "def": 130,
+            "spa": 120,
+            "spd": 90,
+            "spe": 120
+          },
+          "speedStat": 249
         }
       ]
     },
