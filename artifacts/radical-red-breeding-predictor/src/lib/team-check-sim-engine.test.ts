@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedScreenMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -109,6 +109,53 @@ async function main() {
     moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }],
     side: { sideConditions: {} },
   }, {}, {}), 103, 'A hazard setter should receive +3 for setting an available hazard');
+
+  const hazardSetter = {
+    moveSlots: [
+      { id: 'stealthrock', pp: 20 }, { id: 'spikes', pp: 20 },
+      { id: 'toxicspikes', pp: 20 }, { id: 'stickyweb', pp: 20 },
+    ],
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    side: { sideConditions: {} },
+  };
+  const hazardFoeA = {
+    hp: 100, maxhp: 100, item: '',
+    species: { types: ['Normal'] },
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
+  };
+  const hazardFoeB = {
+    hp: 100, maxhp: 100, item: '',
+    species: { types: ['Water'] },
+    storedStats: { spe: 80, atk: 100, def: 100, spa: 100, spd: 100 },
+  };
+  const hazardTarget = {
+    ...hazardFoeA,
+    side: { sideConditions: {}, pokemon: [hazardFoeA, hazardFoeB] },
+  };
+  assert.equal(getRadicalRedEntryHazardBonus(stealthRockMove, hazardSetter, hazardTarget, {}), 6,
+    'Dedicated hazard setters receive +6 for useful Stealth Rock');
+  assert.equal(getRadicalRedEntryHazardBonus(rrDex.moves.get('Spikes'), hazardSetter, hazardTarget, {}), 4,
+    'Dedicated hazard setters receive +4 for useful Spikes');
+  assert.equal(getRadicalRedEntryHazardBonus(rrDex.moves.get('Toxic Spikes'), hazardSetter, hazardTarget, {}), 5,
+    'Dedicated hazard setters receive +5 for poisonable grounded foes');
+  assert.equal(getRadicalRedEntryHazardBonus(rrDex.moves.get('Sticky Web'), hazardSetter, hazardTarget, {}), 7,
+    'Dedicated hazard setters receive +7 when a grounded foe outspeeds them');
+  assert.equal(getRadicalRedEntryHazardBonus(rrDex.moves.get('Toxic Spikes'), hazardSetter, {
+    ...hazardTarget,
+    side: { sideConditions: {}, pokemon: [hazardFoeA, hazardFoeB, {
+      hp: 100, maxhp: 100, species: { types: ['Poison'] }, item: '',
+    }] },
+  }, {}), 0, 'Toxic Spikes are discouraged when a Poison type can absorb them');
+  assert.equal(getRadicalRedEntryHazardBonus(stealthRockMove, hazardSetter, {
+    ...hazardTarget,
+    side: { sideConditions: {}, pokemon: [
+      { ...hazardFoeA, item: 'Heavy-Duty Boots' },
+      { ...hazardFoeB, item: 'Heavy-Duty Boots' },
+    ] },
+  }, {}), 0, 'Stealth Rock is discouraged when all known opposing Pokémon hold Heavy-Duty Boots');
+  assert.equal(getRadicalRedEntryHazardBonus(stealthRockMove, hazardSetter, {
+    ...hazardTarget, side: { sideConditions: { stealthrock: true }, pokemon: [hazardFoeA, hazardFoeB] },
+  }, {}), -8, 'Stealth Rock is discouraged when it is already active');
   assert.equal(moveStatusScore(stealthRockMove, {
     moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }],
     side: { sideConditions: { stealthrock: true } },
