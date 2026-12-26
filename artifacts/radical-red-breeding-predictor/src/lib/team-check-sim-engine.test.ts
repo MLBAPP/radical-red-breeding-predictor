@@ -4,7 +4,7 @@ import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrai
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 import { getTeamCheckBattleLevelCap, isPlayerPokemonAllowedByBattleEffects } from './team-check-simulation';
 import { getLegalMoveCandidates, isHardcoreBannedMove } from './team-check-move-legality';
-import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, shouldIgnoreDoublesSpreadMoves, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, shouldUseRadicalRedDoublesTrainerPolicy, isPartnerControlledPokemon, getOwnedBenchCandidates, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, shouldIgnoreDoublesSpreadMoves, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, chooseDoublesTrainerTargetCandidate, shouldUseRadicalRedDoublesTrainerPolicy, isPartnerControlledPokemon, getOwnedBenchCandidates, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -3957,6 +3957,52 @@ async function main() {
   assert.equal(getRadicalRedDoublesAiRole(doublesSleepSetupAttacker, { gameType: 'doubles' }), 'setup-attacker');
   assert.equal(getRadicalRedDoublesAiRole(doublesSleepTrickRoomSetter, { gameType: 'doubles' }), 'trick-room-setter');
   assert.equal(getRadicalRedDoublesAiRole(doublesSleepUtility, { gameType: 'doubles' }), 'utility');
+
+  const targetTieAttacker = { hp: 100, maxhp: 100, moveSlots: [], storedStats: { spe: 120 } };
+  const targetTieFoes = [
+    { hp: 40, maxhp: 100, moveSlots: [], storedStats: { spe: 80 }, volatiles: {} },
+    { hp: 40, maxhp: 100, moveSlots: [], storedStats: { spe: 80 }, volatiles: {} },
+  ];
+  const koTargetChoice = chooseDoublesTrainerTargetCandidate([
+    { choice: 'move 1 1', score: 110, maxDamage: 50, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 50 }], moveId: 'tackle', randomTarget: false },
+    { choice: 'move 1 2', score: 110, maxDamage: 35, targetIndex: 1, targetedDamage: [{ targetIndex: 1, damage: 35 }], moveId: 'tackle', randomTarget: false },
+  ], targetTieAttacker, targetTieFoes, { randomChance: () => { throw new Error('KO tie-break should not roll'); } }, 'all-out-attacker');
+  assert.equal(koTargetChoice?.targetIndex, 0,
+    'Doubles attackers must prefer the tied target their move can KO');
+
+  const partnerKoTargetChoice = chooseDoublesTrainerTargetCandidate([
+    { choice: 'move 1 1', score: 110, maxDamage: 20, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 20 }], moveId: 'tackle', randomTarget: false },
+    { choice: 'move 1 2', score: 110, maxDamage: 35, targetIndex: 1, targetedDamage: [{ targetIndex: 1, damage: 35 }], moveId: 'tackle', randomTarget: false },
+  ], targetTieAttacker, targetTieFoes, { randomChance: () => { throw new Error('Partner KO tie-break should not roll'); } }, 'all-out-attacker', {
+    attacker: { storedStats: { spe: 200 }, moveSlots: [] },
+    candidate: { choice: 'move 1 1', score: 110, maxDamage: 25, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 25 }], moveId: 'tackle', randomTarget: false },
+  });
+  assert.equal(partnerKoTargetChoice?.targetIndex, 0,
+    'Doubles attackers must count a faster partner hit when comparing combined KOs');
+
+  const damageTieRolls: string[] = [];
+  const harderHitTargetChoice = chooseDoublesTrainerTargetCandidate([
+    { choice: 'move 1 1', score: 110, maxDamage: 30, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 30 }], moveId: 'tackle', randomTarget: false },
+    { choice: 'move 1 2', score: 110, maxDamage: 60, targetIndex: 1, targetedDamage: [{ targetIndex: 1, damage: 60 }], moveId: 'tackle', randomTarget: false },
+  ], targetTieAttacker, [
+    { hp: 100, maxhp: 100, moveSlots: [], storedStats: { spe: 80 }, volatiles: {} },
+    { hp: 100, maxhp: 100, moveSlots: [], storedStats: { spe: 80 }, volatiles: {} },
+  ], { randomChance: (n: number, d: number) => { damageTieRolls.push(n + '/' + d); return n === 1 && d === 4; } }, 'all-out-attacker');
+  assert.equal(harderHitTargetChoice?.targetIndex, 1,
+    'The 25% attacker target roll must prefer the foe taking the larger percentage of max HP');
+  assert.deepEqual(damageTieRolls, ['1/4']);
+
+  const supportTargetRolls: string[] = [];
+  const supportTargetChoice = chooseDoublesTrainerTargetCandidate([
+    { choice: 'move 1 1', score: 110, maxDamage: 30, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 30 }], moveId: 'tackle', randomTarget: false },
+    { choice: 'move 1 2', score: 110, maxDamage: 60, targetIndex: 1, targetedDamage: [{ targetIndex: 1, damage: 60 }], moveId: 'tackle', randomTarget: false },
+  ], targetTieAttacker, [
+    { hp: 100, maxhp: 100, moveSlots: [], storedStats: { spe: 80 }, volatiles: {} },
+    { hp: 100, maxhp: 100, moveSlots: [], storedStats: { spe: 80 }, volatiles: {} },
+  ], { randomChance: (n: number, d: number) => { supportTargetRolls.push(n + '/' + d); return true; } }, 'utility');
+  assert.equal(supportTargetChoice?.targetIndex, 1,
+    'Support roles must choose randomly between tied targets rather than favoring higher damage');
+  assert.deepEqual(supportTargetRolls, ['1/2']);
   assert.equal(shouldUseRadicalRedDoublesTrainerPolicy(true, { gameType: 'doubles' }, 2, 2), true,
     'Trainer-controlled tag partners on the player side must receive doubles AI scoring');
   assert.equal(shouldUseRadicalRedDoublesTrainerPolicy(true, { gameType: 'doubles' }, 1, 2), true,
