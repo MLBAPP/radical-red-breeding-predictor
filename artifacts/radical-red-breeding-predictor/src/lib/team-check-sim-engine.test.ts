@@ -1666,7 +1666,7 @@ async function main() {
     moves: [{ id: 'Shadow Ball', maxPp: 15 }],
   });
   const giovanniMewtwoRecord = ceruleanGiovanniRecord!.team.find((pokemon) => pokemon.species === 'Mewtwo-MegaY');
-  assert.ok(giovanniMewtwoRecord, 'Giovanni's Mewtwo-MegaY source set is available');
+  assert.ok(giovanniMewtwoRecord, "Giovanni's Mewtwo-MegaY source set is available");
   const giovanniMewtwoSet = toRadicalRedOpponentSet(
     giovanniMewtwoRecord!, ceruleanGiovanniRecord!.levelCap, ceruleanGiovanniRecord!.trainerIndexId,
   );
