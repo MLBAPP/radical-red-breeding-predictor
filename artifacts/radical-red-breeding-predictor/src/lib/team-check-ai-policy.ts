@@ -2774,6 +2774,10 @@ function getRadicalRedAbsorbAbilityPenalty(
     ? getDamage(attacker, target, move.name, battle)?.type ?? move.type
     : move?.type;
   if ((ABSORB_ABILITIES_BY_TYPE[resolvedType] ?? []).includes(ability)) return -20;
+  if (resolvedType === 'Ground' && ability === 'levitate' &&
+      !battle?.field?.pseudoWeather?.gravity && id(String(move?.id ?? move?.name ?? '')) !== 'thousandarrows') {
+    return -15;
+  }
   if (move?.flags?.sound && ability === 'soundproof') return -10;
   if (move?.flags?.bullet && ability === 'bulletproof') return -10;
   if (move?.flags?.powder && ability === 'overcoat') return -10;
@@ -2931,8 +2935,9 @@ export function scoreMove(
     if (id(moveName) === 'knockoff') {
       return { score: 100 + getRadicalRedKnockOffBonus(attacker, target), maxDamage: 0 };
     }
-    // A move that cannot damage this target is not a viable tactical choice.
-    return { score: -1000, maxDamage: 0 };
+    // CFRU gives no-effect and guaranteed-miss moves a -15 viability penalty;
+    // they remain selectable only when every alternative scores even worse.
+    return { score: 85, maxDamage: 0 };
   } else if (isTrainer) {
     // RR 4.1's trainer AI estimates KOs as floor(max roll × 93%), then
     // prioritizes a KO it gets before the target. Otherwise it prefers its
