@@ -1702,7 +1702,7 @@ async function main() {
           fieldEffectProbe.playerSide = activePlayer?.side?.id;
           const activeBoss = battle.sides?.[1]?.active?.[0];
           fieldEffectProbe.bossBoosts = { ...activeBoss?.boosts };
-          activeBoss?.boostBy({ atk: -1 });
+          battle.boost({ atk: -1 }, activeBoss, activePlayer, null);
           fieldEffectProbe.bossAtkAfterDrop = activeBoss?.boosts?.atk;
           fieldEffectProbe.bossMagnetRiseDuration = activeBoss?.volatiles?.magnetrise?.duration;
           fieldEffectProbe.bossSafeguardDuration = battle.sides?.[1]?.sideConditions?.safeguard?.duration;
