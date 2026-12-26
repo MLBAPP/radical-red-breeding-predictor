@@ -2773,7 +2773,11 @@ export function scoreMove(
 ): { score: number; maxDamage: number } {
   const move = rrDex.moves.get(moveName);
   if (!move?.exists) return { score: -1000, maxDamage: 0 };
-  if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
+  // Psychic Terrain and anti-priority abilities block opposing attacks, not
+  // an ally-targeting move aimed at the trainer's own partner.
+  if (!targetIsPartner && isMovePriorityBlocked(attacker, move, target, battle)) {
+    return { score: -1000, maxDamage: 0 };
+  }
   if (targetIsPartner) {
     // Source notes drop own-partner targets below 101. Keep ordinary attacks
     // and harmful status moves at 100; only documented positive ability
