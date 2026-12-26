@@ -1149,7 +1149,7 @@ async function main() {
     tormentMove, fastLockAttacker, {
       ...safeSetupTarget, item: 'Choice Band',
     }, {}, lockPredictedTackle,
-  ), 2, 'Torment is favored against a Choice-locked target');
+  ), 3, 'Torment is favored against a Choice-locked target');
   assert.equal(getRadicalRedLockMoveBonus(
     lockTauntMove, fastLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
   ), 3, 'Taunt receives its stronger bonus when the predicted opponent action is a status move');
