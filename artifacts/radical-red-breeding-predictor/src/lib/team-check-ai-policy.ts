@@ -1330,7 +1330,7 @@ export function moveStatusScore(
       const predictedSwitch = predictedDefenderMove === null;
       const predictedHealing = Boolean(predictedDefenderMove?.heal) ||
         ['rest', 'wish'].includes(predictedId);
-      if (canKoNow && !predictedSwitch && !predictedHealing) return 100;
+      if (canKoNow && !predictedSwitch && !predictedHealing) return -1000;
       if (shouldRejectRadicalRedLastMonYawn(
         move, attacker, target, battle, predictedDefenderMove,
       )) return -1000;
