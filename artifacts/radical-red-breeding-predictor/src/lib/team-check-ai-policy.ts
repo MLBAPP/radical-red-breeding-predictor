@@ -2128,6 +2128,43 @@ export function getRadicalRedBellyDrumMoveBonus(
     : setupScore;
 }
 
+/** Role-aware scoring for positive stat-boost secondaries on damaging moves. */
+export function getRadicalRedSecondaryStatBoostBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  if (id(getEffectiveAbility(attacker, battle)) === 'contrary') return 0;
+  const secondaryEffects = [
+    ...(Array.isArray(move?.secondaries) ? move.secondaries : []),
+    ...(move?.secondary ? [move.secondary] : []),
+  ];
+  if (!secondaryEffects.length) return 0;
+  const ability = id(getEffectiveAbility(attacker, battle));
+  const multiplier = ability === 'simple' ? 2 : 1;
+  let bestBonus = 0;
+  for (const secondary of secondaryEffects) {
+    const boosts: Record<string, number> = {};
+    for (const [stat, rawAmount] of Object.entries(secondary?.boosts ?? {})) {
+      const currentStage = Number(attacker?.boosts?.[stat] ?? 0);
+      const effectiveAmount = Math.min(
+        Number(rawAmount) * multiplier,
+        Math.max(0, 6 - currentStage),
+      );
+      if (effectiveAmount > 0) boosts[stat] = effectiveAmount;
+    }
+    if (!Object.keys(boosts).length) continue;
+    const roleBonus = getRadicalRedStatBoostMoveBonus(
+      { ...move, boosts }, attacker, target, battle,
+    );
+    if (roleBonus <= 0) continue;
+    const chance = Math.max(0, Math.min(100, Number(secondary?.chance ?? 100)));
+    bestBonus = Math.max(bestBonus, roleBonus * chance / 100);
+  }
+  return bestBonus;
+}
+
 /** CFRU Leech Seed viability: reject Grass, existing seeds, Rapid Spin, and healing counterplay. */
 export function getRadicalRedLeechSeedMoveBonus(
   attacker: any,
@@ -2795,6 +2832,9 @@ export function scoreMove(
     score += getRadicalRedSpeedDropMoveBonus(attacker, target, move, battle);
   }
   score += getRadicalRedFirstTurnMoveBonus(move, isFirstTurn, isTrainer);
+  if (isTrainer && maxDamage < hp) {
+    score += getRadicalRedSecondaryStatBoostBonus(move, attacker, target, battle);
+  }
   if (isTrainer && id(moveName) === 'knockoff') {
     score += getRadicalRedKnockOffBonus(attacker, target);
   }
