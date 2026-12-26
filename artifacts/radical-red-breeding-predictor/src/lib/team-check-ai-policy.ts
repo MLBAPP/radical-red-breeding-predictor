@@ -2981,6 +2981,15 @@ export function getDoublesAllyHitPenalty(
   return damage && damage.max > 0 ? -3 : 0;
 }
 
+/**
+ * Radical Red's doubles AI ignores spread attacks 75% of the time when the
+ * opposing side has Wide Guard active. This is a source-derived RNG check.
+ */
+export function shouldIgnoreDoublesSpreadMoves(battle: any, opposingSide: any): boolean {
+  if (!opposingSide?.sideConditions?.wideguard) return false;
+  return typeof battle?.randomChance === 'function' && battle.randomChance(3, 4);
+}
+
 export function getBestDoublesDamageMoveForTarget(
   attacker: any,
   target: any,
@@ -3057,6 +3066,7 @@ function bestMoveCandidates(
   const isDoublesTrainer = isTrainer && side === 'p2' && battle?.gameType === 'doubles' &&
     (allyActives.length > 1 || foeActives.length > 1);
   const doublesRole = isDoublesTrainer ? getRadicalRedDoublesAiRole(attacker, battle) : null;
+  const ignoreSpreadMoves = isDoublesTrainer && shouldIgnoreDoublesSpreadMoves(battle, foeSide);
   const activeRequest = request.active?.[activeIndex];
   const legalMoves = (activeRequest?.moves ?? []).map((move: any, index: number) => ({ move, index }))
     .filter((entry: any) => !entry.move.disabled);
@@ -3098,6 +3108,10 @@ function bestMoveCandidates(
           if (moveData.id === 'fakeout') score += battle?.turn <= 1
             ? (doublesRole === 'utility' || doublesRole === 'phazer' ? 19 : doublesRole === 'team-support' ? 17 : 15)
             : -20;
+        } else if (spreadTarget && ignoreSpreadMoves) {
+          // Wide Guard does not hard-disable the move: it removes its damage
+          // bonus on the 75% avoidance roll, leaving its base score intact.
+          score = 100;
         } else {
           let damagePoints = 0;
           for (const target of targetsToScore) {
