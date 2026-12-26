@@ -176,9 +176,8 @@ export function getEffectiveAbility(
   return String(pokemon.ability ?? 'none');
 }
 
-// RRCalc implements these zero-base-power attacks directly. Other fixed/variable
-// damage families need their own battle-context handlers and must not be treated
-// as ordinary 1-power moves.
+// These fixed-damage and half-HP families are resolved explicitly below.
+// Stateful damage families remain unsupported until their battle history is modeled.
 const RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS = new Set([
   'finalgambit', 'guardianofalola', 'seismictoss', 'nightshade', 'dragonrage', 'sonicboom',
   'superfang', 'endeavor', 'psywave', 'fissure', 'guillotine', 'horndrill', 'sheercold',
