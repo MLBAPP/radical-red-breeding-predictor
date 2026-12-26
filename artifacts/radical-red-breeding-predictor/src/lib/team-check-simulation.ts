@@ -1001,8 +1001,12 @@ function buildPartnerSet(
   trainerId: string,
   cap: number,
   previousState?: RadicalRedBattlePokemonState,
+  randomizerContext?: Pick<TeamCheckRandomizerContext, 'getAbilityPredictionForSpecies' | 'hardcore'>,
 ): RadicalRedShowdownPokemonSet {
-  const set = toRadicalRedOpponentSet(entry, cap, trainerId + '-partner');
+  const randomizedEntry = randomizerContext
+    ? { ...entry, ability: getRandomizedOpponentAbility(entry, randomizerContext) }
+    : entry;
+  const set = toRadicalRedOpponentSet(randomizedEntry, cap, trainerId + '-partner');
   const stableId = 'partner-' + moveId(partnerName || 'ally') + '-' + (index + 1);
   const maxHp = previousState?.maxHp ??
     calculateRadicalRedMaxHp(set.species, set.level, set.ivs, set.evs);
@@ -1168,7 +1172,10 @@ export function createCampaignTrialRunner(
   const eliteFourRecords = e4Resolved.records.filter((entry) => entry.trainer.order >= 111 && entry.trainer.order <= 115);
   const eliteFourOpponentTeams = eliteFourRecords
     .flatMap((entry) => (entry.opponentVariants ?? [entry.opponent]).flatMap((opponent) =>
-      opponent.team.map((pokemon) => toRadicalRedOpponentSet(pokemon, 85, entry.trainer.id)),
+      opponent.team.map((pokemon) => toRadicalRedOpponentSet({
+        ...pokemon,
+        ability: getRandomizedOpponentAbility(pokemon, randomizerContext),
+      }, 85, entry.trainer.id)),
     ));
   const eliteFourBattleEffects = eliteFourRecords.flatMap((entry) =>
     (entry.opponentVariants ?? [entry.opponent]).flatMap((opponent) => opponent.battleEffects),
@@ -1245,7 +1252,10 @@ export function createCampaignTrialRunner(
       ...preparedState.pokemon.map((member) => profiles[member.id]?.level ?? 1),
     );
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
-      toRadicalRedOpponentSet(pokemon, cap, battle.trainer.id, playerMaxLevel),
+      toRadicalRedOpponentSet({
+        ...pokemon,
+        ability: getRandomizedOpponentAbility(pokemon, randomizerContext),
+      }, cap, battle.trainer.id, playerMaxLevel),
     );
     const partnerEntries = selectedOpponent.partnerTeam ?? [];
     const hasPartner = partnerEntries.length > 0;
@@ -1528,7 +1538,10 @@ export function createCampaignTrialRunner(
     const partnerSets = partnerEntries.map((entry, index) => {
       const stableId = 'partner-' + moveId(battle.opponent.partnerName || 'ally') + '-' + (index + 1);
       const previous = previousPartnerState?.find((member) => member.id === stableId);
-      return buildPartnerSet(entry, index, battle.opponent.partnerName || 'Partner', battle.trainer.id, cap, previous);
+      return buildPartnerSet(
+        entry, index, battle.opponent.partnerName || 'Partner', battle.trainer.id, cap, previous,
+        randomizerContext,
+      );
     });
     const playerSideTeam = interleaveTeams(playerSets, partnerSets);
 
