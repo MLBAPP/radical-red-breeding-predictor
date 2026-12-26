@@ -1252,6 +1252,9 @@ export function moveStatusScore(
       const predictedHealing = Boolean(predictedDefenderMove?.heal) ||
         ['rest', 'wish'].includes(predictedId);
       if (canKoNow && !predictedSwitch && !predictedHealing) return -1000;
+      if (shouldRejectRadicalRedLastMonYawn(
+        move, attacker, target, battle, predictedDefenderMove,
+      )) return -1000;
     }
     score += getRadicalRedSleepMoveBonus(move, attacker, target, battle);
   } else if (move.status || move.volatileStatus) {
@@ -1775,6 +1778,50 @@ export function getRadicalRedSleepMoveBonus(
       return 0;
   }
   return 0;
+}
+
+/** CFRU last-usable-Pokemon Yawn survival guard. */
+export function shouldRejectRadicalRedLastMonYawn(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): boolean {
+  const party = attacker?.side?.pokemon;
+  if (!Array.isArray(party)) return false;
+  const livingParty = party.filter((pokemon: any) =>
+    pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+  );
+  if (livingParty.length !== 1 ||
+      id(getEffectiveAbility(attacker, battle)) === 'truant') return false;
+  const moveIds = new Set(getUsableMoveSlots(attacker).map((slot: any) =>
+    id(String(slot.id ?? slot.move ?? '')),
+  ));
+  const protectionMoves = [
+    'protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker',
+    'obstruct', 'silktrap', 'burningbulwark', 'maxguard',
+  ];
+  if (protectionMoves.some((moveId) => moveIds.has(moveId))) return false;
+
+  const targetDamage = getTargetTrainerDamage(target, attacker, battle);
+  const hp = Number(attacker?.hp ?? 0);
+  const targetCanKo = targetDamage >= hp;
+  const targetCan2Hko = targetDamage * 2 >= hp;
+  const movesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+  if (movesFirst === true) {
+    if (targetCanKo) return true;
+    const healingMoves = [
+      'recover', 'roost', 'slackoff', 'softboiled', 'milkdrink', 'moonlight',
+      'morningsun', 'synthesis', 'shoreup', 'rest', 'wish', 'healorder',
+      'lifedew', 'pollenpuff',
+    ];
+    const canHeal = healingMoves.some((moveId) => moveIds.has(moveId));
+    if (targetCan2Hko && !canHeal) return true;
+  } else if (movesFirst === false && targetCan2Hko) {
+    return true;
+  }
+  return false;
 }
 
 /** CFRU ShouldRecover + recovery-role viability, using the RR 93% damage estimate. */
