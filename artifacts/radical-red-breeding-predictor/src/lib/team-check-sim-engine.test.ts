@@ -5347,14 +5347,36 @@ async function main() {
   assert.deepEqual(campaignResult.replay?.carryoverState.after[0]?.pp, campaignResult.nextState.pokemon[0].pp, 'Replay after-state PP should match persistent campaign state');
   assert.ok(campaignResult.nextState.pokemon[0].maxHp > 0, 'Campaign runner should retain player max HP');
 
+  const tagCampaignRoster = Array.from({ length: 6 }, (_, index) => ({
+    id: 'tag-mewtwo-' + (index + 1), speciesName: 'Mewtwo', dead: false,
+  }));
+  const tagCampaignProfiles = Object.fromEntries(tagCampaignRoster.map((member) => [member.id, {
+    ...campaignProfiles['test-pika'],
+    rosterEntryId: member.id,
+    speciesId: 150,
+    level: 100,
+    nature: 'Modest',
+    ability: 'Pressure',
+    moves: [
+      { id: 'Psystrike', maxPp: 10, currentPp: 10 },
+      { id: 'Aura Sphere', maxPp: 20, currentPp: 20 },
+      { id: 'Ice Beam', maxPp: 10, currentPp: 10 },
+      { id: 'Thunderbolt', maxPp: 15, currentPp: 15 },
+    ],
+  }]));
+  const tagInitialState = buildInitialTeamCheckBattleState(tagCampaignRoster, tagCampaignProfiles);
+  const tagCampaignRunner = createCampaignTrialRunner(tagCampaignRoster, tagCampaignProfiles, {
+    trainerId: 0xDB5ADFDE, learnsetRandomizer: false, restricted: true,
+    starterBranch: 'rival-has-squirtle',
+  });
   for (const trainerId of ['rr41-044', 'rr41-046']) {
     const tagBattle = resolvedMainStory.records.find((entry) => entry.trainer.id === trainerId);
     assert.ok(tagBattle, 'The verified Brendan tag battle must resolve for ' + trainerId);
-    const tagResult = await campaignRunner({
+    const tagResult = await tagCampaignRunner({
       trainer: tagBattle!.trainer,
       opponent: tagBattle!.opponent,
       sequenceGroup: tagBattle!.trainer.sequenceGroup,
-    }, initialCampaignState, 0);
+    }, tagInitialState, 0);
     assert.ok(tagResult.replay, 'Tag battle must produce an inspectable replay for ' + trainerId);
     assert.deepEqual(tagResult.replay?.partnerTeam?.map((pokemon) => pokemon.species),
       ['Masquerain', 'Exploud', 'Sceptile-Mega'],
