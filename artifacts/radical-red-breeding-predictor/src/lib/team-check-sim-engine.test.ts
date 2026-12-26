@@ -1005,7 +1005,62 @@ async function main() {
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
       { id: 'swordsdance', pp: 20 }, { id: 'willowisp', pp: 15 }] },
     { side: { pokemon: [{ hp: 20, fainted: false }] } },
-  ), 8, 'A setup-stats sweeper receives +8 when it would knock out the last opposing Pokémon');
+  ), 6, 'A setup-stats sweeper does not get the last-mon bonus unless the target can KO or 2HKO it');
+
+  const slowKoAttacker = {
+    ...eruptionAttacker(90),
+    hp: 90,
+    moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }],
+  };
+  const slowKoTarget: any = {
+    ...eruptionDefender,
+    species: { name: 'Blissey' },
+    level: 50,
+    hp: 100,
+    moveSlots: [{ id: 'seismictoss', pp: 20 }],
+  };
+  slowKoTarget.side = { pokemon: [slowKoTarget] };
+  assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
+    'Stall gets +9 when its slow KO removes the last opposing Pokémon and that target can 2HKO it');
+
+  const roleBonusCases: Array<{ role: string; moves: any[]; expected: number; label: string }> = [
+    { role: 'phazing', moves: [{ id: 'haze', pp: 30 }, { id: 'tackle', pp: 35 }], expected: 8, label: 'phazing support gets +8 when the target cannot 2HKO it' },
+    { role: 'baton pass', moves: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }], expected: 3, label: 'Baton Pass support gets +3 when the target cannot 2HKO it' },
+    { role: 'cleric', moves: [{ id: 'wish', pp: 10 }, { id: 'tackle', pp: 35 }], expected: 6, label: 'cleric gets +6 when the target cannot 2HKO it' },
+    { role: 'screens', moves: [{ id: 'reflect', pp: 20 }, { id: 'tackle', pp: 35 }], expected: 6, label: 'screens support gets +6 when the target cannot 2HKO it' },
+    { role: 'hazard', moves: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }], expected: 3, label: 'hazard setter gets +3 when the target cannot 2HKO it' },
+  ];
+  for (const entry of roleBonusCases) {
+    const roleAttacker: any = { ...slowKoAttacker, moveSlots: entry.moves };
+    if (entry.role === 'baton pass') roleAttacker.side = { pokemon: [roleAttacker, { hp: 50, fainted: false }] };
+    if (entry.role === 'hazard') roleAttacker.side = { sideConditions: {} };
+    if (entry.role === 'screens') roleAttacker.side = { sideConditions: {} };
+    const nonThreateningTarget: any = {
+      ...slowKoTarget,
+      side: { pokemon: [{ hp: 100, fainted: false }] },
+      moveSlots: [],
+    };
+    assert.equal(getRadicalRedSlowKoBonus(roleAttacker, nonThreateningTarget, {}), entry.expected, entry.label);
+  }
+
+  const targetCanTwoHko: any = {
+    ...slowKoTarget,
+    hp: 100,
+    moveSlots: [{ id: 'seismictoss', pp: 20 }],
+  };
+  targetCanTwoHko.side = { pokemon: [targetCanTwoHko] };
+  const twoHkoRoleCases: Array<{ moves: any[]; expected: number; label: string; side?: any }> = [
+    { moves: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }], expected: 8, label: 'Baton Pass support gets +8 when the target can 2HKO', side: { pokemon: [] } },
+    { moves: [{ id: 'wish', pp: 10 }, { id: 'tackle', pp: 35 }], expected: 7, label: 'cleric gets +7 when the target can 2HKO' },
+    { moves: [{ id: 'reflect', pp: 20 }, { id: 'tackle', pp: 35 }], expected: 9, label: 'screens support gets +9 when the target can 2HKO', side: { sideConditions: {} } },
+    { moves: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }], expected: 6, label: 'hazard setter gets +6 when the target can 2HKO', side: { sideConditions: {} } },
+  ];
+  for (const entry of twoHkoRoleCases) {
+    const roleAttacker: any = { ...slowKoAttacker, moveSlots: entry.moves };
+    if (entry.moves[0].id === 'batonpass') roleAttacker.side = { pokemon: [roleAttacker, { hp: 50, fainted: false }] };
+    else if (entry.side) roleAttacker.side = entry.side;
+    assert.equal(getRadicalRedSlowKoBonus(roleAttacker, targetCanTwoHko, {}), entry.expected, entry.label);
+  }
 
   const predictedPlayerStatusMove = predictPlayerMove(
     {
