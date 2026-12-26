@@ -11,6 +11,7 @@ export type RadicalRedOpponentPokemonInput = {
   moves: string[];
   ivs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   evs?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  status?: string | null;
 };
 
 export type RadicalRedShowdownPokemonSet = {
@@ -21,6 +22,7 @@ export type RadicalRedShowdownPokemonSet = {
   ability: string;
   item: string;
   moves: string[];
+  status?: string | null;
   ivs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   evs: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
   /** Team Check-only metadata; stripped before the set is sent to Showdown. */
@@ -334,6 +336,7 @@ export function toRadicalRedOpponentSet(
     ability: ability.name,
     item: item?.name ?? '',
     moves,
+    status: input.status && /burn/i.test(input.status) ? 'brn' : input.status ?? null,
     ivs: { ...ivs },
     evs,
   };
@@ -693,6 +696,19 @@ function readBattlePartyState(battle: any, sideIndex: number): RadicalRedBattleP
   });
 }
 
+function applyInitialOpponentBattleState(battle: any, opponentTeam: RadicalRedShowdownPokemonSet[]): void {
+  const party = battle?.sides?.[1]?.pokemon;
+  if (!Array.isArray(party)) return;
+  for (let index = 0; index < opponentTeam.length; index += 1) {
+    const status = opponentTeam[index]?.status;
+    if (!status) continue;
+    const pokemon = party[index];
+    if (!pokemon || pokemon.status) continue;
+    if (typeof pokemon.setStatus === 'function') pokemon.setStatus(status, pokemon);
+    else pokemon.status = status;
+  }
+}
+
 function applyInitialPlayerBattleState(battle: any, playerTeam: RadicalRedShowdownPokemonSet[]): void {
   const party = battle?.sides?.[0]?.pokemon;
   if (!Array.isArray(party)) return;
@@ -806,6 +822,7 @@ export async function simulateRadicalRedBattle(
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   let playerPpApplied = false;
+  let opponentStatusApplied = false;
   const resultTask = (async () => {
     for await (const chunk of stream) {
       const firstLineEnd = chunk.indexOf('\n');
@@ -844,6 +861,10 @@ export async function simulateRadicalRedBattle(
       if (!playerPpApplied) {
         applyInitialPlayerBattleState(stream.battle, playerTeam);
         playerPpApplied = true;
+      }
+      if (!opponentStatusApplied) {
+        applyInitialOpponentBattleState(stream.battle, opponentTeam);
+        opponentStatusApplied = true;
       }
       requestCount += 1;
       if (requestCount > maxRequests) {
@@ -895,8 +916,8 @@ export async function simulateRadicalRedBattle(
     // Radical Red Dex is supplied to BattleStream, and the format object keeps
     // the gen9rr mod attached when the battle is constructed.
     await stream.write('>start ' + JSON.stringify({ format, seed: options.seed }) + '\n');
-    const playerSets = playerTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
-    const opponentSets = opponentTeam.map(({ movePp: _movePp, battleState: _battleState, ...set }) => set);
+    const playerSets = playerTeam.map(({ movePp: _movePp, battleState: _battleState, status: _status, ...set }) => set);
+    const opponentSets = opponentTeam.map(({ movePp: _movePp, battleState: _battleState, status: _status, ...set }) => set);
     await stream.write('>player p1 ' + JSON.stringify({ name: 'Team Check Player', team: playerSets }) + '\n');
     await stream.write('>player p2 ' + JSON.stringify({ name: 'Team Check Opponent', team: opponentSets }) + '\n');
     return await resultTask;
