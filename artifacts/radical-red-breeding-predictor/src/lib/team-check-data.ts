@@ -169,7 +169,8 @@ export function getBackToBackSequence(sequenceGroup: string): HardcoreOpponentRe
 /** Required partner-team records must include the partner's complete team or an explicit source limitation. */
 export function getMissingPartnerTeamTrainerIds(): string[] {
   return rr41HardcoreOpponentData.trainers
-    .filter((trainer) => trainer.requiresPartnerTeam && (!trainer.partnerTeam || trainer.partnerTeam.length === 0))
+    .filter((trainer) => trainer.requiresPartnerTeam &&
+      (trainer.partnerTeamStatus !== 'encoded' || !trainer.partnerTeam?.length))
     .map((trainer) => trainer.trainerIndexId);
 }
 
