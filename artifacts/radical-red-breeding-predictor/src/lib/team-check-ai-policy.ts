@@ -605,6 +605,29 @@ export function getRadicalRedWeatherMoveBonus(
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
 }
 
+/** Toxic-specific status viability, including Corrosion and status-benefiting targets. */
+export function getRadicalRedToxicMoveBonus(
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const types = getSafePokemonTypes(target);
+  const ability = id(getEffectiveAbility(target, battle));
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  const corrosion = attackerAbility === 'corrosion';
+  const grounded = isStaticGroundedForSwitch(target, battle);
+  const terrain = id(String(battle?.field?.terrain ?? ''));
+  if (target?.status || target?.statusState?.status ||
+      target?.volatiles?.substitute || target?.side?.sideConditions?.safeguard ||
+      (terrain === 'mistyterrain' && grounded) ||
+      ['immunity', 'pastelveil', 'purifyingsalt', 'magicguard', 'poisonheal',
+        'toxicboost', 'guts', 'quickfeet', 'marvelscale', 'comatose'].includes(ability)) {
+    return -8;
+  }
+  if (!corrosion && types.some((type) => ['Poison', 'Steel'].includes(type))) return -8;
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+}
+
 /** Destiny Bond is valuable only when the predicted attack can trigger the faint. */
 export function getRadicalRedDestinyBondBonus(
   move: any,
@@ -839,7 +862,12 @@ export function moveStatusScore(
   } else if (move.status || move.volatileStatus) {
     const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(volatile);
     if (!lockVolatile && (target?.status || target?.statusState?.status)) score -= 10;
-    else if (!lockVolatile) score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+    else if (!lockVolatile && id(String(move.id ?? move.name ?? '')) !== 'toxic') {
+      score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+    }
+  }
+  if (id(String(move.id ?? move.name ?? '')) === 'toxic') {
+    score += getRadicalRedToxicMoveBonus(attacker, target, battle);
   }
   if (volatile === 'destinybond') {
     score += getRadicalRedDestinyBondBonus(move, attacker, target, battle, predictedDefenderMove);
