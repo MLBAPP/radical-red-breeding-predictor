@@ -1313,7 +1313,7 @@ export function moveStatusScore(
     score += getRadicalRedBellyDrumMoveBonus(move, attacker, target, battle);
   } else if (moveId === 'stockpile' || moveId === 'charge') {
     score += getRadicalRedChargeStockpileMoveBonus(move, attacker, target, battle);
-  } else if (move.boosts) {
+  } else if (move.boosts && Object.values(move.boosts).some((value: any) => Number(value) > 0)) {
     score += getRadicalRedStatBoostMoveBonus(move, attacker, target, battle);
     if (target?.hp && target.hp / Math.max(1, target.maxhp) < 0.25) score -= 5;
   }
