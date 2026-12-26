@@ -125,6 +125,7 @@ The initial comparison found that the current implementation awarded damage poin
 
 Implemented on `cloudflare-workers-deploy` (source-derived; still needs live tag-battle validation):
 - Tag-battle partner Pokemon on p1 are routed through trainer policy and now receive the same doubles role/damage scoring and target tie-break rules as p2 trainer Pokemon.
+- Campaign IV coverage and set-conversion audits include every encoded doubles partner, not only the lead trainer's team. Campaign simulation is disabled unless every required partner team is explicitly marked `encoded` and contains its complete lineup.
 - Voluntary and forced switches in tag battles are restricted to the matching player or partner roster; partner-controlled switches use trainer switch-in scoring.
 - Role-specific D6 target selection: per-target move ties are resolved first; attacker roles compare KOs (including a faster partner's hit), then predicted threat, Mega-Evolved/Dynamaxed targets, and the 25% harder-hit preference / coin flip. Support roles use random target ties.
 - Protect-from-partner coordination adds the documented role-specific bonus only when the faster ally's all-adjacent/all-target move can actually damage the slower Pokemon (+15 All-Out Attacker, +12 Trick Room Attacker, +14 other roles); absorption and other immunities suppress the bonus. Regression tests cover role values, single-target exclusion and an absorb-ability case.
@@ -136,8 +137,6 @@ Remaining doubles gaps:
 - Voluntary and forced tag-partner roster isolation now has regression coverage. Doubles switch-in cooldown is represented by the battle turn it expires on, so the “just switched in this turn or last” restriction cannot persist merely because the 25% switch-skip roll bypassed the remaining checks. Tests cover the switch-in and following-turn boundary, plus cooldown state on voluntary and forced tag switches.
 - Faster-actor coordination now also passes a player's selected move to a slower NPC tag partner's trainer policy; the partner can Protect from a damaging spread move selected by the player when that move would actually hit it. This remains source-derived and requires live tag-battle validation.
 - Remaining doubles mid-turn switch ordering and the complete Yawn/Perish Song switch sequence still need broader scenario coverage and live validation.
-
-Do not infer doubles correctness from singles tests.
 
 Do not infer doubles correctness from singles tests.
 
