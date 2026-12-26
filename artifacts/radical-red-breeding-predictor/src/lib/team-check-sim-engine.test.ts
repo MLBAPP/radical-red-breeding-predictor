@@ -1560,6 +1560,24 @@ async function main() {
     corphish: ['aquajet', 'aerialace', 'rocktomb', 'knockoff'],
     numel: ['ancientpower', 'flamecharge', 'rocktomb', 'bulldoze'],
   };
+  const ceruleanArianaRecord = getVerifiedOpponentRecord('rr41-095');
+  const ceruleanGiovanniRecord = getVerifiedOpponentRecord('rr41-096');
+  assert.deepEqual(ceruleanArianaRecord?.battleEffects, [
+    'Back-to-back battle: follows Archer immediately',
+  ], 'Ariana must retain only her documented back-to-back battle effect');
+  assert.equal(ceruleanArianaRecord?.partnerTeam, undefined,
+    'Ariana must not receive Giovanni’s doubles partner team');
+  assert.ok(ceruleanGiovanniRecord?.battleEffects?.some((effect) => /doubles with partner lance/i.test(effect)),
+    'Giovanni must be the doubles battle with partner Lance');
+  assert.ok(ceruleanGiovanniRecord?.battleEffects?.some((effect) => /permanent psychic terrain/i.test(effect)),
+    'Giovanni must receive the permanent Psychic Terrain effect');
+  assert.ok(ceruleanGiovanniRecord?.battleEffects?.some((effect) => /mewtwo mega evolves after fainting/i.test(effect)),
+    'Giovanni must receive the Mewtwo post-faint Mega Evolution effect');
+  assert.deepEqual(ceruleanGiovanniRecord?.partnerTeam?.map((pokemon) => pokemon.species),
+    ['Dragapult', 'Dialga', 'Salamence-Mega'],
+    'Giovanni must carry the documented Lance partner team');
+  assert.ok(ceruleanGiovanniRecord?.team.some((pokemon) => pokemon.species === 'Mewtwo-MegaY'),
+    'Giovanni’s team must include the documented Mewtwo-MegaY');
   const brendanTrainerRecord = getVerifiedOpponentRecord('rr41-002', 'Standard');
   assert.ok(brendanTrainerRecord, 'The verified Viridian Forest Brendan record is available to Team Check');
   assert.deepEqual(
