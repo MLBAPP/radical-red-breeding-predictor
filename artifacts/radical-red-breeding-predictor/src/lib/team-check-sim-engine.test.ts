@@ -18,7 +18,7 @@ import { buildPreBrendanResearchBattleSets, buildPreBrendanResearchMatrix, build
 import { getSwitchInHpAfterEntry, moveStatusScore } from './team-check-ai-policy';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
-import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
+import { canRunCampaignTeamCheck, getBackToBackSequence, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
 import { getPlayerProfileReadiness, matchTeamCheckSavedPokemon } from './team-check-player-data';
 import { getReplayHpChanges } from './team-check-replay';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
@@ -4811,6 +4811,21 @@ async function main() {
     },
   };
   const initialCampaignState = buildInitialTeamCheckBattleState(campaignRoster, campaignProfiles);
+  assert.deepEqual(
+    getBackToBackSequence('route16-lao-koji-luke').map((trainer) => trainer.name),
+    ['Biker Lao', 'Cue Ball Koji', 'Cue Ball Luke'],
+    'Route 16 must preserve the documented three-trainer back-to-back chain',
+  );
+  assert.deepEqual(
+    getBackToBackSequence('route12-justin-andrew').map((trainer) => trainer.name),
+    ['Camper Justin', 'Fisherman Andrew'],
+    'Route 12 must preserve the documented two-trainer back-to-back chain',
+  );
+  assert.deepEqual(
+    getBackToBackSequence('cerulean-cave-archer-ariana').map((trainer) => trainer.name),
+    ['Archer', 'Ariana'],
+    'Cerulean Cave must preserve the documented Archer-to-Ariana back-to-back chain',
+  );
   const mainStoryTrainers = getMainStoryTrainerIndex('west');
   assert.equal(mainStoryTrainers.some((trainer) => trainer.id === 'rr41-044'), true,
     'Required Pokémon Tower Grunt 3 must remain in the main-story progression');
