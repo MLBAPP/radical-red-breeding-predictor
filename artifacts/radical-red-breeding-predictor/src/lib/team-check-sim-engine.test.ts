@@ -1648,8 +1648,19 @@ async function main() {
     },
   );
   const fieldEffectProbe: Record<string, unknown> = {};
+  const fieldEffectProbePlayer = toRadicalRedPlayerSet({
+    id: 'hardcore-field-effect-probe',
+    species: 'Tirtouga',
+    level: 16,
+    nature: 'Hardy',
+    ability: 'Dry Skin',
+    heldItem: null,
+    ivs: fixedDamageIvs,
+    evs: fixedDamageEvs,
+    moves: [{ id: 'Mountain Gale', maxPp: 10 }, { id: 'Spirit Shackle', maxPp: 10 }],
+  });
   const fieldEffectBattle = await simulateRadicalRedBattle(
-    [calibrationYamask], [level250Gigalith], {
+    [fieldEffectProbePlayer], [level250Gigalith], {
       seed: [4, 1, 1, 41],
       battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind', 'Permanent Magma Storm (Fire types are immune)', "Permanent Swamp; player's Pokémon Speed stat is quartered"],
       choosePlayerAction: (request, side, battle) => {
@@ -1671,6 +1682,7 @@ async function main() {
           fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.[swampConditionId]?.duration;
           const magmaCondition = battle.dex.conditions.get('radicalredpermanentmagmastorm');
           fieldEffectProbe.magmaStormDuration = battle.field.pseudoWeather?.[magmaCondition.id]?.duration;
+          battle.runEvent('TrapPokemon', activePlayer);
           fieldEffectProbe.playerTrapped = activePlayer?.trapped;
           fieldEffectProbe.playerSpeed = activePlayer?.getStat?.('spe');
           fieldEffectProbe.playerBaseSpeed = activePlayer?.storedStats?.spe;
