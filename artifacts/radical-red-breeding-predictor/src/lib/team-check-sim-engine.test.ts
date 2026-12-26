@@ -37,7 +37,11 @@ async function main() {
   }).trainers;
   let auditedTrainerPokemon = 0;
   for (const trainer of allTrainerRecords) {
-    for (const pokemon of [...trainer.team, ...(trainer.partnerTeam ?? [])]) {
+    const entries = [
+      ...trainer.team.map((pokemon) => ({ pokemon, isPartner: false })),
+      ...(trainer.partnerTeam ?? []).map((pokemon) => ({ pokemon, isPartner: true })),
+    ];
+    for (const { pokemon, isPartner } of entries) {
       const rule = pokemon.levelRule?.trim() ?? '';
       const resolved = /^player\s+max\s+level$/i.test(rule)
         ? 30
@@ -50,22 +54,27 @@ async function main() {
       }
       assert.equal(resolved, expected,
         'Trainer Pokémon level resolves from its source rule: ' + trainer.name + ' ' + pokemon.species);
-      assert.ok(pokemon.ivs && ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].every((stat) =>
-        Number.isInteger(pokemon.ivs?.[stat]) && pokemon.ivs![stat] >= 0 && pokemon.ivs![stat] <= 31,
-      ), 'Every source-backed trainer and partner Pokémon must have a complete valid IV spread: ' + trainer.name + ' ' + pokemon.species);
-      const hiddenPowerTypes = [
-        'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel',
-        'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark',
-      ];
-      for (const move of pokemon.moves ?? []) {
-        const hiddenPower = move.match(/^(?:Hidden Power|HP)\s+(Fighting|Flying|Poison|Ground|Rock|Bug|Ghost|Steel|Fire|Water|Grass|Electric|Psychic|Ice|Dragon|Dark)$/i);
-        if (!hiddenPower) continue;
-        const ivs = pokemon.ivs!;
-        const typeBits = [ivs.hp, ivs.atk, ivs.def, ivs.spe, ivs.spa, ivs.spd];
-        const bitValue = typeBits.reduce((sum, value, index) => sum + (value % 2) * (2 ** index), 0);
-        const calculatedType = hiddenPowerTypes[Math.floor(bitValue * 15 / 63)];
-        assert.equal(calculatedType.toLowerCase(), hiddenPower[1].toLowerCase(),
-          'Trainer Hidden Power type must match its source IV spread: ' + trainer.name + ' ' + pokemon.species);
+      if (!pokemon.ivs) {
+        assert.equal(isPartner, true,
+          'Only partner Pokémon without a published IV spread may omit IVs; never guess main trainer IVs: ' + trainer.name + ' ' + pokemon.species);
+      } else {
+        assert.ok(['hp', 'atk', 'def', 'spa', 'spd', 'spe'].every((stat) =>
+          Number.isInteger(pokemon.ivs?.[stat]) && pokemon.ivs![stat] >= 0 && pokemon.ivs![stat] <= 31,
+        ), 'Every published trainer/partner IV spread must be complete and valid: ' + trainer.name + ' ' + pokemon.species);
+        const hiddenPowerTypes = [
+          'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel',
+          'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark',
+        ];
+        for (const move of pokemon.moves ?? []) {
+          const hiddenPower = move.match(/^(?:Hidden Power|HP)\s+(Fighting|Flying|Poison|Ground|Rock|Bug|Ghost|Steel|Fire|Water|Grass|Electric|Psychic|Ice|Dragon|Dark)$/i);
+          if (!hiddenPower) continue;
+          const ivs = pokemon.ivs;
+          const typeBits = [ivs.hp, ivs.atk, ivs.def, ivs.spe, ivs.spa, ivs.spd];
+          const bitValue = typeBits.reduce((sum, value, index) => sum + (value % 2) * (2 ** index), 0);
+          const calculatedType = hiddenPowerTypes[Math.floor(bitValue * 15 / 63)];
+          assert.equal(calculatedType.toLowerCase(), hiddenPower[1].toLowerCase(),
+            'Trainer Hidden Power type must match its published IV spread: ' + trainer.name + ' ' + pokemon.species);
+        }
       }
       auditedTrainerPokemon += 1;
     }
