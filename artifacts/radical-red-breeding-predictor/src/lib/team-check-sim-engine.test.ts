@@ -1789,43 +1789,58 @@ async function main() {
   const counterMove = rrDex.moves.get('Counter');
   const mirrorCoatMove = rrDex.moves.get('Mirror Coat');
   const metalBurstMove = rrDex.moves.get('Metal Burst');
-  const targetPhysicalMove = {
-    ...safeSetupTarget,
+  const counterAttacker: any = {
+    ...eruptionAttacker(100),
+    species: { name: 'Snorlax', types: ['Normal'] },
+    maxhp: 100,
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
+    getTypes: () => ['Normal'],
+  };
+  const counterTarget: any = {
+    ...eruptionDefender,
+    species: { name: 'Blissey', types: ['Normal'] },
+    maxhp: 100,
+    hp: 100,
     storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    getTypes: () => ['Normal'],
     moveSlots: [{ id: 'tackle', pp: 35 }],
   };
   const targetSpecialMove = {
-    ...targetPhysicalMove,
+    ...counterTarget,
     moveSlots: [{ id: 'thunderbolt', pp: 15 }],
   };
+  const slowerCounterAttacker = {
+    ...counterAttacker,
+    storedStats: { spe: 30, atk: 100, def: 100, spa: 100, spd: 100 },
+  };
   assert.equal(isRadicalRedCounterMoveValid(
-    counterMove, fastLockAttacker, targetPhysicalMove, lockPredictedTackle, {},
+    counterMove, counterAttacker, counterTarget, lockPredictedTackle, {},
   ), true, 'Counter is valid against a predicted damaging physical move');
   assert.equal(isRadicalRedCounterMoveValid(
-    mirrorCoatMove, fastLockAttacker, targetSpecialMove, rrDex.moves.get('Thunderbolt'), {},
+    mirrorCoatMove, counterAttacker, targetSpecialMove, rrDex.moves.get('Thunderbolt'), {},
   ), true, 'Mirror Coat is valid against a predicted damaging special move');
   assert.equal(isRadicalRedCounterMoveValid(
-    counterMove, fastLockAttacker, targetSpecialMove, rrDex.moves.get('Thunderbolt'), {},
+    counterMove, counterAttacker, targetSpecialMove, rrDex.moves.get('Thunderbolt'), {},
   ), false, 'Counter is invalid against a predicted special move');
   assert.equal(isRadicalRedCounterMoveValid(
-    mirrorCoatMove, fastLockAttacker, targetPhysicalMove, lockPredictedTackle, {},
+    mirrorCoatMove, counterAttacker, counterTarget, lockPredictedTackle, {},
   ), false, 'Mirror Coat is invalid against a predicted physical move');
   assert.equal(isRadicalRedCounterMoveValid(
-    counterMove, fastLockAttacker, targetPhysicalMove, rrDex.moves.get('Thunder Wave'), {},
+    counterMove, counterAttacker, counterTarget, rrDex.moves.get('Thunder Wave'), {},
   ), false, 'Counter is invalid against a predicted status move');
   assert.equal(isRadicalRedCounterMoveValid(
-    counterMove, fastLockAttacker, targetPhysicalMove, null, {},
+    counterMove, counterAttacker, counterTarget, null, {},
   ), false, 'Counter is invalid when the opponent is predicted to switch');
   assert.equal(isRadicalRedCounterMoveValid(
-    counterMove, fastLockAttacker, {
-      ...targetPhysicalMove, volatiles: { substitute: true },
+    counterMove, counterAttacker, {
+      ...counterTarget, volatiles: { substitute: true },
     }, lockPredictedTackle, {},
   ), false, 'Counter is invalid when the predicted attack is blocked by Substitute');
   assert.equal(isRadicalRedCounterMoveValid(
-    metalBurstMove, fastLockAttacker, targetPhysicalMove, lockPredictedTackle, {},
+    metalBurstMove, counterAttacker, counterTarget, lockPredictedTackle, {},
   ), false, 'Metal Burst is invalid if the trainer would move before the opponent');
   assert.equal(isRadicalRedCounterMoveValid(
-    metalBurstMove, slowLockAttacker, targetPhysicalMove, lockPredictedTackle, {},
+    metalBurstMove, slowerCounterAttacker, counterTarget, lockPredictedTackle, {},
   ), true, 'Metal Burst is valid when the opponent moves before the trainer');
 
   const destinyBondMove = rrDex.moves.get('Destiny Bond');
