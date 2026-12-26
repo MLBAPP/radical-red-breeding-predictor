@@ -1383,7 +1383,7 @@ async function main() {
     }
   }
   const brendanCorphish = {
-    species: { name: 'Corphish', types: ['Water'] }, ability: 'None', item: '',
+    species: { name: 'Corphish', types: ['Water'] }, ability: 'Adaptability', item: 'Mystic Water',
     level: 50, hp: 100, maxhp: 100,
     storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: brendanObservedMovesets.corphish.map((id) => ({ id, pp: 10 })),
