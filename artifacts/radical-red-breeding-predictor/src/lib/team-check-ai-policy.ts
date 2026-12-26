@@ -602,6 +602,56 @@ export function getRadicalRedSpeedDropMoveBonus(
   return typeof battle?.randomChance === 'function' && battle.randomChance(1, 2) ? 3 : 0;
 }
 
+/**
+ * Partial Radical Red singles fighting-style classifier used by the slow-KO
+ * bonus. The beta documents additional item/ability and support-role rules;
+ * those remain on the conservative fallback until separately implemented.
+ */
+export type RadicalRedSinglesAiRole =
+  | 'pure-attacker'
+  | 'setup-stats-sweeper'
+  | 'setup-status-sweeper'
+  | 'other';
+
+export function getRadicalRedSinglesAiRole(attacker: any): RadicalRedSinglesAiRole {
+  const slots = getUsableMoveSlots(attacker);
+  const moves = slots.map((slot: any) => rrDex.moves.get(slot.id)).filter((move: any) => move?.exists);
+  const attacks = moves.filter((move: any) => isRrCalcDamageMove(move)).length;
+  const hasStatusMove = moves.some((move: any) => move.category === 'Status');
+  const hasBoostingMove = moves.some((move: any) =>
+    Boolean(move.boosts && Object.values(move.boosts).some((value: any) => Number(value) > 0)) ||
+    (Array.isArray(move.secondaries) && move.secondaries.some((effect: any) =>
+      Boolean(effect.boosts && Object.values(effect.boosts).some((value: any) => Number(value) > 0)),
+    )) ||
+    Boolean(move.secondary?.boosts && Object.values(move.secondary.boosts).some((value: any) => Number(value) > 0)),
+  );
+  if (attacks >= 3 && attacks <= 4) {
+    if (hasBoostingMove) return 'setup-stats-sweeper';
+    if (hasStatusMove) return 'setup-status-sweeper';
+    return 'pure-attacker';
+  }
+  if (attacks === 2) {
+    if (hasBoostingMove) return 'setup-stats-sweeper';
+    if (hasStatusMove || moves.some((move: any) => id(move.id) === 'roar')) {
+      return 'setup-status-sweeper';
+    }
+  }
+  return 'other';
+}
+
+/** Role-dependent slow-KO bonus; unmodeled support roles retain a conservative placeholder. */
+export function getRadicalRedSlowKoBonus(attacker: any, target: any): number {
+  const role = getRadicalRedSinglesAiRole(attacker);
+  if (role === 'pure-attacker' || role === 'setup-status-sweeper') return 8;
+  if (role === 'setup-stats-sweeper') {
+    const livingTargets = (target?.side?.pokemon ?? []).filter((pokemon: any) =>
+      pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+    ).length;
+    return livingTargets <= 1 ? 8 : 6;
+  }
+  return 3;
+}
+
 function scoreMove(
   attacker: any,
   target: any,
@@ -647,7 +697,7 @@ function scoreMove(
     if (aiDamage >= hp && hp > 0) {
       if (movesFirst === true && damage.accuracy >= 70) score += 9;
       else if (movesFirst === null) score += 6;
-      else score += 3;
+      else score += getRadicalRedSlowKoBonus(attacker, target);
     } else {
       const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
         const candidateMove = rrDex.moves.get(slot.id);
