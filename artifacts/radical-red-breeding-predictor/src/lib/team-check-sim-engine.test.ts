@@ -27,10 +27,12 @@ async function main() {
   // Audit every Pokémon level in every source-backed trainer record and variant.
   const allTrainerRecords = (opponentData as {
     trainers: Array<{
+      id: string;
+      trainerIndexId: string;
       name: string;
       levelCap: number;
-      team: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; moves?: string[] }>;
-      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; moves?: string[] }>;
+      team: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number>; moves?: string[] }>;
+      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; evs?: Record<string, number>; moves?: string[] }>;
     }>;
   }).trainers;
   let auditedTrainerPokemon = 0;
@@ -70,6 +72,24 @@ async function main() {
   }
   assert.equal(auditedTrainerPokemon, 560,
     'All 560 Pokémon across every encoded trainer and documented partner team are included in the level audit');
+  const nonzeroTrainerEvSpreads = allTrainerRecords.flatMap((trainer) =>
+    [...trainer.team, ...(trainer.partnerTeam ?? [])]
+      .filter((pokemon) => pokemon.evs && Object.values(pokemon.evs).some((value) => value !== 0))
+      .map((pokemon) => ({ trainerIndexId: trainer.trainerIndexId, species: pokemon.species, evs: pokemon.evs })),
+  );
+  assert.deepEqual(nonzeroTrainerEvSpreads, [{
+    trainerIndexId: 'rr41-041',
+    species: 'Marowak-A',
+    evs: { hp: 252, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+  }], 'Ghost Marowak must remain the sole Hardcore trainer EV exception');
+  const ghostMarowakRecord = allTrainerRecords.find((trainer) => trainer.trainerIndexId === 'rr41-041');
+  assert.ok(ghostMarowakRecord, 'The documented Ghost Marowak trainer record must be present');
+  const ghostMarowakSet = toRadicalRedOpponentSet(
+    ghostMarowakRecord!.team[0] as any, ghostMarowakRecord!.levelCap, ghostMarowakRecord!.trainerIndexId,
+  );
+  assert.deepEqual(ghostMarowakSet.evs, {
+    hp: 252, atk: 0, def: 0, spa: 0, spd: 0, spe: 0,
+  }, 'Trainer conversion must apply Ghost Marowak’s documented 252 HP EVs');
 
   // The index may show multiple historical caps (e.g. 36/44 or 59/68).
   // Team Check must use the cap from the selected source-page opponent record.
