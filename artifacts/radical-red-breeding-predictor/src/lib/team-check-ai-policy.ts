@@ -4484,7 +4484,7 @@ export function chooseSwitch(
   }
   return null;
 }
-function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: any): string | null {
+export function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: any): string | null {
   const sideObject = battle?.sides?.[sideIndex(side)];
   const foes = (battle?.sides?.[1 - sideIndex(side)]?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   const party = sideObject?.pokemon ?? [];
