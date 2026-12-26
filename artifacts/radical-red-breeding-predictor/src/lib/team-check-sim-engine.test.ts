@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1045,6 +1045,50 @@ async function main() {
     moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }],
     side: { sideConditions: {} },
   }, statusTarget, {}), 3, 'Hazard setters receive +3 for a generic status effect');
+
+  const swordsDanceMove = rrDex.moves.get('Swords Dance');
+  const safeSetupAttacker: any = {
+    species: { name: 'Gyarados', types: ['Water', 'Flying'] },
+    level: 50, hp: 100, maxhp: 100, ability: 'None', item: '',
+    status: null, volatiles: {}, boosts: {},
+    moveSlots: [
+      { id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'swordsdance', pp: 20 }, { id: 'willowisp', pp: 15 },
+    ],
+  };
+  const safeSetupTarget: any = {
+    species: { name: 'Blissey', types: ['Normal'] },
+    level: 50, hp: 100, maxhp: 100, ability: 'None', item: '',
+    status: null, volatiles: {}, boosts: {}, moveSlots: [],
+  };
+  assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, safeSetupAttacker, safeSetupTarget, {}), 4,
+    'A setup-stats sweeper receives +4 for a safe stat-boost move');
+  assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, {
+    ...safeSetupAttacker, ability: 'Contrary',
+  }, safeSetupTarget, {}), -8, 'Contrary blocks a move that would reverse its positive stat boosts');
+  assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, safeSetupAttacker, {
+    ...safeSetupTarget, ability: 'Unaware',
+  }, {}), -8, 'Unaware blocks setup when the attacker has no Stored Power or Power Trip synergy');
+  assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, safeSetupAttacker, {
+    ...safeSetupTarget, moveSlots: [{ id: 'haze', pp: 30 }],
+  }, {}), -8, 'Haze prevents setup that would immediately be erased');
+  assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, {
+    ...safeSetupAttacker, hp: 5, status: 'psn',
+  }, safeSetupTarget, {}), -8, 'A trainer that will faint to residual damage must not spend a turn setting up');
+  const setupThreatTarget = {
+    ...safeSetupTarget,
+    moveSlots: [{ id: 'seismictoss', pp: 20 }],
+  };
+  assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, {
+    ...safeSetupAttacker, hp: 40,
+  }, setupThreatTarget, {}), -8, 'A setup move is rejected when the opponent can immediately KO the trainer');
+  const batonPassSetupAttacker = {
+    ...safeSetupAttacker,
+    moveSlots: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 }],
+    side: { pokemon: [{ hp: 100, fainted: false }, { hp: 100, fainted: false }] },
+  };
+  assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, batonPassSetupAttacker, safeSetupTarget, {}), 5,
+    'Baton Pass support receives +5 for passing an offensive stat boost');
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }] },
