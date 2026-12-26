@@ -686,6 +686,119 @@ export function getRadicalRedTerrainMoveBonus(
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
 }
 
+/** Active-side average Speed used by the CFRU Trick Room and Tailwind checks. */
+function getRadicalRedActiveSideAverageSpeed(pokemon: any, battle: any): number {
+  const active = (pokemon?.side?.active ?? [pokemon]).filter((member: any) =>
+    member && !member.fainted && Number(member.hp ?? 1) > 0,
+  );
+  if (!active.length) return pokemonStat(pokemon, 'spe');
+  const weather = id(String(battle?.field?.weather ?? ''));
+  const speeds = active.map((member: any) => {
+    let speed = pokemonStat(member, 'spe');
+    const ability = id(getEffectiveAbility(member, battle, [member]));
+    const status = id(String(member.status ?? ''));
+    if (status === 'par' && ability !== 'quickfeet') speed = Math.floor(speed / 2);
+    else if (status && ability === 'quickfeet') speed *= 2;
+    if ((ability === 'swiftswim' && ['raindance', 'primordialsea'].includes(weather)) ||
+        (ability === 'chlorophyll' && ['sunnyday', 'desolateland'].includes(weather)) ||
+        (ability === 'sandrush' && ['sandstorm', 'sandstormstrong'].includes(weather)) ||
+        (ability === 'slushrush' && ['hail', 'snow'].includes(weather))) speed *= 2;
+    if (member?.side?.sideConditions?.tailwind) speed *= 2;
+    return speed;
+  });
+  return Math.floor(speeds.reduce((sum: number, speed: number) => sum + speed, 0) / speeds.length);
+}
+
+/** CFRU field-effect move viability: Trick Room, Tailwind, Gravity, and Wonder Room. */
+export function getRadicalRedFieldEffectMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const pseudo = battle?.field?.pseudoWeather ?? {};
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  const attackerMoves = getUsableMoveSlots(attacker).map((slot: any) => rrDex.moves.get(slot.id));
+  const targetMoves = getUsableMoveSlots(target).map((slot: any) => rrDex.moves.get(slot.id));
+
+  if (moveId === 'trickroom') {
+    if (pseudo.trickroom) {
+      const ownSpeed = getRadicalRedActiveSideAverageSpeed(attacker, battle);
+      const foeSpeed = getRadicalRedActiveSideAverageSpeed(target, battle);
+      return ownSpeed < foeSpeed ? -10 : 0;
+    }
+    if (getRadicalRedActiveSideAverageSpeed(attacker, battle) >=
+        getRadicalRedActiveSideAverageSpeed(target, battle)) return 0;
+    const role = battle?.gameType === 'doubles'
+      ? getRadicalRedDoublesAiRole(attacker, battle)
+      : 'utility';
+    return ['trick-room-setter', 'trick-room-attacker'].includes(role)
+      ? 19
+      : getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+  }
+
+  if (moveId === 'tailwind') {
+    if (attacker?.side?.sideConditions?.tailwind) return -8;
+    if (battle?.gameType === 'doubles') {
+      const role = getRadicalRedDoublesAiRole(attacker, battle);
+      if (role === 'setup-attacker') {
+        return pokemonStat(attacker, 'spe') < pokemonStat(target, 'spe') ? 18 : 0;
+      }
+      if (role === 'utility') return 11;
+      if (role === 'team-support') return 18;
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    }
+    const role = getRadicalRedSinglesAiRole(attacker, battle);
+    if (['setup-stats-sweeper', 'setup-status-sweeper', 'screens-support',
+      'cleric-support', 'baton-pass-support', 'phazing-support'].includes(role)) {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+    }
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+  }
+
+  if (moveId === 'gravity') {
+    if (!pseudo.gravity) {
+      const lowAccuracySleep = attackerMoves.find((candidate: any) =>
+        ['slp', 'yawn'].includes(id(String(candidate?.status ?? candidate?.volatileStatus ?? ''))) &&
+        Number(candidate?.accuracy ?? 100) < 90,
+      );
+      if (lowAccuracySleep) return getRadicalRedSleepMoveBonus(lowAccuracySleep, attacker, target, battle);
+      if (attackerAbility !== 'levitate' && !attacker?.volatiles?.magnetrise) {
+        const lowAccuracyMove = attackerMoves.some((candidate: any) =>
+          Number(candidate?.accuracy ?? 100) < 90 && candidate?.category !== 'Status',
+        );
+        return getRadicalRedStatusViabilityBonus(attacker, target, battle, lowAccuracyMove ? 2 : 1);
+      }
+      return 0;
+    }
+    return attackerAbility === 'levitate' || attacker?.volatiles?.magnetrise
+      ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 2)
+      : 0;
+  }
+
+  if (moveId === 'wonderroom') {
+    const hasPhysical = targetMoves.some((candidate: any) =>
+      String(candidate?.category ?? '').toLowerCase() === 'physical',
+    );
+    const hasSpecial = targetMoves.some((candidate: any) =>
+      String(candidate?.category ?? '').toLowerCase() === 'special',
+    );
+    const defense = pokemonStat(attacker, 'def');
+    const specialDefense = pokemonStat(attacker, 'spd');
+    if ((hasPhysical && defense < specialDefense) ||
+        (hasSpecial && specialDefense < defense)) {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+    }
+    return 0;
+  }
+
+  if (moveId === 'magicroom') {
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+  }
+  return 0;
+}
+
 /** Role-aware scoring for status-locking moves based on the foe's last/predicted action. */
 export function getRadicalRedLockMoveBonus(
   move: any,
@@ -1095,6 +1208,9 @@ export function moveStatusScore(
   }
   if (['electricterrain', 'grassyterrain', 'mistyterrain', 'psychicterrain'].includes(id(String(move.id ?? move.name ?? '')))) {
     score += getRadicalRedTerrainMoveBonus(move, attacker, target, battle);
+  }
+  if (['trickroom', 'tailwind', 'gravity', 'magicroom', 'wonderroom'].includes(id(String(move.id ?? move.name ?? '')))) {
+    score += getRadicalRedFieldEffectMoveBonus(move, attacker, target, battle);
   }
   if (['taunt', 'encore', 'disable', 'torment'].includes(volatile)) {
     score += getRadicalRedLockMoveBonus(move, attacker, target, battle, predictedDefenderMove);
