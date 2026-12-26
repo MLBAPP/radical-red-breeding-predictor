@@ -1347,11 +1347,14 @@ async function main() {
   }
   const brendanCorphish = {
     species: { name: 'Corphish', types: ['Water'] }, ability: 'None', item: '',
+    level: 50, hp: 100, maxhp: 100,
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: brendanObservedMovesets.corphish.map((id) => ({ id, pp: 10 })),
   };
   const brendanTirtouga = {
     species: { name: 'Tirtouga', types: ['Water', 'Rock'] }, ability: 'Dry Skin',
-    item: 'Twisted Spoon', hp: 9, maxhp: 48,
+    item: 'Twisted Spoon', level: 50, hp: 9, maxhp: 48,
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [{ id: 'mountaingale', pp: 10 }, { id: 'spiritchackle', pp: 10 }],
   };
   assert.equal(isMoveAbsorbedByAbility(
