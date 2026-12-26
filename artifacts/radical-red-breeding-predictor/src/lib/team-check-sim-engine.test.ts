@@ -1707,6 +1707,17 @@ async function main() {
           fieldEffectProbe.bossMagnetRiseDuration = activeBoss?.volatiles?.magnetrise?.duration;
           fieldEffectProbe.bossSafeguardDuration = battle.sides?.[1]?.sideConditions?.safeguard?.duration;
           fieldEffectProbe.brockReductionCallback = typeof battle.dex.conditions.get('radicalredbrockresistance').onSourceModifyDamage;
+          const noOmniCondition = battle.dex.conditions.get('radicalrednoomniboostplayer');
+          const ancientPower = battle.dex.moves.get('ancientpower');
+          const playerOmniMove = {
+            ...ancientPower,
+            secondaries: ancientPower.secondaries?.map((secondary: any) => ({
+              ...secondary,
+              self: secondary.self ? { ...secondary.self, boosts: { ...secondary.self.boosts } } : undefined,
+            })),
+          };
+          noOmniCondition.onModifyMove(playerOmniMove, activePlayer);
+          fieldEffectProbe.playerOmniSecondaryCount = playerOmniMove.secondaries?.length ?? 0;
           const stealthRock = battle.dex.conditions.get('stealthrock');
           const playerSide = battle.sides[0];
           playerSide.addSideCondition('stealthrock', activePlayer, stealthRock);
@@ -1764,6 +1775,8 @@ async function main() {
     'Boss Safeguard must remain active for the battle');
   assert.equal(fieldEffectProbe.brockReductionCallback, 'function',
     'Brock’s super-effective damage reduction must be registered');
+  assert.equal(fieldEffectProbe.playerOmniSecondaryCount, 0,
+    'Hardcore must remove all-stat omni-boost chances from player moves');
   assert.equal(fieldEffectProbe.hazardRemovalResult, false,
     'Boss battles marked Cannot remove hazards must reject hazard removal');
   assert.equal(fieldEffectProbe.hazardStillPresent, true,
