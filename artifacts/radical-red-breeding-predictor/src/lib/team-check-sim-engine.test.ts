@@ -1667,6 +1667,8 @@ async function main() {
           fieldEffectProbe.swampId = swampConditionId;
           fieldEffectProbe.swampCallback = typeof swampCondition.onModifySpe;
           fieldEffectProbe.swampByIdCallback = typeof battle.dex.conditions.getByID(swampConditionId).onModifySpe;
+          fieldEffectProbe.swampKeys = Object.keys(battle.field.pseudoWeather ?? {});
+          fieldEffectProbe.swampState = battle.field.pseudoWeather?.[swampConditionId] ?? null;
           fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.[swampConditionId]?.duration;
           const activePlayer = battle.sides?.[0]?.active?.[0];
           fieldEffectProbe.playerSide = activePlayer?.side?.id;
@@ -1695,7 +1697,7 @@ async function main() {
   assert.equal(fieldEffectProbe.bossTailwindDuration, 0,
     'Hardcore permanent Tailwind must remain active on the boss side');
   assert.equal(fieldEffectProbe.swampDuration, 0,
-    'Hardcore permanent Swamp must remain active for the entire battle');
+    'Hardcore permanent Swamp must remain active for the entire battle: ' + JSON.stringify(fieldEffectProbe));
   assert.ok(
     Math.abs(Number(fieldEffectProbe.playerSpeed) - Number(fieldEffectProbe.playerBaseSpeed) / 4) <= 1,
     'Hardcore Swamp must quarter the player Pokémon Speed stat: ' + JSON.stringify(fieldEffectProbe),
