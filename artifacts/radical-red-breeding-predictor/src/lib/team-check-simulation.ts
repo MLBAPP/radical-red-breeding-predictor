@@ -134,8 +134,13 @@ export function randomizeRivalStarterSlot(
 }
 
 
-function levelCapForBattle(battle: CampaignBattle): number {
-  const cap = Number.parseInt(battle.trainer.levelCapLabel, 10);
+export function getTeamCheckBattleLevelCap(battle: CampaignBattle): number {
+  // The trainer index can list multiple caps (for example 36/44 or 59/68)
+  // because the same trainer can appear at different story checkpoints.
+  // The selected, source-backed opponent record identifies the actual page
+  // and cap for this specific encounter; parsing the first index number
+  // incorrectly downgrades later encounters to the earlier cap.
+  const cap = battle.opponent.levelCap;
   if (!Number.isInteger(cap) || cap < 1 || cap > 100) {
     throw new Error('Verified level cap is unavailable for ' + battle.trainer.name);
   }
@@ -693,7 +698,7 @@ function getMoveCandidatesForBattle(
       trainerId: context.trainerId,
       restricted: context.restricted,
       learnsetRandomizer: context.learnsetRandomizer,
-      levelCap: isEliteFourBattle(battle) ? 85 : levelCapForBattle(battle),
+      levelCap: isEliteFourBattle(battle) ? 85 : getTeamCheckBattleLevelCap(battle),
       trainerOrder,
       routeChoice,
     });
@@ -707,7 +712,7 @@ function getMoveCandidatesForBattle(
     if (profile.verifiedFrom === 'manual-entry' && profile.moves.length) {
       return profile.moves.map((move) => ({ moveId: move.id, source: 'level-up' as const, maxPp: move.maxPp }));
     }
-    throw new Error('No source-backed legal moves are available for ' + speciesName + ' at level cap ' + levelCapForBattle(battle));
+    throw new Error('No source-backed legal moves are available for ' + speciesName + ' at level cap ' + getTeamCheckBattleLevelCap(battle));
   } catch (error) {
     // A missing species/form learnset is not silently fabricated. Explicitly
     // entered moves are the only fallback when the source has no learnset row.
@@ -1155,7 +1160,7 @@ export function createCampaignTrialRunner(
     const isTrueBackToBackBattle = Boolean(battle.sequenceGroup && previousSequence === battle.sequenceGroup);
     const isE4Battle = isEliteFourBattle(battle);
     const sameBackToBackSequence = isTrueBackToBackBattle || (isE4Battle && previousWasEliteFour);
-    const cap = levelCapForBattle(battle);
+    const cap = getTeamCheckBattleLevelCap(battle);
 
     // Campaign recovery follows Radical Red's six-charge Poké Vial system.
     // A normal checkpoint uses one vial only when the living party needs care.
