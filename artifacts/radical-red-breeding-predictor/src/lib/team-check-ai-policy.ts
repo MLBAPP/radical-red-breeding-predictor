@@ -385,17 +385,25 @@ export function getDamage(
     if (!fixedType || fixedAccuracy === null || fixedAccuracy === undefined) return null;
     const defenderTypes = getSafePokemonTypes(defender);
     const canonicalDefenderTypes = rrDex.species.get(pokemonName(defender))?.types ?? [];
-    const effectiveness = getTeamCheckTypeEffectiveness(
-      fixedType,
-      defenderTypes.length ? defenderTypes : canonicalDefenderTypes,
+    const resolvedDefenderTypes = defenderTypes.length ? defenderTypes : canonicalDefenderTypes;
+    const effectiveness = getTeamCheckTypeEffectiveness(fixedType, resolvedDefenderTypes);
+    const fixedTypeImmunities: Record<string, string[]> = {
+      Fighting: ['Ghost'],
+      Ghost: ['Normal'],
+      Dragon: ['Fairy'],
+      Normal: ['Ghost'],
+      Fairy: [],
+    };
+    const typeImmune = (fixedTypeImmunities[fixedType] ?? []).some((type) =>
+      resolvedDefenderTypes.includes(type),
     );
-    if (effectiveness === null) return null;
     const abilityBlocked = isMoveAbsorbedByAbility(
-      defender, fixedMove, battle, attacker, fixedType,
+      defender, fixedMove ?? { type: fixedType }, battle, attacker, fixedType,
     );
     const wonderGuardBlocked = id(getEffectiveAbility(defender, battle)) === 'wonderguard' &&
-      effectiveness <= 1 && moveId !== 'guardianofalola';
-    const damage = effectiveness === 0 || abilityBlocked || wonderGuardBlocked
+      !(typeof effectiveness === 'number' && effectiveness > 1) &&
+      moveId !== 'guardianofalola';
+    const damage = typeImmune || abilityBlocked || wonderGuardBlocked
       ? 0
       : fixedDamage;
     return {
