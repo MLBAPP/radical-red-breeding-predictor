@@ -1007,7 +1007,7 @@ async function main() {
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }] },
     { side: { pokemon: [{ hp: 20, fainted: false }] } },
-  ), 3, 'Unmodeled support-role slow-KO scoring stays on the conservative fallback');
+  ), 8, 'A stall-role trainer receives the documented +8 slow-KO bonus when last-foe conditions are not proven');
 
   const statusTarget: any = {
     hp: 100, maxhp: 100, moveSlots: [],
