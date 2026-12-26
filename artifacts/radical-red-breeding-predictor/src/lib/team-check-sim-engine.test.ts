@@ -1357,6 +1357,10 @@ async function main() {
       field: { weather: 'hail' },
     }), 3, 'Aurora Veil is favored when hail is active');
   assert.equal(getRadicalRedScreenMoveBonus(
+    auroraVeilMove, safeSetupAttacker, {}, {
+      field: { weather: 'hail' },
+    }), 3, 'Aurora Veil remains viable in hail when the active foe has no visible attacking moves');
+  assert.equal(getRadicalRedScreenMoveBonus(
     screenReflectMove, {
       ...safeSetupAttacker, side: { sideConditions: { reflect: true } },
     }, physicalThreat, {},
