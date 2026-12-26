@@ -476,6 +476,8 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   // mechanics represented by the live battle state and canonical move data.
   const targetAbility = id(getEffectiveAbility(target, battle));
   const status = id(String(move?.status ?? ''));
+  const volatile = id(String(move?.volatileStatus ?? ''));
+  const inflictsSleep = status === 'slp' || volatile === 'yawn';
   // Pokemon.isGrounded() dispatches Battle.runEvent('Type'). Calling it
   // from trainer move scoring re-enters the AI policy and can overflow the stack.
   const grounded = isStaticGroundedForSwitch(target, battle);
@@ -488,6 +490,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     frz: ['magmarmor'],
   };
   if (status && (statusImmunities[status] ?? []).includes(targetAbility)) return -1000;
+  if (inflictsSleep && ['insomnia', 'vitalspirit', 'sweetveil'].includes(targetAbility)) return -1000;
   if ((status || move?.volatileStatus) && targetAbility === 'goodasgold' &&
       ['normal', 'adjacentFoe', 'any'].includes(String(move?.target ?? ''))) return -1000;
   if ((status || move?.volatileStatus) && move?.flags?.reflectable &&
@@ -495,7 +498,6 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   if (status === 'slp' && move?.flags?.powder &&
       (targetTypes.includes('Grass') || targetAbility === 'overcoat' ||
        id(String(target?.item ?? '')) === 'safetygoggles')) return -1000;
-  const volatile = id(String(move?.volatileStatus ?? ''));
   const mentalVolatiles = ['taunt', 'encore', 'torment', 'disable', 'healblock', 'infatuation'];
   const allies = target?.side?.active ?? [];
   const aromaVeilProtects = allies.some((ally: any) =>
@@ -513,7 +515,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   if (volatile === 'taunt' && targetAbility === 'oblivious') return -1000;
   if (mentalVolatiles.includes(volatile) &&
       (targetAbility === 'aromaveil' || aromaVeilProtects)) return -1000;
-  if (status === 'slp' && sweetVeilProtects) return -1000;
+  if (inflictsSleep && sweetVeilProtects) return -1000;
   if (status && ['psn', 'tox'].includes(status) && pastelVeilProtects) return -1000;
   if (status && flowerVeilProtects) return -1000;
   const immuneByType =
@@ -530,9 +532,9 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   if (status && target?.side?.sideConditions?.safeguard) return -1000;
   const terrain = id(String(battle?.field?.terrain ?? ''));
   if (status && grounded && terrain === 'mistyterrain') return -1000;
-  if (status === 'slp' && grounded && terrain === 'electricterrain') return -1000;
+  if (inflictsSleep && grounded && terrain === 'electricterrain') return -1000;
   if (status && target?.volatiles?.substitute) return -1000;
-  if (status && target?.status) return -1000;
+  if ((status || inflictsSleep) && target?.status) return -1000;
 
   let score = 100;
   const hpRatio = attacker?.maxhp ? attacker.hp / attacker.maxhp : 1;
@@ -546,7 +548,18 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     score += getRadicalRedStatBoostMoveBonus(move, attacker, target, battle);
     if (target?.hp && target.hp / Math.max(1, target.maxhp) < 0.25) score -= 5;
   }
-  if (move.status || move.volatileStatus) {
+  if (inflictsSleep) {
+    if (move.id === 'yawn' || id(String(move.name ?? '')) === 'yawn') {
+      const canKoNow = getUsableMoveSlots(attacker).some((slot: any) => {
+        const candidate = rrDex.moves.get(slot.id);
+        if (!isRrCalcDamageMove(candidate)) return false;
+        const damage = getDamage(attacker, target, candidate.name, battle, { skipTurnOrder: true });
+        return Boolean(damage && estimateRadicalRedTrainerAiDamage(damage.max) >= Number(target?.hp ?? Infinity));
+      });
+      if (canKoNow) return -1000;
+    }
+    score += getRadicalRedSleepMoveBonus(move, attacker, target, battle);
+  } else if (move.status || move.volatileStatus) {
     if (target?.status || target?.statusState?.status) score -= 10;
     else score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
   }
@@ -948,6 +961,30 @@ export function getRadicalRedStatusViabilityBonus(
       return 3;
   }
   return 0;
+}
+
+/** CFRU IncreaseSleepViability role table, with conservative low-accuracy fallback. */
+export function getRadicalRedSleepMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const accuracy = move?.accuracy === true ? 100 : Number(move?.accuracy ?? 100);
+  if (accuracy < 80) return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+  switch (getRadicalRedSinglesAiRole(attacker, battle)) {
+    case 'setup-stats-sweeper': return 9;
+    case 'setup-status-sweeper': return 8;
+    case 'stall': return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    case 'baton-pass-support': return 9;
+    case 'cleric': return 7;
+    case 'screens-support': return 8;
+    case 'phazing-support': return 9;
+    case 'hazard-setter': return 8;
+    case 'pure-attacker':
+    case 'other':
+      return 0;
+  }
 }
 
 /**
