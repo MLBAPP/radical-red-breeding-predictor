@@ -2679,6 +2679,71 @@ async function main() {
   }, {}), 'setup-attacker',
   'A phazer with two attacks and Protect must use the doubles Setup Attacker role');
 
+  const doublesSleepSpore = { ...rrDex.moves.get('Spore'), target: 'allAdjacentFoes', accuracy: 100 };
+  const doublesSleepSupport: any = {
+    ability: 'None', hp: 100, maxhp: 100,
+    moveSlots: [
+      { id: 'tailwind', pp: 15 }, { id: 'reflect', pp: 20 },
+      { id: 'lightscreen', pp: 20 }, { id: 'tackle', pp: 35 },
+    ],
+  };
+  const doublesSleepSetupAttacker: any = {
+    ability: 'None', hp: 100, maxhp: 100,
+    moveSlots: [
+      { id: 'roar', pp: 20 }, { id: 'tackle', pp: 35 },
+      { id: 'quickattack', pp: 30 }, { id: 'thunderbolt', pp: 15 },
+    ],
+  };
+  const doublesSleepTrickRoomSetter: any = {
+    ability: 'None', hp: 100, maxhp: 100,
+    moveSlots: [{ id: 'trickroom', pp: 5 }, { id: 'tackle', pp: 35 }],
+  };
+  const doublesSleepUtility: any = {
+    ability: 'None', hp: 100, maxhp: 100,
+    moveSlots: [
+      { id: 'protect', pp: 10 }, { id: 'taunt', pp: 20 },
+      { id: 'recover', pp: 10 }, { id: 'substitute', pp: 10 },
+    ],
+  };
+  const doublesSleepTarget: any = {
+    ...safeSetupTarget, side: { active: [] },
+  };
+  const doublesSleepPartner: any = {
+    species: { name: 'Snorlax', types: ['Normal'] }, ability: 'None',
+    hp: 100, maxhp: 100, status: null, volatiles: {}, side: doublesSleepTarget.side,
+  };
+  doublesSleepTarget.side.active = [doublesSleepTarget, doublesSleepPartner];
+  assert.equal(getRadicalRedDoublesAiRole(doublesSleepSupport, { gameType: 'doubles' }), 'team-support');
+  assert.equal(getRadicalRedDoublesAiRole(doublesSleepSetupAttacker, { gameType: 'doubles' }), 'setup-attacker');
+  assert.equal(getRadicalRedDoublesAiRole(doublesSleepTrickRoomSetter, { gameType: 'doubles' }), 'trick-room-setter');
+  assert.equal(getRadicalRedDoublesAiRole(doublesSleepUtility, { gameType: 'doubles' }), 'utility');
+  assert.equal(getRadicalRedStatusViabilityBonus(
+    doublesSleepSupport, doublesSleepTarget, { gameType: 'doubles' }, 3,
+  ), 5, 'Doubles status viability must use the team-support class rather than the singles classifier');
+  assert.equal(getRadicalRedSleepMoveBonus(
+    rrDex.moves.get('Spore'), doublesSleepSupport, doublesSleepTarget, { gameType: 'doubles' },
+  ), 5, 'Single-target sleep moves use the doubles team-support status bonus');
+  assert.equal(getRadicalRedSleepMoveBonus(
+    doublesSleepSpore, doublesSleepSupport, doublesSleepTarget, { gameType: 'doubles' },
+  ), 19, 'Doubles team support receives the CFRU +19 value for successful spread sleep');
+  assert.equal(getRadicalRedSleepMoveBonus(
+    doublesSleepSpore, doublesSleepSetupAttacker, doublesSleepTarget, { gameType: 'doubles' },
+  ), 18, 'Doubles setup attackers receive +18 for successful spread sleep');
+  assert.equal(getRadicalRedSleepMoveBonus(
+    doublesSleepSpore, doublesSleepTrickRoomSetter, doublesSleepTarget, { gameType: 'doubles' },
+  ), 16, 'Doubles Trick Room setup receives +16 for successful spread sleep');
+  assert.equal(getRadicalRedSleepMoveBonus(
+    rrDex.moves.get('Spore'), doublesSleepUtility, doublesSleepTarget, { gameType: 'doubles' },
+  ), 17, 'Doubles utility roles receive +17 for accurate sleep moves');
+  const grassSleepPartner = {
+    ...doublesSleepPartner, species: { name: 'Venusaur', types: ['Grass', 'Poison'] },
+  };
+  doublesSleepTarget.side.active = [doublesSleepTarget, grassSleepPartner];
+  assert.equal(getRadicalRedSleepMoveBonus(
+    doublesSleepSpore, doublesSleepSupport, doublesSleepTarget, { gameType: 'doubles' },
+  ), 5, 'Spread sleep is downgraded when the adjacent foe partner is immune to powder moves');
+
+
   const predictionOrderTrainer = {
     ability: 'None', hp: 100, maxhp: 100,
     storedStats: { spe: 60, atk: 100, def: 100, spa: 100, spd: 100 },
