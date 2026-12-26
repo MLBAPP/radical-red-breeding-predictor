@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1295,6 +1295,54 @@ async function main() {
     'Hail receives the stronger bonus for an Aurora Veil screener');
   assert.equal(getRadicalRedWeatherMoveBonus(rainDanceMove, safeSetupAttacker, safeSetupTarget, {}), -8,
     'Weather is discouraged when neither side has a useful rain interaction');
+
+  const electricTerrainMove = rrDex.moves.get('Electric Terrain');
+  const grassyTerrainMove = rrDex.moves.get('Grassy Terrain');
+  const yawnedGroundedTrainer = {
+    ...safeSetupAttacker,
+    species: { types: ['Normal'] },
+    volatiles: { yawn: true },
+  };
+  assert.equal(getRadicalRedTerrainMoveBonus(
+    electricTerrainMove, yawnedGroundedTrainer, safeSetupTarget, {},
+  ), 9, 'Electric Terrain is strongly favored to prevent a grounded trainer Pokémon from falling asleep');
+  assert.equal(getRadicalRedTerrainMoveBonus(
+    grassyTerrainMove, safeSetupAttacker, safeSetupTarget, {},
+  ), 3, 'Grassy Terrain uses role-based status viability in singles');
+  assert.equal(getRadicalRedTerrainMoveBonus(
+    electricTerrainMove, safeSetupAttacker, safeSetupTarget, {
+      field: { terrain: 'electricterrain' },
+    },
+  ), -8, 'A terrain move is discouraged when that terrain is already active');
+  const doublesSetupTerrainUser = {
+    ...safeSetupAttacker,
+    moveSlots: [
+      { id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'swordsdance', pp: 20 },
+    ],
+    side: { active: [] as any[] },
+  };
+  doublesSetupTerrainUser.side.active = [doublesSetupTerrainUser];
+  assert.equal(getRadicalRedTerrainMoveBonus(
+    electricTerrainMove, doublesSetupTerrainUser, safeSetupTarget,
+    { gameType: 'doubles' },
+  ), 17, 'A doubles setup attacker receives the stronger terrain-setting bonus');
+  const doublesSupportTerrainUser: any = {
+    ...safeSetupAttacker,
+    moveSlots: [
+      { id: 'reflect', pp: 20 }, { id: 'lightscreen', pp: 20 },
+      { id: 'auroraveil', pp: 20 }, { id: 'tackle', pp: 35 },
+    ],
+    side: { active: [] },
+  };
+  const expandingForcePartner: any = {
+    ...safeSetupTarget, moveSlots: [{ id: 'expandingforce', pp: 10 }],
+  };
+  doublesSupportTerrainUser.side.active = [doublesSupportTerrainUser, expandingForcePartner];
+  assert.equal(getRadicalRedTerrainMoveBonus(
+    electricTerrainMove, doublesSupportTerrainUser, safeSetupTarget,
+    { gameType: 'doubles' },
+  ), 15, 'Doubles team support receives a terrain bonus when its partner has Expanding Force');
 
   const roleSleepSporeMove = rrDex.moves.get('Spore');
   const roleSleepHypnosisMove = rrDex.moves.get('Hypnosis');
