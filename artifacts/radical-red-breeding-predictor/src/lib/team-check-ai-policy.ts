@@ -210,6 +210,28 @@ function sideIndex(side: RadicalRedBattleSide): number {
   return side === 'p1' ? 0 : 1;
 }
 
+export function isPartnerControlledPokemon(pokemon: any): boolean {
+  return String(pokemon?.set?.name ?? '').startsWith('partner-');
+}
+
+/** Keep player and tag-partner replacements in their own three-Pokémon parties. */
+export function getOwnedBenchCandidates(
+  party: any[],
+  active: any,
+  activePartyMembers: Set<any>,
+  separatePartnerParty: boolean,
+  usedSwitches: Set<number> = new Set(),
+): Array<{ pokemon: any; index: number }> {
+  const activeIsPartner = isPartnerControlledPokemon(active);
+  return party.map((pokemon, index) => ({ pokemon, index })).filter(({ pokemon, index }) =>
+    !activePartyMembers.has(pokemon) &&
+    !pokemon?.fainted &&
+    Number(pokemon?.hp ?? 0) > 0 &&
+    !usedSwitches.has(index) &&
+    (!separatePartnerParty || isPartnerControlledPokemon(pokemon) === activeIsPartner),
+  );
+}
+
 function pokemonName(pokemon: any): string {
   return pokemon?.species?.name ?? pokemon?.name ?? 'Unknown';
 }
@@ -4024,9 +4046,11 @@ export function chooseSwitch(
     active, request.active?.[activeIndex], battle,
   )) return null;
   const activePartyMembers = new Set((sideObject?.active ?? []).filter(Boolean));
-  const bench = (sideObject?.pokemon ?? []).filter((pokemon: any, index: number) =>
-    !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !usedSwitches.has(index),
-  );
+  const party = sideObject?.pokemon ?? [];
+  const separatePartnerParty = side === 'p1' && party.some(isPartnerControlledPokemon);
+  const bench = getOwnedBenchCandidates(
+    party, active, activePartyMembers, separatePartnerParty, usedSwitches,
+  ).map((entry) => entry.pokemon);
   if (!bench.length) return null;
   const liveTrainerActives = (sideObject?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   const liveDoubles = battle?.gameType === 'doubles' &&
@@ -4251,11 +4275,14 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
   const foes = (battle?.sides?.[1 - sideIndex(side)]?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
   const party = sideObject?.pokemon ?? [];
   const activePartyMembers = new Set((sideObject?.active ?? []).filter(Boolean));
+  const separatePartnerParty = side === 'p1' && party.some(isPartnerControlledPokemon);
   const selected: number[] = [];
-  const switches = (request.forceSwitch ?? []).map((mustSwitch: boolean) => {
+  const switches = (request.forceSwitch ?? []).map((mustSwitch: boolean, activeIndex: number) => {
     if (!mustSwitch) return 'pass';
-    const candidates = party.map((pokemon: any, index: number) => ({ pokemon, index }))
-      .filter(({ pokemon, index }: any) => !activePartyMembers.has(pokemon) && !pokemon.fainted && pokemon.hp > 0 && !selected.includes(index));
+    const outgoing = sideObject?.active?.[activeIndex];
+    const candidates = getOwnedBenchCandidates(
+      party, outgoing, activePartyMembers, separatePartnerParty, new Set(selected),
+    );
     if (!candidates.length) return 'pass';
     if (battle?.teamCheckPuzzleBattle) {
       const first = candidates[0];
@@ -4263,17 +4290,18 @@ function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, battle: an
       first.pokemon.teamCheckSwitchCooldown = 1;
       return 'switch ' + (first.index + 1);
     }
-    const scored: Array<{ index: number; score: number }> = candidates.map(({ pokemon, index }: any) => ({
+    const trainerControlled = side === 'p2' || isPartnerControlledPokemon(outgoing);
+    const scored: Array<{ index: number; score: number }> = candidates.map(({ pokemon, index }) => ({
       index,
-      score: side === 'p1' ? playerSwitchInScore(pokemon, foes, battle) : switchInScore(pokemon, foes, battle),
+      score: trainerControlled ? switchInScore(pokemon, foes, battle) : playerSwitchInScore(pokemon, foes, battle),
     }));
-    const best = chooseHighestSwitchScore<{ index: number; score: number }>(scored, battle, side === 'p2');
+    const best = chooseHighestSwitchScore<{ index: number; score: number }>(scored, battle, trainerControlled);
     if (!best) return 'pass';
     const scoredPokemon = candidates.map(({ pokemon, index }: any) => ({
       pokemon, index, score: scored.find((entry: { index: number; score: number }) => entry.index === index)?.score ?? 0,
     }));
     const bestPokemon = scoredPokemon.find((entry: { pokemon: any; index: number; score: number }) => entry.index === best.index);
-    const hazardChoice = side === 'p2'
+    const hazardChoice = trainerControlled
       ? chooseSwitchInWithHazardOverride(
           scoredPokemon, bestPokemon, sideObject, foes, battle,
         )
@@ -4313,8 +4341,7 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
       choices[activeIndex] = 'pass';
       continue;
     }
-    const partnerControlled = !isTrainer &&
-      String(activePokemon?.set?.name ?? '').startsWith('partner-');
+    const partnerControlled = !isTrainer && isPartnerControlledPokemon(activePokemon);
     const activeUsesTrainerPolicy = isTrainer || partnerControlled;
     const candidates = bestMoveCandidates(
       request, side, battle, activeIndex, activeUsesTrainerPolicy,
