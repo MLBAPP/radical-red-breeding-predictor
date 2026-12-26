@@ -1117,7 +1117,7 @@ async function main() {
   assert.ok(moveStatusScore(roleSleepYawnMove, safeSetupAttacker, safeSetupTarget, {}) > 100,
     'Yawn remains viable when the trainer cannot KO the target immediately');
   assert.equal(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
-    ...safeSetupTarget, hp: 1,
+    ...eruptionDefender, hp: 1,
   }, {}), -1000, 'Yawn is rejected when the trainer can KO the target instead of delaying sleep');
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
