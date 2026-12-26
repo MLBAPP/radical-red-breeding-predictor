@@ -3836,6 +3836,10 @@ async function main() {
   assert.equal(isRadicalRedCounterMoveValid(
     mirrorCoatMove, counterAttacker, targetSpecialMove, rrDex.moves.get('Thunderbolt'), {},
   ), true, 'Mirror Coat is valid against a predicted damaging special move');
+  console.log('Counter prediction diagnostic:', {
+    predictedThunderbolt: predictPlayerMove(targetSpecialMove, counterAttacker, {})?.name ?? null,
+    predictedTackle: predictPlayerMove(counterTarget, counterAttacker, {})?.name ?? null,
+  });
   assert.equal(isRadicalRedCounterMoveValid(
     counterMove, counterAttacker, targetSpecialMove, rrDex.moves.get('Thunderbolt'), {},
   ), false, 'Counter is invalid against a predicted special move');
