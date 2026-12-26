@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { getVerifiedOpponentRecord } from './team-check-data';
+import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrainerIndex } from './team-check-data';
+import { getTeamCheckBattleLevelCap } from './team-check-simulation';
 import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedSecondaryStatBoostBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
@@ -21,6 +22,35 @@ import { getReplayHpChanges } from './team-check-replay';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  // The index may show multiple historical caps (e.g. 36/44 or 59/68).
+  // Team Check must use the cap from the selected source-page opponent record.
+  const trainerIndexEntry = (id: string) => {
+    const entry = rr41HardcoreTrainerIndex.trainers.find((trainer) => trainer.id === id);
+    assert.ok(entry, 'Trainer index entry exists: ' + id);
+    return entry;
+  };
+  for (const id of ['rr41-012', 'rr41-034', 'rr41-076', 'rr41-070']) {
+    const records = getVerifiedOpponentRecords(id);
+    assert.ok(records.length > 0, 'Source-backed opponent record exists: ' + id);
+    for (const opponent of records) {
+      assert.equal(
+        getTeamCheckBattleLevelCap({ trainer: trainerIndexEntry(id), opponent, sequenceGroup: null }),
+        opponent.levelCap,
+        'Battle cap must come from the source-page opponent record: ' + opponent.name,
+      );
+    }
+  }
+  const maryRecord = getVerifiedOpponentRecords('rr41-034')[0];
+  assert.equal(maryRecord?.levelCap, 44, 'Celadon Gym Ace Trainer Mary uses the later level-44 cap');
+  assert.equal(
+    getTeamCheckBattleLevelCap({
+      trainer: trainerIndexEntry('rr41-034'), opponent: maryRecord!, sequenceGroup: null,
+    }),
+    44,
+    'Mary must not be downgraded to the first 36/44 index cap',
+  );
+  const brockRematch = getVerifiedOpponentRecord('rr41-076');
+  assert.equal(brockRematch?.levelCap, 68, 'Brock rematch uses the later level-68 cap');
   const replayWithPartialHp = [
     '|switch|p1a: Yamask|Yamask, L16, F|18/43',
     '|switch|p2a: Meditite|Meditite, L14, M|36/36',
