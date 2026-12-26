@@ -2693,7 +2693,13 @@ export function scoreMove(
 ): { score: number; maxDamage: number } {
   const move = rrDex.moves.get(moveName);
   const metadata = getTeamCheckMoveMetadata(moveName);
-  if (!move?.exists || !metadata) return { score: -1000, maxDamage: 0 };
+  if (!move?.exists) return { score: -1000, maxDamage: 0 };
+  if (!metadata) {
+    if (id(moveName) === 'knockoff') {
+      return { score: 100 + getRadicalRedKnockOffBonus(attacker, target), maxDamage: 0 };
+    }
+    return { score: -1000, maxDamage: 0 };
+  }
   if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
   const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
