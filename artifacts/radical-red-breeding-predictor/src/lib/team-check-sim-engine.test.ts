@@ -5137,6 +5137,16 @@ async function main() {
   const powerItemAttacker = makeSpeedTestPokemon(200, 'Static', '', 'Power Anklet');
   assert.equal(actsBefore(powerItemAttacker, speedTieMove, speed150Target, {}, speedTieMove), false,
     'Power items halve Speed while held');
+  const stallAttacker = makeSpeedTestPokemon(200, 'Stall');
+  assert.equal(actsBefore(stallAttacker, speedTieMove, speed150Target, {}, speedTieMove), false,
+    'Stall moves last within its priority bracket rather than dropping to priority -1');
+  const laggingTailAttacker = makeSpeedTestPokemon(200, 'Static', '', 'Lagging Tail');
+  assert.equal(actsBefore(laggingTailAttacker, speedTieMove, speed150Target, {}, speedTieMove), false,
+    'Lagging Tail moves last within its priority bracket');
+  const myceliumMove = rrDex.moves.get('Will-O-Wisp');
+  const myceliumAttacker = makeSpeedTestPokemon(200, 'Mycelium Might');
+  assert.equal(actsBefore(myceliumAttacker, myceliumMove, speed150Target, {}, speedTieMove), false,
+    'Mycelium Might makes status moves move last within their priority bracket');
   assert.equal(mergeHardcoreRepickChoices(
     'move 1 1, move 2 2',
     'move 3 1, move 4 2',
