@@ -147,11 +147,17 @@ export function resolveRadicalRedOpponentLevel(
   trainerLevelCap: number,
   explicitLevel?: number,
 ): number {
-  if (Number.isInteger(explicitLevel) && explicitLevel! >= 1 && explicitLevel! <= 100) return explicitLevel!;
+  if (explicitLevel !== undefined) {
+    if (Number.isInteger(explicitLevel) && explicitLevel >= 1 && explicitLevel <= 999) return explicitLevel;
+    throw new RangeError('Explicit trainer level is outside the supported range: ' + explicitLevel);
+  }
   if (!Number.isInteger(trainerLevelCap) || trainerLevelCap < 1 || trainerLevelCap > 100) {
     throw new RangeError('A valid trainer level cap is required');
   }
   const rule = (levelRule ?? '').trim();
+  if (/^player\s+max\s+level$/i.test(rule)) {
+    throw new Error('Player Max Level requires the current party maximum level');
+  }
   const relative = rule.match(/^(?:highest\s*lv|cap)(?:\s*([+-])\s*(\d+))?$/i);
   if (relative) {
     const offset = relative[2] ? Number(relative[2]) * (relative[1] === '-' ? -1 : 1) : 0;
@@ -273,7 +279,7 @@ export function toRadicalRedOpponentSet(
   const species = getRadicalRedSpecies(speciesName);
   if (!species?.exists) throw new Error('Radical Red species data is unavailable: ' + input.species);
 
-  const level = resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
+  const level = /^player\\s+max\\s+level$/i.test(input.levelRule?.trim() ?? '')\n    ? (Number.isInteger(playerMaxLevel) && playerMaxLevel! >= 1 && playerMaxLevel! <= 100\n      ? playerMaxLevel!\n      : (() => { throw new Error('Player Max Level requires a valid current party maximum level'); })())\n    : resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
   if (!input.ivs) throw new Error('Verified trainer IV spread is unavailable: ' + input.species);
   // Radical Red Hardcore forces Minimal Grinding Mode: all trainer
   // Pokémon have 31 IVs in every stat.
