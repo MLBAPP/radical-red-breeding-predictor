@@ -57,6 +57,7 @@ Do not deploy through Vercel or introduce Vercel configuration. Work on the spec
 - The player may only voluntarily or forcibly switch among the player's own living roster; the NPC partner may only switch among the partner's own living roster.
 - Partner Pokémon are not eligible for player team optimization, capture tracking, or persistent player-party HP/PP updates.
 - Partner-controlled Pokémon use trainer AI move scoring, including doubles roles, target selection and switch-in scoring; player-controlled Pokémon retain player policy.
+- A trainer-controlled Pokémon may target its own partner only for a modeled positive ability trigger meeting the source's 101 score threshold; ordinary damaging or harmful status moves into the partner are rejected.
 - Use source-verified partner lineups for Pokémon Tower Grunt 3, the Silph Co. Ariana/Archer tag battle, and Cerulean Cave Giovanni. Do not infer or invent a partner team when its source data is missing.
 
 ## Moves, TMs, nature, ability and items
