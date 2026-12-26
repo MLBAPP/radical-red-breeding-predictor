@@ -813,9 +813,7 @@ export function getRadicalRedScreenMoveBonus(
       role === 'screens-support' ? 7 :
         getRadicalRedStatusViabilityBonus(attacker, target, battle, 2));
   if (screenId !== 'auroraveil' && !hasPhysical && !hasSpecial) return roleBonus;
-  if (screenId === 'auroraveil') {
-    if (!hasPhysical && !hasSpecial) return 0;
-  } else {
+  if (screenId !== 'auroraveil') {
     const wanted = screenId === 'reflect' ? 'physical' : 'special';
     const other = wanted === 'physical' ? 'special' : 'physical';
     const hasWanted = wanted === 'physical' ? hasPhysical : hasSpecial;
