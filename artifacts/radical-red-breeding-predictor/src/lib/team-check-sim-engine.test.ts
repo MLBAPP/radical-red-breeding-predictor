@@ -5897,65 +5897,50 @@ async function main() {
 
 
 
-  // Real Showdown choice-parser regression: one player-owned active slot remains
-  // healthy, the partner-owned active slot is fainted, and only player-owned
-  // reserves remain. In a switch request, the non-forced active slot also needs
-  // an explicit pass, so both slots are submitted as "pass, pass".
-  const forcedPassProbeTeam: any[] = [
-    { name: 'player-active-probe', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
-    { name: 'partner-lance-3', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
-    { name: 'player-reserve-1', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 0, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+
+  // Real battle regression: Heat Wave knocks out the partner-owned Caterpie,
+  // while the player-owned Flash Fire Chandelure remains active and two player
+  // reserves stay healthy. The live Showdown forced-switch request must accept
+  // a pass for the exhausted partner rather than consuming a player reserve.
+  const forcedPassProbeTeam: RadicalRedShowdownPokemonSet[] = [
+    { name: 'player-active-chandelure', species: 'Chandelure', level: 100, nature: 'Modest', ability: 'Flash Fire', item: '', moves: ['Protect'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 252, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'partner-lance-3', species: 'Caterpie', level: 1, nature: 'Hardy', ability: 'Shield Dust', item: '', moves: ['Tackle'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'player-reserve-1', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
     { name: 'player-reserve-2', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
   ];
-  const harmlessProbeTeam: any[] = [1, 2].map((index) => ({
-    name: 'probe-opponent-' + index, species: 'Magikarp', level: 1,
-    nature: 'Hardy', ability: 'Swift Swim', item: '', moves: ['Splash'],
+  const heatWaveOpponents: RadicalRedShowdownPokemonSet[] = [1, 2].map((index) => ({
+    name: 'heat-wave-probe-' + index, species: 'Heatran', level: 100,
+    nature: 'Timid', ability: 'Flash Fire', item: '', moves: ['Heat Wave'],
     ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
-    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+    evs: { hp: 0, atk: 0, def: 0, spa: 252, spd: 0, spe: 252 },
   }));
   let forcedPassWasAttempted = false;
   const forcedPassProbe = await simulateRadicalRedBattle(
-    forcedPassProbeTeam, harmlessProbeTeam, {
+    forcedPassProbeTeam, heatWaveOpponents, {
       gameType: 'doubles',
-      maxRequests: 30,
-      timeoutMs: 10000,
-      choosePlayerAction: (request: any, side: string, battle: any) => {
+      maxRequests: 60,
+      timeoutMs: 15000,
+      choosePlayerAction: (request: any) => {
         if (request?.teamPreview) return 'default';
-        if (side === 'p1' && !request?.forceSwitch && !forcedPassWasAttempted) {
-          const alliedSide = battle.sides[0];
-          const partnerPokemon = alliedSide.pokemon.find((pokemon: any) =>
-            String(pokemon?.set?.name ?? '').startsWith('partner-'));
-          assert.ok(partnerPokemon, 'The actual Showdown roster must retain partner ownership metadata');
-          const displacedActive = alliedSide.active[1];
-          if (displacedActive) displacedActive.active = false;
-          alliedSide.active[1] = partnerPokemon;
-          partnerPokemon.active = true;
-          partnerPokemon.position = 1;
-          partnerPokemon.hp = 0;
-          partnerPokemon.fainted = true;
-          partnerPokemon.switchFlag = true;
-          // Ask the real Battle instance to emit a forced-switch request after
-          // the partner faints, rather than pretending a move request is one.
-          battle.makeRequest('switch');
-          return null;
-        }
-        if (side === 'p1' && request?.forceSwitch) {
+        if (request?.forceSwitch) {
           forcedPassWasAttempted = true;
+          assert.deepEqual(request.forceSwitch, [false, true],
+            'Only the partner-owned second active slot should require replacement');
           return 'pass, pass';
         }
-        if (request?.forceSwitch) return 'pass, pass';
-        return 'move 1, move 1';
+        return 'move 1 1, move 1 1';
       },
-      chooseOpponentAction: (request: any, _side: string, battle: any) => {
-        if (battle.requestState === 'switch') return null;
-        return request?.teamPreview ? 'default' : 'move 1, move 1';
-      },
+      chooseOpponentAction: (request: any) =>
+        request?.teamPreview ? 'default' : 'move 1, move 1',
     },
   );
   assert.equal(forcedPassWasAttempted, true,
-    'The forced-pass probe must reach the live Showdown doubles request handler');
+    'The real Heat Wave battle must generate a forced-switch request for the fainted tag partner');
   assert.ok(forcedPassProbe.choiceLog.includes('p1: pass, pass'),
-    'The real Showdown battle stream must accept both forced-switch-phase passes with healthy player reserves remaining');
+    'The real Showdown battle must accept the partner forced pass while player-owned reserves remain healthy');
+  assert.equal(forcedPassProbe.playerParty.find((pokemon: any) =>
+    pokemon.name === 'player-reserve-1')?.fainted, false,
+    'The partner pass must not consume a healthy player-owned reserve');
 
   process.stdout.write('Radical Red Showdown engine and persistent-state regression tests passed.\\n');
 }
