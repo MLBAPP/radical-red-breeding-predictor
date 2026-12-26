@@ -15236,7 +15236,7 @@
         {
           "species": "Sceptile-Mega",
           "level": 55,
-          "ivs": { "hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31 },
+          "ivs": { "hp": 31, "atk": 30, "def": 31, "spa": 30, "spd": 31, "spe": 30 },
           "nature": "Timid",
           "ability": "Technician (Mega)",
           "item": "Sceptilite",
@@ -15508,7 +15508,7 @@
         {
           "species": "Sceptile-Mega",
           "level": 55,
-          "ivs": { "hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31 },
+          "ivs": { "hp": 31, "atk": 30, "def": 31, "spa": 30, "spd": 31, "spe": 30 },
           "nature": "Timid",
           "ability": "Technician (Mega)",
           "item": "Sceptilite",
