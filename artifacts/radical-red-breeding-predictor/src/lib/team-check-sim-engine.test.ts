@@ -1657,6 +1657,8 @@ async function main() {
         fieldEffectProbe.weatherDuration = battle.field.weatherState?.duration;
         fieldEffectProbe.terrain = battle.field.terrain;
         fieldEffectProbe.terrainDuration = battle.field.terrainState?.duration;
+        fieldEffectProbe.terrainClearResult = battle.field.clearTerrain();
+        fieldEffectProbe.terrainAfterClear = battle.field.terrain;
         fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
         fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
         return chooseRadicalRedPlayerAction(request, side, battle);
@@ -1672,6 +1674,10 @@ async function main() {
     'Hardcore permanent Electric Terrain must be active before the first player action');
   assert.equal(fieldEffectProbe.terrainDuration, 0,
     'Hardcore terrain must not expire after the ordinary terrain timer');
+  assert.equal(fieldEffectProbe.terrainClearResult, false,
+    'Boss-set permanent terrain must reject direct terrain clearing');
+  assert.equal(fieldEffectProbe.terrainAfterClear, 'electricterrain',
+    'Boss-set permanent terrain must remain active after a clear attempt');
   assert.equal(fieldEffectProbe.trickRoomDuration, 0,
     'Hardcore permanent Trick Room must not expire after the ordinary duration');
   assert.equal(fieldEffectProbe.bossTailwindDuration, 0,
