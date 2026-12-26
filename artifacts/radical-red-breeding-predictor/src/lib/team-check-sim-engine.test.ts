@@ -3860,6 +3860,23 @@ async function main() {
     metalBurstMove, slowerCounterAttacker, counterTarget, lockPredictedTackle, {},
   ), true, 'Metal Burst is valid when the opponent moves before the trainer');
 
+  assert.equal(scoreMove(
+    counterAttacker, counterTarget, 'Counter', {}, true, true, false, true,
+  ).score, 100,
+  'A valid Counter must be scored as a damaging counter move, not as a generic status move');
+  assert.equal(scoreMove(
+    counterAttacker, targetSpecialMove, 'Counter', {}, true, true, false, true,
+  ).score, -1000,
+  'Counter must be rejected when the predicted incoming attack is special');
+  assert.equal(scoreMove(
+    slowerCounterAttacker, counterTarget, 'Metal Burst', {}, true, true, false, true,
+  ).score, 100,
+  'A slower trainer may score Metal Burst against a predicted damaging hit');
+  assert.equal(scoreMove(
+    counterAttacker, counterTarget, 'Metal Burst', {}, true, true, false, true,
+  ).score, -1000,
+  'A faster trainer must not score Metal Burst before the incoming hit');
+
   const destinyBondMove = rrDex.moves.get('Destiny Bond');
   const destinyBondTrainer: any = {
     ...safeSetupAttacker,
