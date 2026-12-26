@@ -211,6 +211,14 @@ async function main() {
   assert.equal(getRadicalRedPhazingMoveBonus(hazeMove, hazeUser, {
     ...hazardFoeA, boosts: { atk: 2 }, volatiles: { dynamax: { turns: 2 } },
   }, {}), -8, 'Haze is rejected against a Dynamaxed target');
+  const clearSmogMove = rrDex.moves.get('Clear Smog');
+  assert.ok(getRadicalRedPhazingMoveBonus(clearSmogMove, {
+    ...hazeUser, moveSlots: [{ id: 'clearsmog', pp: 15 }, { id: 'tackle', pp: 35 }],
+  }, { ...hazardFoeA, boosts: { spa: 2 } }, {}) > 0,
+  'Clear Smog is favored when it can remove the target’s useful boosts');
+  assert.equal(getRadicalRedPhazingMoveBonus(clearSmogMove, {
+    ...hazeUser, moveSlots: [{ id: 'clearsmog', pp: 15 }, { id: 'tackle', pp: 35 }],
+  }, hazardFoeA, {}), -8, 'Clear Smog receives no stat-reset bonus when the target has no boosts');
   assert.equal(moveStatusScore(stealthRockMove, {
     moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }],
     side: { sideConditions: { stealthrock: true } },
