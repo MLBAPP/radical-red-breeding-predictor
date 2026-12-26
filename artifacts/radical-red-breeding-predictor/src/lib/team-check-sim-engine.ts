@@ -274,12 +274,17 @@ export function toRadicalRedOpponentSet(
   input: RadicalRedOpponentPokemonInput,
   trainerLevelCap: number,
   trainerIndexId?: string,
+  playerMaxLevel?: number,
 ): RadicalRedShowdownPokemonSet {
   const speciesName = input.species;
   const species = getRadicalRedSpecies(speciesName);
   if (!species?.exists) throw new Error('Radical Red species data is unavailable: ' + input.species);
 
-  const level = /^player\\s+max\\s+level$/i.test(input.levelRule?.trim() ?? '')\n    ? (Number.isInteger(playerMaxLevel) && playerMaxLevel! >= 1 && playerMaxLevel! <= 100\n      ? playerMaxLevel!\n      : (() => { throw new Error('Player Max Level requires a valid current party maximum level'); })())\n    : resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
+  const level = /^player\s+max\s+level$/i.test(input.levelRule?.trim() ?? '')
+    ? (Number.isInteger(playerMaxLevel) && playerMaxLevel! >= 1 && playerMaxLevel! <= 100
+      ? playerMaxLevel!
+      : (() => { throw new Error('Player Max Level requires a valid current party maximum level'); })())
+    : resolveRadicalRedOpponentLevel(input.levelRule, trainerLevelCap, input.level);
   if (!input.ivs) throw new Error('Verified trainer IV spread is unavailable: ' + input.species);
   // Radical Red Hardcore forces Minimal Grinding Mode: all trainer
   // Pokémon have 31 IVs in every stat.
