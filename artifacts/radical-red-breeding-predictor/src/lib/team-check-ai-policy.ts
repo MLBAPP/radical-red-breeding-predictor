@@ -4615,7 +4615,10 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
         ? bestMove!.targetedDamage.length > 0
         : bestMove!.targetIndex >= 0
     );
-    if (!switchChoice && activeUsesTrainerPolicy && side === 'p2' &&
+    const canCoordinateWithTrainerPartner = side === 'p2'
+      ? activeUsesTrainerPolicy
+      : side === 'p1' ? !activeUsesTrainerPolicy : false;
+    if (!switchChoice && canCoordinateWithTrainerPartner &&
         bestMove && !bestMove.partnerTarget && bestMoveTargetsFoe) {
       partnerDecision = { attacker: activePokemon, candidate: bestMove };
     }
