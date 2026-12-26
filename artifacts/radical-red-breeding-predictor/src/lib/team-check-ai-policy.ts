@@ -491,6 +491,7 @@ export function getRadicalRedLockMoveBonus(
     Boolean(target?.volatiles?.choicelock);
 
   if (moveId === 'taunt') {
+    if (targetAlreadyHasVolatile || mentalHerb) return -8;
     const targetHasStatusMove = getUsableMoveSlots(target).some((slot: any) =>
       String(rrDex.moves.get(slot.id)?.category ?? '').toLowerCase() === 'status',
     );
