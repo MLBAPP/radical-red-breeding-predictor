@@ -128,6 +128,25 @@ The mechanics engine can represent weather, terrain, side conditions, and severa
 
 These handlers are still incomplete and have not been live-validated in later bosses. Build explicit scenarios for permanent/extended weather; Trick Room; Gravity; Magic Room; Wonder Room; screens; Tailwind; hazards; and boss-specific fields. Track both the mechanics effect and the AI's scoring reaction. The beta itself lists unresolved special battle IDs (0x10 and 0x12) and has not live-tested later-game field-heavy bosses.
 
+## Manual Brendan battle evidence
+
+This is a separate, user-observed validation set. It must not be conflated with the broad pre-Brendan research-team simulations or with other battle attempts.
+
+Verified randomized Brendan movesets recorded by the user:
+- Treecko: Power-Up Punch, Bullet Seed, Drain Punch, Rock Tomb.
+- Corphish: Aqua Jet, Aerial Ace, Rock Tomb, Knock Off.
+- Numel: Ancient Power, Flame Charge, Rock Tomb, Bulldoze.
+- Meditite: Rock Tomb was observed; its full four-move set is not established by the available notes.
+
+Observed battle facts recorded across the user's notes:
+- Yamask took Rock Tomb damage from Meditite and then KO'd it with Shadow Ball.
+- Treecko's observed attacks included Bullet Seed, Power-Up Punch, and Rock Tomb; the recorded damage to the active Pokemon was small (6, 2, and 6 HP respectively) before the eventual KO sequence.
+- Corphish's recorded moves include Aqua Jet and Knock Off. The user deliberately used Tirtouga as an Aqua Jet switch-in and then used Totodile as the answer to Corphish. One detailed record notes Knock Off removing Tirtouga's Twisted Spoon and dealing 11 total HP loss; another records the Tirtouga switch-in at 9/48 HP. Preserve these as separate recorded observations rather than assuming they are one identical turn sequence.
+- Numel's recorded moves include Bulldoze, Ancient Power, and Flame Charge. Bulldoze KO'd Koffing in one recorded line; Ancient Power dealt 14 damage to Tirtouga, Flame Charge dealt 2, and another Bulldoze left Tirtouga at 12 HP before Spirit Shackle KO'd Numel.
+- The user reported that the earlier Team Check prediction missed important move choices and switch timing. The user deliberately pivoted Tirtouga into the expected Aqua Jet and later used Totodile against Corphish; against Numel, the user switched Koffing out after Bulldoze rather than leaving it in.
+
+Validation rule: the next Brendan replay must use the exact verified opponent movesets above, preserve the user's actual randomized player team and abilities, and compare each trainer move/switch decision against the observed turn log. Do not replace these with a strongest-team optimizer or assume an unrecorded move/turn order.
+
 ## Calibration matrix
 
 Use a controlled, diverse set of teams from the full randomized encounter pool available before Brendan. The goal is coverage, not a single optimized six.
