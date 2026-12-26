@@ -1704,6 +1704,8 @@ async function main() {
   const numelSwitchTargets: string[] = [];
   const numelSwitchChoices: string[] = [];
   const numelSwitchScores: Array<Record<string, number>> = [];
+  const numelIncomingScores: Array<Record<string, number>> = [];
+  const numelSecondaryDiagnostics: Array<Record<string, unknown>> = [];
   let numelPlayerChoices = 0;
   const observedNumelSwitchBattle = await simulateRadicalRedBattle(
     [observedTotodile, observedKoffing, observedTirtouga],
@@ -1734,12 +1736,31 @@ async function main() {
           numelSwitchChoices.push(String(choice));
           if (snapshot?.species?.name === 'Koffing' || snapshot?.name === 'Koffing') {
             const attacker = battle?.sides?.[1]?.active?.[0];
+            const incoming = battle?.sides?.[0]?.active?.[0];
             numelSwitchScores.push(Object.fromEntries(
               brendanNumelRecord.moves.map((move) => [
                 move,
                 scoreMove(attacker, snapshot, move, battle, true, false, false).score,
               ]),
             ));
+            numelIncomingScores.push(Object.fromEntries(
+              brendanNumelRecord.moves.map((move) => [
+                move,
+                scoreMove(attacker, incoming, move, battle, true, false, false).score,
+              ]),
+            ));
+            const ancientPower = rrDex.moves.get('ancientpower');
+            numelSecondaryDiagnostics.push({
+              ability: attacker?.ability,
+              moveSecondaries: ancientPower?.secondaries ?? null,
+              moveSecondary: ancientPower?.secondary ?? null,
+              secondaryBonus: getRadicalRedSecondaryStatBoostBonus(
+                ancientPower, attacker, snapshot, battle,
+              ),
+              incomingSecondaryBonus: getRadicalRedSecondaryStatBoostBonus(
+                ancientPower, attacker, incoming, battle,
+              ),
+            });
           }
         }
         return choice;
@@ -1771,7 +1792,9 @@ async function main() {
     betaModelMove: 'Bulldoze',
     sourceAbility: brendanNumelRecord.ability,
     outgoingTargets: numelSwitchTargets,
-    modelScores: numelSwitchScores,
+    outgoingTargetScores: numelSwitchScores,
+    incomingTargetScores: numelIncomingScores,
+    secondaryDiagnostics: numelSecondaryDiagnostics,
   }));
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
