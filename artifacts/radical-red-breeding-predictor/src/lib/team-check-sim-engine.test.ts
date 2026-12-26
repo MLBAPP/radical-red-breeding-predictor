@@ -1759,7 +1759,7 @@ async function main() {
     assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.species), expectedPartnerSpecies);
     assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.level), [55, 55, 55]);
     assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.nature), ['Modest', 'Timid', 'Timid']);
-    assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.ability), ['Intimidate', 'Punk Rock', 'Technician (Mega)']);
+    assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.ability), ['Intimidate', 'Punk Rock', 'Unburden; Technician (Mega)']);
     assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.item), ['Iapapa Berry', 'Silk Scarf', 'Sceptilite']);
     assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.moves), [
       ['Bug Buzz', 'Scald', 'Giga Drain', 'Stun Spore'],
