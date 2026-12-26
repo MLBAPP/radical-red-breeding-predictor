@@ -1333,6 +1333,35 @@ async function main() {
     { ...safeSetupTarget, item: 'Focus Sash' },
   ), 0, 'Knock Off is discouraged when the trainer also relies on Poltergeist');
 
+  const brendanObservedMovesets = {
+    treecko: ['poweruppunch', 'bulletseed', 'drainpunch', 'rocktomb'],
+    corphish: ['aquajet', 'aerialace', 'rocktomb', 'knockoff'],
+    numel: ['ancientpower', 'flamecharge', 'rocktomb', 'bulldoze'],
+  };
+  for (const [species, moves] of Object.entries(brendanObservedMovesets)) {
+    assert.equal(moves.length, 4, `Brendan ${species} fixture has four recorded moves`);
+    for (const moveId of moves) {
+      assert.equal(rrDex.moves.get(moveId)?.exists, true,
+        `Brendan ${species} recorded move ${moveId} exists in the Radical Red dex`);
+    }
+  }
+  const brendanCorphish = {
+    species: { name: 'Corphish', types: ['Water'] }, ability: 'None', item: '',
+    moveSlots: brendanObservedMovesets.corphish.map((id) => ({ id, pp: 10 })),
+  };
+  const brendanTirtouga = {
+    species: { name: 'Tirtouga', types: ['Water', 'Rock'] }, ability: 'Dry Skin',
+    item: 'Twisted Spoon', hp: 9, maxhp: 48,
+    moveSlots: [{ id: 'mountaingale', pp: 10 }, { id: 'spiritchackle', pp: 10 }],
+  };
+  assert.equal(isMoveAbsorbedByAbility(
+    brendanTirtouga, rrDex.moves.get('Aqua Jet'), {}, brendanCorphish,
+  ), true, 'The Brendan replay must recognize Tirtouga Dry Skin as an Aqua Jet immunity');
+  assert.equal(getRadicalRedKnockOffBonus(
+    brendanCorphish, brendanTirtouga,
+  ), 3, 'The Brendan replay values Knock Off removing Tirtouga\'s Twisted Spoon');
+
+
   const trickMove = rrDex.moves.get('Trick');
   const switcherooMove = rrDex.moves.get('Switcheroo');
   assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
