@@ -4586,7 +4586,8 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
     const activeUsesTrainerPolicy = isTrainer || partnerControlled;
     const candidates = bestMoveCandidates(
       request, side, battle, activeIndex, activeUsesTrainerPolicy,
-      activeUsesTrainerPolicy && side === 'p2' ? partnerDecision : undefined,
+      activeUsesTrainerPolicy && (side === 'p2' || (side === 'p1' && partnerControlled))
+        ? partnerDecision : undefined,
     );
     // Radical Red runs the voluntary-switch check before its final move tie-break.
     // Score all legal moves first so the switch rules know whether a useful move
