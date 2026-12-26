@@ -29,8 +29,8 @@ async function main() {
     trainers: Array<{
       name: string;
       levelCap: number;
-      team: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number> }>;
-      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number> }>;
+      team: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; moves?: string[] }>;
+      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string; ivs?: Record<string, number>; moves?: string[] }>;
     }>;
   }).trainers;
   let auditedTrainerPokemon = 0;
@@ -51,6 +51,20 @@ async function main() {
       assert.ok(pokemon.ivs && ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].every((stat) =>
         Number.isInteger(pokemon.ivs?.[stat]) && pokemon.ivs![stat] >= 0 && pokemon.ivs![stat] <= 31,
       ), 'Every source-backed trainer and partner Pokémon must have a complete valid IV spread: ' + trainer.name + ' ' + pokemon.species);
+      const hiddenPowerTypes = [
+        'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel',
+        'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark',
+      ];
+      for (const move of pokemon.moves ?? []) {
+        const hiddenPower = move.match(/^(?:Hidden Power|HP)\\s+(Fighting|Flying|Poison|Ground|Rock|Bug|Ghost|Steel|Fire|Water|Grass|Electric|Psychic|Ice|Dragon|Dark)$/i);
+        if (!hiddenPower) continue;
+        const ivs = pokemon.ivs!;
+        const typeBits = [ivs.hp, ivs.atk, ivs.def, ivs.spe, ivs.spa, ivs.spd];
+        const bitValue = typeBits.reduce((sum, value, index) => sum + (value % 2) * (2 ** index), 0);
+        const calculatedType = hiddenPowerTypes[Math.floor(bitValue * 15 / 63)];
+        assert.equal(calculatedType.toLowerCase(), hiddenPower[1].toLowerCase(),
+          'Trainer Hidden Power type must match its source IV spread: ' + trainer.name + ' ' + pokemon.species);
+      }
       auditedTrainerPokemon += 1;
     }
   }
