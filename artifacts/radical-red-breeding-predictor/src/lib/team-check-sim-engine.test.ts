@@ -1661,6 +1661,40 @@ async function main() {
   assert.ok(brendanKnockOffScore.score > brendanAquaJetScore.score,
     'The Brendan trainer must prefer a viable Knock Off over an absorbed Aqua Jet');
 
+  // Exercise the real trainer decision entry point, not only the isolated scorer.
+  // This is a controlled matchup fixture: Corphish is active against Tirtouga,
+  // with no bench Pokemon available to trigger a voluntary switch.
+  const brendanCorphishRequest = {
+    active: [{
+      moves: brendanObservedMovesets.corphish.map((id) => ({
+        id, target: 'normal', disabled: false,
+      })),
+    }],
+  };
+  const brendanDecisionBattle = {
+    turn: 2,
+    gameType: 'singles',
+    field: { weather: '', pseudoWeather: {} },
+    sides: [
+      {
+        active: [brendanTirtouga],
+        pokemon: [brendanTirtouga],
+        sideConditions: {},
+      },
+      {
+        active: [brendanCorphish],
+        pokemon: [brendanCorphish],
+        sideConditions: {},
+      },
+    ],
+    randomChance: () => false,
+  };
+  const brendanTrainerChoice = chooseRadicalRedTrainerAction(
+    brendanCorphishRequest, 'p2', brendanDecisionBattle,
+  );
+  const brendanKnockOffSlot = brendanObservedMovesets.corphish.indexOf('knockoff') + 1;
+  assert.equal(brendanTrainerChoice, 'move ' + brendanKnockOffSlot,
+    'The full trainer decision policy must reject Aqua Jet into Tirtouga Dry Skin and choose the viable Knock Off');
 
   const trickMove = rrDex.moves.get('Trick');
   const switcherooMove = rrDex.moves.get('Switcheroo');
