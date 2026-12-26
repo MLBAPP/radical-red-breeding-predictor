@@ -1227,12 +1227,12 @@ export function moveStatusScore(
     brn: ['waterveil', 'waterbubble', 'thermalexchange'],
     frz: ['magmarmor'],
   };
-  if (status && (statusImmunities[status] ?? []).includes(targetAbility)) return -1000;
-  if (inflictsSleep && ['insomnia', 'vitalspirit', 'sweetveil'].includes(targetAbility)) return -1000;
+  if (status && (statusImmunities[status] ?? []).includes(targetAbility)) return 90;
+  if (inflictsSleep && ['insomnia', 'vitalspirit', 'sweetveil'].includes(targetAbility)) return 90;
   if ((status || move?.volatileStatus) && targetAbility === 'goodasgold' &&
-      ['normal', 'adjacentFoe', 'any'].includes(String(move?.target ?? ''))) return -1000;
+      ['normal', 'adjacentFoe', 'any'].includes(String(move?.target ?? ''))) return 90;
   if ((status || move?.volatileStatus) && move?.flags?.reflectable &&
-      targetAbility === 'magicbounce') return -1000;
+      targetAbility === 'magicbounce') return 80;
   const mentalVolatiles = ['taunt', 'encore', 'torment', 'disable', 'healblock', 'infatuation'];
   const allies = target?.side?.active ?? [];
   const aromaVeilProtects = allies.some((ally: any) =>
@@ -1247,12 +1247,12 @@ export function moveStatusScore(
   const flowerVeilProtects = targetTypes.includes('Grass') && allies.some((ally: any) =>
     id(getEffectiveAbility(ally, battle)) === 'flowerveil',
   );
-  if (volatile === 'taunt' && targetAbility === 'oblivious') return -1000;
+  if (volatile === 'taunt' && targetAbility === 'oblivious') return 90;
   if (mentalVolatiles.includes(volatile) &&
-      (targetAbility === 'aromaveil' || aromaVeilProtects)) return -1000;
-  if (inflictsSleep && sweetVeilProtects) return -1000;
-  if (status && ['psn', 'tox'].includes(status) && pastelVeilProtects) return -1000;
-  if ((status || inflictsSleep) && flowerVeilProtects) return -1000;
+      (targetAbility === 'aromaveil' || aromaVeilProtects)) return 90;
+  if (inflictsSleep && sweetVeilProtects) return 90;
+  if (status && ['psn', 'tox'].includes(status) && pastelVeilProtects) return 90;
+  if ((status || inflictsSleep) && flowerVeilProtects) return 90;
   const corrosionBypassesTypeImmunity = status === 'tox' &&
     id(getEffectiveAbility(attacker, battle)) === 'corrosion';
   const immuneByType =
@@ -1262,18 +1262,18 @@ export function moveStatusScore(
       !corrosionBypassesTypeImmunity) ||
     (status === 'brn' && targetTypes.includes('Fire')) ||
     (status === 'frz' && targetTypes.includes('Ice'));
-  if (status && immuneByType) return -1000;
-  if (status === 'par' && move?.type === 'Electric' && targetTypes.includes('Ground')) return -1000;
+  if (status && immuneByType) return 85;
+  if (status === 'par' && move?.type === 'Electric' && targetTypes.includes('Ground')) return 85;
   const weather = id(String(battle?.field?.weather ?? ''));
   if ((status || inflictsSleep) && targetAbility === 'leafguard' &&
-      ['sunnyday', 'desolateland'].includes(weather)) return -1000;
-  if ((status || inflictsSleep) && ['purifyingsalt', 'comatose'].includes(targetAbility)) return -1000;
-  if ((status || inflictsSleep) && target?.side?.sideConditions?.safeguard) return -1000;
+      ['sunnyday', 'desolateland'].includes(weather)) return 90;
+  if ((status || inflictsSleep) && ['purifyingsalt', 'comatose'].includes(targetAbility)) return 90;
+  if ((status || inflictsSleep) && target?.side?.sideConditions?.safeguard) return 90;
   const terrain = id(String(battle?.field?.terrain ?? ''));
-  if ((status || inflictsSleep) && grounded && terrain === 'mistyterrain') return -1000;
-  if (inflictsSleep && grounded && terrain === 'electricterrain') return -1000;
-  if ((status || inflictsSleep) && target?.volatiles?.substitute) return -1000;
-  if ((status || inflictsSleep) && target?.status) return -1000;
+  if ((status || inflictsSleep) && grounded && terrain === 'mistyterrain') return 90;
+  if (inflictsSleep && grounded && terrain === 'electricterrain') return 90;
+  if ((status || inflictsSleep) && target?.volatiles?.substitute) return 90;
+  if ((status || inflictsSleep) && target?.status) return 90;
 
   // CFRU's powder-move check is a -10 viability penalty, not a hard
   // rejection; the move can still be selected if every alternative is worse.
@@ -1328,7 +1328,7 @@ export function moveStatusScore(
       const predictedSwitch = predictedDefenderMove === null;
       const predictedHealing = Boolean(predictedDefenderMove?.heal) ||
         ['rest', 'wish'].includes(predictedId);
-      if (canKoNow && !predictedSwitch && !predictedHealing) return -1000;
+      if (canKoNow && !predictedSwitch && !predictedHealing) return 100;
       if (shouldRejectRadicalRedLastMonYawn(
         move, attacker, target, battle, predictedDefenderMove,
       )) return -1000;
@@ -2847,7 +2847,7 @@ export function scoreMove(
   // Psychic Terrain and anti-priority abilities block opposing attacks, not
   // an ally-targeting move aimed at the trainer's own partner.
   if (!targetIsPartner && isMovePriorityBlocked(attacker, move, target, battle)) {
-    return { score: -1000, maxDamage: 0 };
+    return { score: isTrainer ? 90 : -1000, maxDamage: 0 };
   }
   if (targetIsPartner) {
     // Source notes drop own-partner targets below 101. Keep ordinary attacks
