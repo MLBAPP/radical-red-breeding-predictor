@@ -29,11 +29,12 @@ async function main() {
       name: string;
       levelCap: number;
       team: Array<{ species: string; level?: number; levelRule?: string }>;
+      partnerTeam?: Array<{ species: string; level?: number; levelRule?: string }>;
     }>;
   }).trainers;
   let auditedTrainerPokemon = 0;
   for (const trainer of allTrainerRecords) {
-    for (const pokemon of trainer.team) {
+    for (const pokemon of [...trainer.team, ...(trainer.partnerTeam ?? [])]) {
       const rule = pokemon.levelRule?.trim() ?? '';
       const resolved = /^player\s+max\s+level$/i.test(rule)
         ? 30
@@ -49,8 +50,8 @@ async function main() {
       auditedTrainerPokemon += 1;
     }
   }
-  assert.equal(auditedTrainerPokemon, 551,
-    'All 551 Pokémon across every encoded trainer variant are included in the level audit');
+  assert.equal(auditedTrainerPokemon, 557,
+    'All 557 Pokémon across every encoded trainer and documented partner team are included in the level audit');
 
   // The index may show multiple historical caps (e.g. 36/44 or 59/68).
   // Team Check must use the cap from the selected source-page opponent record.
