@@ -1662,18 +1662,11 @@ async function main() {
           fieldEffectProbe.terrainAfterClear = battle.field.terrain;
           fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
           fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
-          const swampCondition = battle.dex.conditions.get('radicalredpermanentswamp');
-          const swampConditionId = swampCondition.id;
-          fieldEffectProbe.swampId = swampConditionId;
-          fieldEffectProbe.swampCallback = typeof swampCondition.onModifySpe;
-          fieldEffectProbe.swampByIdCallback = typeof battle.dex.conditions.getByID(swampConditionId).onModifySpe;
-          fieldEffectProbe.swampKeys = Object.keys(battle.field.pseudoWeather ?? {});
-          fieldEffectProbe.swampState = battle.field.pseudoWeather?.[swampConditionId] ?? null;
-          fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.[swampConditionId]?.duration;
           const activePlayer = battle.sides?.[0]?.active?.[0];
           fieldEffectProbe.playerSide = activePlayer?.side?.id;
           fieldEffectProbe.playerSpeed = activePlayer?.getStat?.('spe');
-          fieldEffectProbe.playerBaseSpeed = activePlayer?.storedStats?.spe;
+          fieldEffectProbe.playerOriginalSpeed = activePlayer?.teamCheckOriginalSpeed;
+          fieldEffectProbe.playerStoredSpeed = activePlayer?.storedStats?.spe;
         }
         return chooseRadicalRedPlayerAction(request, side, battle);
       },
@@ -1696,12 +1689,13 @@ async function main() {
     'Hardcore permanent Trick Room must not expire after the ordinary duration');
   assert.equal(fieldEffectProbe.bossTailwindDuration, 0,
     'Hardcore permanent Tailwind must remain active on the boss side');
-  assert.equal(fieldEffectProbe.swampDuration, 0,
-    'Hardcore permanent Swamp must remain active for the entire battle: ' + JSON.stringify(fieldEffectProbe));
-  assert.ok(
-    Math.abs(Number(fieldEffectProbe.playerSpeed) - Number(fieldEffectProbe.playerBaseSpeed) / 4) <= 1,
-    'Hardcore Swamp must quarter the player Pokémon Speed stat: ' + JSON.stringify(fieldEffectProbe),
+  assert.equal(
+    fieldEffectProbe.playerStoredSpeed,
+    Math.floor(Number(fieldEffectProbe.playerOriginalSpeed) / 4),
+    'Hardcore Swamp must quarter the player Pokémon stored Speed stat: ' + JSON.stringify(fieldEffectProbe),
   );
+  assert.equal(fieldEffectProbe.playerSpeed, fieldEffectProbe.playerStoredSpeed,
+    'Hardcore Swamp must affect the actual Speed stat used by turn order');
   assert.ok(fieldEffectBattle.turns > 0,
     'A battle with source-listed permanent field effects must complete normally');
 
