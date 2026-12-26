@@ -1706,6 +1706,18 @@ async function main() {
   assert.equal(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
     ...eruptionDefender, hp: 1,
   }, {}), -1000, 'Yawn is rejected when the trainer can KO the target instead of delaying sleep');
+  assert.ok(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
+    ...eruptionDefender, hp: 1,
+  }, {}, null) > 100,
+  'Yawn remains viable when the trainer could KO but the opponent is predicted to switch');
+  assert.ok(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
+    ...eruptionDefender, hp: 1,
+  }, {}, rrDex.moves.get('Recover')) > 100,
+  'Yawn remains viable when the predicted opposing action is a healing move');
+  assert.equal(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
+    ...eruptionDefender, hp: 1,
+  }, {}, rrDex.moves.get('Tackle')), -1000,
+  'Yawn remains discouraged when the foe stays in and does not heal');
 
   const recoverMove = { id: 'recover', name: 'Recover', heal: [1, 2], target: 'self', priority: 0 };
   const recoveryTarget: any = {
