@@ -1168,12 +1168,12 @@ async function main() {
 
   const predictionOrderTrainer = {
     ability: 'None', hp: 100, maxhp: 100,
-    getStat: (stat: string) => stat === 'spe' ? 60 : 100,
+    storedStats: { spe: 60, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [{ id: 'tackle', pp: 35 }],
   };
   const predictionOrderPlayer = {
     ability: 'None', hp: 100, maxhp: 100,
-    getStat: (stat: string) => stat === 'spe' ? 50 : 100,
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [{ id: 'quickattack', pp: 30 }, { id: 'tackle', pp: 35 }],
   };
   assert.equal(actsBefore(
@@ -1185,7 +1185,7 @@ async function main() {
     rrDex.moves.get('Quick Attack'),
   ), false, 'A predicted priority move must outrank the trainer move even when the trainer is faster');
   assert.equal(actsBefore(
-    { ...predictionOrderTrainer, getStat: (stat: string) => stat === 'spe' ? 20 : 100 },
+    { ...predictionOrderTrainer, storedStats: { ...predictionOrderTrainer.storedStats, spe: 20 } },
     rrDex.moves.get('Tackle'), predictionOrderPlayer, {}, null,
   ), true, 'A predicted player switch must use switch priority rather than the bench Pokemon move set');
 
