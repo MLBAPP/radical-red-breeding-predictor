@@ -714,10 +714,11 @@ function canTargetKnockOutTrainer(target: any, attacker: any, battle: any, hits:
 
 function isBetterToKnockOutLastFoe(attacker: any, target: any, battle: any): boolean {
   const party = target?.side?.pokemon;
-  const livingTargets = Array.isArray(party)
-    ? party.filter((pokemon: any) => pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0).length
-    : 0;
-  return livingTargets <= 1 &&
+  if (!Array.isArray(party)) return false;
+  const livingTargets = party.filter((pokemon: any) =>
+    pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+  ).length;
+  return livingTargets === 1 &&
     (canTargetKnockOutTrainer(target, attacker, battle, 1) ||
       canTargetKnockOutTrainer(target, attacker, battle, 2));
 }
