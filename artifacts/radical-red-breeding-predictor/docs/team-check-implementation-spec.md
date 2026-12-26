@@ -51,6 +51,14 @@ Do not deploy through Vercel or introduce Vercel configuration. Work on the spec
 - If the search fails to find a qualifying strategy, report “no qualifying strategy found.” Do not claim that the fight is mathematically unwinnable.
 - Show only the furthest required fight the roster can get through and an appropriate concise result. Do not reveal opponent team data or identify which individual Pokémon carried or failed.
 
+## Tag battles and NPC partners
+
+- Treat the player's roster and the NPC partner's fixed roster as separate three-Pokémon parties, even though the battle engine represents them on the same doubles side.
+- The player may only voluntarily or forcibly switch among the player's own living roster; the NPC partner may only switch among the partner's own living roster.
+- Partner Pokémon are not eligible for player team optimization, capture tracking, or persistent player-party HP/PP updates.
+- Partner-controlled Pokémon use trainer AI move scoring, including doubles roles, target selection and switch-in scoring; player-controlled Pokémon retain player policy.
+- Use source-verified partner lineups for Pokémon Tower Grunt 3, the Silph Co. Ariana/Archer tag battle, and Cerulean Cave Giovanni. Do not infer or invent a partner team when its source data is missing.
+
 ## Moves, TMs, nature, ability and items
 
 - TMs are reusable: any number of eligible Pokémon can learn the same TM.
