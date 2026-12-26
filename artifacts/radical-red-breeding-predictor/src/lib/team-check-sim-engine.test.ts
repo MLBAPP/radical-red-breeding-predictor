@@ -1662,7 +1662,7 @@ async function main() {
           fieldEffectProbe.terrainAfterClear = battle.field.terrain;
           fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
           fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
-          const swampCondition = battle.dex.conditions.get('rrpermanentswamp');
+          const swampCondition = battle.dex.conditions.get('radicalredpermanentswamp');
           const swampConditionId = swampCondition.id;
           fieldEffectProbe.swampId = swampConditionId;
           fieldEffectProbe.swampCallback = typeof swampCondition.onModifySpe;
