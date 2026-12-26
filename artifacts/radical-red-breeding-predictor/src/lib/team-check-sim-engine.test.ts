@@ -813,6 +813,16 @@ async function main() {
   );
   assert.equal(
     getDamage(
+      { ...fixedDamageAttacker, level: 40 },
+      fixedDamageTarget,
+      'Fissure',
+      {},
+    )?.max,
+    0,
+    'OHKO moves must fail when the attacker is below the target level',
+  );
+  assert.equal(
+    getDamage(
       fixedDamageAttacker,
       { ...fixedDamageTarget, ability: 'Sturdy' },
       'Fissure',
