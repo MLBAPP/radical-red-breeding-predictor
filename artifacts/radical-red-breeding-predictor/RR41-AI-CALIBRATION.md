@@ -127,7 +127,6 @@ Implemented on `cloudflare-workers-deploy` (source-derived; still needs live tag
 
 Remaining doubles gaps:
 - Targeting the trainer's own partner for positive ability synergies (for example, absorb abilities or Justified), and retargeting when a selected own-partner target has a negative score.
-- The Dynamax portion of the threat tie-break is not modeled.
 - Doubles mid-turn switch checks and the recent-switch cooldown still need broader scenario coverage, especially with separated player/partner rosters.
 
 Do not infer doubles correctness from singles tests.
