@@ -390,6 +390,15 @@ export function applyRadicalRedInitialFieldEffects(
       }
       const state = field.pseudoWeather?.trickroom;
       if (state) state.duration = 0;
+      continue;
+    }
+    if (effect === 'permanent tailwind') {
+      const bossSide = battle.sides?.[1];
+      if (!bossSide?.addSideCondition?.('tailwind', null, null)) {
+        throw new Error('Could not apply Hardcore Tailwind');
+      }
+      const state = bossSide.sideConditions?.tailwind;
+      if (state) state.duration = 0;
     }
   }
 }
