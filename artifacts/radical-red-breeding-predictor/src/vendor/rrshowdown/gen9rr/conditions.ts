@@ -58,7 +58,7 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 			return this.chainModify(1.5);
 		},
 	},
-	rrpermanentswamp: {
+	radicalredpermanentswamp: {
 		name: 'Radical Red Permanent Swamp',
 		effectType: 'Condition',
 		duration: 0,
