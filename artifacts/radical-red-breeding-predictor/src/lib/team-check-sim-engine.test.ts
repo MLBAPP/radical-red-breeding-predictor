@@ -4575,6 +4575,26 @@ async function main() {
   }, {}), true, 'Prankster-boosted status moves must fail against Dark types');
   const thunderWaveMove = rrDex.moves.get('Thunder Wave');
   assert.ok(thunderWaveMove?.exists, 'Status immunity tests require Thunder Wave data');
+  assert.equal(scoreMove(
+    eruptionAttacker(135), { ...eruptionDefender, ability: 'Dazzling' },
+    'Quick Attack', {}, true, false, false, false,
+  ).score, 80,
+  'Dazzling receives the source-backed -20 priority-block penalty');
+  assert.equal(scoreMove(
+    { ...eruptionAttacker(135), ability: 'Prankster' },
+    { ...eruptionDefender, species: { name: 'Umbreon', types: ['Dark'] }, getTypes: () => ['Dark'] },
+    'Thunder Wave', {}, true, false, false, false,
+  ).score, 90,
+  'Prankster status moves into Dark types receive the source-backed -10 priority-block penalty');
+  assert.equal(scoreMove(
+    eruptionAttacker(135),
+    {
+      ...eruptionDefender, species: { name: 'Blissey', types: ['Normal'] },
+      getTypes: () => ['Normal'], battle: {}, side: { active: [], battle: {} },
+    },
+    'Quick Attack', { field: { terrain: 'psychicterrain' } }, true, false, false, false,
+  ).score, 90,
+  'Priority moves blocked by Psychic Terrain receive the source-backed -10 penalty');
   assert.equal(moveStatusScore(thunderWaveMove, {}, {
     getTypes: () => ['Ground'],
   }, {}), 85,
