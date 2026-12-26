@@ -15029,7 +15029,7 @@
       "levelCap": 56,
       "sourcePage": 40,
       "battleEffects": [
-        "Doubles battle with partner Brendan; fixed level-56 partner team is encoded in partnerTeam."
+        "Doubles battle with partner Brendan; fixed three-Pokemon level-55 team is encoded in partnerTeam."
       ],
       "team": [
         {
@@ -15188,97 +15188,70 @@
       "partnerTeamStatus": "encoded",
       "partnerTeam": [
         {
-          "species": "Gardevoir",
-          "levelRule": "Highest Lv",
-          "nature": "Timid",
-          "ability": "Trace",
-          "item": "Focus Sash",
+          "species": "Masquerain",
+          "level": 55,
+          "nature": "Modest",
+          "ability": "Intimidate",
+          "item": "Iapapa Berry",
           "moves": [
-            "Moonblast",
-            "Psychic",
-            "Mystical Fire",
-            "Thunderbolt"
-          ],
-          "baseStats": {
-            "hp": 68,
-            "atk": 65,
-            "def": 65,
-            "spa": 125,
-            "spd": 115,
-            "spe": 80
-          },
-          "speedStat": 122,
-          "ivs": {
-            "hp": 31,
-            "atk": 31,
-            "def": 31,
-            "spa": 31,
-            "spd": 31,
-            "spe": 31
-          },
-          "level": 56
-        },
-        {
-          "species": "Metagross",
-          "levelRule": "Highest Lv",
-          "nature": "Adamant",
-          "ability": "Clear Body",
-          "item": "Assault Vest",
-          "moves": [
-            "Meteor Mash",
-            "Zen Headbutt",
-            "Earthquake",
-            "Bullet Punch"
+            "Bug Buzz",
+            "Scald",
+            "Giga Drain",
+            "Stun Spore"
           ],
           "baseStats": {
             "hp": 80,
-            "atk": 135,
-            "def": 130,
-            "spa": 95,
-            "spd": 90,
-            "spe": 70
+            "atk": 60,
+            "def": 62,
+            "spa": 100,
+            "spd": 82,
+            "spe": 80
           },
-          "speedStat": 100,
-          "ivs": {
-            "hp": 31,
-            "atk": 31,
-            "def": 31,
-            "spa": 31,
-            "spd": 31,
-            "spe": 31
+          "speedStat": 110
+        },
+        {
+          "species": "Exploud",
+          "level": 55,
+          "nature": "Timid",
+          "ability": "Punk Rock",
+          "item": "Silk Scarf",
+          "moves": [
+            "Flamethrower",
+            "Surf",
+            "Focus Blast",
+            "Hyper Voice"
+          ],
+          "baseStats": {
+            "hp": 104,
+            "atk": 81,
+            "def": 63,
+            "spa": 91,
+            "spd": 73,
+            "spe": 73
           },
-          "level": 56
+          "speedStat": 112
         },
         {
           "species": "Sceptile-Mega",
-          "levelRule": "Highest Lv",
+          "level": 55,
           "nature": "Timid",
           "ability": "Technician (Mega)",
           "item": "Sceptilite",
           "moves": [
-            "Leaf Storm",
-            "Dragon Pulse",
+            "Mega Drain",
+            "Dragon Breath",
             "Focus Blast",
             "Hidden Power Fire"
           ],
           "baseStats": {
             "hp": 70,
-            "atk": 110,
+            "atk": 135,
             "def": 75,
-            "spa": 145,
+            "spa": 110,
             "spd": 85,
             "spe": 145
           },
-          "speedStat": 202,
-          "ivs": {
-            "hp": 31,
-            "atk": 31,
-            "def": 31,
-            "spa": 31,
-            "spd": 31,
-            "spe": 31
-          },
-          "level": 56
+          "speedStat": 199
         }
       ]
     },
@@ -15291,7 +15264,7 @@
       "sourcePage": 41,
       "battleEffects": [
         "Permanent Sandstorm",
-        "Doubles battle with partner Brendan; fixed level-56 partner team is encoded in partnerTeam."
+        "Doubles battle with partner Brendan; fixed three-Pokemon level-55 team is encoded in partnerTeam."
       ],
       "team": [
         {
@@ -15484,97 +15457,70 @@
       "partnerName": "Brendan",
       "partnerTeam": [
         {
-          "species": "Gardevoir",
-          "levelRule": "Highest Lv",
-          "nature": "Timid",
-          "ability": "Trace",
-          "item": "Focus Sash",
+          "species": "Masquerain",
+          "level": 55,
+          "nature": "Modest",
+          "ability": "Intimidate",
+          "item": "Iapapa Berry",
           "moves": [
-            "Moonblast",
-            "Psychic",
-            "Mystical Fire",
-            "Thunderbolt"
-          ],
-          "baseStats": {
-            "hp": 68,
-            "atk": 65,
-            "def": 65,
-            "spa": 125,
-            "spd": 115,
-            "spe": 80
-          },
-          "speedStat": 122,
-          "ivs": {
-            "hp": 31,
-            "atk": 31,
-            "def": 31,
-            "spa": 31,
-            "spd": 31,
-            "spe": 31
-          },
-          "level": 56
-        },
-        {
-          "species": "Metagross",
-          "levelRule": "Highest Lv",
-          "nature": "Adamant",
-          "ability": "Clear Body",
-          "item": "Assault Vest",
-          "moves": [
-            "Meteor Mash",
-            "Zen Headbutt",
-            "Earthquake",
-            "Bullet Punch"
+            "Bug Buzz",
+            "Scald",
+            "Giga Drain",
+            "Stun Spore"
           ],
           "baseStats": {
             "hp": 80,
-            "atk": 135,
-            "def": 130,
-            "spa": 95,
-            "spd": 90,
-            "spe": 70
+            "atk": 60,
+            "def": 62,
+            "spa": 100,
+            "spd": 82,
+            "spe": 80
           },
-          "speedStat": 100,
-          "ivs": {
-            "hp": 31,
-            "atk": 31,
-            "def": 31,
-            "spa": 31,
-            "spd": 31,
-            "spe": 31
+          "speedStat": 110
+        },
+        {
+          "species": "Exploud",
+          "level": 55,
+          "nature": "Timid",
+          "ability": "Punk Rock",
+          "item": "Silk Scarf",
+          "moves": [
+            "Flamethrower",
+            "Surf",
+            "Focus Blast",
+            "Hyper Voice"
+          ],
+          "baseStats": {
+            "hp": 104,
+            "atk": 81,
+            "def": 63,
+            "spa": 91,
+            "spd": 73,
+            "spe": 73
           },
-          "level": 56
+          "speedStat": 112
         },
         {
           "species": "Sceptile-Mega",
-          "levelRule": "Highest Lv",
+          "level": 55,
           "nature": "Timid",
           "ability": "Technician (Mega)",
           "item": "Sceptilite",
           "moves": [
-            "Leaf Storm",
-            "Dragon Pulse",
+            "Mega Drain",
+            "Dragon Breath",
             "Focus Blast",
             "Hidden Power Fire"
           ],
           "baseStats": {
             "hp": 70,
-            "atk": 110,
+            "atk": 135,
             "def": 75,
-            "spa": 145,
+            "spa": 110,
             "spd": 85,
             "spe": 145
           },
-          "speedStat": 202,
-          "ivs": {
-            "hp": 31,
-            "atk": 31,
-            "def": 31,
-            "spa": 31,
-            "spd": 31,
-            "spe": 31
-          },
-          "level": 56
+          "speedStat": 199
         }
       ],
       "partnerTeamStatus": "encoded"
