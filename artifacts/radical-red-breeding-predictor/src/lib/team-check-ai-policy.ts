@@ -1187,8 +1187,10 @@ export function getRadicalRedPivotMoveBonus(
   const targetCanKo = targetDamage >= hp;
   const targetCan2Hko = targetDamage > 0 && targetDamage * 2 >= hp;
   const role = getRadicalRedSinglesAiRole(attacker, battle);
-  const hasUsefulStatBoost = ['pure-attacker', 'setup-stats-sweeper'].includes(role) &&
-    (Number(attacker?.boosts?.atk ?? 0) > 0 || Number(attacker?.boosts?.spa ?? 0) > 0);
+  const hasUsefulStatBoost = ['pure-attacker', 'setup-stats-sweeper', 'setup-status-sweeper'].includes(role) &&
+    (Number(attacker?.boosts?.atk ?? 0) > 0 ||
+      Number(attacker?.boosts?.spa ?? 0) > 0 ||
+      Number(attacker?.boosts?.spe ?? 0) > 0);
   const targetHasLargeEvasionBoost = Number(target?.boosts?.evasion ?? 0) >= 6;
   const shouldAvoidPivotForBoost = hasUsefulStatBoost && !targetHasLargeEvasionBoost;
 
@@ -1214,13 +1216,15 @@ export function getRadicalRedPivotMoveBonus(
   let shouldPivot = false;
   let pivotImmediately = false;
   if (targetCanKo && attackerMovesFirst) {
-    if (pivotIsOnlyKoMove) return 0; // Keep the only available KO option.
+    if (pivotIsOnlyKoMove || otherMaxDamage >= Number(target?.hp ?? Infinity)) return 0;
+    // If another move can KO, keep it; pivoting is only useful when the
+    // trainer cannot finish the opponent before it retaliates.
     shouldPivot = candidateScore >= activeScore + 8 || candidateResistsAll;
     pivotImmediately = shouldPivot;
   } else if (targetCanKo && !attackerMovesFirst) {
     return 0; // A slower pivot cannot escape the incoming KO.
   } else if (targetCan2Hko && !attackerMovesFirst) {
-    shouldPivot = role !== 'pure-attacker' &&
+    shouldPivot = ['pure-attacker', 'setup-stats-sweeper', 'setup-status-sweeper'].includes(role) &&
       candidateOutspeeds && (candidateResistsAll || candidateCanRemoveHazards);
   } else if (targetCan2Hko && attackerMovesFirst) {
     const targetAbility = id(getEffectiveAbility(target, battle));
