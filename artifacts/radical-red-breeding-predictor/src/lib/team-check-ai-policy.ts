@@ -3713,7 +3713,9 @@ export function hasRadicalRedPartnerTargetSynergy(
 ): boolean {
   const ability = id(getEffectiveAbility(partner, battle, [partner]));
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
-  const moveType = move?.type;
+  const moveType = move?.name
+    ? getDamage(attacker, partner, move.name, battle)?.type ?? move.type
+    : move?.type;
   const bypassesAbilities = ['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility);
   if (!bypassesAbilities &&
       (ABSORB_ABILITIES_BY_TYPE[moveType] ?? []).includes(ability)) return true;
