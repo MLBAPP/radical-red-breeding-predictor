@@ -3117,16 +3117,13 @@ export function getDoublesProtectFromPartnerBonus(
     if (isMoveAbsorbedByAbility(protectedPokemon, partnerMove, battle, partnerAttacker)) return 0;
     if (partnerMove.category === 'Status' || Number(partnerMove.basePower ?? 0) <= 0) return 0;
     const damage = getDamage(partnerAttacker, protectedPokemon, partnerMove.name, battle);
-    if (damage) {
-      if (damage.max <= 0 || damage.effectiveness === 0) return 0;
-    } else {
-      // The move-data table is incomplete for some legal attacks; type-only
-      // immunity is still enough to decide whether the spread move hits an ally.
-      const effectiveness = getTeamCheckTypeEffectiveness(
-        partnerMove.type, getSafePokemonTypes(protectedPokemon),
-      );
-      if (effectiveness === null || effectiveness === 0) return 0;
-    }
+    // The move-data table is incomplete for some legal attacks; type-only
+    // effectiveness is still enough to detect ordinary immunities.
+    const effectiveness = damage?.effectiveness ?? getTeamCheckTypeEffectiveness(
+      partnerMove.type, getSafePokemonTypes(protectedPokemon),
+    );
+    if (effectiveness === null || effectiveness === 0 || (damage && damage.max <= 0)) return 0;
+    if (id(getEffectiveAbility(protectedPokemon, battle)) === 'wonderguard' && effectiveness <= 1) return 0;
   }
   return role === 'all-out-attacker' ? 15 : role === 'trick-room-attacker' ? 12 : 14;
 }
