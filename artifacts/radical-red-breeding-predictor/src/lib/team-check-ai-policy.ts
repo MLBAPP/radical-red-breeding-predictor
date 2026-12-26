@@ -1435,6 +1435,27 @@ export function isMovePriorityBlocked(
     );
 }
 
+/** CFRU viability penalty for moves blocked by a priority rule. */
+function getRadicalRedPriorityBlockPenalty(
+  attacker: any,
+  move: any,
+  target: any,
+  battle: any,
+): number {
+  const targetAbility = id(getEffectiveAbility(target, battle));
+  const priorityBlockers = ['queenlymajesty', 'dazzling', 'armortail'];
+  const allyBlocks = (target?.side?.active ?? []).some((ally: any) =>
+    ally !== target && priorityBlockers.includes(id(getEffectiveAbility(ally, battle))),
+  );
+  if (priorityBlockers.includes(targetAbility) || allyBlocks) return -20;
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  if (attackerAbility === 'prankster' && move?.category === 'Status' &&
+      getSafePokemonTypes(target).includes('Dark')) return -10;
+  if (id(String(battle?.field?.terrain ?? '')) === 'psychicterrain' &&
+      isStaticGroundedForSwitch(target, battle)) return -10;
+  return -10;
+}
+
 /** Priority brackets resolve before Speed; Trick Room reverses Speed only within a bracket. */
 export function actsBefore(
   attacker: any,
@@ -2902,7 +2923,10 @@ export function scoreMove(
   // Psychic Terrain and anti-priority abilities block opposing attacks, not
   // an ally-targeting move aimed at the trainer's own partner.
   if (!targetIsPartner && isMovePriorityBlocked(attacker, move, target, battle)) {
-    return { score: isTrainer ? 90 : -1000, maxDamage: 0 };
+    return {
+      score: isTrainer ? 100 + getRadicalRedPriorityBlockPenalty(attacker, move, target, battle) : -1000,
+      maxDamage: 0,
+    };
   }
   if (targetIsPartner) {
     // Source notes drop own-partner targets below 101. Keep ordinary attacks
