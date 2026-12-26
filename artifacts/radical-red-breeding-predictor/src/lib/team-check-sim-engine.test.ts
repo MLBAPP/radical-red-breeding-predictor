@@ -1769,6 +1769,8 @@ async function main() {
   );
   assert.equal(preBurnedUrsaringSet.status, 'brn',
     'The pre-burned source status must map to the battle burn status');
+  assert.equal(preBurnedUrsaringSet.ability, 'Guts',
+    'The source trainer set must preserve Ursaring’s display-name ability');
   let ursaringBattleStatus = '';
   let ursaringBattleAbility = '';
   const ursaringStatusBattle = await simulateRadicalRedBattle(
@@ -1787,8 +1789,8 @@ async function main() {
   );
   assert.equal(ursaringBattleStatus, 'brn',
     'The simulator must apply Ursaring’s pre-burned status before player actions');
-  assert.equal(ursaringBattleAbility, 'Guts',
-    'The pre-burned Ursaring must retain its source-listed Guts ability');
+  assert.equal(ursaringBattleAbility, 'guts',
+    'The live Showdown Pokémon must retain the source-listed Guts ability ID');
   assert.ok(ursaringStatusBattle.turns > 0,
     'The pre-burned Ursaring battle must complete normally');
 
