@@ -36,7 +36,7 @@ export const CAMPAIGN_ROUTE_CHOICES: Record<CampaignRouteChoice, { label: string
 
 export function getMainStoryTrainerIndex(routeChoice?: CampaignRouteChoice): TrainerIndexEntry[] {
   return getRequiredTrainerIndex().filter((trainer) =>
-    trainer.id !== 'rr41-044' && trainer.order <= 115 &&
+    trainer.order <= 115 &&
     (!trainer.routeBranch || (routeChoice ? trainer.routeBranch === routeChoice : false))
   );
 }
