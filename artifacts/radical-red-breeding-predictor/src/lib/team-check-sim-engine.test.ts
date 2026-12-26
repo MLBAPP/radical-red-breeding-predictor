@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
+import { getRadicalRedSpecies, getTagBattleForcedSwitchCounts, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrainerIndex } from './team-check-data';
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 import { getTeamCheckBattleLevelCap, isPlayerPokemonAllowedByBattleEffects } from './team-check-simulation';
@@ -24,6 +24,35 @@ import { getReplayHpChanges } from './team-check-replay';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  const playerActiveNeedingSwitch = { switchFlag: true, hp: 0, set: { name: 'player-active' } };
+  const partnerActiveNeedingSwitch = { switchFlag: true, hp: 0, set: { name: 'partner-lance-3' } };
+  const playerReserveOne = { active: false, fainted: false, hp: 80, set: { name: 'player-reserve-1' } };
+  const playerReserveTwo = { active: false, fainted: false, hp: 70, set: { name: 'player-reserve-2' } };
+  const partnerReserve = { active: false, fainted: false, hp: 60, set: { name: 'partner-lance-2' } };
+  assert.deepEqual(
+    getTagBattleForcedSwitchCounts(
+      [playerActiveNeedingSwitch, partnerActiveNeedingSwitch],
+      [playerActiveNeedingSwitch, partnerActiveNeedingSwitch, playerReserveOne, playerReserveTwo],
+    ),
+    { forcedSwitchesLeft: 1, forcedPassesLeft: 1 },
+    'An exhausted tag partner must pass its empty slot instead of borrowing a player reserve',
+  );
+  assert.deepEqual(
+    getTagBattleForcedSwitchCounts(
+      [playerActiveNeedingSwitch, partnerActiveNeedingSwitch],
+      [playerActiveNeedingSwitch, partnerActiveNeedingSwitch, playerReserveOne, partnerReserve],
+    ),
+    { forcedSwitchesLeft: 2, forcedPassesLeft: 0 },
+    'Each trainer must use their own healthy reserve when one is available',
+  );
+  assert.deepEqual(
+    getTagBattleForcedSwitchCounts(
+      [playerActiveNeedingSwitch, partnerActiveNeedingSwitch],
+      [playerActiveNeedingSwitch, partnerActiveNeedingSwitch],
+    ),
+    { forcedSwitchesLeft: 0, forcedPassesLeft: 2 },
+    'Both exhausted trainer rosters must receive forced passes',
+  );
   // Audit every Pokémon level in every source-backed trainer record and variant.
   const allTrainerRecords = (opponentData as {
     trainers: Array<{
