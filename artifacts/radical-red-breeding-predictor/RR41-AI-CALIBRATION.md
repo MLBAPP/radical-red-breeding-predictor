@@ -73,7 +73,7 @@ The following are the main calibration gaps, ordered by likely impact:
 
 ### P1 — move-specific rules and prediction reactions
 
-The current status scoring is intentionally generic. The beta describes distinct conditions and score changes for setup, recovery, sleep/Yawn, Taunt, Protect, Sucker Punch, Counter/Mirror Coat, Encore, Explosion, hazards, Toxic, pivots, Destiny Bond, and other move families. Implement these as separate rule handlers with explicit prerequisites, not one broad "status move" bonus.
+The earlier generic-status gap is now partially addressed with separate handlers for setup, recovery, sleep/Yawn, Taunt, Protect, Sucker Punch, First Impression, Encore, Disable, Torment, pivots, Knock Off, Trick/Switcheroo, weather setters, and terrain setters. These are source-derived approximations with targeted regression tests, not live-verified parity. Remaining move families still needing dedicated handlers or deeper validation include Counter/Mirror Coat, Destiny Bond, Explosion tradeoffs outside Protect, Toxic-specific role conditions, phazing edge cases, and additional item/field interactions.
 
 Particularly important tests:
 - Taunt against a target with at least one usable status move.
@@ -83,13 +83,13 @@ Particularly important tests:
 - Sleep and Yawn across accurate/low-accuracy moves, sleep-immunity abilities, terrain, Safeguard, Substitute, immediate-KO opportunities, and predicted switches.
 - Recovery at full HP, high HP, and when healing changes a predicted KO/2HKO.
 - Pivot scoring when a switch is strategically good/bad or the AI is about to be KO'd.
-- Hazards when the player has 3 or fewer healthy Pokémon (the beta documents a possible re-use quirk).
+- Hazards when the player has 3 or fewer healthy Pokémon (the beta documents a possible re-use quirk); verify the existing hazard-setter role scoring and its live side-condition checks.
 
 ### P1 — switch-in and switch-out edge cases
 
 - Preserve the separate decision and replacement scorers.
-- Test the 25% skip, absorb abilities, Wish passing, locked moves, Perish Song, Wonder Guard, only-bad-moves checks, Natural Cure/Regenerator, Yawn/sleep, residual damage, emergency switching, severe stat drops, and the Hardcore anti-switch counter.
-- Verify the exact priority/accuracy conditions for "about to die" and "can survive switch-in damage".
+- Existing logic covers the 25% voluntary-switch skip, absorb abilities, Wish passing, locked moves, Perish Song, Wonder Guard, Natural Cure/Regenerator, Yawn/sleep, severe stat drops, residual-damage emergency switching, and the Hardcore anti-switch counter. These rules still need broader scenario coverage; the new residual model has only targeted unit tests.
+- Remaining switch validation: exact priority/accuracy conditions for "about to die"; only-bad-moves and no-usable-move edge cases; hazard damage thresholds; switch-in survival at 1 HP; doubles mid-turn switching; recent-switch cooldowns; and the full Yawn/Perish Song switch sequence.
 - Keep the 96% bench damage assumption marked unverified. The observed cache bug means a benched Pokémon's own damage must not be allowed to influence its replacement score unless the experiment explicitly changes the cache.
 
 ### P1 — doubles
@@ -107,9 +107,9 @@ Do not infer doubles correctness from singles tests.
 
 ### P1 — field effects and boss exceptions
 
-The mechanics engine can represent weather, terrain, side conditions, and several pseudo-weather states. That does not prove the AI policy matches Radical Red's special scoring for them.
+The mechanics engine can represent weather, terrain, side conditions, and several pseudo-weather states. The AI policy now has partial source-derived scoring for Rain Dance, Sunny Day, Sandstorm, Hail/Snowscape, Electric/Grassy/Misty/Psychic Terrain, and Aurora Veil setup. Weather checks use selected abilities, moves, items, and opposing Morning Sun/Thunder interactions; terrain checks include grounded Yawn prevention and doubles setup/team-support/Expanding Force interactions.
 
-Build explicit scenarios for Electric, Grassy, Misty, and Psychic Terrain; permanent/extended weather; Trick Room; Gravity; Magic Room; Wonder Room; screens; Tailwind; hazards; and boss-specific fields. Track both the mechanics effect and the AI's scoring reaction. The beta itself lists unresolved special battle IDs (0x10 and 0x12) and has not live-tested later-game field-heavy bosses.
+These handlers are still incomplete and have not been live-validated in later bosses. Build explicit scenarios for permanent/extended weather; Trick Room; Gravity; Magic Room; Wonder Room; screens; Tailwind; hazards; and boss-specific fields. Track both the mechanics effect and the AI's scoring reaction. The beta itself lists unresolved special battle IDs (0x10 and 0x12) and has not live-tested later-game field-heavy bosses.
 
 ## Calibration matrix
 
