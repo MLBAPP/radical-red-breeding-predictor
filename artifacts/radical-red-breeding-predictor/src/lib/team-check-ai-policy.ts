@@ -2872,6 +2872,16 @@ type RadicalRedDoublesRole =
   | 'all-out-attacker' | 'setup-attacker' | 'trick-room-attacker'
   | 'trick-room-setter' | 'utility' | 'phazer' | 'team-support';
 
+export function shouldUseRadicalRedDoublesTrainerPolicy(
+  isTrainerControlled: boolean,
+  battle: any,
+  allyCount: number,
+  foeCount: number,
+): boolean {
+  return isTrainerControlled && battle?.gameType === 'doubles' &&
+    (allyCount > 1 || foeCount > 1);
+}
+
 export function getRadicalRedDoublesAiRole(attacker: any, battle: any): RadicalRedDoublesRole {
   const moves = getUsableMoveSlots(attacker).map((slot: any) => rrDex.moves.get(slot.id))
     .filter((move: any) => move?.exists);
@@ -3065,8 +3075,12 @@ function bestMoveCandidates(
     .filter((entry: any) => entry.pokemon && !entry.pokemon.fainted);
   const foeActives = foeActiveSlots.map((entry: any) => entry.pokemon);
   const allyActives = (sideObject?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
-  const isDoublesTrainer = isTrainer && side === 'p2' && battle?.gameType === 'doubles' &&
-    (allyActives.length > 1 || foeActives.length > 1);
+  // Tag-battle partners are placed on p1 beside the player's Pokémon, but
+  // their active set name routes them through trainer policy. They must receive
+  // the same doubles role/damage scoring as ordinary p2 trainer Pokémon.
+  const isDoublesTrainer = shouldUseRadicalRedDoublesTrainerPolicy(
+    isTrainer, battle, allyActives.length, foeActives.length,
+  );
   const doublesRole = isDoublesTrainer ? getRadicalRedDoublesAiRole(attacker, battle) : null;
   const ignoreSpreadMoves = isDoublesTrainer && shouldIgnoreDoublesSpreadMoves(battle, foeSide);
   const activeRequest = request.active?.[activeIndex];
