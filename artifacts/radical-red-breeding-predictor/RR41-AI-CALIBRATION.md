@@ -147,6 +147,8 @@ Observed battle facts recorded across the user's notes:
 
 Validation rule: the next Brendan replay must use the exact verified opponent movesets above, preserve the user's actual randomized player team and abilities, and compare each trainer move/switch decision against the observed turn log. Do not replace these with a strongest-team optimizer or assume an unrecorded move/turn order.
 
+- Implemented from this evidence: damaging moves absorbed by the target's ability are now rejected explicitly before damage scoring. The Corphish-versus-Tirtouga regression proves Aqua Jet is invalid into Dry Skin and that Knock Off remains viable while removing the Twisted Spoon. This catches cases where the calculator's raw damage result alone did not reliably encode the ability immunity.
+
 ## Calibration matrix
 
 Use a controlled, diverse set of teams from the full randomized encounter pool available before Brendan. The goal is coverage, not a single optimized six.
