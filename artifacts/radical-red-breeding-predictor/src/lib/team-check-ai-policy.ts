@@ -3722,17 +3722,6 @@ export function hasRadicalRedPartnerTargetSynergy(
   if (ability === 'justified' && moveType === 'Dark') return true;
   if (ability === 'rattled' && ['Bug', 'Dark', 'Ghost'].includes(moveType)) return true;
   if (ability === 'steamengine' && ['Fire', 'Water'].includes(moveType)) return true;
-  if (ability === 'defiant' || ability === 'competitive') {
-    const secondaryEffects = [
-      ...(Array.isArray(move?.secondaries) ? move.secondaries : []),
-      ...(move?.secondary ? [move.secondary] : []),
-    ];
-    const lowersTarget = Object.values(move?.boosts ?? {}).some((value: any) => Number(value) < 0) ||
-      secondaryEffects.some((effect: any) =>
-        Object.values(effect?.boosts ?? {}).some((value: any) => Number(value) < 0),
-      );
-    if (lowersTarget) return true;
-  }
   return false;
 }
 
