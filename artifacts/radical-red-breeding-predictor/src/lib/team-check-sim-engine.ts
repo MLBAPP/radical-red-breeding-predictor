@@ -403,12 +403,18 @@ export function applyRadicalRedInitialFieldEffects(
     }
     battle.teamCheckHazardRemovalBlocked = true;
   }
+  const getCondition = (id: string) => battle.dex?.conditions?.get?.(id) ?? null;
+  const noPlayerOmniCondition = getCondition('radicalrednoomniboostplayer');
+  const noPlayerOmniId = noPlayerOmniCondition?.id ?? 'radicalrednoomniboostplayer';
+  if (!field.pseudoWeather?.[noPlayerOmniId] &&
+      !field.addPseudoWeather?.('radicalrednoomniboostplayer', null, noPlayerOmniCondition)) {
+    throw new Error('Could not apply Hardcore player omni-boost restriction');
+  }
   if (!effects.length) return true;
   // Team preview requests can arrive before either side has an active Pokémon.
   // Defer scripted field setup until the first actual active slot exists.
   const source = battle.sides?.[1]?.active?.[0] ?? battle.sides?.[0]?.active?.[0];
   if (!source) return false;
-  const getCondition = (id: string) => battle.dex?.conditions?.get?.(id) ?? null;
   const permanentWeather: Record<string, string> = {
     'permanent sandstorm': 'sandstorm',
     'permanent rain': 'raindance',
@@ -544,6 +550,12 @@ export function applyRadicalRedInitialFieldEffects(
   }
   if (effects.some((effect) => /super[- ]effective moves deal 33% less damage/i.test(effect))) {
     addBossPseudoWeather('radicalredbrockresistance');
+  }
+  if (effects.some((effect) => /have endure status if above 75%/i.test(effect))) {
+    addBossPseudoWeather('radicalredchuckendure');
+  }
+  if (effects.some((effect) => /immune to fire type attacks/i.test(effect))) {
+    addBossPseudoWeather('radicalredfireimmunity');
   }
   return true;
 }
