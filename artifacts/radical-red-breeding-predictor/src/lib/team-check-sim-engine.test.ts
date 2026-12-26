@@ -5928,7 +5928,7 @@ async function main() {
             'Only the partner-owned second active slot should require replacement');
           return 'pass, pass';
         }
-        return 'move 1 1, move 1 1';
+        return 'move 1, move 1 1';
       },
       chooseOpponentAction: (request: any) =>
         request?.teamPreview ? 'default' : 'move 1, move 1',
