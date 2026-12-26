@@ -3124,6 +3124,8 @@ function bestMoveCandidates(
             const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
               const candidateMove = rrDex.moves.get(slot.id);
               if (!isRrCalcDamageMove(candidateMove)) return 0;
+              if (ignoreSpreadMoves &&
+                  ['allAdjacent', 'allAdjacentFoes', 'all'].includes(String(candidateMove.target))) return 0;
               return getDamage(attacker, target, candidateMove.name, battle)?.max ?? 0;
             }));
             const points = getDoublesDamagePoints(
