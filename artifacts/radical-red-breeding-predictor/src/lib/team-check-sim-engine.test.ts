@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1367,6 +1367,38 @@ async function main() {
   assert.equal(willFaintFromSecondaryDamage({
     hp: 100, maxhp: 100, ability: 'Cursed Body', item: '', volatiles: { perishsong: 1 },
   }, {}), true, 'A final-count Perish Song causes an immediate secondary-damage faint');
+
+  const contactMove = rrDex.moves.get('U-turn');
+  const punchMove = rrDex.moves.get('Drain Punch');
+  const contactAttacker: any = {
+    hp: 12, maxhp: 100, ability: 'None', item: '',
+    species: { types: ['Normal'] }, volatiles: {},
+  };
+  const roughSkinDefender: any = {
+    hp: 100, maxhp: 100, ability: 'Rough Skin', item: '',
+    species: { types: ['Water'] }, volatiles: {},
+  };
+  assert.equal(getRadicalRedContactDamage(contactAttacker, roughSkinDefender, contactMove, {}), 12,
+    'Rough Skin contact damage is one eighth of the attacking Pokémon max HP');
+  assert.equal(willFaintFromContactDamage(contactAttacker, roughSkinDefender, contactMove, {}), true,
+    'The contact faint gate detects lethal Rough Skin damage');
+  assert.equal(getRadicalRedContactDamage({
+    ...contactAttacker, hp: 16,
+  }, {
+    ...roughSkinDefender, item: 'Rocky Helmet',
+  }, contactMove, {}), 28, 'Rough Skin and Rocky Helmet contact damage stack');
+  assert.equal(getRadicalRedContactDamage({
+    ...contactAttacker, item: 'Protective Pads',
+  }, roughSkinDefender, contactMove, {}), 0, 'Protective Pads prevent contact damage');
+  assert.equal(getRadicalRedContactDamage({
+    ...contactAttacker, ability: 'Magic Guard',
+  }, roughSkinDefender, contactMove, {}), 0, 'Magic Guard prevents contact damage');
+  assert.equal(getRadicalRedContactDamage(contactAttacker, {
+    ...roughSkinDefender, volatiles: { substitute: true },
+  }, contactMove, {}), 0, 'A substitute blocks contact retaliation against the defender');
+  assert.equal(getRadicalRedContactDamage({
+    ...contactAttacker, item: 'Punching Glove',
+  }, roughSkinDefender, punchMove, {}), 0, 'Punching Glove prevents contact damage from punching moves');
 
   assert.equal(willFaintFromSecondaryDamage({
     hp: 14, maxhp: 100, ability: 'Cursed Body', item: 'Binding Band',
