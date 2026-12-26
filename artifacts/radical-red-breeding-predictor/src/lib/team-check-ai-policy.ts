@@ -1826,7 +1826,7 @@ function scoreMove(
   const metadata = getTeamCheckMoveMetadata(moveName);
   if (!move?.exists || !metadata) return { score: -1000, maxDamage: 0 };
   if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
-  const statusLockMove = ['taunt', 'encore', 'disable', 'torment'].includes(
+  const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
   );
   const predictedDefenderMove = isTrainer && usePredictedAction &&
