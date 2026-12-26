@@ -1479,8 +1479,11 @@ export function getRadicalRedSinglesAiRole(attacker: any, battle?: any): Radical
   );
   const hasBoostingMove = moves.some((move: any) =>
     hasPositiveBoosts(move.boosts) ||
-    (Array.isArray(move.secondaries) && move.secondaries.some((effect: any) => hasPositiveBoosts(effect.boosts))) ||
-    hasPositiveBoosts(move.secondary?.boosts),
+    (Array.isArray(move.secondaries) && move.secondaries.some((effect: any) =>
+      hasPositiveBoosts(effect.boosts) || hasPositiveBoosts(effect.self?.boosts),
+    )) ||
+    hasPositiveBoosts(move.secondary?.boosts) ||
+    hasPositiveBoosts(move.secondary?.self?.boosts),
   );
 
   // Immediate-return roles in the ROM's singles classifier.
@@ -2146,7 +2149,9 @@ export function getRadicalRedSecondaryStatBoostBonus(
   let bestBonus = 0;
   for (const secondary of secondaryEffects) {
     const boosts: Record<string, number> = {};
-    for (const [stat, rawAmount] of Object.entries(secondary?.boosts ?? {})) {
+    for (const [stat, rawAmount] of Object.entries(
+      secondary?.boosts ?? secondary?.self?.boosts ?? {},
+    )) {
       const currentStage = Number(attacker?.boosts?.[stat] ?? 0);
       const effectiveAmount = Math.min(
         Number(rawAmount) * multiplier,
