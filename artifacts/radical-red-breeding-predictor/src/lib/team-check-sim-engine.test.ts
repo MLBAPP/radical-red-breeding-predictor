@@ -1703,6 +1703,7 @@ async function main() {
   assert.ok(brendanNumelRecord, 'Brendan Numel source record is available');
   const numelSwitchTargets: string[] = [];
   const numelSwitchChoices: string[] = [];
+  const numelSwitchScores: Array<Record<string, number>> = [];
   let numelPlayerChoices = 0;
   const observedNumelSwitchBattle = await simulateRadicalRedBattle(
     [observedTotodile, observedKoffing, observedTirtouga],
@@ -1731,6 +1732,15 @@ async function main() {
         if (snapshot) {
           numelSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
           numelSwitchChoices.push(String(choice));
+          if (snapshot?.species?.name === 'Koffing' || snapshot?.name === 'Koffing') {
+            const attacker = battle?.sides?.[1]?.active?.[0];
+            numelSwitchScores.push(Object.fromEntries(
+              brendanNumelRecord.moves.map((move) => [
+                move,
+                scoreMove(attacker, snapshot, move, battle, true, false, false).score,
+              ]),
+            ));
+          }
         }
         return choice;
       },
@@ -1744,6 +1754,14 @@ async function main() {
     'Numel decisions preserve Totodile and Koffing as their respective outgoing targets');
   assert.equal(numelSwitchChoices[0], 'move 4',
     'Brendan Numel selects its source-listed Bulldoze against the outgoing Totodile');
+  console.log('Brendan Numel switch choices:', JSON.stringify({
+    targets: numelSwitchTargets,
+    choices: numelSwitchChoices,
+    scores: numelSwitchScores,
+    events: observedNumelSwitchBattle.battleLog.filter((line) =>
+      line.includes('|move|p2a: Numel|') || line.includes('|switch|p1a:') || line.includes('|damage|p1a:'),
+    ),
+  }));
   assert.equal(numelSwitchChoices[1], 'move 1',
     'Brendan Numel selects its source-listed Ancient Power against the outgoing Koffing');
   assert.ok(
