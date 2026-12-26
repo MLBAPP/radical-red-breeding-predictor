@@ -1574,7 +1574,11 @@ function scoreMove(
   const metadata = getTeamCheckMoveMetadata(moveName);
   if (!move?.exists || !metadata) return { score: -1000, maxDamage: 0 };
   if (isMovePriorityBlocked(attacker, move, target, battle)) return { score: -1000, maxDamage: 0 };
-  const predictedDefenderMove = isTrainer && usePredictedAction
+  const statusLockMove = ['taunt', 'encore', 'disable', 'torment'].includes(
+    id(String(move.volatileStatus ?? '')),
+  );
+  const predictedDefenderMove = isTrainer && usePredictedAction &&
+      (metadata.category !== 'status' || statusLockMove)
     ? predictPlayerMove(target, attacker, battle)
     : undefined;
   if (metadata.category === 'status' ||
