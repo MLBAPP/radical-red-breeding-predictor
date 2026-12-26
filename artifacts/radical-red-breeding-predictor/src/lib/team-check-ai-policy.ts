@@ -582,6 +582,10 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     }
   }
   if (move.weather && battle?.field?.weather === id(move.weather)) score -= 5;
+  if (move.selfSwitch || ['uturn', 'voltswitch', 'flipturn', 'partingshot', 'teleport',
+    'batonpass', 'shedtail', 'chillyreception'].includes(id(String(move.id ?? move.name ?? ''))) ) {
+    score += getRadicalRedPivotMoveBonus(move, attacker, target, battle);
+  }
   if (move.stallingMove) {
     score += getRadicalRedProtectMoveBonus(move, attacker, target, battle);
   }
@@ -1119,6 +1123,139 @@ export function getRadicalRedClericMoveBonus(
     }
   }
   return -8;
+}
+
+/** CFRU ShouldPivot + IncreasePivotViability, using the current bench switch scorer. */
+export function getRadicalRedPivotMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const pivotIds = new Set([
+    'uturn', 'voltswitch', 'flipturn', 'partingshot', 'teleport',
+    'batonpass', 'shedtail', 'chillyreception',
+  ]);
+  if (!move?.selfSwitch && !pivotIds.has(moveId)) return 0;
+
+  const party = Array.isArray(attacker?.side?.pokemon) ? attacker.side.pokemon : [];
+  const active = attacker?.side?.active ?? [attacker];
+  const bench = party.filter((pokemon: any) =>
+    pokemon && pokemon !== attacker && !active.includes(pokemon) &&
+    !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+  );
+  // CFRU permits a pivot move to remain a damaging option even when no
+  // replacement exists; it simply cannot receive a switch bonus.
+  if (!bench.length) return 0;
+
+  const maxHp = Math.max(1, Number(attacker?.maxhp ?? attacker?.maxHp ?? 1));
+  const activeEntryHp = getSwitchInHpAfterEntry(attacker, battle);
+  if (activeEntryHp <= 0 || maxHp - activeEntryHp >= Math.ceil(maxHp / 4)) return -9;
+
+  const scoredBench = bench.map((pokemon: any) => ({
+    pokemon,
+    score: switchInScore(pokemon, [target], battle),
+  }));
+  const best = chooseHighestSwitchScore<{ pokemon: any; score: number }>(
+    scoredBench, battle, true,
+  );
+  if (!best || getSwitchInHpAfterEntry(best.pokemon, battle) <= 0) return -9;
+
+  const activeScore = switchInScore(attacker, [target], battle);
+  const candidateScore = best.score;
+  const candidateOutspeeds =
+    getSwitchInEffectiveSpeed(best.pokemon, battle) >= getSwitchInEffectiveSpeed(target, battle);
+  const candidateResistsAll = candidateScore >= 17;
+  const candidateCanRemoveHazards = getUsableMoveSlots(best.pokemon).some((slot: any) =>
+    ['rapidspin', 'defog', 'mortalspin'].includes(id(String(slot.id))),
+  );
+
+  const targetMoves = getUsableMoveSlots(target)
+    .map((slot: any) => rrDex.moves.get(slot.id))
+    .filter((candidate: any) => isRrCalcDamageMove(candidate));
+  const targetPriority = Math.max(0, ...targetMoves.map((candidate: any) =>
+    getEffectiveMovePriority(target, candidate, battle),
+  ));
+  const attackerPriority = getEffectiveMovePriority(attacker, move, battle);
+  const attackerMovesFirst = attackerPriority > targetPriority ||
+    (attackerPriority === targetPriority &&
+      pokemonStat(attacker, 'spe') > pokemonStat(target, 'spe'));
+
+  const targetDamage = getTargetTrainerDamage(target, attacker, battle);
+  const hp = Number(attacker?.hp ?? 0);
+  const targetCanKo = targetDamage >= hp;
+  const targetCan2Hko = targetDamage > 0 && targetDamage * 2 >= hp;
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  const hasUsefulStatBoost = ['pure-attacker', 'setup-stats-sweeper'].includes(role) &&
+    (Number(attacker?.boosts?.atk ?? 0) > 0 || Number(attacker?.boosts?.spa ?? 0) > 0);
+  const targetHasLargeEvasionBoost = Number(target?.boosts?.evasion ?? 0) >= 6;
+  const shouldAvoidPivotForBoost = hasUsefulStatBoost && !targetHasLargeEvasionBoost;
+
+  const pivotDamage = isRrCalcDamageMove(move)
+    ? getDamage(attacker, target, move.name, battle, { skipTurnOrder: true })
+    : null;
+  const pivotMaxDamage = pivotDamage
+    ? estimateRadicalRedTrainerAiDamage(pivotDamage.max)
+    : 0;
+  const otherMaxDamage = Math.max(0, ...getUsableMoveSlots(attacker)
+    .filter((slot: any) => id(String(slot.id)) !== moveId)
+    .map((slot: any) => rrDex.moves.get(slot.id))
+    .filter((candidate: any) => isRrCalcDamageMove(candidate))
+    .map((candidate: any) => {
+      const damage = getDamage(attacker, target, candidate.name, battle, { skipTurnOrder: true });
+      return damage ? estimateRadicalRedTrainerAiDamage(damage.max) : 0;
+    }));
+  const pivotIsOnlyKoMove = pivotMaxDamage >= Number(target?.hp ?? Infinity) &&
+    otherMaxDamage < Number(target?.hp ?? Infinity);
+
+  if (shouldAvoidPivotForBoost) return pivotMaxDamage >= otherMaxDamage && pivotMaxDamage > 0 ? -9 : 0;
+
+  let shouldPivot = false;
+  let pivotImmediately = false;
+  if (targetCanKo && attackerMovesFirst) {
+    if (pivotIsOnlyKoMove) return 0; // Keep the only available KO option.
+    shouldPivot = candidateScore >= activeScore + 8 || candidateResistsAll;
+    pivotImmediately = shouldPivot;
+  } else if (targetCanKo && !attackerMovesFirst) {
+    return 0; // A slower pivot cannot escape the incoming KO.
+  } else if (targetCan2Hko && !attackerMovesFirst) {
+    shouldPivot = role !== 'pure-attacker' &&
+      candidateOutspeeds && (candidateResistsAll || candidateCanRemoveHazards);
+  } else if (targetCan2Hko && attackerMovesFirst) {
+    const targetAbility = id(getEffectiveAbility(target, battle));
+    const targetHasSashOrSturdy = id(String(target?.item ?? '')) === 'focussash' ||
+      ['sturdy', 'multiscale', 'shadowshield'].includes(targetAbility);
+    shouldPivot = role === 'pure-attacker' || role === 'setup-stats-sweeper' ||
+      role === 'setup-status-sweeper'
+      ? isRrCalcDamageMove(move) && candidateResistsAll && targetHasSashOrSturdy
+      : false;
+  } else if (candidateScore >= activeScore + 8 &&
+      (candidateOutspeeds || candidateResistsAll || candidateCanRemoveHazards)) {
+    shouldPivot = true;
+  }
+
+  if (willFaintFromSecondaryDamage(attacker, battle) &&
+      candidateScore >= activeScore + 8 && !shouldAvoidPivotForBoost) {
+    shouldPivot = true;
+  }
+
+  if (!shouldPivot) {
+    return pivotMaxDamage > 0 && pivotMaxDamage >= otherMaxDamage ? -9 : 0;
+  }
+  if (pivotImmediately) return 9;
+  switch (role) {
+    case 'pure-attacker': return 3;
+    case 'setup-stats-sweeper':
+    case 'setup-status-sweeper':
+    case 'stall':
+    case 'baton-pass-support': return 9;
+    case 'cleric':
+    case 'screens-support': return 7;
+    case 'phazing-support': return 4;
+    case 'hazard-setter': return 3;
+  }
+  return 0;
 }
 
 /** CFRU ShouldProtect decision gates, expressed as move-score adjustments. */
