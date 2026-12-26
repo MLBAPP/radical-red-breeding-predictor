@@ -766,6 +766,63 @@ export function getRadicalRedLockMoveBonus(
   return 0;
 }
 
+/** CFRU entry-hazard value, using known opposing party members when available. */
+export function getRadicalRedEntryHazardBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const hazard = id(String(move?.sideCondition ?? ''));
+  if (!['stealthrock', 'spikes', 'toxicspikes', 'stickyweb'].includes(hazard)) return 0;
+  const conditions = target?.side?.sideConditions ?? {};
+  if (hazard === 'stealthrock' && conditions.stealthrock) return -8;
+  if (hazard === 'stickyweb' && conditions.stickyweb) return -8;
+  if (hazard === 'spikes' && sideConditionLayers(target?.side, 'spikes') >= 3) return -8;
+  if (hazard === 'toxicspikes' && sideConditionLayers(target?.side, 'toxicspikes') >= 2) return -8;
+
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  if (role !== 'hazard-setter') {
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+  }
+  const party = target?.side?.pokemon;
+  if (!Array.isArray(party)) {
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+  }
+  const living = party.filter((pokemon: any) =>
+    pokemon && Number(pokemon.hp ?? 0) > 0 &&
+    !pokemon.fainted && !pokemon.isEgg,
+  );
+  if (living.length <= 1) return 0;
+  const canBeAffected = (pokemon: any) =>
+    id(String(pokemon?.item ?? '')) !== 'heavydutyboots';
+  const grounded = living.filter((pokemon: any) =>
+    isStaticGroundedForSwitch(pokemon, battle) && canBeAffected(pokemon),
+  );
+
+  if (hazard === 'stickyweb') {
+    const attackerSpeed = getSwitchInEffectiveSpeed(attacker, battle);
+    const fasterFoeExists = grounded.some((pokemon: any) =>
+      getSwitchInEffectiveSpeed(pokemon, battle) > attackerSpeed,
+    );
+    return fasterFoeExists ? 7 : 0;
+  }
+  if (hazard === 'toxicspikes') {
+    // A grounded Poison type can absorb Toxic Spikes on entry, so do not
+    // spend the setup turn if one is present in the opposing party.
+    if (living.some((pokemon: any) => getSafePokemonTypes(pokemon).includes('Poison'))) return 0;
+    const susceptible = grounded.some((pokemon: any) => {
+      const types = getSafePokemonTypes(pokemon);
+      const ability = id(getEffectiveAbility(pokemon, battle));
+      return !types.includes('Steel') &&
+        !['immunity', 'pastelveil', 'purifyingsalt', 'comatose'].includes(ability);
+    });
+    return susceptible ? 5 : 0;
+  }
+  if (hazard === 'stealthrock') return living.some(canBeAffected) ? 6 : 0;
+  return grounded.length > 0 ? 4 : 0;
+}
+
 /** CFRU ShouldSetUpScreens: choose the screen that best matches the foe's real threat. */
 export function getRadicalRedScreenMoveBonus(
   move: any,
@@ -958,6 +1015,8 @@ export function moveStatusScore(
     const conditionId = id(String(move.sideCondition));
     if (['reflect', 'lightscreen', 'auroraveil'].includes(conditionId)) {
       score += getRadicalRedScreenMoveBonus(move, attacker, target, battle, predictedDefenderMove);
+    } else if (['stealthrock', 'spikes', 'toxicspikes', 'stickyweb'].includes(conditionId)) {
+      score += getRadicalRedEntryHazardBonus(move, attacker, target, battle);
     } else if (conditions[conditionId]) {
       score -= 8;
     } else {
