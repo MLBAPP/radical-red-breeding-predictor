@@ -655,7 +655,11 @@ export function getRadicalRedSinglesAiRole(attacker: any, battle?: any): Radical
   const moves = slots.map((slot: any) => rrDex.moves.get(slot.id)).filter((move: any) => move?.exists);
   const moveIds = new Set(moves.map((move: any) => id(String(move.id ?? move.name ?? ''))));
   const attacks = moves.filter((move: any) => move.category !== 'Status').length;
-  const hasStatusMove = moves.some((move: any) => move.category === 'Status');
+  const activeSideConditions = attacker?.side?.sideConditions ?? {};
+  const hasStatusMove = moves.some((move: any) =>
+    move.category === 'Status' &&
+    (!move.sideCondition || !activeSideConditions[id(String(move.sideCondition))]),
+  );
   const hasBoostingMove = moves.some((move: any) =>
     hasPositiveBoosts(move.boosts) ||
     (Array.isArray(move.secondaries) && move.secondaries.some((effect: any) => hasPositiveBoosts(effect.boosts))) ||
