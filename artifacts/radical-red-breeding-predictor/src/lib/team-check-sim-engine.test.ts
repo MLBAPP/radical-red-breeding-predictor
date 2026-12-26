@@ -1090,33 +1090,33 @@ async function main() {
   assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, batonPassSetupAttacker, safeSetupTarget, {}), 5,
     'Baton Pass support receives +5 for passing an offensive stat boost');
 
-  const sporeMove = rrDex.moves.get('Spore');
-  const hypnosisMove = rrDex.moves.get('Hypnosis');
-  const yawnMove = rrDex.moves.get('Yawn');
-  assert.equal(getRadicalRedSleepMoveBonus(sporeMove, safeSetupAttacker, safeSetupTarget, {}), 9,
+  const roleSleepSporeMove = rrDex.moves.get('Spore');
+  const roleSleepHypnosisMove = rrDex.moves.get('Hypnosis');
+  const roleSleepYawnMove = rrDex.moves.get('Yawn');
+  assert.equal(getRadicalRedSleepMoveBonus(roleSleepSporeMove, safeSetupAttacker, safeSetupTarget, {}), 9,
     'Accurate sleep moves receive +9 for setup-stats sweepers');
-  assert.equal(getRadicalRedSleepMoveBonus(hypnosisMove, safeSetupAttacker, safeSetupTarget, {}), 3,
+  assert.equal(getRadicalRedSleepMoveBonus(roleSleepHypnosisMove, safeSetupAttacker, safeSetupTarget, {}), 3,
     'Low-accuracy sleep moves use the lower status-viability table');
-  assert.equal(getRadicalRedSleepMoveBonus(sporeMove, {
+  assert.equal(getRadicalRedSleepMoveBonus(roleSleepSporeMove, {
     ...safeSetupAttacker, moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }],
   }, safeSetupTarget, {}), 6, 'Stall receives +6 status viability for an accurate sleep move');
-  assert.equal(getRadicalRedSleepMoveBonus(sporeMove, batonPassSetupAttacker, safeSetupTarget, {}), 9,
+  assert.equal(getRadicalRedSleepMoveBonus(roleSleepSporeMove, batonPassSetupAttacker, safeSetupTarget, {}), 9,
     'Baton Pass support receives +9 for accurate sleep');
-  assert.equal(moveStatusScore(sporeMove, safeSetupAttacker, {
+  assert.equal(moveStatusScore(roleSleepSporeMove, safeSetupAttacker, {
     ...safeSetupTarget, ability: 'Insomnia',
   }, {}), -1000, 'Sleep moves are rejected against Insomnia');
-  assert.equal(moveStatusScore(sporeMove, safeSetupAttacker, safeSetupTarget, {
+  assert.equal(moveStatusScore(roleSleepSporeMove, safeSetupAttacker, safeSetupTarget, {
     field: { terrain: 'electricterrain', weather: '' },
   }), -1000, 'Sleep moves are rejected against grounded targets in Electric Terrain');
-  assert.equal(moveStatusScore(yawnMove, safeSetupAttacker, {
+  assert.equal(moveStatusScore(roleSleepYawnMove, safeSetupAttacker, {
     ...safeSetupTarget, side: { sideConditions: { safeguard: true } },
   }, {}), -1000, 'Yawn is rejected through Safeguard');
-  assert.equal(moveStatusScore(yawnMove, safeSetupAttacker, {
+  assert.equal(moveStatusScore(roleSleepYawnMove, safeSetupAttacker, {
     ...safeSetupTarget, volatiles: { substitute: true },
   }, {}), -1000, 'Yawn is rejected against a Substitute');
-  assert.ok(moveStatusScore(yawnMove, safeSetupAttacker, safeSetupTarget, {}) > 100,
+  assert.ok(moveStatusScore(roleSleepYawnMove, safeSetupAttacker, safeSetupTarget, {}) > 100,
     'Yawn remains viable when the trainer cannot KO the target immediately');
-  assert.equal(moveStatusScore(yawnMove, eruptionAttacker(135), {
+  assert.equal(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
     ...safeSetupTarget, hp: 20,
   }, {}), -1000, 'Yawn is rejected when the trainer can KO the target instead of delaying sleep');
   assert.equal(getRadicalRedSlowKoBonus(
