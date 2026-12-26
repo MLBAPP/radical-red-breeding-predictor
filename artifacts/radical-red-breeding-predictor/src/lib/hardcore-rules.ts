@@ -1,19 +1,20 @@
 export const HARDCORE_BANNED_MOVES = new Set([
-  'Shell Smash', 'Quiver Dance', 'Dragon Dance', 'Calm Mind', 'Bulk Up',
-  'Curse', 'Rain Dance', 'Sandstorm', 'Hail', 'Sunny Day', 'Tailwind',
-  'Electric Terrain', 'Misty Terrain', 'Grassy Terrain', 'Psychic Terrain',
-  'Toxic Spikes', 'Sticky Web', 'Shift Gear', 'Tail Glow', 'Coil',
-  'Belly Drum', 'Cotton Guard', 'No Retreat', 'Amnesia', 'Acid Armor',
-  'Iron Defense', 'Cosmic Power', 'Stockpile', 'Swallow', 'Spit Up',
-  'Geomancy', 'Clangorous Soul', 'Fell Stinger', 'Trick Room',
-  'Strength Sap', 'Skull Bash', 'Meteor Beam', 'Taunt', 'Psych Up',
-  'Snatch', 'Magic Coat', 'Protect', 'Wide Guard', 'Stealth Rock',
-  'Spikes', 'Perish Song', 'Substitute', 'Nasty Plot', 'Swords Dance',
-  'Agility', 'Autotomize', 'Rock Polish', 'Charm', 'Scale Shot',
-  'Power-Up Punch', 'Charge Beam', 'Flame Charge', 'Growth', 'Work Up',
-  'Hone Claws', 'Meditate', 'Howl', 'Fiery Dance', 'Destiny Bond',
-  'Harden', 'Withdraw', 'Defense Curl', 'Victory Dance', 'Powder',
-]);
+  // Physical
+  'Aqua Step', 'Fell Stinger', 'Flame Charge', 'Power-Up Punch', 'Scale Shot', 'Skull Bash', 'Trailblaze',
+  // Special
+  'Charge Beam', 'Electro Shot', 'Esper Wing', 'Fiery Dance', 'Meteor Beam', 'Spit Up', 'Torch Song',
+  // Set up
+  'Acid Armor', 'Agility', 'Amnesia', 'Autotomize', 'Barrier', 'Belly Drum', 'Bulk Up', 'Calm Mind',
+  'Coaching', 'Coil', 'Cosmic Power', 'Cotton Guard', 'Curse', 'Defense Curl', 'Dragon Dance',
+  'Fillet Away', 'Geomancy', 'Growth', 'Harden', 'Hone Claws', 'Howl', 'Iron Defense', 'Meditate',
+  'Nasty Plot', 'No Retreat', 'Quiver Dance', 'Rock Polish', 'Shell Smash', 'Shift Gear', 'Stockpile',
+  'Swallow', 'Swords Dance', 'Tail Glow', 'Tailwind', 'Tidy Up', 'Victory Dance', 'Withdraw', 'Work Up',
+  // Terrain / weather
+  'Chilly Reception', 'Electric Terrain', 'Grassy Terrain', 'Misty Terrain', 'Psychic Terrain',
+  'Rain Dance', 'Sandstorm', 'Snowscape', 'Sunny Day', 'Trick Room',
+  // Hazards
+  'Spikes', 'Stealth Rock', 'Sticky Web', 'Toxic Spikes',
+]);;
 
 export const HARDCORE_ABILITY_REPLACEMENTS: Readonly<Record<string, string>> = {
   Drought: 'Sheer Force',
