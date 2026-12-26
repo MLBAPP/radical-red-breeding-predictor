@@ -802,6 +802,61 @@ function chooseFirstLegalBattleAction(request: any): string | null {
 }
 
 /**
+ * Calculate forced replacements independently for the player and tag partner.
+ * Showdown models a tag side as one six-Pokémon party, but Team Check keeps the
+ * two trainers' three-Pokémon rosters separate. A partner with no reserve must
+ * receive a forced pass even when the other trainer still has healthy reserves.
+ */
+export function getTagBattleForcedSwitchCounts(active: any[], party: any[]): {
+  forcedSwitchesLeft: number;
+  forcedPassesLeft: number;
+} {
+  const pendingByOwner = new Map<boolean, number>();
+  for (const pokemon of active ?? []) {
+    if (!pokemon?.switchFlag) continue;
+    const partnerOwned = String(pokemon?.set?.name ?? '').startsWith('partner-');
+    pendingByOwner.set(partnerOwned, (pendingByOwner.get(partnerOwned) ?? 0) + 1);
+  }
+
+  let forcedSwitchesLeft = 0;
+  let forcedPassesLeft = 0;
+  for (const [partnerOwned, pending] of pendingByOwner) {
+    const reserves = (party ?? []).filter((pokemon) =>
+      !pokemon?.active &&
+      !pokemon?.fainted &&
+      Number(pokemon?.hp ?? 0) > 0 &&
+      (String(pokemon?.set?.name ?? '').startsWith('partner-') === partnerOwned),
+    ).length;
+    const switches = Math.min(pending, reserves);
+    forcedSwitchesLeft += switches;
+    forcedPassesLeft += pending - switches;
+  }
+  return { forcedSwitchesLeft, forcedPassesLeft };
+}
+
+/**
+ * Patch only sides that contain a tag partner. Showdown's normal clearChoice
+ * counts all six allied reserves together; recompute its switch/pass allowance
+ * by trainer ownership immediately after that normal reset.
+ */
+function applyTagBattleOwnedSwitchRules(battle: any): void {
+  for (const side of battle?.sides ?? []) {
+    if (!Array.isArray(side?.pokemon) ||
+        !side.pokemon.some((pokemon: any) => String(pokemon?.set?.name ?? '').startsWith('partner-')) ||
+        side.teamCheckOwnedSwitchRulesApplied) continue;
+
+    const clearChoice = side.clearChoice.bind(side);
+    side.clearChoice = () => {
+      clearChoice();
+      const counts = getTagBattleForcedSwitchCounts(side.active ?? [], side.pokemon);
+      side.choice.forcedSwitchesLeft = counts.forcedSwitchesLeft;
+      side.choice.forcedPassesLeft = counts.forcedPassesLeft;
+    };
+    side.teamCheckOwnedSwitchRulesApplied = true;
+  }
+}
+
+/**
  * Execute a full battle using the Radical Red mechanics engine.
  * A caller may inject decision policies for each side. The default policy
  * merely picks the first legal action and is not the Radical Red trainer AI.
@@ -895,6 +950,7 @@ export async function simulateRadicalRedBattle(
       // Team Check campaign battles use Hardcore + Set. Forced replacements are
       // selected automatically; no Shift-style free switch is offered after a KO.
       battleContext.teamCheckHardcore = true;
+      applyTagBattleOwnedSwitchRules(battleContext);
       battleContext.teamCheckBattleStyle = 'set';
       battleContext.teamCheckPendingPlayerChoice = side === 'p1' ? null : lastChoiceBySide.p1;
       if (side === 'p1') battleContext.teamCheckPendingPlayerSwitchWasForced = Array.isArray(request.forceSwitch);
