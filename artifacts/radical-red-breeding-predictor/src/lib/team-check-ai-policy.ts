@@ -3097,6 +3097,17 @@ function doublesRoleBonus(role: RadicalRedDoublesRole, points: number): number {
   return DOUBLES_DAMAGE_LADDERS[role][bounded] ?? 0;
 }
 
+/** Radical Red rewards Protect when the faster ally has selected a move that also hits this Pokemon. */
+export function getDoublesProtectFromPartnerBonus(
+  move: any,
+  partnerMove: any,
+  role: RadicalRedDoublesRole,
+): number {
+  if (id(String(move?.id ?? move?.name ?? '')) !== 'protect') return 0;
+  if (!['allAdjacent', 'all'].includes(String(partnerMove?.target ?? ''))) return 0;
+  return role === 'all-out-attacker' ? 15 : role === 'trick-room-attacker' ? 12 : 14;
+}
+
 function bestMoveCandidates(
   request: any,
   side: RadicalRedBattleSide,
@@ -3283,6 +3294,12 @@ function bestMoveCandidates(
         return { ...candidate, score: 80 };
       }
       const candidateMove = rrDex.moves.get(candidate.moveId);
+      const protectFromPartnerBonus = getDoublesProtectFromPartnerBonus(
+        candidateMove, partnerMove, doublesRole!,
+      );
+      if (protectFromPartnerBonus > 0) {
+        return { ...candidate, score: candidate.score + protectFromPartnerBonus };
+      }
       if (candidateMove?.category === 'Status' &&
           candidate.targetIndex !== null && partnerHandledTargets.has(candidate.targetIndex)) {
         return { ...candidate, score: 100 };
