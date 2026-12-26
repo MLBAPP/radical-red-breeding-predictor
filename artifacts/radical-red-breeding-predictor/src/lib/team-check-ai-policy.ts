@@ -1734,6 +1734,30 @@ export function getRadicalRedKnockOffBonus(attacker: any, target: any): number {
   return 3;
 }
 
+/** Counter-family moves need a predicted, damaging hit of the matching category first. */
+export function isRadicalRedCounterMoveValid(
+  move: any,
+  attacker: any,
+  target: any,
+  predictedDefenderMove: any,
+  battle: any,
+): boolean {
+  if (!predictedDefenderMove || target?.volatiles?.substitute) return false;
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const predictedCategory = String(predictedDefenderMove.category ?? '').toLowerCase();
+  if (!['physical', 'special'].includes(predictedCategory)) return false;
+  if (moveId === 'counter' && predictedCategory !== 'physical') return false;
+  if (moveId === 'mirrorcoat' && predictedCategory !== 'special') return false;
+  if (!['counter', 'mirrorcoat', 'metalburst'].includes(moveId)) return false;
+  const predictedDamage = getDamage(
+    target, attacker, predictedDefenderMove.name, battle, { skipTurnOrder: true },
+  );
+  if (!predictedDamage || predictedDamage.max <= 0) return false;
+  if (moveId === 'metalburst' &&
+      actsBefore(attacker, move, target, battle, predictedDefenderMove) === true) return false;
+  return true;
+}
+
 /** Sucker Punch only works if the predicted target action deals damage this turn. */
 export function isRadicalRedSuckerPunchValid(predictedMove: any, battle?: any): boolean {
   if (!predictedMove) return false;
@@ -1790,6 +1814,11 @@ function scoreMove(
   
   if (isTrainer && usePredictedAction && id(moveName) === 'suckerpunch' &&
       !isRadicalRedSuckerPunchValid(predictedDefenderMove, battle)) {
+    return { score: -1000, maxDamage: 0 };
+  }
+  if (isTrainer && usePredictedAction &&
+      ['counter', 'mirrorcoat', 'metalburst'].includes(id(moveName)) &&
+      !isRadicalRedCounterMoveValid(move, attacker, target, predictedDefenderMove, battle)) {
     return { score: -1000, maxDamage: 0 };
   }
   if (id(moveName) === 'poltergeist' && !target?.item) {
