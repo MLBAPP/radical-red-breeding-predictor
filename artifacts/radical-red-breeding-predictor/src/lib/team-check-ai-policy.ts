@@ -3022,14 +3022,22 @@ export function getDoublesAllyHitPenalty(
   battle: any,
 ): number {
   const move = rrDex.moves.get(moveName);
-  if (move?.target !== 'allAdjacent') return 0;
+  if (!['allAdjacent', 'all'].includes(String(move?.target ?? ''))) return 0;
+  if (!move || move.category === 'Status' || Number(move.basePower ?? 0) <= 0) return 0;
   const partner = allies.find((pokemon) => pokemon && pokemon !== attacker && !pokemon.fainted);
   if (!partner) return 0;
   // The ROM does not penalize the move when the partner is protected or
   // currently in Fly/Dig's semi-invulnerable turn.
   if (partner.volatiles?.protect || partner.volatiles?.fly || partner.volatiles?.dig) return 0;
+  if (isMoveAbsorbedByAbility(partner, move, battle, attacker)) return 0;
   const damage = getDamage(attacker, partner, moveName, battle);
-  return damage && damage.max > 0 ? -3 : 0;
+  if (damage) return damage.max > 0 ? -3 : 0;
+  // Some legal RR moves lack complete damage metadata; retain the documented
+  // ally-hit penalty when type effectiveness proves the partner is hittable.
+  const effectiveness = getTeamCheckTypeEffectiveness(move.type, getSafePokemonTypes(partner));
+  if (effectiveness === null || effectiveness === 0) return 0;
+  if (id(getEffectiveAbility(partner, battle)) === 'wonderguard' && effectiveness <= 1) return 0;
+  return -3;
 }
 
 /**
