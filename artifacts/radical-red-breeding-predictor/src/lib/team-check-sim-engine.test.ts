@@ -1656,6 +1656,7 @@ async function main() {
   });
   let brendanTwoSwitchPlayerChoices = 0;
   const brendanTwoSwitchTargets: string[] = [];
+  const brendanTwoSwitchChoices: string[] = [];
   const observedTwoSwitchBattle = await simulateRadicalRedBattle(
     [observedKoffing, observedTirtouga, observedTotodile],
     [toRadicalRedOpponentSet(
@@ -1672,8 +1673,12 @@ async function main() {
       },
       chooseOpponentAction: (request, side, battle) => {
         const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
-        brendanTwoSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
-        return chooseRadicalRedTrainerAction(request, side, battle);
+        const choice = chooseRadicalRedTrainerAction(request, side, battle);
+        if (snapshot) {
+          brendanTwoSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
+          brendanTwoSwitchChoices.push(String(choice));
+        }
+        return choice;
       },
     },
   );
@@ -1684,6 +1689,11 @@ async function main() {
   const brendanObservedSwitchTargets = brendanTwoSwitchTargets.filter((target) => target !== 'missing');
   assert.deepEqual(brendanObservedSwitchTargets, ['Koffing', 'Tirtouga'],
     'The trainer decisions after both voluntary switches must retain their respective outgoing targets');
+  assert.equal(
+    brendanTwoSwitchChoices[1],
+    'move 4',
+    'After the Tirtouga-to-Totodile switch, Brendan Corphish must choose its source-listed Knock Off against the outgoing Tirtouga target',
+  );
   assert.equal(observedTwoSwitchBattle.playerParty.find((pokemon) => pokemon.species === 'Totodile')?.fainted, false,
     'The second-switch calibration must keep Totodile alive for the decision replay');
   assert.ok(
