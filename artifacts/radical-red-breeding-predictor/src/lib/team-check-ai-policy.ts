@@ -4189,7 +4189,7 @@ export function hasRadicalRedRecentSwitchInCooldown(active: any, battle: any): b
   const cooldownThroughTurn = Number(active?.teamCheckSwitchCooldown);
   const currentTurn = Number(battle?.turn ?? 0);
   return battle?.gameType === 'doubles' && Number.isFinite(cooldownThroughTurn) &&
-    currentTurn <= cooldownThroughTurn;
+    cooldownThroughTurn > 0 && currentTurn <= cooldownThroughTurn;
 }
 
 export function shouldSwitchForResidualDamage(active: any, battle: any): boolean {
