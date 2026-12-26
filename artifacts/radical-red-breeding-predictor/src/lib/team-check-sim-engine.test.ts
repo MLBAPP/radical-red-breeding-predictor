@@ -1713,6 +1713,13 @@ async function main() {
       seed: [16, 5, 12, 27],
       choosePlayerAction: (request) => {
         if (request.teamPreview) return 'team 123';
+        if (Array.isArray(request.forceSwitch)) {
+          const reserve = (request.side?.pokemon ?? []).findIndex((pokemon: any) =>
+            !pokemon.active && !String(pokemon.condition ?? '').includes('fnt'),
+          );
+          if (reserve < 0) return 'pass';
+          return 'switch ' + (reserve + 1);
+        }
         numelPlayerChoices += 1;
         if (numelPlayerChoices === 1) return 'switch 2';
         if (numelPlayerChoices === 2) return 'switch 3';
