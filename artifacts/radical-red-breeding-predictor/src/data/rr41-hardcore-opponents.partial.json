@@ -15029,7 +15029,7 @@
       "levelCap": 56,
       "sourcePage": 40,
       "battleEffects": [
-        "Doubles battle with partner Brendan. The source identifies the partner but does not provide Brendan's team for this encounter; do not substitute another Brendan team."
+        "Doubles battle with partner Brendan; fixed level-56 partner team is encoded in partnerTeam."
       ],
       "team": [
         {
@@ -15185,7 +15185,102 @@
       ],
       "requiresPartnerTeam": true,
       "partnerName": "Brendan",
-      "partnerTeamStatus": "not-provided-in-source"
+      "partnerTeamStatus": "encoded",
+      "partnerTeam": [
+        {
+          "species": "Gardevoir",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Trace",
+          "item": "Focus Sash",
+          "moves": [
+            "Moonblast",
+            "Psychic",
+            "Mystical Fire",
+            "Thunderbolt"
+          ],
+          "baseStats": {
+            "hp": 68,
+            "atk": 65,
+            "def": 65,
+            "spa": 125,
+            "spd": 115,
+            "spe": 80
+          },
+          "speedStat": 122,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 56
+        },
+        {
+          "species": "Metagross",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Clear Body",
+          "item": "Assault Vest",
+          "moves": [
+            "Meteor Mash",
+            "Zen Headbutt",
+            "Earthquake",
+            "Bullet Punch"
+          ],
+          "baseStats": {
+            "hp": 80,
+            "atk": 135,
+            "def": 130,
+            "spa": 95,
+            "spd": 90,
+            "spe": 70
+          },
+          "speedStat": 100,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 56
+        },
+        {
+          "species": "Sceptile-Mega",
+          "levelRule": "Highest Lv",
+          "nature": "Timid",
+          "ability": "Technician (Mega)",
+          "item": "Sceptilite",
+          "moves": [
+            "Leaf Storm",
+            "Dragon Pulse",
+            "Focus Blast",
+            "Hidden Power Fire"
+          ],
+          "baseStats": {
+            "hp": 70,
+            "atk": 110,
+            "def": 75,
+            "spa": 145,
+            "spd": 85,
+            "spe": 145
+          },
+          "speedStat": 202,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 56
+        }
+      ]
     },
     {
       "id": "silph-ariana-archer",
@@ -15196,7 +15291,7 @@
       "sourcePage": 41,
       "battleEffects": [
         "Permanent Sandstorm",
-        "Doubles battle with partner Brendan; partner team is encoded in partnerTeam."
+        "Doubles battle with partner Brendan; fixed level-56 partner team is encoded in partnerTeam."
       ],
       "team": [
         {
@@ -15389,72 +15484,100 @@
       "partnerName": "Brendan",
       "partnerTeam": [
         {
-          "species": "Masquerain",
+          "species": "Gardevoir",
           "levelRule": "Highest Lv",
-          "nature": "Modest",
-          "ability": "Intimidate",
-          "item": "Iapapa Berry",
+          "nature": "Timid",
+          "ability": "Trace",
+          "item": "Focus Sash",
           "moves": [
-            "Bug Buzz",
-            "Scald",
-            "Giga Drain",
-            "Stun Spore"
+            "Moonblast",
+            "Psychic",
+            "Mystical Fire",
+            "Thunderbolt"
+          ],
+          "baseStats": {
+            "hp": 68,
+            "atk": 65,
+            "def": 65,
+            "spa": 125,
+            "spd": 115,
+            "spe": 80
+          },
+          "speedStat": 122,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 56
+        },
+        {
+          "species": "Metagross",
+          "levelRule": "Highest Lv",
+          "nature": "Adamant",
+          "ability": "Clear Body",
+          "item": "Assault Vest",
+          "moves": [
+            "Meteor Mash",
+            "Zen Headbutt",
+            "Earthquake",
+            "Bullet Punch"
           ],
           "baseStats": {
             "hp": 80,
-            "atk": 60,
-            "def": 62,
-            "spa": 100,
-            "spd": 82,
-            "spe": 80
+            "atk": 135,
+            "def": 130,
+            "spa": 95,
+            "spd": 90,
+            "spe": 70
           },
-          "speedStat": 110
-        },
-        {
-          "species": "Exploud",
-          "levelRule": "Highest Lv",
-          "nature": "Timid",
-          "ability": "Punk Rock",
-          "item": "Silk Scarf",
-          "moves": [
-            "Flamethrower",
-            "Surf",
-            "Focus Blast",
-            "Hyper Voice"
-          ],
-          "baseStats": {
-            "hp": 104,
-            "atk": 81,
-            "def": 63,
-            "spa": 91,
-            "spd": 73,
-            "spe": 73
+          "speedStat": 100,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
           },
-          "speedStat": 112
+          "level": 56
         },
         {
           "species": "Sceptile-Mega",
           "levelRule": "Highest Lv",
           "nature": "Timid",
-          "ability": "Unburden; Technician (Mega)",
+          "ability": "Technician (Mega)",
           "item": "Sceptilite",
           "moves": [
-            "Mega Drain",
-            "Dragon Breath",
+            "Leaf Storm",
+            "Dragon Pulse",
             "Focus Blast",
-            "HP Fire"
+            "Hidden Power Fire"
           ],
           "baseStats": {
             "hp": 70,
-            "atk": 135,
+            "atk": 110,
             "def": 75,
-            "spa": 110,
+            "spa": 145,
             "spd": 85,
             "spe": 145
           },
-          "speedStat": 199
+          "speedStat": 202,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "level": 56
         }
-      ]
+      ],
+      "partnerTeamStatus": "encoded"
     },
     {
       "id": "silph-giovanni",
