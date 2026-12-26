@@ -1682,7 +1682,7 @@ async function main() {
           fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.[swampConditionId]?.duration;
           const magmaCondition = battle.dex.conditions.get('radicalredpermanentmagmastorm');
           fieldEffectProbe.magmaStormDuration = battle.field.pseudoWeather?.[magmaCondition.id]?.duration;
-          battle.runEvent('FoeTrapPokemon', activePlayer);
+          battle.runEvent('TrapPokemon', activePlayer);
           fieldEffectProbe.playerTrapped = activePlayer?.trapped;
           fieldEffectProbe.playerSpeed = activePlayer?.getStat?.('spe');
           fieldEffectProbe.playerBaseSpeed = activePlayer?.storedStats?.spe;
