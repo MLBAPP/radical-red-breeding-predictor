@@ -766,6 +766,50 @@ export function getRadicalRedLockMoveBonus(
   return 0;
 }
 
+/** CFRU ShouldPhaze: only force a switch when it removes a real threat or exploits hazards. */
+export function getRadicalRedPhazingMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  if (!['roar', 'whirlwind', 'dragon tail', 'circle throw'].map(id).includes(moveId)) return 0;
+  if (target?.volatiles?.dynamax || target?.volatiles?.gigantamax ||
+      target?.volatiles?.substitute) return -8;
+
+  const attackerCanKo = getUsableMoveSlots(attacker).some((slot: any) => {
+    const candidate = rrDex.moves.get(slot.id);
+    if (!isRrCalcDamageMove(candidate)) return false;
+    const damage = getDamage(attacker, target, candidate.name, battle, { skipTurnOrder: true });
+    return Boolean(damage && estimateRadicalRedTrainerAiDamage(damage.max) >= Number(target?.hp ?? Infinity));
+  });
+  if (attackerCanKo) return -8;
+
+  const perishSongTimer = Number(target?.volatiles?.perishsong?.[0] ??
+    target?.volatiles?.perishsong?.turns ?? target?.perishSongTimer ?? 0);
+  if (perishSongTimer === 1) return -8;
+
+  const boosts = target?.boosts ?? {};
+  const hasUsefulBoost = Object.values(boosts).some((stage: any) => Number(stage) > 0);
+  const conditions = target?.side?.sideConditions ?? {};
+  const hasEntryHazards = Boolean(conditions.stealthrock || conditions.stickyweb ||
+    Number(conditions.spikes?.layers ?? conditions.spikes ?? 0) > 0 ||
+    Number(conditions.toxicspikes?.layers ?? conditions.toxicspikes ?? 0) > 0);
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  const isPhazer = role === 'phazing-support' ||
+    getUsableMoveSlots(attacker).some((slot: any) => ['roar', 'whirlwind'].includes(id(String(slot.id))));
+  if (battle?.gameType === 'doubles') {
+    return isPhazer && (hasEntryHazards || hasUsefulBoost)
+      ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 3)
+      : -8;
+  }
+  if (hasUsefulBoost || (isPhazer && hasEntryHazards)) {
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+  }
+  return -8;
+}
+
 /** CFRU entry-hazard value, using known opposing party members when available. */
 export function getRadicalRedEntryHazardBonus(
   move: any,
@@ -1000,6 +1044,9 @@ export function moveStatusScore(
   }
   if (volatile === 'destinybond') {
     score += getRadicalRedDestinyBondBonus(move, attacker, target, battle, predictedDefenderMove);
+  }
+  if (['roar', 'whirlwind', 'dragontail', 'circlethrow'].includes(moveId)) {
+    score += getRadicalRedPhazingMoveBonus(move, attacker, target, battle);
   }
   if (['trick', 'switcheroo'].includes(id(String(move.id ?? move.name ?? ''))) ) {
     score += getRadicalRedTrickMoveBonus(move, attacker, target, battle);
