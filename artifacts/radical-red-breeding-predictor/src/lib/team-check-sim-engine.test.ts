@@ -5920,7 +5920,7 @@ async function main() {
       gameType: 'doubles',
       maxRequests: 60,
       timeoutMs: 15000,
-      choosePlayerAction: (request: any) => {
+      choosePlayerAction: (request: any, _side: string, battle: any) => {
         if (request?.teamPreview) return 'default';
         if (request?.forceSwitch) {
           forcedPassWasAttempted = true;
@@ -5928,6 +5928,7 @@ async function main() {
             'Only the partner-owned second active slot should require replacement');
           return 'pass, pass';
         }
+        if (battle.sides[0].active[1]?.fainted) return 'move 1';
         return 'move 1, move 1 1';
       },
       chooseOpponentAction: (request: any) =>
