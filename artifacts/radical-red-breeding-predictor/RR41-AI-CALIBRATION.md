@@ -138,7 +138,7 @@ Verified randomized Brendan movesets recorded by the user:
 - Numel: Ancient Power, Flame Charge, Rock Tomb, Bulldoze.
 - Meditite: Rock Tomb was observed; its full four-move set is not established by the available notes.
 
-The source-backed Viridian Forest trainer record additionally specifies these abilities/items: Meditite — Pure Power / Muscle Band; Corphish — Adaptability / Mystic Water; Numel — Simple / Passho Berry; Treecko — Unburden / Oran Berry. The user's actual randomized player-side team and ability/item state must still be taken from the run, not inferred from this trainer record. Numel's Simple ability is now included in a regression for Flame Charge's secondary Speed boost; damaging moves with positive stat-boost secondaries receive role-aware setup value when the target survives the hit.
+The source-backed Viridian Forest trainer record additionally specifies these abilities/items: Meditite — Pure Power / Muscle Band; Corphish — Adaptability / Mystic Water; Numel — Simple / Passho Berry; Treecko — Unburden / Oran Berry. The user's actual randomized player-side team and ability/item state must still be taken from the run, not inferred from this trainer record. Numel's Simple ability is now included in a regression for Flame Charge's secondary Speed boost; damaging moves with positive stat-boost secondaries receive role-aware setup value when the target survives the hit. The classifier now reads self-targeted secondary boosts as well as direct boosts, so Treecko's Power-Up Punch and Numel's Flame Charge are correctly recognized as setup moves.
 
 Observed battle facts recorded across the user's notes:
 - Yamask took Rock Tomb damage from Meditite and then KO'd it with Shadow Ball.
