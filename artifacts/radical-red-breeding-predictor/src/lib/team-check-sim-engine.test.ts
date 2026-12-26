@@ -1297,6 +1297,8 @@ async function main() {
     'Pivot fixture must not be an immediate one-hit KO threat');
   assert.equal(getRadicalRedSinglesAiRole(pivotAttacker), 'setup-stats-sweeper',
     'Pivot fixture must be classified as a setup-stats sweeper');
+  assert.ok(getSwitchInEffectiveSpeed(pivotAttacker, {}) < getSwitchInEffectiveSpeed(pivotTarget, {}),
+    'Active pivot user must be slower than the opponent for this 2HKO switch pattern');
   assert.ok(getSwitchInEffectiveSpeed(pivotCandidate, {}) > getSwitchInEffectiveSpeed(pivotTarget, {}),
     'Pivot replacement must outspeed the opposing Pokémon');
   assert.ok(switchInScore(pivotCandidate, [pivotTarget], {}) >= 17,
