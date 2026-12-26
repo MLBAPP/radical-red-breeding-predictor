@@ -1293,8 +1293,14 @@ async function main() {
   const pivotThreatDamage = getDamage(pivotTarget, pivotAttacker, 'Flamethrower', {}, { skipTurnOrder: true });
   assert.ok(pivotThreatDamage && estimateRadicalRedTrainerAiDamage(pivotThreatDamage.max) * 2 >= pivotAttacker.hp,
     'Pivot fixture must actually represent an opponent 2HKO threat');
+  assert.ok(estimateRadicalRedTrainerAiDamage(pivotThreatDamage!.max) < pivotAttacker.hp,
+    'Pivot fixture must not be an immediate one-hit KO threat');
+  assert.equal(getRadicalRedSinglesAiRole(pivotAttacker), 'setup-stats-sweeper',
+    'Pivot fixture must be classified as a setup-stats sweeper');
   assert.ok(getSwitchInEffectiveSpeed(pivotCandidate, {}) > getSwitchInEffectiveSpeed(pivotTarget, {}),
     'Pivot replacement must outspeed the opposing Pokémon');
+  assert.ok(switchInScore(pivotCandidate, [pivotTarget], {}) >= 17,
+    'Pivot replacement must resist all relevant attacks');
   assert.ok(switchInScore(pivotCandidate, [pivotTarget], {}) >= switchInScore(pivotAttacker, [pivotTarget], {}) + 8,
     'Pivot replacement must have a materially better switch-in score');
   assert.equal(getRadicalRedPivotMoveBonus(pivotMove, pivotAttacker, pivotTarget, {}), 9,
