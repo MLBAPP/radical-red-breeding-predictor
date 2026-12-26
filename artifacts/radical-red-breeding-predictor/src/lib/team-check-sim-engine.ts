@@ -599,7 +599,7 @@ export async function simulateRadicalRedBattle(
         : null;
       const choice = policy ? policy(request, side, stream.battle) : chooseFirstLegalBattleAction(request);
       if (side === 'p1') {
-        const hasVoluntarySwitch = String(choice ?? '').split(',').some((part) => /^\\s*switch\\s+\\d+/i.test(part));
+        const hasVoluntarySwitch = String(choice ?? '').split(',').some((part) => /^\s*switch\s+\d+/i.test(part));
         battleContext.teamCheckPreSwitchTargets = hasVoluntarySwitch ? playerActiveBeforeChoice : null;
       }
       if (side === 'p2') {
