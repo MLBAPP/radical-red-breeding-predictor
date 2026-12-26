@@ -4107,7 +4107,9 @@ function recordVoluntarySwitch(
   const index = (sideObject?.pokemon ?? []).indexOf(pokemon);
   if (index < 0) return null;
   if (outgoingPokemon) outgoingPokemon.teamCheckSwitchCooldown = 0;
-  pokemon.teamCheckSwitchCooldown = 1;
+  // The cooldown spans the switch-in turn and the following turn, even if
+  // the 25% voluntary-switch skip prevents ShouldSwitch from running.
+  pokemon.teamCheckSwitchCooldown = Number(battle?.turn ?? 0) + 1;
   usedSwitches.add(index);
   return 'switch ' + (index + 1);
 }
@@ -4173,7 +4175,10 @@ export function shouldBlockRadicalRedVoluntarySwitch(
 }
 
 export function hasRadicalRedRecentSwitchInCooldown(active: any, battle: any): boolean {
-  return battle?.gameType === 'doubles' && active?.teamCheckSwitchCooldown === 1;
+  const cooldownThroughTurn = Number(active?.teamCheckSwitchCooldown);
+  const currentTurn = Number(battle?.turn ?? 0);
+  return battle?.gameType === 'doubles' && Number.isFinite(cooldownThroughTurn) &&
+    currentTurn <= cooldownThroughTurn;
 }
 
 export function shouldSwitchForResidualDamage(active: any, battle: any): boolean {
@@ -4470,10 +4475,7 @@ export function chooseSwitch(
 
   // Doubles: the switching cooldown stops the remaining emergency/stat-drop
   // checks after the ordinary status and residual checks have run.
-  if (recentlySwitchedIn) {
-    active.teamCheckSwitchCooldown = 0;
-    return null;
-  }
+  if (recentlySwitchedIn) return null;
 
   // 11. Singles-only emergency switch when the predicted attack KOs first.
   if (isTrainer && playerWillKoActiveFirst && trainerHasGoodSwitchIn && bestSwitchInSurvives) {
@@ -4518,7 +4520,7 @@ export function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, bat
     if (battle?.teamCheckPuzzleBattle) {
       const first = candidates[0];
       selected.push(first.index);
-      first.pokemon.teamCheckSwitchCooldown = 1;
+      first.pokemon.teamCheckSwitchCooldown = Number(battle?.turn ?? 0) + 1;
       return 'switch ' + (first.index + 1);
     }
     const trainerControlled = side === 'p2' || isPartnerControlledPokemon(outgoing);
@@ -4540,7 +4542,7 @@ export function chooseForcedSwitch(request: any, side: RadicalRedBattleSide, bat
     const selectedIndex = hazardChoice?.index ?? best.index;
     selected.push(selectedIndex);
     const incoming = party[selectedIndex];
-    if (incoming) incoming.teamCheckSwitchCooldown = 1;
+    if (incoming) incoming.teamCheckSwitchCooldown = Number(battle?.turn ?? 0) + 1;
     return 'switch ' + (selectedIndex + 1);
   });
   return switches.join(', ');
