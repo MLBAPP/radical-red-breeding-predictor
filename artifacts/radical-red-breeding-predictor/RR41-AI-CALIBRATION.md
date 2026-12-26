@@ -119,11 +119,16 @@ The initial comparison found that the current implementation awarded damage poin
 - The documented -3 ally-hit penalty applies to damaging `allAdjacent` moves when the trainer's living partner would take damage. It does not apply to `allAdjacentFoes`/single-target moves or when the partner is immune.
 - When the opposing side has Wide Guard, the AI removes spread moves from best-per-target damage scoring on a 75% RNG check, preserving the 25% chance to score them normally. Regression tests verify the probability, no-Wide-Guard path, and spread-move exclusion.
 
+Implemented on `cloudflare-workers-deploy` (source-derived; still needs live tag-battle validation):
+- Tag-battle partner Pokemon on p1 are routed through trainer policy and now receive the same doubles role/damage scoring and target tie-break rules as p2 trainer Pokemon.
+- Voluntary and forced switches in tag battles are restricted to the matching player or partner roster; partner-controlled switches use trainer switch-in scoring.
+- Role-specific D6 target selection: per-target move ties are resolved first; attacker roles compare KOs (including a faster partner's hit), then predicted threat, Mega-Evolved targets, and the 25% harder-hit preference / coin flip. Support roles use random target ties.
+- Doubles post-KO switch-in scores are summed across both live opposing Pokemon; regression coverage verifies per-foe Speed and defensive contributions.
+
 Remaining doubles gaps:
-- Role-specific target tie-breaks: attackers should use KO/threat/damage rules, while support roles use their documented random tie behavior.
-- Targeting the trainer's own partner for positive ability synergies, and retargeting when a selected own-partner target has a negative score.
-- Doubles post-KO switch-in scoring summed across both player actives.
-- Doubles mid-turn switch checks and the recent-switch cooldown.
+- Targeting the trainer's own partner for positive ability synergies (for example, absorb abilities or Justified), and retargeting when a selected own-partner target has a negative score.
+- The Dynamax portion of the threat tie-break is not modeled.
+- Doubles mid-turn switch checks and the recent-switch cooldown still need broader scenario coverage, especially with separated player/partner rosters.
 
 Do not infer doubles correctness from singles tests.
 
