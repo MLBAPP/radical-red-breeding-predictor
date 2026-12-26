@@ -4570,8 +4570,12 @@ async function main() {
     tagRosterSwitchRequest, 'p1', tagRosterSwitchBattle, 1, true, 99, new Set(),
   ), 'switch 4',
     'A trainer-controlled tag partner must voluntarily switch only to the partner roster');
+  assert.equal(tagPartnerSwitchBench.teamCheckSwitchCooldown, 2,
+    'A voluntary doubles switch-in must retain cooldown through the following turn');
   assert.equal(chooseForcedSwitch({ forceSwitch: [false, true] }, 'p1', tagRosterSwitchBattle), 'pass, switch 4',
     'A forced switch for the tag partner must use the partner roster, not the player bench');
+  assert.equal(tagPartnerSwitchBench.teamCheckSwitchCooldown, 2,
+    'A forced doubles switch-in must retain cooldown through the following turn');
   assert.equal(chooseForcedSwitch({ forceSwitch: [true, false] }, 'p1', tagRosterSwitchBattle), 'switch 3, pass',
     'A forced switch for the player must use the player roster, not the partner bench');
   const actionRandomCalls: string[] = [];
