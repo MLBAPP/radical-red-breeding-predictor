@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1188,6 +1188,76 @@ async function main() {
     { ...fastLockAttacker, moveSlots: [{ id: 'poltergeist', pp: 5 }] },
     { ...safeSetupTarget, item: 'Focus Sash' },
   ), 0, 'Knock Off is discouraged when the trainer also relies on Poltergeist');
+
+  const trickMove = rrDex.moves.get('Trick');
+  const switcherooMove = rrDex.moves.get('Switcheroo');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Choice Scarf',
+  }, safeSetupTarget, {}), 2, 'Trick values Choice Scarf transfer');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Choice Band',
+  }, {
+    ...safeSetupTarget, moveSlots: [{ id: 'thunderbolt', pp: 15 }],
+  }, {}), 2, 'Trick gives Choice Band to a target without physical attacks');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Choice Band',
+  }, {
+    ...safeSetupTarget, moveSlots: [{ id: 'tackle', pp: 35 }],
+  }, {}), 0, 'Trick avoids giving Choice Band to a target that can use it well');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Choice Specs',
+  }, {
+    ...safeSetupTarget, moveSlots: [{ id: 'tackle', pp: 35 }],
+  }, {}), 2, 'Trick gives Choice Specs to a target without special attacks');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Toxic Orb',
+  }, {
+    ...safeSetupTarget, species: { types: ['Normal'] },
+  }, {}), 2, 'Trick uses Toxic Orb against a target that can be poisoned');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Toxic Orb', ability: 'Poison Heal',
+  }, safeSetupTarget, {}), 0, 'Trick does not discard a Toxic Orb that benefits the trainer');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Flame Orb',
+  }, {
+    ...safeSetupTarget, species: { types: ['Fire'] },
+  }, {}), -8, 'Trick does not use Flame Orb against a Fire-type target');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Black Sludge',
+  }, {
+    ...safeSetupTarget, species: { types: ['Normal'] },
+  }, {}), 3, 'Trick gives Black Sludge to a non-Poison target');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Black Sludge',
+  }, {
+    ...safeSetupTarget, species: { types: ['Poison'] },
+  }, {}), 0, 'Trick avoids giving Black Sludge to a Poison-type target');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Lagging Tail',
+  }, safeSetupTarget, {}), 3, 'Trick values Lagging Tail transfer');
+  assert.equal(getRadicalRedTrickMoveBonus(switcherooMove, {
+    ...fastLockAttacker, item: 'Iron Ball',
+  }, {
+    ...safeSetupTarget, species: { types: ['Flying'] },
+  }, {}), 2, 'Trick values Iron Ball against an airborne target without Fling');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Utility Umbrella',
+  }, {
+    ...safeSetupTarget, ability: 'Swift Swim',
+  }, { field: { weather: 'raindance' } }), 3, 'Trick values Utility Umbrella against a rain-speed target');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Assault Vest',
+  }, {
+    ...safeSetupTarget, moveSlots: [{ id: 'swordsdance', pp: 20 }],
+  }, {}), 2, 'Trick gives Assault Vest to a target with status moves');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: '',
+  }, safeSetupTarget, {}), -8, 'Trick is rejected when the trainer has no item to transfer');
+  assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
+    ...fastLockAttacker, item: 'Choice Scarf',
+  }, {
+    ...safeSetupTarget, item: 'Ultra Necrozium Z',
+  }, {}), -8, 'Trick is rejected when the target item cannot be transferred');
 
   const roleSleepSporeMove = rrDex.moves.get('Spore');
   const roleSleepHypnosisMove = rrDex.moves.get('Hypnosis');
