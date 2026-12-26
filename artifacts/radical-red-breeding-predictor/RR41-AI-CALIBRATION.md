@@ -105,8 +105,8 @@ Particularly important tests:
 ### P1 — switch-in and switch-out edge cases
 
 - Preserve the separate decision and replacement scorers.
-- Existing logic covers the 25% voluntary-switch skip, absorb abilities, Wish passing, locked moves, Perish Song, Wonder Guard, Natural Cure/Regenerator, Yawn/sleep, severe stat drops, residual-damage emergency switching, and the Hardcore anti-switch counter. These rules still need broader scenario coverage; the new residual model has only targeted unit tests.
-- Remaining switch validation: exact priority/accuracy conditions for "about to die"; only-bad-moves and no-usable-move edge cases; hazard damage thresholds; switch-in survival at 1 HP; doubles mid-turn switching; recent-switch cooldowns; and the full Yawn/Perish Song switch sequence.
+- Regression tests now cover the 25% voluntary-switch skip and 50% tie break; priority/speed-based emergency KO switching and the 20% HP cutoff; only-bad-move/no-usable-move conditions; entry-hazard and recovery-switch thresholds; 1-HP and three-hit survival; Natural Cure/Regenerator; Yawn/sleep and Perish Song conditions; severe stat drops; residual damage; recent-switch cooldown tracking; and voluntary/forced tag-partner roster isolation.
+- Remaining switch validation: whether the predicted-move KO check applies an accuracy threshold or uses raw damage potential; doubles mid-turn ordering and cooldown interactions with a faster partner's selected move; and the complete Yawn/Perish Song switch sequence. These need source/live confirmation.
 - Keep the 96% bench damage assumption marked unverified. The observed cache bug means a benched Pokémon's own damage must not be allowed to influence its replacement score unless the experiment explicitly changes the cache.
 
 ### P1 — doubles
