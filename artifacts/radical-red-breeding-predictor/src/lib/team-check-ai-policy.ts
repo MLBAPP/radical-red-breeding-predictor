@@ -586,8 +586,11 @@ export function getRadicalRedWeatherMoveBonus(
       ownTypes.some((type) => ['Rock', 'Steel', 'Ground'].includes(type)) ||
       ownMoveIds.has('shoreup') || ownMoveIds.has('weatherball') || item === 'smoothrock';
   } else {
-    if (ownMoveIds.has('auroraveil') &&
-        getRadicalRedSinglesAiRole(attacker, battle) === 'screens-support') return 8;
+    if (ownMoveIds.has('auroraveil')) {
+      if (battle?.gameType === 'doubles' &&
+          getRadicalRedDoublesAiRole(attacker, battle) === 'team-support') return 17;
+      if (getRadicalRedSinglesAiRole(attacker, battle) === 'screens-support') return 8;
+    }
     synergy = ['snowcloak', 'slushrush', 'icebody', 'forecast', 'magicguard', 'overcoat'].includes(ability) ||
       ownMoveIds.has('blizzard') || ownMoveIds.has('auroraveil') ||
       ownMoveIds.has('weatherball') || targetHasMove('morningsun') || item === 'icyrock';
