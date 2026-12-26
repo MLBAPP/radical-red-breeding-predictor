@@ -2681,7 +2681,7 @@ export function getRadicalRedFirstTurnMoveBonus(
   return isFirstTurn ? (isTrainer ? 8 : 10) : (isTrainer ? -10 : -12);
 }
 
-function scoreMove(
+export function scoreMove(
   attacker: any,
   target: any,
   moveName: string,
