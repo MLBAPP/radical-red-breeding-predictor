@@ -1774,6 +1774,96 @@ export function shouldApplyRadicalRedSlowKoBonus(
   return !predictedFoeWillFaint || predictedMoveHeals || trainerHasMoxie;
 }
 
+/** CFRU's self-destruct scoring: only reward a sacrifice when its context justifies it. */
+export function getRadicalRedExplosionMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  if (!['explosion', 'selfdestruct', 'mistyexplosion'].includes(moveId)) return 0;
+
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  const activePokemon = [
+    ...(attacker?.side?.active ?? []),
+    ...(target?.side?.active ?? []),
+    attacker,
+    target,
+  ];
+  const dampActive = activePokemon.some((pokemon: any) =>
+    pokemon && id(getEffectiveAbility(pokemon, battle)) === 'damp',
+  );
+  const moldBreaker = ['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility);
+  const semiInvulnerable = Boolean(
+    target?.volatiles?.fly || target?.volatiles?.dig || target?.volatiles?.dive ||
+    target?.volatiles?.bounce || target?.volatiles?.phantomforce ||
+    target?.volatiles?.shadowforce || target?.volatiles?.skydrop,
+  );
+  const movesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+  let bonus = 0;
+  if (dampActive && !moldBreaker) bonus -= 10;
+  else if (semiInvulnerable && movesFirst === true) bonus -= 10;
+
+  const explosionDamage = getDamage(attacker, target, move.name, battle, { skipTurnOrder: true });
+  const explosionCanKo = Boolean(explosionDamage &&
+    estimateRadicalRedTrainerAiDamage(explosionDamage.max) >= Number(target?.hp ?? Infinity));
+  const targetParty = target?.side?.pokemon;
+  const livingTargets = Array.isArray(targetParty)
+    ? targetParty.filter((pokemon: any) =>
+        pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+      ).length
+    : 0;
+  const otherMoveCanKo = getUsableMoveSlots(attacker).some((slot: any) => {
+    const candidateId = id(String(slot.id));
+    if (['explosion', 'selfdestruct', 'mistyexplosion'].includes(candidateId)) return false;
+    const candidate = rrDex.moves.get(slot.id);
+    if (!isRrCalcDamageMove(candidate)) return false;
+    const candidateDamage = getDamage(attacker, target, candidate.name, battle, { skipTurnOrder: true });
+    return Boolean(candidateDamage &&
+      estimateRadicalRedTrainerAiDamage(candidateDamage.max) >= Number(target?.hp ?? Infinity));
+  });
+
+  if (battle?.gameType === 'doubles') {
+    const partner = (target?.side?.active ?? []).find((pokemon: any) =>
+      pokemon && pokemon !== target && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+    );
+    const partnerDamage = partner
+      ? getDamage(attacker, partner, move.name, battle, { skipTurnOrder: true })
+      : null;
+    const partnerCanKo = Boolean(partnerDamage &&
+      estimateRadicalRedTrainerAiDamage(partnerDamage.max) >= Number(partner?.hp ?? Infinity));
+    if (!explosionCanKo || !partnerCanKo || livingTargets >= 3) bonus -= 4;
+  } else if (!(livingTargets === 1 && explosionCanKo)) {
+    if (!explosionCanKo || (livingTargets >= 2 && otherMoveCanKo)) bonus -= 4;
+  }
+
+  const item = id(String(attacker?.item ?? ''));
+  const moveType = id(String(move?.type ?? ''));
+  const gemBoost = item === `${moveType}gem`;
+  const hp = Number(attacker?.hp ?? 0);
+  const maxHp = Math.max(1, Number(attacker?.maxhp ?? hp));
+  const custapBoost = item === 'custapberry' && hp * 4 <= maxHp;
+  const predictedActionIsNotProtect = Boolean(predictedDefenderMove) &&
+    id(String(predictedDefenderMove.id ?? predictedDefenderMove.name ?? '')) !== 'protect';
+  if (predictedActionIsNotProtect) {
+    if (gemBoost || custapBoost) {
+      bonus += 4;
+    } else if (!otherMoveCanKo) {
+      const attackerCan2Hko = getTargetTrainerDamage(attacker, target, battle) * 2 >=
+        Number(target?.hp ?? Infinity);
+      const targetCanKo = canTargetKnockOutTrainer(target, attacker, battle, 1);
+      const targetCan2Hko = canTargetKnockOutTrainer(target, attacker, battle, 2);
+      const safeToAvoidExplosion = movesFirst === true
+        ? attackerCan2Hko && !targetCanKo
+        : attackerCan2Hko && !targetCan2Hko;
+      if (!safeToAvoidExplosion) bonus += 4;
+    }
+  }
+  return bonus;
+}
+
 function isRadicalRedItemUnremovable(itemId: string, itemData: any): boolean {
   return Boolean(itemData?.megaStone || itemData?.isMegaStone ||
     itemData?.zMove || itemData?.isZ || itemData?.isMail) ||
@@ -1938,6 +2028,9 @@ function scoreMove(
   score += getRadicalRedFirstTurnMoveBonus(move, isFirstTurn, isTrainer);
   if (isTrainer && id(moveName) === 'knockoff') {
     score += getRadicalRedKnockOffBonus(attacker, target);
+  }
+  if (isTrainer && ['explosion', 'selfdestruct', 'mistyexplosion'].includes(id(moveName))) {
+    score += getRadicalRedExplosionMoveBonus(move, attacker, target, battle, predictedDefenderMove);
   }
   if (move.selfSwitch) score += isTrainer ? 3 : 2;
   if (move.recoil && attacker?.hp / Math.max(1, attacker?.maxhp) < 0.35 && maxDamage < hp) score -= 6;
