@@ -543,11 +543,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     else score += 7;
   }
   if (move.boosts) {
-    const boostEntries = Object.entries(move.boosts as Record<string, number>);
-    const useful = boostEntries.filter(([stat, amount]) =>
-      Number(amount) > 0 && Number(attacker?.boosts?.[stat] ?? 0) < 4,
-    );
-    score += useful.length ? Math.min(12, useful.length * 5) : -8;
+    score += getRadicalRedStatBoostMoveBonus(move, attacker, target, battle);
     if (target?.hp && target.hp / Math.max(1, target.maxhp) < 0.25) score -= 5;
   }
   if (move.status || move.volatileStatus) {
@@ -952,6 +948,66 @@ export function getRadicalRedStatusViabilityBonus(
       return 3;
   }
   return 0;
+}
+
+/**
+ * Approximate CFRU ShouldTryToSetUpStat + IncreaseStatViability.
+ * The ROM-specific checks that depend on turn prediction are conservative:
+ * do not set up into an immediate KO, a slower 2HKO, Unaware, or Haze/Clear Smog.
+ */
+export function getRadicalRedStatBoostMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const boosts = Object.entries((move?.boosts ?? {}) as Record<string, number>)
+    .filter(([stat, amount]) =>
+      Number(amount) > 0 && Number(attacker?.boosts?.[stat] ?? 0) < 6,
+    );
+  if (!boosts.length) return -8;
+
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  if (attackerAbility === 'contrary' || willFaintFromSecondaryDamage(attacker, battle)) return -8;
+
+  const attackerMoves = getUsableMoveSlots(attacker).map((slot: any) => id(String(slot.id)));
+  const hasStoredPowerSynergy = attackerMoves.some((moveId) =>
+    ['storedpower', 'powertrip'].includes(moveId),
+  );
+  const targetAbility = id(getEffectiveAbility(target, battle));
+  if (targetAbility === 'unaware' && !hasStoredPowerSynergy) return -8;
+
+  const targetMoves = getUsableMoveSlots(target)
+    .map((slot: any) => rrDex.moves.get(slot.id))
+    .filter((candidate: any) => isRrCalcDamageMove(candidate));
+  const targetCanResetBoosts = targetMoves.some((candidate: any) =>
+    ['haze', 'clearsmog'].includes(id(String(candidate.id))),
+  );
+  if (targetCanResetBoosts && !hasStoredPowerSynergy) return -8;
+
+  if (canTargetKnockOutTrainer(target, attacker, battle, 1)) return -8;
+
+  const attackerPriority = getEffectiveMovePriority(attacker, move, battle);
+  const targetPriority = Math.max(0, ...targetMoves.map((candidate: any) =>
+    getEffectiveMovePriority(target, candidate, battle),
+  ));
+  const attackerMovesFirst = attackerPriority > targetPriority ||
+    (attackerPriority === targetPriority &&
+      pokemonStat(attacker, 'spe') > pokemonStat(target, 'spe'));
+  if (!attackerMovesFirst && canTargetKnockOutTrainer(target, attacker, battle, 2)) return -8;
+
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  if (role === 'pure-attacker' || role === 'setup-stats-sweeper') return 4;
+
+  if (role === 'baton-pass-support') {
+    const statNames = boosts.map(([stat]) => stat);
+    if (statNames.includes('evasion')) return 6;
+    if (statNames.some((stat) => ['atk', 'spa', 'spe', 'accuracy'].includes(stat))) return 5;
+    if (statNames.some((stat) => ['def', 'spd'].includes(stat))) return 4;
+    return 0;
+  }
+
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
 }
 
 function scoreMove(
