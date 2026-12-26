@@ -1147,6 +1147,44 @@ async function main() {
   assert.equal(willFaintFromSecondaryDamage({
     hp: 100, maxhp: 100, ability: 'Cursed Body', item: '', volatiles: { perishsong: 1 },
   }, {}), true, 'A final-count Perish Song causes an immediate secondary-damage faint');
+
+  assert.equal(willFaintFromSecondaryDamage({
+    hp: 14, maxhp: 100, ability: 'Cursed Body', item: 'Binding Band',
+    volatiles: { partiallytrapped: { duration: 3 } },
+  }, {}), true, 'Binding Band trap damage is included in the residual faint calculation');
+  assert.equal(willFaintFromSecondaryDamage({
+    hp: 20, maxhp: 100, ability: 'Cursed Body', item: '',
+    species: { types: ['Water'] }, volatiles: { saltcure: true },
+  }, {}), true, 'Salt Cure deals the larger residual amount to Water and Steel types');
+  assert.equal(willFaintFromSecondaryDamage({
+    hp: 20, maxhp: 100, ability: 'Cursed Body', item: '',
+    species: { types: ['Normal'] }, volatiles: { saltcure: true },
+  }, {}), false, 'Salt Cure uses the smaller residual amount against other types');
+  assert.equal(willFaintFromSecondaryDamage({
+    hp: 5, maxhp: 100, ability: 'Cursed Body', item: '',
+    species: { types: ['Normal'] }, status: 'brn', volatiles: {},
+  }, { field: { terrain: 'grassyterrain' } }), false,
+    'Grassy Terrain recovery is accounted for before the residual faint check');
+  assert.equal(willFaintFromSecondaryDamage({
+    hp: 7, maxhp: 100, ability: 'Rain Dish', item: '',
+    status: 'psn', species: { types: ['Water'] }, volatiles: {},
+  }, { field: { weather: 'raindance' } }), false,
+    'Rain Dish recovery is accounted for before poison damage is compared with HP');
+  assert.equal(willFaintFromSecondaryDamage({
+    hp: 10, maxhp: 100, ability: 'Solar Power', item: '',
+    species: { types: ['Fire'] }, volatiles: {},
+  }, { field: { weather: 'sunnyday' } }), true,
+    'Solar Power chip damage is included in the residual faint calculation');
+  const badDreamsTarget: any = {
+    hp: 10, maxhp: 100, ability: 'Cursed Body', status: 'slp',
+    species: { types: ['Normal'] }, volatiles: {},
+  };
+  const badDreamsPlayerSide: any = { active: [badDreamsTarget] };
+  const badDreamsOpponentSide: any = { active: [{ hp: 100, ability: 'Bad Dreams' }] };
+  badDreamsTarget.side = badDreamsPlayerSide;
+  assert.equal(willFaintFromSecondaryDamage(badDreamsTarget, {
+    sides: [badDreamsPlayerSide, badDreamsOpponentSide],
+  }), true, 'Bad Dreams damage is included when the opposing active Pokémon has that ability');
   
   const slowKoAttacker = {
     ...eruptionAttacker(90),
