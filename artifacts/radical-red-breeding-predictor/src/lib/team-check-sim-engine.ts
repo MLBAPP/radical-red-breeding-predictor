@@ -352,10 +352,13 @@ export function applyRadicalRedInitialFieldEffects(
 ): void {
   const field = battle?.field;
   if (!field) throw new Error('Radical Red battle field is unavailable');
-  // "debug" is the simulator's supported source for scripted field effects.
-  // This lets us install the boss conditions on the first request, before
-  // either side has necessarily sent out its first active Pokémon.
-  const source = 'debug';
+  // Use whichever side has already sent out an active Pokémon. The first
+  // request can arrive before the boss side's active slot is populated.
+  const source = battle.sides?.[1]?.active?.[0] ??
+    battle.sides?.[0]?.active?.[0] ??
+    battle.sides?.[1]?.pokemon?.[0] ??
+    battle.sides?.[0]?.pokemon?.[0];
+  if (!source) throw new Error('Hardcore field effects require a battle Pokémon source');
   const getCondition = (id: string) => battle.dex?.conditions?.get?.(id) ?? null;
   const permanentWeather: Record<string, string> = {
     'permanent sandstorm': 'sandstorm',
