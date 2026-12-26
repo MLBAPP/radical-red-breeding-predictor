@@ -1208,6 +1208,9 @@ export function moveStatusScore(
   if (moveId === 'spite') {
     score += getRadicalRedSpiteMoveBonus(move, attacker, target, battle, predictedDefenderMove);
   }
+  if (moveId === 'substitute') {
+    score += getRadicalRedSubstituteMoveBonus(move, attacker, target, battle, predictedDefenderMove);
+  }
   if (moveId === 'wish' || moveId === 'healbell' || moveId === 'aromatherapy') {
     score += getRadicalRedClericMoveBonus(move, attacker, target, battle);
   } else if (moveId === 'rest' || (
@@ -1232,7 +1235,7 @@ export function moveStatusScore(
     }
     score += getRadicalRedSleepMoveBonus(move, attacker, target, battle);
   } else if (move.status || move.volatileStatus) {
-    const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond', 'spite'].includes(volatile);
+    const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond', 'spite', 'substitute'].includes(volatile);
     if (!lockVolatile && (target?.status || target?.statusState?.status)) score -= 10;
     else if (!lockVolatile &&
         !['toxic', 'leechseed'].includes(id(String(move.id ?? move.name ?? '')))) {
@@ -1811,6 +1814,57 @@ export function getRadicalRedRecoveryMoveBonus(
   const role = getRadicalRedSinglesAiRole(attacker, battle);
   if (role === 'stall' || role === 'phazing-support') return 8;
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+}
+
+/** CFRU Substitute viability, including predicted incoming damage and role priority. */
+export function getRadicalRedSubstituteMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any | null,
+): number {
+  if (attacker?.volatiles?.substitute) return -8;
+  let shouldUse = false;
+  if (['slp', 'frz'].includes(id(String(target?.status ?? ''))) ||
+      target?.volatiles?.flinch) {
+    shouldUse = true;
+  } else if (predictedDefenderMove === null) {
+    shouldUse = true;
+  } else if (predictedDefenderMove) {
+    const predictedDamage = isRrCalcDamageMove(predictedDefenderMove)
+      ? getDamage(target, attacker, predictedDefenderMove.name, battle, { skipTurnOrder: true })?.max ?? 0
+      : 0;
+    const maxHp = Math.max(1, Number(attacker?.maxhp ?? attacker?.maxHp ?? 1));
+    const movesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+    if (movesFirst === true) {
+      shouldUse = predictedDamage < maxHp / 4;
+    } else if (movesFirst === false) {
+      shouldUse = Number(attacker?.hp ?? 0) - predictedDamage > maxHp / 4;
+    }
+  }
+  if (!shouldUse) return -8;
+
+  if (battle?.gameType === 'doubles') {
+    const role = getRadicalRedDoublesAiRole(attacker, battle);
+    if (role === 'all-out-attacker') return 0;
+    if (role === 'trick-room-setter') return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+  }
+  switch (getRadicalRedSinglesAiRole(attacker, battle)) {
+    case 'pure-attacker': return 0;
+    case 'setup-stats-sweeper': return 8;
+    case 'baton-pass-support': return 4;
+    case 'setup-status-sweeper':
+    case 'stall':
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+    case 'cleric':
+    case 'screens-support':
+    case 'phazing-support':
+    case 'hazard-setter':
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+  }
+  return 0;
 }
 
 /** CFRU Spite viability: punish low remaining PP or a predicted status action. */
@@ -2406,7 +2460,7 @@ function scoreMove(
   const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
   );
-  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit', 'spite'].includes(
+  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit', 'spite', 'substitute'].includes(
     id(String(move.id ?? move.name ?? '')),
   );
   const predictedDefenderMove = isTrainer && usePredictedAction &&
