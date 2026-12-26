@@ -14047,7 +14047,7 @@
       "team": [
         {
           "species": "Crawdaunt",
-          "levelRule": "Highest Lv",
+          "levelRule": "Player Max Level",
           "nature": "Adamant",
           "ability": "Adaptability",
           "item": "Focus Sash",
@@ -14073,12 +14073,11 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          },
-          "level": 30
+          }
         },
         {
           "species": "Slaking",
-          "levelRule": "Highest Lv",
+          "levelRule": "Player Max Level",
           "nature": "Jolly",
           "ability": "Truant",
           "item": "Leftovers",
@@ -14104,12 +14103,11 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          },
-          "level": 30
+          }
         },
         {
           "species": "Plusle",
-          "levelRule": "Highest Lv",
+          "levelRule": "Player Max Level",
           "nature": "Timid",
           "ability": "Transistor",
           "item": "Magnet",
@@ -14135,12 +14133,11 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          },
-          "level": 30
+          }
         },
         {
           "species": "Gardevoir",
-          "levelRule": "Highest Lv",
+          "levelRule": "Player Max Level",
           "nature": "Timid",
           "ability": "Trace",
           "item": "Leftovers",
@@ -14166,12 +14163,11 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          },
-          "level": 30
+          }
         },
         {
           "species": "Sceptile",
-          "levelRule": "Highest Lv",
+          "levelRule": "Player Max Level",
           "nature": "Jolly",
           "ability": "Overgrow",
           "item": "Life Orb",
@@ -14197,12 +14193,11 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          },
-          "level": 30
+          }
         },
         {
           "species": "Hariyama",
-          "levelRule": "Highest Lv",
+          "levelRule": "Player Max Level",
           "nature": "Adamant",
           "ability": "Guts",
           "item": "Flame Orb",
@@ -14228,8 +14223,7 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          },
-          "level": 30
+          }
         }
       ]
     },
