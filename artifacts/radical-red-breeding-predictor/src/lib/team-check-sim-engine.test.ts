@@ -1657,8 +1657,8 @@ async function main() {
   assert.deepEqual(giovanniDelphoxSet.moves,
     giovanniDelphoxRecord!.moves,
     'Boss moveset randomization must not alter Giovanni Delphox’s source-listed moves');
-  const towerGruntThreeRecord = getVerifiedOpponentRecord('tower-grunt-3');
-  const silphTagBattleRecord = getVerifiedOpponentRecord('silph-ariana-archer');
+  const towerGruntThreeRecord = getVerifiedOpponentRecord('rr41-044');
+  const silphTagBattleRecord = getVerifiedOpponentRecord('rr41-046');
   const expectedPartnerSpecies = ['Masquerain', 'Exploud', 'Sceptile-Mega'];
   for (const [label, record] of [
     ['Pokémon Tower Grunt 3', towerGruntThreeRecord],
