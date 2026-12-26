@@ -876,7 +876,9 @@ export function willFaintFromSecondaryDamage(attacker: any, battle: any): boolea
   if (ability === 'magicguard') return false;
 
   const maxHp = Math.max(1, Number(attacker?.maxhp ?? attacker?.maxHp ?? 1));
-  const hp = Math.max(0, Number(attacker?.hp ?? 0));
+  const rawHp = Number(attacker?.hp);
+  if (!Number.isFinite(rawHp)) return false;
+  const hp = Math.max(0, rawHp);
   if (hp <= 0) return true;
   const volatiles = attacker?.volatiles ?? {};
   const types = getSafePokemonTypes(attacker);
