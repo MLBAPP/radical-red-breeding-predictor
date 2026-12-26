@@ -1506,6 +1506,7 @@ export function createCampaignTrialRunner(
       seed: [trialNumber + 1, battle.trainer.order, battle.trainer.routeBranch === 'east' ? 2 : 1, 41],
       choosePlayerAction: chooseRadicalRedPlayerAction,
       chooseOpponentAction: chooseRadicalRedTrainerAction,
+      battleEffects: selectedOpponent.battleEffects ?? [],
       captureLog: captureReplay,
     });
 
