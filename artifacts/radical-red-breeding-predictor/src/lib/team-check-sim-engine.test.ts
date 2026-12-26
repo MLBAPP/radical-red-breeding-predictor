@@ -1452,6 +1452,7 @@ async function main() {
     'Level-16 Yamask Shadow Ball should OHKO level-14 Brendan Meditite');
   const calibrationYamaskHp = calibrationBattle.playerParty[0]?.hp ?? 0;
   const calibrationRockTombDamage = 43 - calibrationYamaskHp;
+  console.log('Brendan calibration: level-14 Rock Tomb damage =', calibrationRockTombDamage);
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
     'Brendan Meditite Rock Tomb should match the observed 10–12 HP range; got ' +
