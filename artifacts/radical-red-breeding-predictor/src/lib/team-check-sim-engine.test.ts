@@ -18,7 +18,7 @@ import { buildPreBrendanResearchBattleSets, buildPreBrendanResearchMatrix, build
 import { getSwitchInHpAfterEntry, moveStatusScore } from './team-check-ai-policy';
 import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
-import { canRunCampaignTeamCheck, getBackToBackSequence, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
+import { canRunCampaignTeamCheck, getBackToBackSequence, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getMissingPartnerTeamTrainerIds, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
 import { getPlayerProfileReadiness, matchTeamCheckSavedPokemon } from './team-check-player-data';
 import { getReplayHpChanges } from './team-check-replay';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
@@ -5069,6 +5069,8 @@ async function main() {
   assert.equal(westIvCoverage.missingPokemon.length, 0, 'West campaign opponent and partner IV coverage should be complete');
   assert.equal(canRunCampaignTeamCheck('west'), true,
     'West campaign should now be enabled because all required trainer and partner data is complete');
+  assert.deepEqual(getMissingPartnerTeamTrainerIds(), [],
+    'Every required tag-battle partner must have a complete, explicitly encoded team');
   const eastIvCoverage = getCampaignOpponentIvCoverage('east');
   const expectedEastPokemonCount = getMainStoryTrainerIndex('east').reduce((total, trainer) =>
     total + getVerifiedOpponentRecords(trainer.id).reduce((count, record) =>
