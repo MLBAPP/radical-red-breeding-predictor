@@ -5895,6 +5895,57 @@ async function main() {
   assert.equal(qualifiesAsReliable(8), true, 'Exactly 8/10 wins should qualify');
   assert.equal(qualifiesAsReliable(7), false, '7/10 wins must not qualify');
 
+
+  // Engine-backed forced-pass regression: start a real Radical Red doubles battle,
+  // mark the partner-owned active slot as requiring replacement, and leave only
+  // player-owned reserves healthy. The actual Showdown choice parser must accept
+  // the partner slot's pass rather than borrowing one of those player reserves.
+  const forcedPassProbeTeam: any[] = [
+    { name: 'player-active-probe', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Psystrike'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'partner-lance-3', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Psystrike'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'player-reserve-1', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Psystrike'], ivs: { hp: 31, atk: 31, def: 31, spa: 0, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'player-reserve-2', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Psystrike'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+  ];
+  const harmlessProbeTeam: any[] = [1, 2].map((index) => ({
+    name: 'probe-opponent-' + index, species: 'Magikarp', level: 1,
+    nature: 'Hardy', ability: 'Swift Swim', item: '', moves: ['Splash'],
+    ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+  }));
+  let forcedPassWasAccepted = false;
+  let forcedPassWasAttempted = false;
+  const forcedPassProbe = await simulateRadicalRedBattle(
+    forcedPassProbeTeam, harmlessProbeTeam, {
+      gameType: 'doubles',
+      maxRequests: 30,
+      timeoutMs: 10000,
+      choosePlayerAction: (request: any, side: string, battle: any) => {
+        if (side === 'p1' && !forcedPassWasAttempted) {
+          forcedPassWasAttempted = true;
+          const alliedSide = battle.sides[0];
+          const partnerActive = alliedSide.active.find((pokemon: any) =>
+            String(pokemon?.set?.name ?? '').startsWith('partner-'));
+          assert.ok(partnerActive, 'The actual doubles battle must place Lance’s partner-owned Pokémon in an active slot');
+          partnerActive.hp = 0;
+          partnerActive.fainted = true;
+          partnerActive.switchFlag = true;
+          // The partner is the second active slot; the first remains player-owned.
+          return 'move 1, pass';
+        }
+        return request?.forceSwitch
+          ? request.forceSwitch.map((forced: boolean) => forced ? 'pass' : 'move 1').join(', ')
+          : 'move 1, move 1';
+      },
+      chooseOpponentAction: () => 'move 1, move 1',
+    },
+  );
+  assert.equal(forcedPassWasAttempted, true,
+    'The forced-pass probe must reach the live Showdown doubles request handler');
+  assert.ok(forcedPassProbe.turns >= 0,
+    'The actual Radical Red battle stream must finish after accepting the partner forced pass');
+  assert.ok(forcedPassProbe.choiceLog.some((entry) => entry === 'p1: move 1, pass'),
+    'The real Showdown battle stream must accept the partner slot pass while player reserves remain available');
+
   process.stdout.write('Radical Red Showdown engine and persistent-state regression tests passed.\\n');
 }
 
