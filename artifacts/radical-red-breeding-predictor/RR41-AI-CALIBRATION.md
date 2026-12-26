@@ -115,6 +115,7 @@ The initial comparison found that the current implementation awarded damage poin
 - faster enemy acting first and slower partner using the faster partner's chosen move/target;
 - one best damaging move per target receiving the damage bonus;
 - spread-move scoring, partner damage, Wide Guard, ally-hit penalties, and retargeting;
+- Implemented on `cloudflare-workers-deploy`: the documented -3 doubles ally-hit penalty is now applied to damaging `allAdjacent` moves when the trainer's living partner would take damage. It is not applied to `allAdjacentFoes`/single-target moves or when the partner is immune. Targeted regression tests cover all three cases. This remains source-derived and needs live doubles validation; Wide Guard probability and target-retargeting behavior remain open.
 - attacker vs support-role target tie-breaks;
 - partner already KOing a target;
 - doubles post-KO switch-in scoring summed across both player actives;
