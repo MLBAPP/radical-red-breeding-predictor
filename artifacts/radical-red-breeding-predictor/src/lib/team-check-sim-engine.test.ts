@@ -311,7 +311,7 @@ async function main() {
   };
   assert.equal(getSwitchInHpAfterEntry(staticSwitchCandidate, { field: { pseudoWeather: {} } }), 100,
     'Switch-in hazard scoring must use static species types and avoid recursive battle type events');
-  assert.ok(moveStatusScore(
+  assert.equal(moveStatusScore(
     { id: 'willowisp', name: 'Will-O-Wisp', category: 'Status', status: 'brn', target: 'normal' },
     { hp: 100, maxhp: 100, ability: 'Blaze', side: { active: [] } },
     {
@@ -322,7 +322,7 @@ async function main() {
       isGrounded: () => { throw new Error('AI move scoring must not dispatch recursive isGrounded events'); },
     },
     { field: { weather: '', terrain: '' } },
-  ) < 0, 'Active AI type checks must use safe species data instead of recursive getTypes events');
+  ), 85, 'Active AI type checks must use safe species data and apply the -15 Fire-type burn-immunity penalty');
 
   const reflectMove = rrDex.moves.get('Reflect');
   const stealthRockMove = rrDex.moves.get('Stealth Rock');
