@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1149,6 +1149,56 @@ async function main() {
   assert.equal(getRadicalRedRecoveryMoveBonus(recoverMove, recoveryStall, {
     ...recoveryTarget, status: 'slp',
   }, {}), -8, 'Recovery is not selected against an incapacitated target that cannot attack');
+
+  const protectMove = { id: 'protect', name: 'Protect', stallingMove: true, priority: 4 };
+  const protectAttacker: any = {
+    species: { name: 'Blissey', types: ['Normal'] },
+    level: 50, hp: 100, maxhp: 100, ability: 'None', item: '',
+    status: null, volatiles: {}, boosts: {},
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'protect', pp: 10 }, { id: 'tackle', pp: 35 }],
+  };
+  const protectTarget: any = {
+    species: { name: 'Blissey', types: ['Normal'] },
+    level: 50, hp: 100, maxhp: 100, ability: 'None', item: '',
+    status: null, volatiles: {}, boosts: {},
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [],
+  };
+  assert.equal(getRadicalRedProtectMoveBonus(protectMove, protectAttacker, protectTarget, {}), -4,
+    'Protect stays low value when there is no threat, residual damage, or useful ability/item');
+  assert.equal(getRadicalRedProtectMoveBonus(protectMove, protectAttacker, {
+    ...protectTarget, status: 'psn',
+  }, {}), 6, 'Protect receives +6 to stall out residual damage on the opponent');
+  assert.equal(getRadicalRedProtectMoveBonus(protectMove, {
+    ...protectAttacker, hp: 30,
+  }, {
+    ...protectTarget, moveSlots: [{ id: 'seismictoss', pp: 20 }],
+  }, {}), 8, 'Protect is favored when the opponent can immediately KO the trainer');
+  assert.equal(getRadicalRedProtectMoveBonus(protectMove, {
+    ...protectAttacker, hp: 5, status: 'psn',
+  }, protectTarget, {}), -8, 'Protect is rejected when the trainer will faint to residual damage');
+  assert.equal(getRadicalRedProtectMoveBonus(protectMove, protectAttacker, {
+    ...protectTarget, status: 'slp',
+  }, {}), -8, 'Protect is rejected against an incapacitated opponent');
+  assert.equal(getRadicalRedProtectMoveBonus(protectMove, {
+    ...protectAttacker, item: 'Toxic Orb', ability: 'Poison Heal',
+  }, protectTarget, {}), 8, 'Protect is favored to activate a useful status orb');
+  assert.equal(getRadicalRedProtectMoveBonus(protectMove, {
+    ...protectAttacker, lastMove: 'Protect',
+  }, protectTarget, {}), -12, 'Consecutive Protect use is strongly discouraged');
+  assert.equal(getRadicalRedProtectMoveBonus(protectMove, {
+    ...protectAttacker, hp: 5,
+  }, {
+    ...protectTarget, hp: 5, status: 'psn',
+  }, {}), 6, 'Protect can stall when the opponent will faint from residual damage');
+  const yawnProtectAttacker = {
+    ...protectAttacker, hp: 40, volatiles: { yawn: true },
+    side: { pokemon: [{ hp: 40, fainted: false }] },
+  };
+  assert.equal(getRadicalRedProtectMoveBonus(protectMove, yawnProtectAttacker, {
+    ...protectTarget, moveSlots: [{ id: 'seismictoss', pp: 20 }],
+  }, {}), 8, 'The last living trainer Pokémon protects to force sleep when the foe can KO it');
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }] },
