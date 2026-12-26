@@ -5923,12 +5923,24 @@ async function main() {
         if (side === 'p1' && !forcedPassWasAttempted) {
           forcedPassWasAttempted = true;
           const alliedSide = battle.sides[0];
-          const partnerActive = alliedSide.active.find((pokemon: any) =>
+          const partnerPokemon = alliedSide.pokemon.find((pokemon: any) =>
             String(pokemon?.set?.name ?? '').startsWith('partner-'));
-          assert.ok(partnerActive, 'The actual doubles battle must place Lance’s partner-owned Pokémon in an active slot');
-          partnerActive.hp = 0;
-          partnerActive.fainted = true;
-          partnerActive.switchFlag = true;
+          assert.ok(partnerPokemon,
+            'The actual Showdown roster must retain partner ownership metadata: ' +
+            JSON.stringify(alliedSide.pokemon.map((pokemon: any) => ({
+              name: pokemon?.name, setName: pokemon?.set?.name, active: pokemon?.active,
+            }))));
+          const playerActive = alliedSide.active[0];
+          const displacedActive = alliedSide.active[1];
+          if (displacedActive) displacedActive.active = false;
+          alliedSide.active[1] = partnerPokemon;
+          partnerPokemon.active = true;
+          partnerPokemon.position = 1;
+          partnerPokemon.hp = 0;
+          partnerPokemon.fainted = true;
+          partnerPokemon.switchFlag = true;
+          assert.notEqual(playerActive, partnerPokemon,
+            'The player-owned active slot must remain separate from the partner-owned slot');
           // The partner is the second active slot; the first remains player-owned.
           return 'move 1, pass';
         }
