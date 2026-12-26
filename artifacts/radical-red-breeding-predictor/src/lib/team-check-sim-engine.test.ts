@@ -2596,8 +2596,8 @@ async function main() {
   const brendanKnockOffScore = scoreMove(
     brendanCorphish, brendanTirtouga, 'Knock Off', {}, true, false, false, false,
   );
-  assert.equal(brendanAquaJetScore.score, -1000,
-    'The Brendan trainer must not select Aqua Jet into Tirtouga Dry Skin');
+  assert.equal(brendanAquaJetScore.score, 80,
+    'The Brendan trainer receives the source-backed -20 viability penalty for Aqua Jet into Tirtouga Dry Skin');
   assert.ok(brendanKnockOffScore.score > brendanAquaJetScore.score,
     'The Brendan trainer must prefer a viable Knock Off over an absorbed Aqua Jet');
 
