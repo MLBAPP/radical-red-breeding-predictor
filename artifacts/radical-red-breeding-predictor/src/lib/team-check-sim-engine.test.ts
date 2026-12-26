@@ -1163,6 +1163,10 @@ async function main() {
   assert.equal(getRadicalRedRecoveryMoveBonus(recoverMove, recoveryStall, {
     ...recoveryTarget, status: 'slp',
   }, {}), -8, 'Recovery is not selected against an incapacitated target that cannot attack');
+  const healPulseMove = rrDex.moves.get('Heal Pulse');
+  assert.ok(healPulseMove?.heal, 'Heal Pulse fixture must expose its ally-healing effect');
+  assert.equal(moveStatusScore(healPulseMove, recoveryStall, recoveryTarget, {}), 100,
+    'Ally-targeting Heal Pulse must not be scored as if it heals the trainer itself');
 
   const wishMove = rrDex.moves.get('Wish');
   const healBellMove = rrDex.moves.get('Heal Bell');
