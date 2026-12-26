@@ -129,7 +129,9 @@ Implemented on `cloudflare-workers-deploy` (source-derived; still needs live tag
 
 Remaining doubles gaps:
 - Positive partner-target scoring now covers absorb abilities and the documented Justified, Rattled and Steam Engine triggers, using the source's 101 minimum target threshold; partner candidates below 101 are discarded. Exact status/support-target move weights and any additional ability synergies remain unmodeled.
-- Voluntary and forced tag-partner roster isolation now has regression coverage. Remaining doubles mid-turn switch ordering and recent-switch cooldown interactions still need broader scenario coverage and live validation.
+- Voluntary and forced tag-partner roster isolation now has regression coverage. Doubles switch-in cooldown is represented by the battle turn it expires on, so the “just switched in this turn or last” restriction cannot persist merely because the 25% switch-skip roll bypassed the remaining checks. Tests cover the switch-in and following-turn boundary, plus cooldown state on voluntary and forced tag switches.
+- Faster-actor coordination now also passes a player's selected move to a slower NPC tag partner's trainer policy; the partner can Protect from a damaging spread move selected by the player when that move would actually hit it. This remains source-derived and requires live tag-battle validation.
+- Remaining doubles mid-turn switch ordering and the complete Yawn/Perish Song switch sequence still need broader scenario coverage and live validation.
 
 Do not infer doubles correctness from singles tests.
 
