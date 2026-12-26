@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -912,6 +912,34 @@ async function main() {
       getTypes: () => ['Normal'], moveSlots: [] },
   ], { gameType: 'doubles' }), 6,
   'A single-target move should be scored against its best one target, not summed as if it hit both foes');
+
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
+      { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }],
+  }), 'pure-attacker', 'Four damaging moves should classify as a pure attacker');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 },
+      { id: 'protect', pp: 10 }, { id: 'willowisp', pp: 15 }],
+  }), 'setup-stats-sweeper', 'A boosting move with two attacks should classify as a setup-stats sweeper');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'willowisp', pp: 15 }, { id: 'recover', pp: 10 }],
+  }), 'setup-status-sweeper', 'Two attacks plus status moves should classify as a setup-status sweeper');
+  assert.equal(getRadicalRedSlowKoBonus(
+    { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
+      { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }] },
+    { side: { pokemon: [{ hp: 20, fainted: false }, { hp: 0, fainted: true }] } },
+  ), 8, 'A pure attacker receives the documented +8 slow-KO bonus');
+  assert.equal(getRadicalRedSlowKoBonus(
+    { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 },
+      { id: 'protect', pp: 10 }, { id: 'willowisp', pp: 15 }] },
+    { side: { pokemon: [{ hp: 20, fainted: false }, { hp: 30, fainted: false }] } },
+  ), 6, 'A setup-stats sweeper receives +6 when the target has other living party members');
+  assert.equal(getRadicalRedSlowKoBonus(
+    { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 },
+      { id: 'protect', pp: 10 }, { id: 'willowisp', pp: 15 }] },
+    { side: { pokemon: [{ hp: 20, fainted: false }] } },
+  ), 8, 'A setup-stats sweeper receives +8 when it would knock out the last opposing Pokémon');
 
   const predictedPlayerStatusMove = predictPlayerMove(
     {
