@@ -4639,6 +4639,43 @@ async function main() {
     ability: 'Overcoat', getTypes: () => ['Normal'],
   }, {}), 96,
     'Powder-based sleep moves receive the source-backed -10 penalty before Spore’s +6 sleep viability bonus against Overcoat');
+  const growlMove = rrDex.moves.get('Growl');
+  const sandAttackMove = rrDex.moves.get('Sand Attack');
+  const leerMove = rrDex.moves.get('Leer');
+  const statusPenaltyTarget = {
+    getTypes: () => ['Normal'],
+    boosts: {},
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  assert.equal(moveStatusScore(growlMove, {}, { ...statusPenaltyTarget, ability: 'Defiant' }, {}), 92,
+    'Defiant receives the source-backed -8 penalty when a stat-lowering status move can raise Attack and the target has a physical move');
+  assert.equal(moveStatusScore(growlMove, {}, {
+    ...statusPenaltyTarget, ability: 'Competitive', moveSlots: [{ id: 'thunderbolt', pp: 15 }],
+  }, {}), 92,
+    'Competitive receives the source-backed -8 penalty when the target has a special move');
+  assert.equal(moveStatusScore(growlMove, {}, { ...statusPenaltyTarget, ability: 'Contrary' }, {}), 80,
+    'Contrary receives the source-backed -20 penalty for an opposing stat-lowering move');
+  assert.equal(moveStatusScore(growlMove, {}, { ...statusPenaltyTarget, ability: 'Mirror Armor' }, {}), 80,
+    'Mirror Armor receives the source-backed -20 penalty for stat-lowering moves');
+  assert.equal(moveStatusScore(growlMove, {}, { ...statusPenaltyTarget, ability: 'Clear Body' }, {}), 90,
+    'Clear Body receives the source-backed -10 penalty for stat-lowering moves');
+  assert.equal(moveStatusScore(growlMove, { ability: 'Mold Breaker' }, {
+    ...statusPenaltyTarget, ability: 'Defiant',
+  }, {}), 100,
+    'Mold Breaker bypasses the opposing Defiant viability penalty');
+  assert.equal(moveStatusScore(growlMove, {}, {
+    ...statusPenaltyTarget, ability: 'Defiant', boosts: { atk: 6 },
+  }, {}), 100,
+    'Defiant is not penalized when Attack is already at its maximum stage');
+  assert.equal(moveStatusScore(sandAttackMove, {}, {
+    ...statusPenaltyTarget, ability: 'Keen Eye',
+  }, {}), 90,
+    'Keen Eye receives the source-backed -10 penalty for accuracy-lowering moves');
+  assert.equal(moveStatusScore(leerMove, {}, {
+    ...statusPenaltyTarget, ability: 'Big Pecks',
+  }, {}), 90,
+    'Big Pecks receives the source-backed -10 penalty for Defense-lowering moves');
+
   const tauntMove = rrDex.moves.get('Taunt');
   assert.ok(tauntMove?.exists, 'Taunt immunity tests require Taunt data');
   assert.equal(moveStatusScore(tauntMove, {}, {
