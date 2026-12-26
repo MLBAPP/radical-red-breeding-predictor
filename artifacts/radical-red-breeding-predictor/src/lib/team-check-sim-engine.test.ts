@@ -163,6 +163,10 @@ async function main() {
     ...hazardTarget, side: { sideConditions: { stealthrock: true }, pokemon: [hazardFoeA, hazardFoeB] },
   }, {}), -8, 'Stealth Rock is discouraged when it is already active');
   assert.equal(getRadicalRedEntryHazardBonus(stealthRockMove, hazardSetter, {
+    ...hazardTarget,
+    side: { sideConditions: {}, pokemon: [hazardFoeA, hazardFoeB], active: [hazardFoeA, hazardFoeB] },
+  }, {}), 0, 'Hazards are not valued when every surviving foe is already active and none can switch in');
+  assert.equal(getRadicalRedEntryHazardBonus(stealthRockMove, hazardSetter, {
     ...hazardTarget, lastMove: 'Magic Coat',
   }, {}), 0, 'Hazards are discouraged after the opponent has revealed Magic Coat');
 
