@@ -352,6 +352,30 @@ export function applyRadicalRedInitialFieldEffects(
 ): boolean {
   const field = battle?.field;
   if (!field) throw new Error('Radical Red battle field is unavailable');
+  // Hardcore terrain cannot be removed by Defog, Steel Roller, Ice Spinner,
+  // or Splintered Stormshards, even when it was not set by a boss field card.
+  if (!field.teamCheckClearTerrainPatched && typeof field.clearTerrain === 'function') {
+    field.clearTerrain = () => false;
+    field.teamCheckClearTerrainPatched = true;
+  }
+  // Rapid Spin clears hazards but does not grant its usual Speed boost.
+  // The same boost hook also enforces boss-side stat locks when present.
+  battle.teamCheckStatsCannotBeReduced =
+    effects.some((effect) => /stats? cannot be reduced/i.test(effect));
+  if (!battle.teamCheckHardcoreBoostRulesPatched && typeof battle.boost === 'function') {
+    const originalBoost = battle.boost.bind(battle);
+    battle.boost = (boost: any, target: any, source: any, effect: any, ...rest: any[]) => {
+      const adjusted = { ...boost };
+      if (effect?.id === 'rapidspin' && adjusted.spe > 0) delete adjusted.spe;
+      if (target?.side?.id === 'p2' && battle.teamCheckStatsCannotBeReduced) {
+        for (const stat of Object.keys(adjusted)) {
+          if (adjusted[stat] < 0) delete adjusted[stat];
+        }
+      }
+      return originalBoost(adjusted, target, source, effect, ...rest);
+    };
+    battle.teamCheckHardcoreBoostRulesPatched = true;
+  }
   // Hardcore makes weather and terrain set by the AI permanent, including
   // weather/terrain abilities that activate on later switch-ins.
   if (!field.teamCheckPermanentAiFieldPatched) {
@@ -459,13 +483,6 @@ export function applyRadicalRedInitialFieldEffects(
       }
       if (field.terrainState) field.terrainState.duration = 0;
       field.teamCheckPermanentTerrain = true;
-      if (!field.teamCheckClearTerrainPatched && typeof field.clearTerrain === 'function') {
-        const clearTerrain = field.clearTerrain.bind(field);
-        field.clearTerrain = (...args: unknown[]) => field.teamCheckPermanentTerrain
-          ? false
-          : clearTerrain(...args);
-        field.teamCheckClearTerrainPatched = true;
-      }
       continue;
     }
     if (effect === 'permanent trick room') {
@@ -531,23 +548,7 @@ export function applyRadicalRedInitialFieldEffects(
   }
   if (effects.some((effect) => /stats? cannot be reduced/i.test(effect))) {
     addBossPseudoWeather('radicalredstatlock');
-    const context = battle as any;
-    if (!context.teamCheckStatLockPatched) {
-      const originalRunEvent = battle.runEvent.bind(battle);
-      context.runEvent = (eventId: string, ...args: any[]) => {
-        const result = originalRunEvent(eventId as any, ...args);
-        if (eventId === 'TryBoost') {
-          const target = args[0] as any;
-          if (target?.side?.id === 'p2' && result && typeof result === 'object') {
-            for (const stat of Object.keys(result)) {
-              if (result[stat] < 0) delete result[stat];
-            }
-          }
-        }
-        return result;
-      };
-      context.teamCheckStatLockPatched = true;
-    }
+
   }
   if (effects.some((effect) => /magnet rise/i.test(effect))) {
     addBossPseudoWeather('radicalredmagnetrise');
