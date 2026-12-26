@@ -122,7 +122,7 @@ The initial comparison found that the current implementation awarded damage poin
 Implemented on `cloudflare-workers-deploy` (source-derived; still needs live tag-battle validation):
 - Tag-battle partner Pokemon on p1 are routed through trainer policy and now receive the same doubles role/damage scoring and target tie-break rules as p2 trainer Pokemon.
 - Voluntary and forced switches in tag battles are restricted to the matching player or partner roster; partner-controlled switches use trainer switch-in scoring.
-- Role-specific D6 target selection: per-target move ties are resolved first; attacker roles compare KOs (including a faster partner's hit), then predicted threat, Mega-Evolved targets, and the 25% harder-hit preference / coin flip. Support roles use random target ties.
+- Role-specific D6 target selection: per-target move ties are resolved first; attacker roles compare KOs (including a faster partner's hit), then predicted threat, Mega-Evolved/Dynamaxed targets, and the 25% harder-hit preference / coin flip. Support roles use random target ties.
 - Doubles post-KO switch-in scores are summed across both live opposing Pokemon; regression coverage verifies per-foe Speed and defensive contributions.
 
 Remaining doubles gaps:
