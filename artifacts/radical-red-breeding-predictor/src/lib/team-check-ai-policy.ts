@@ -581,8 +581,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   }
   if (move.weather && battle?.field?.weather === id(move.weather)) score -= 5;
   if (move.stallingMove) {
-    const targetHasResidual = Boolean(target?.status || target?.volatiles?.leechseed || target?.volatiles?.curse);
-    score += targetHasResidual ? 6 : -4;
+    score += getRadicalRedProtectMoveBonus(move, attacker, target, battle);
   }
   return score;
 }
@@ -1066,6 +1065,73 @@ export function getRadicalRedRecoveryMoveBonus(
   const role = getRadicalRedSinglesAiRole(attacker, battle);
   if (role === 'stall' || role === 'phazing-support') return 8;
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+}
+
+/** CFRU ShouldProtect decision gates, expressed as move-score adjustments. */
+export function getRadicalRedProtectMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const lastMoveId = id(String(attacker?.lastMove?.id ?? attacker?.lastMove?.name ?? attacker?.lastMove ?? ''));
+  if (lastMoveId === moveId) return -12;
+
+  const targetIncapacitated = ['slp', 'frz'].includes(id(String(target?.status ?? ''))) ||
+    Boolean(target?.volatiles?.flinch);
+  if (targetIncapacitated) return -8;
+  if (willFaintFromSecondaryDamage(attacker, battle)) return -8;
+
+  const ability = id(getEffectiveAbility(attacker, battle));
+  const item = id(String(attacker?.item ?? ''));
+  const attackerMoves = getUsableMoveSlots(attacker).map((slot: any) => id(String(slot.id)));
+  const hasFacade = attackerMoves.includes('facade');
+  const holdingUsefulStatusOrb =
+    (item === 'toxicorb' && ['poisonheal', 'toxicboost', 'quickfeet', 'magicguard'].includes(ability)) ||
+    (item === 'flameorb' && ['guts', 'flareboost', 'magicguard'].includes(ability)) ||
+    ((item === 'toxicorb' || item === 'flameorb') && hasFacade);
+  if (holdingUsefulStatusOrb) return 8;
+  if (ability === 'moody' && Object.values(attacker?.boosts ?? {}).some((stage: any) => Number(stage) < 6)) {
+    return 8;
+  }
+  if (ability === 'speedboost' &&
+      pokemonStat(attacker, 'spe') <= pokemonStat(target, 'spe') &&
+      Number(attacker?.boosts?.spe ?? 0) < 6) {
+    return 8;
+  }
+
+  if (willFaintFromSecondaryDamage(target, battle)) return 6;
+  const targetHasResidual = Boolean(
+    target?.status || target?.volatiles?.leechseed || target?.volatiles?.curse ||
+    target?.volatiles?.partiallytrapped || target?.volatiles?.saltcure ||
+    target?.side?.sideConditions?.seaoffire,
+  );
+  if (targetHasResidual) return 6;
+
+  const targetMoves = getUsableMoveSlots(target)
+    .map((slot: any) => rrDex.moves.get(slot.id))
+    .filter((candidate: any) => candidate?.exists);
+  if (targetMoves.some((candidate: any) =>
+    ['explosion', 'selfdestruct', 'mistyexplosion'].includes(id(String(candidate.id))),
+  )) return 8;
+  if (target?.volatiles?.fly || target?.volatiles?.dig ||
+      target?.volatiles?.dive || target?.volatiles?.bounce) return 6;
+
+  const targetDamage = getTargetTrainerDamage(target, attacker, battle);
+  if (targetDamage >= Number(attacker?.hp ?? 0)) return 8;
+  if (targetDamage > 0 && targetDamage * 2 >= Number(attacker?.hp ?? 0)) return 6;
+
+  const party = attacker?.side?.pokemon;
+  const livingParty = Array.isArray(party)
+    ? party.filter((pokemon: any) => pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0).length
+    : 0;
+  if (attacker?.volatiles?.yawn && livingParty === 1 &&
+      !canTargetKnockOutTrainer(attacker, target, battle, 1) &&
+      canTargetKnockOutTrainer(target, attacker, battle, 1)) {
+    return 8;
+  }
+  return -4;
 }
 
 /**
