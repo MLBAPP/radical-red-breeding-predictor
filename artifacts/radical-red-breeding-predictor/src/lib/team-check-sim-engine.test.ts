@@ -2503,7 +2503,7 @@ async function main() {
     ...safeSetupTarget, moveSlots: [{ id: 'fissure', pp: 5 }],
   };
   assert.equal(getRadicalRedSubstituteMoveBonus(
-    substituteMove, fastSubstituteAttacker, unsupportedOhkoTarget, {}, rrDex.moves.get('Fissure'),
+    substituteMove, fastSubstituteAttacker, unsupportedOhkoTarget, {}, rrDex.moves.get('Beat Up'),
   ), -8, 'Substitute is rejected rather than assuming an unsupported damaging move is safe');
   const allOutSubstituteAttacker = {
     ...fastSubstituteAttacker,
