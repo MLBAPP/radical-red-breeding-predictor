@@ -3102,9 +3102,17 @@ export function getDoublesProtectFromPartnerBonus(
   move: any,
   partnerMove: any,
   role: RadicalRedDoublesRole,
+  partnerAttacker?: any,
+  protectedPokemon?: any,
+  battle?: any,
 ): number {
   if (id(String(move?.id ?? move?.name ?? '')) !== 'protect') return 0;
   if (!['allAdjacent', 'all'].includes(String(partnerMove?.target ?? ''))) return 0;
+  if (partnerAttacker && protectedPokemon) {
+    if (isMoveAbsorbedByAbility(protectedPokemon, partnerMove, battle, partnerAttacker)) return 0;
+    const damage = getDamage(partnerAttacker, protectedPokemon, partnerMove.name, battle);
+    if (!damage || damage.max <= 0) return 0;
+  }
   return role === 'all-out-attacker' ? 15 : role === 'trick-room-attacker' ? 12 : 14;
 }
 
@@ -3295,7 +3303,7 @@ function bestMoveCandidates(
       }
       const candidateMove = rrDex.moves.get(candidate.moveId);
       const protectFromPartnerBonus = getDoublesProtectFromPartnerBonus(
-        candidateMove, partnerMove, doublesRole!,
+        candidateMove, partnerMove, doublesRole!, partnerDecision.attacker, attacker, battle,
       );
       if (protectFromPartnerBonus > 0) {
         return { ...candidate, score: candidate.score + protectFromPartnerBonus };
