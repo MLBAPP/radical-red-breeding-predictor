@@ -345,6 +345,55 @@ export type RrBattleFormat = Record<string, unknown> & {
   mod: 'gen9rr';
   gameType: 'singles' | 'doubles';
 };
+/** Apply source-listed permanent Hardcore field conditions before the first action. */
+export function applyRadicalRedInitialFieldEffects(
+  battle: any,
+  effects: string[] = [],
+): void {
+  const field = battle?.field;
+  if (!field) throw new Error('Radical Red battle field is unavailable');
+  const permanentWeather: Record<string, string> = {
+    'permanent sandstorm': 'sandstorm',
+    'permanent rain': 'raindance',
+    'permanent sun': 'sunnyday',
+    'permanent snow': 'snow',
+    'permanent desolate land': 'desolateland',
+    'permanent primordial sea': 'primordialsea',
+  };
+  const permanentTerrain: Record<string, string> = {
+    'permanent electric terrain': 'electricterrain',
+    'permanent grassy terrain': 'grassyterrain',
+    'permanent psychic terrain': 'psychicterrain',
+    'permanent misty terrain': 'mistyterrain',
+  };
+  for (const rawEffect of effects) {
+    const effect = rawEffect.trim().toLowerCase();
+    const weather = permanentWeather[effect];
+    if (weather) {
+      if (!field.setWeather?.(weather, null, null)) {
+        throw new Error('Could not apply Hardcore weather effect: ' + rawEffect);
+      }
+      if (field.weatherState) field.weatherState.duration = 0;
+      continue;
+    }
+    const terrain = permanentTerrain[effect];
+    if (terrain) {
+      if (!field.setTerrain?.(terrain, null, null)) {
+        throw new Error('Could not apply Hardcore terrain effect: ' + rawEffect);
+      }
+      if (field.terrainState) field.terrainState.duration = 0;
+      continue;
+    }
+    if (effect === 'permanent trick room') {
+      if (!field.addPseudoWeather?.('trickroom', null, null)) {
+        throw new Error('Could not apply Hardcore Trick Room');
+      }
+      const state = field.pseudoWeather?.trickroom;
+      if (state) state.duration = 0;
+    }
+  }
+}
+
 
 /**
  * Build a Radical Red 4.1 battle format from the Radical Red Showdown
@@ -523,6 +572,7 @@ export async function simulateRadicalRedBattle(
     timeoutMs?: number;
     /** Skip retaining verbose protocol/choice logs when only the battle result is needed. */
     captureLog?: boolean;
+    battleEffects?: string[];
   } = {},
 ): Promise<RadicalRedBattleOutcome> {
   if (!playerTeam.length || !opponentTeam.length) throw new Error('Both battle teams must contain at least one Pokémon');
@@ -587,6 +637,10 @@ export async function simulateRadicalRedBattle(
       }
       const request = JSON.parse(requestLine.slice('|request|'.length));
       const battleContext = stream.battle as any;
+      if (!battleContext.teamCheckInitialFieldEffectsApplied) {
+        applyRadicalRedInitialFieldEffects(battleContext, options.battleEffects ?? []);
+        battleContext.teamCheckInitialFieldEffectsApplied = true;
+      }
       // Team Check campaign battles use Hardcore + Set. Forced replacements are
       // selected automatically; no Shift-style free switch is offered after a KO.
       battleContext.teamCheckHardcore = true;
