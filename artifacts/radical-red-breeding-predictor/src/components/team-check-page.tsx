@@ -84,7 +84,8 @@ function replayEventText(line: string, actorNames: Map<string, string>, actorNat
   const tag = parts[1];
   const actor = (value: string) => {
     const slot = value?.trim() ?? '';
-    const side = /^p1[a-z]?:/.test(slot) ? 'YOUR TEAM' : /^p2[a-z]?:/.test(slot) ? 'OPPONENT' : '';
+    const isPartner = /^p1[a-z]?:\\s*partner-/i.test(slot);
+    const side = isPartner ? 'NPC PARTNER' : /^p1[a-z]?:/.test(slot) ? 'YOUR TEAM' : /^p2[a-z]?:/.test(slot) ? 'OPPONENT' : '';
     const name = actorNames.get(slot) || slot.replace(/^p[12][a-z]?:\\s*/, '') || 'Pokémon';
     return side ? side + ' · ' + name : name;
   };
@@ -254,7 +255,7 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                   <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Turn-by-turn battle events</div>
                   <ol style={{ margin: 0, paddingLeft: 22, fontSize: 12, lineHeight: 1.55 }}>
                     {replayEvents(battle.replay.battleLog, [...battle.replay.playerTeam, ...(battle.replay.partnerTeam ?? [])], battle.replay.opponentTeam).map((event, eventIndex) => {
-                      const playerEvent = event.startsWith('YOUR TEAM · ');
+                      const playerEvent = event.startsWith('YOUR TEAM · ') || event.startsWith('NPC PARTNER · ');
                       const opponentEvent = event.startsWith('OPPONENT · ');
                       return <li key={eventIndex} style={{
                         padding: '4px 7px', margin: '2px 0', borderRadius: 5,
@@ -311,7 +312,7 @@ function CampaignBattleListItem({
       <p>{outcome.attempts === 0 ? 'Not reached in any trial' : `${outcome.wins} wins from ${outcome.attempts} attempts · ${outcome.qualifies ? 'Meets 8/10 threshold' : 'Below 8/10 threshold'}`}</p>
       {replay?.replay ? <>
         <div className="rr-team-battle-events">{visibleEvents.map((event, eventIndex) => {
-          const playerEvent = event.startsWith('YOUR TEAM · ');
+          const playerEvent = event.startsWith('YOUR TEAM · ') || event.startsWith('NPC PARTNER · ');
           const opponentEvent = event.startsWith('OPPONENT · ');
           return <div key={eventIndex} style={{
             padding: '4px 7px', margin: '2px 0', borderRadius: 5,
