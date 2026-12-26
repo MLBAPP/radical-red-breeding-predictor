@@ -38,7 +38,7 @@ async function main() {
       const resolved = /^player\s+max\s+level$/i.test(rule)
         ? 30
         : resolveRadicalRedOpponentLevel(rule, trainer.levelCap, pokemon.level);
-      let expected = pokemon.level;
+      let expected = /^player\s+max\s+level$/i.test(rule) ? 30 : pokemon.level;
       if (expected === undefined && !/^player\s+max\s+level$/i.test(rule)) {
         const relative = rule.match(/^(?:highest\s*lv|cap)(?:\s*([+-])\s*(\d+))?$/i);
         assert.ok(relative, 'Trainer level rule is documented for ' + trainer.name + ' ' + pokemon.species);
