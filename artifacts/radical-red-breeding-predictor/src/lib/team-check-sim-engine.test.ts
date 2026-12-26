@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
+import { applyRadicalRedInitialFieldEffects, getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrainerIndex } from './team-check-data';
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 import { getTeamCheckBattleLevelCap } from './team-check-simulation';
@@ -1647,6 +1647,35 @@ async function main() {
       chooseOpponentAction: chooseRadicalRedTrainerAction,
     },
   );
+  const fieldEffectProbe: Record<string, unknown> = {};
+  const fieldEffectBattle = await simulateRadicalRedBattle(
+    [calibrationYamask], [level250Gigalith], {
+      seed: [4, 1, 1, 41],
+      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room'],
+      choosePlayerAction: (request, side, battle) => {
+        fieldEffectProbe.weather = battle.field.weather;
+        fieldEffectProbe.weatherDuration = battle.field.weatherState?.duration;
+        fieldEffectProbe.terrain = battle.field.terrain;
+        fieldEffectProbe.terrainDuration = battle.field.terrainState?.duration;
+        fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
+        return chooseRadicalRedPlayerAction(request, side, battle);
+      },
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+    },
+  );
+  assert.equal(fieldEffectProbe.weather, 'sandstorm',
+    'Hardcore permanent Sandstorm must be active before the first player action');
+  assert.equal(fieldEffectProbe.weatherDuration, 0,
+    'Hardcore weather must not expire after the ordinary weather timer');
+  assert.equal(fieldEffectProbe.terrain, 'electricterrain',
+    'Hardcore permanent Electric Terrain must be active before the first player action');
+  assert.equal(fieldEffectProbe.terrainDuration, 0,
+    'Hardcore terrain must not expire after the ordinary terrain timer');
+  assert.equal(fieldEffectProbe.trickRoomDuration, 0,
+    'Hardcore permanent Trick Room must not expire after the ordinary duration');
+  assert.ok(fieldEffectBattle.turns > 0,
+    'A battle with source-listed permanent field effects must complete normally');
+
   assert.equal(soupercellBattle.opponentParty[0]?.level, 250,
     'The battle engine must preserve the documented level-250 Soupercell Pokémon');
 
