@@ -56,7 +56,7 @@ async function main() {
         'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark',
       ];
       for (const move of pokemon.moves ?? []) {
-        const hiddenPower = move.match(/^(?:Hidden Power|HP)\\s+(Fighting|Flying|Poison|Ground|Rock|Bug|Ghost|Steel|Fire|Water|Grass|Electric|Psychic|Ice|Dragon|Dark)$/i);
+        const hiddenPower = move.match(/^(?:Hidden Power|HP)\s+(Fighting|Flying|Poison|Ground|Rock|Bug|Ghost|Steel|Fire|Water|Grass|Electric|Psychic|Ice|Dragon|Dark)$/i);
         if (!hiddenPower) continue;
         const ivs = pokemon.ivs!;
         const typeBits = [ivs.hp, ivs.atk, ivs.def, ivs.spe, ivs.spa, ivs.spd];
