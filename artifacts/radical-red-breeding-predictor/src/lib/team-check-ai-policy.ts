@@ -342,6 +342,46 @@ export function getDamage(
       (metadata.power <= 0 && !RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(moveId))) return null;
   const attackerSet = attacker?.set ?? {};
   const defenderSet = defender?.set ?? {};
+  const fixedMove = rrDex.moves.get(moveName);
+  const fixedDamage = (() => {
+    switch (moveId) {
+      case 'seismictoss':
+      case 'nightshade':
+        return Math.max(0, Number(attacker?.level ?? 0));
+      case 'dragonrage':
+        return 40;
+      case 'sonicboom':
+        return 20;
+      case 'finalgambit':
+        return Math.max(0, Number(attacker?.hp ?? 0));
+      case 'guardianofalola':
+        return Math.floor(Math.max(0, Number(defender?.hp ?? 0)) * 3 / 4);
+      default:
+        return null;
+    }
+  })();
+  if (fixedDamage !== null) {
+    const effectiveness = getTeamCheckTypeEffectiveness(
+      metadata.type,
+      getSafePokemonTypes(defender),
+    );
+    if (effectiveness === null || metadata.accuracy === null) return null;
+    const abilityBlocked = isMoveAbsorbedByAbility(
+      defender, fixedMove, battle, attacker, metadata.type,
+    );
+    const wonderGuardBlocked = id(getEffectiveAbility(defender, battle)) === 'wonderguard' &&
+      effectiveness <= 1 && moveId !== 'guardianofalola';
+    const damage = effectiveness === 0 || abilityBlocked || wonderGuardBlocked
+      ? 0
+      : fixedDamage;
+    return {
+      min: damage,
+      max: damage,
+      accuracy: metadata.accuracy,
+      effectiveness: damage > 0 ? 1 : 0,
+      type: metadata.type,
+    };
+  }
   try {
     const rrField = getFieldOptions(battle, attacker, defender, options.defenderSwitching);
     const rrMove = rrDex.moves.get(moveName);
