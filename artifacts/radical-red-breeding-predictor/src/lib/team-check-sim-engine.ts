@@ -375,6 +375,19 @@ export function applyRadicalRedInitialFieldEffects(
     if (field.terrainState?.source?.side?.id === 'p2') field.terrainState.duration = 0;
     field.teamCheckPermanentAiFieldPatched = true;
   }
+  if (effects.some((effect) => /cannot\s+remove\s+hazards/i.test(effect)) &&
+      !battle.teamCheckHazardRemovalBlocked) {
+    const hazardIds = new Set(['stealthrock', 'spikes', 'toxicspikes', 'stickyweb', 'gmaxsteelsurge']);
+    for (const side of battle.sides ?? []) {
+      if (typeof side.removeSideCondition !== 'function') continue;
+      const removeSideCondition = side.removeSideCondition.bind(side);
+      side.removeSideCondition = (status: any, ...args: any[]) => {
+        const id = typeof status === 'string' ? status.toLowerCase().replace(/[^a-z0-9]/g, '') : status?.id;
+        return id && hazardIds.has(id) ? false : removeSideCondition(status, ...args);
+      };
+    }
+    battle.teamCheckHazardRemovalBlocked = true;
+  }
   if (!effects.length) return true;
   // Team preview requests can arrive before either side has an active Pokémon.
   // Defer scripted field setup until the first actual active slot exists.
