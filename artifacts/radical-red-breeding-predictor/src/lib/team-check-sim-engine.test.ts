@@ -576,6 +576,9 @@ async function main() {
   assert.equal(scoreMove(
     { ability: 'Torrent', hp: 100 }, { ability: 'Intimidate', hp: 100 }, 'Surf', {}, true, false, false, false, true,
   ).score, 100, 'A damaging move into a partner without positive synergy must remain below the selection threshold');
+  assert.equal(scoreMove(
+    { ability: 'Torrent', hp: 100 }, { ability: 'Intimidate', hp: 100 }, 'Toxic', {}, true, false, false, false, true,
+  ).score, 100, 'A harmful status move must not be selected against the trainer\'s own partner');
 
   const dazzlingAlly = { ability: 'Dazzling', hp: 100, volatiles: {} };
   const priorityTarget = {
