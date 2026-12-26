@@ -5395,6 +5395,9 @@ async function main() {
       'Campaign simulation must pass Brendan’s encoded lineup into the active allied battle team for ' + trainerId);
     assert.equal(tagResult.replay?.partnerTeam?.[2]?.ability, 'Technician',
       'Mega Sceptile must enter the tag battle with its Mega ability for ' + trainerId);
+    assert.ok(tagResult.replay?.battleLog.some((line) =>
+      line.includes('partner-brendan-1') && line.includes('Intimidate')),
+    'Brendan’s Masquerain must be an active allied battler, not replay-only metadata, for ' + trainerId);
   }
 
   const representativeReplay = {
