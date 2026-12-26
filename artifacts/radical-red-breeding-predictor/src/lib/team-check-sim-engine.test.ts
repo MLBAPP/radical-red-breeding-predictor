@@ -4667,12 +4667,12 @@ async function main() {
   assert.deepEqual(trainerConversionErrors, [], 'Every required trainer Pokémon must convert into a valid Radical Red battle set');
   const westIvCoverage = getCampaignOpponentIvCoverage('west');
   assert.equal(westIvCoverage.missingPokemon.length, 0, 'West campaign opponent IV coverage should be complete');
-  assert.equal(canRunCampaignTeamCheck('west'), false,
-    'West campaign must remain blocked while other required campaign source data is incomplete');
+  assert.equal(canRunCampaignTeamCheck('west'), true,
+    'West campaign should now be enabled because all required trainer and partner data is complete');
   const eastIvCoverage = getCampaignOpponentIvCoverage('east');
   assert.equal(eastIvCoverage.missingPokemon.length, 0, 'East campaign opponent IV coverage should be complete');
-  assert.equal(canRunCampaignTeamCheck('east'), false,
-    'East campaign must remain blocked while other required campaign source data is incomplete');
+  assert.equal(canRunCampaignTeamCheck('east'), true,
+    'East campaign should now be enabled because all required trainer and partner data is complete');
   for (const starterBranch of ['rival-has-squirtle', 'rival-has-charmander', 'rival-has-bulbasaur']) {
     for (const route of ['west', 'east'] as const) {
       const resolved = resolveCampaignOpponentRecords(starterBranch, route);
