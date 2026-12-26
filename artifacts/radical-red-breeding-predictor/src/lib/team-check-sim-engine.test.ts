@@ -3873,7 +3873,7 @@ async function main() {
   ).score, 90,
   'Counter receives Radical Red’s 50 percent -10 viability penalty when the penalty roll succeeds');
   assert.equal(scoreMove(
-    counterAttacker, counterTarget, 'Mirror Coat', { randomChance: () => false }, true, true, true, true,
+    counterAttacker, targetSpecialMove, 'Mirror Coat', { randomChance: () => false }, true, true, true, true,
   ).score, 100,
   'Mirror Coat keeps its base score when the 50 percent penalty roll does not trigger');
   assert.equal(scoreMove(
