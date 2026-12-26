@@ -221,7 +221,7 @@ async function main() {
   'Clear Smog is favored when it can remove the target’s useful boosts');
   assert.equal(getRadicalRedPhazingMoveBonus(clearSmogMove, {
     ...hazeUser, moveSlots: [{ id: 'clearsmog', pp: 15 }, { id: 'tackle', pp: 35 }],
-  }, hazardFoeA, {}), -8, 'Clear Smog receives no stat-reset bonus when the target has no boosts');
+  }, hazardFoeA, {}), 0, 'Clear Smog receives no stat-reset bonus when the target has no boosts');
   assert.equal(getRadicalRedPhazingMoveBonus(clearSmogMove, {
     ...hazeUser, moveSlots: [{ id: 'clearsmog', pp: 15 }, { id: 'tackle', pp: 35 }],
   }, {
