@@ -528,6 +528,14 @@ export function applyRadicalRedInitialFieldEffects(
       const state = bossSide.sideConditions?.tailwind;
       if (state) state.duration = 0;
     }
+    if (/tailwind is listed as a battle effect/i.test(effect)) {
+      const bossSide = battle.sides?.[1];
+      if (!bossSide?.sideConditions?.tailwind &&
+          !bossSide?.addSideCondition?.('tailwind', source, getCondition('tailwind'))) {
+        throw new Error('Could not apply Hardcore Tailwind battle effect');
+      }
+      // Unlike Permanent Tailwind, retain the ordinary Tailwind duration.
+    }
   }
   const bossSide = battle.sides?.[1];
   const addBossPseudoWeather = (id: string) => {
