@@ -405,7 +405,7 @@ async function main() {
   'A forced move lock must restrict the move candidates to the locked move');
 
   const doubleSwitchCandidate = {
-    species: { name: 'Blissey' }, level: 50, hp: 80, maxhp: 80,
+    species: { name: 'Blissey', types: ['Normal'] }, level: 50, hp: 80, maxhp: 80,
     ability: 'Natural Cure', item: '', status: '',
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
     getTypes: () => ['Normal'], getStat: () => 100,
@@ -413,7 +413,7 @@ async function main() {
     side: { sideConditions: {} },
   };
   const doubleSwitchFoe = () => ({
-    species: { name: 'Gengar' }, level: 50, hp: 135, maxhp: 135,
+    species: { name: 'Gengar', types: ['Ghost', 'Poison'] }, level: 50, hp: 135, maxhp: 135,
     ability: 'Cursed Body', item: '', status: '',
     set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
     getTypes: () => ['Ghost', 'Poison'], getStat: () => 100,
