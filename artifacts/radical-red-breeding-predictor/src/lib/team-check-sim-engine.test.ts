@@ -4871,8 +4871,12 @@ async function main() {
   const resolvedMainStory = resolveCampaignOpponentRecords('rival-has-squirtle', 'west');
   assert.equal(resolvedMainStory.records.some((entry) => entry.trainer.id === 'rr41-044'), true,
     'Required Grunt 3 must not be silently skipped when its partner data is incomplete');
-  assert.ok(resolvedMainStory.partnerSourceLimitations.includes('rr41-044'),
-    'The missing Brendan partner team must be reported as an explicit source limitation');
+  assert.equal(resolvedMainStory.partnerSourceLimitations.includes('rr41-044'), false,
+    'Grunt 3 must no longer be blocked because Brendan’s verified partner team is encoded');
+  const resolvedGruntThree = resolvedMainStory.records.find((entry) => entry.trainer.id === 'rr41-044');
+  assert.deepEqual(resolvedGruntThree?.opponent.partnerTeam?.map((pokemon) => pokemon.species),
+    ['Masquerain', 'Exploud', 'Sceptile-Mega'],
+    'The campaign resolver must pass Brendan’s complete verified partner lineup into Grunt 3');
   assert.equal(initialCampaignState.pokemon[0].pp.thunderbolt, 4, 'Initial Team Check state should preserve decoded remaining PP');
   const firstTrainer = getMainStoryTrainerIndex('west')[0];
   const firstOpponent = getVerifiedOpponentRecords(firstTrainer.id)[0];
