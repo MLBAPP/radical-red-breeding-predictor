@@ -602,6 +602,42 @@ export function getRadicalRedWeatherMoveBonus(
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
 }
 
+/** CFRU terrain-setting viability, including Yawn prevention and doubles partner support. */
+export function getRadicalRedTerrainMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const terrainByMove: Record<string, string> = {
+    electricterrain: 'electricterrain',
+    grassyterrain: 'grassyterrain',
+    mistyterrain: 'mistyterrain',
+    psychicterrain: 'psychicterrain',
+  };
+  const terrain = terrainByMove[moveId];
+  if (!terrain) return 0;
+  if (id(String(battle?.field?.terrain ?? '')) === terrain) return -8;
+
+  if (attacker?.volatiles?.yawn && isStaticGroundedForSwitch(attacker, battle) &&
+      ['electricterrain', 'mistyterrain'].includes(terrain)) {
+    return 9;
+  }
+  if (battle?.gameType === 'doubles') {
+    const role = getRadicalRedDoublesAiRole(attacker, battle);
+    if (role === 'setup-attacker') return 17;
+    if (role === 'team-support' || role === 'utility') {
+      const partnerHasExpandingForce = (attacker?.side?.active ?? []).some((pokemon: any) =>
+        pokemon && pokemon !== attacker && !pokemon.fainted &&
+        getUsableMoveSlots(pokemon).some((slot: any) => id(String(slot.id)) === 'expandingforce'),
+      );
+      if (partnerHasExpandingForce) return 15;
+    }
+  }
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+}
+
 /** Role-aware scoring for status-locking moves based on the foe's last/predicted action. */
 export function getRadicalRedLockMoveBonus(
   move: any,
@@ -787,6 +823,9 @@ export function moveStatusScore(
   }
   if (['raindance', 'sunnyday', 'sandstorm', 'hail', 'snowscape'].includes(id(String(move.id ?? move.name ?? '')))) {
     score += getRadicalRedWeatherMoveBonus(move, attacker, target, battle);
+  }
+  if (['electricterrain', 'grassyterrain', 'mistyterrain', 'psychicterrain'].includes(id(String(move.id ?? move.name ?? '')))) {
+    score += getRadicalRedTerrainMoveBonus(move, attacker, target, battle);
   }
   if (['taunt', 'encore', 'disable', 'torment'].includes(volatile)) {
     score += getRadicalRedLockMoveBonus(move, attacker, target, battle, predictedDefenderMove);
