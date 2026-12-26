@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1499,6 +1499,28 @@ async function main() {
   assert.equal(shouldApplyRadicalRedSlowKoBonus(
     slowKoTrainer, { hp: 100, maxhp: 100 }, null, {},
   ), false, 'The slow-KO bonus requires a predicted opposing move');
+
+  assert.equal(isRadicalRedSuckerPunchValid(predictedTackle, {}), true,
+    'Sucker Punch is valid against a predicted damaging move');
+  assert.equal(isRadicalRedSuckerPunchValid(rrDex.moves.get('Thunder Wave'), {}), false,
+    'Sucker Punch fails against a predicted status move');
+  assert.equal(isRadicalRedSuckerPunchValid(rrDex.moves.get('Fly'), {}), false,
+    'Sucker Punch fails against a move that does not deal damage on its charging turn');
+  assert.equal(isRadicalRedSuckerPunchValid(rrDex.moves.get('Future Sight'), {}), false,
+    'Sucker Punch fails against a delayed-damage move');
+  assert.equal(isRadicalRedSuckerPunchValid(null, {}), false,
+    'Sucker Punch fails when the opponent is predicted to switch');
+  assert.equal(isRadicalRedSuckerPunchValid(rrDex.moves.get('Solar Beam'), {
+    field: { weather: 'sunnyday' },
+  }), true, 'Solar Beam is a valid Sucker Punch target when sunlight removes its charge turn');
+  assert.equal(getRadicalRedFirstTurnMoveBonus(rrDex.moves.get('Fake Out'), true, true), 8,
+    'Trainer Fake Out receives its first-turn bonus');
+  assert.equal(getRadicalRedFirstTurnMoveBonus(rrDex.moves.get('Fake Out'), false, true), -10,
+    'Trainer Fake Out is penalized after its first active turn');
+  assert.equal(getRadicalRedFirstTurnMoveBonus(rrDex.moves.get('First Impression'), true, true), 8,
+    'Trainer First Impression receives the first-turn bonus');
+  assert.equal(getRadicalRedFirstTurnMoveBonus(rrDex.moves.get('First Impression'), false, true), -10,
+    'Trainer First Impression is penalized after its first active turn');
   assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
     'Stall gets +9 when its slow KO removes the last opposing Pokémon and that target can 2HKO it');
 
