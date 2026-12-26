@@ -1669,7 +1669,7 @@ async function main() {
   const fieldEffectBattle = await simulateRadicalRedBattle(
     [fieldEffectProbePlayer], [level250Gigalith], {
       seed: [4, 1, 1, 41],
-      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind', 'Permanent Magma Storm (Fire types are immune)', 'Cannot remove hazards', "Permanent Swamp; player's Pokémon Speed stat is quartered"],
+      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind', 'Permanent Magma Storm (Fire types are immune)', 'Cannot remove hazards', 'Omni-boosted', 'Stats cannot be reduced', 'Safeguard', 'Magnet Rise', 'Super-effective moves deal 33% less damage to Brock', "Permanent Swamp; player's Pokémon Speed stat is quartered"],
       choosePlayerAction: (request, side, battle) => {
         if (request.active?.length) {
           fieldEffectProbe.weather = battle.field.weather;
@@ -1682,6 +1682,13 @@ async function main() {
           fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
           const activePlayer = battle.sides?.[0]?.active?.[0];
           fieldEffectProbe.playerSide = activePlayer?.side?.id;
+          const activeBoss = battle.sides?.[1]?.active?.[0];
+          fieldEffectProbe.bossBoosts = { ...activeBoss?.boosts };
+          activeBoss?.boostBy({ atk: -1 });
+          fieldEffectProbe.bossAtkAfterDrop = activeBoss?.boosts?.atk;
+          fieldEffectProbe.bossMagnetRiseDuration = activeBoss?.volatiles?.magnetrise?.duration;
+          fieldEffectProbe.bossSafeguardDuration = battle.sides?.[1]?.sideConditions?.safeguard?.duration;
+          fieldEffectProbe.brockReductionCallback = typeof battle.dex.conditions.get('radicalredbrockresistance').onSourceModifyDamage;
           const stealthRock = battle.dex.conditions.get('stealthrock');
           const playerSide = battle.sides[0];
           playerSide.addSideCondition('stealthrock', activePlayer, stealthRock);
@@ -1727,6 +1734,18 @@ async function main() {
     'Hardcore permanent Swamp must remain active for the entire battle: ' + JSON.stringify(fieldEffectProbe));
   assert.equal(fieldEffectProbe.magmaStormDuration, 0,
     'Hardcore permanent Magma Storm must remain active for the entire battle');
+  for (const stat of ['atk', 'def', 'spa', 'spd', 'spe']) {
+    assert.equal((fieldEffectProbe.bossBoosts as Record<string, number>)?.[stat], 1,
+      'Omni-boosted bosses must start with +1 ' + stat);
+  }
+  assert.equal(fieldEffectProbe.bossAtkAfterDrop, 1,
+    'Bosses with Stats cannot be reduced must ignore negative stat changes');
+  assert.equal(fieldEffectProbe.bossMagnetRiseDuration, 0,
+    'Magnet Rise must remain active on the boss Pokémon');
+  assert.equal(fieldEffectProbe.bossSafeguardDuration, 0,
+    'Boss Safeguard must remain active for the battle');
+  assert.equal(fieldEffectProbe.brockReductionCallback, 'function',
+    'Brock’s super-effective damage reduction must be registered');
   assert.equal(fieldEffectProbe.hazardRemovalResult, false,
     'Boss battles marked Cannot remove hazards must reject hazard removal');
   assert.equal(fieldEffectProbe.hazardStillPresent, true,
