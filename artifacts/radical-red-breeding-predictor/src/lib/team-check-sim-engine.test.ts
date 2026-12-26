@@ -1696,6 +1696,49 @@ async function main() {
   );
   assert.equal(observedTwoSwitchBattle.playerParty.find((pokemon) => pokemon.species === 'Totodile')?.fainted, false,
     'The second-switch calibration must keep Totodile alive for the decision replay');
+
+  // Replay the two later observed Numel decisions with the real trainer set:
+  // Totodile -> Koffing (Bulldoze), then Koffing -> Tirtouga (Ancient Power).
+  const brendanNumelRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Numel');
+  assert.ok(brendanNumelRecord, 'Brendan Numel source record is available');
+  const numelSwitchTargets: string[] = [];
+  const numelSwitchChoices: string[] = [];
+  let numelPlayerChoices = 0;
+  const observedNumelSwitchBattle = await simulateRadicalRedBattle(
+    [observedTotodile, observedKoffing, observedTirtouga],
+    [toRadicalRedOpponentSet(
+      brendanNumelRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
+    )],
+    {
+      seed: [16, 5, 12, 27],
+      choosePlayerAction: (request) => {
+        if (request.teamPreview) return 'team 123';
+        numelPlayerChoices += 1;
+        if (numelPlayerChoices === 1) return 'switch 2';
+        if (numelPlayerChoices === 2) return 'switch 3';
+        return 'move 1';
+      },
+      chooseOpponentAction: (request, side, battle) => {
+        const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
+        const choice = chooseRadicalRedTrainerAction(request, side, battle);
+        if (snapshot) {
+          numelSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
+          numelSwitchChoices.push(String(choice));
+        }
+        return choice;
+      },
+    },
+  );
+  assert.ok(observedNumelSwitchBattle.choiceLog.includes('p1: switch 2'),
+    'The Numel replay switches from Totodile to Koffing');
+  assert.ok(observedNumelSwitchBattle.choiceLog.includes('p1: switch 3'),
+    'The Numel replay then switches from Koffing to Tirtouga');
+  assert.deepEqual(numelSwitchTargets, ['Totodile', 'Koffing'],
+    'Numel decisions preserve Totodile and Koffing as their respective outgoing targets');
+  assert.equal(numelSwitchChoices[0], 'move 4',
+    'Brendan Numel selects its source-listed Bulldoze against the outgoing Totodile');
+  assert.equal(numelSwitchChoices[1], 'move 1',
+    'Brendan Numel selects its source-listed Ancient Power against the outgoing Koffing');
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
     'Brendan Meditite Rock Tomb should match the observed 10–12 HP range; got ' +
