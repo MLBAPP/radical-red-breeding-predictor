@@ -361,13 +361,18 @@ export function getDamage(
     }
   })();
   if (fixedDamage !== null) {
+    const fixedType = metadata.type ?? fixedMove?.type;
+    const fixedAccuracy = metadata.accuracy ??
+      (typeof fixedMove?.accuracy === 'number' ? fixedMove.accuracy :
+        fixedMove?.accuracy === true ? 100 : null);
+    if (!fixedType || fixedAccuracy === null) return null;
     const effectiveness = getTeamCheckTypeEffectiveness(
-      metadata.type,
+      fixedType,
       getSafePokemonTypes(defender),
     );
-    if (effectiveness === null || metadata.accuracy === null) return null;
+    if (effectiveness === null) return null;
     const abilityBlocked = isMoveAbsorbedByAbility(
-      defender, fixedMove, battle, attacker, metadata.type,
+      defender, fixedMove, battle, attacker, fixedType,
     );
     const wonderGuardBlocked = id(getEffectiveAbility(defender, battle)) === 'wonderguard' &&
       effectiveness <= 1 && moveId !== 'guardianofalola';
@@ -377,9 +382,9 @@ export function getDamage(
     return {
       min: damage,
       max: damage,
-      accuracy: metadata.accuracy,
+      accuracy: fixedAccuracy,
       effectiveness: damage > 0 ? 1 : 0,
-      type: metadata.type,
+      type: fixedType,
     };
   }
   try {
