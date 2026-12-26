@@ -352,6 +352,29 @@ export function applyRadicalRedInitialFieldEffects(
 ): boolean {
   const field = battle?.field;
   if (!field) throw new Error('Radical Red battle field is unavailable');
+  // Hardcore makes weather and terrain set by the AI permanent, including
+  // weather/terrain abilities that activate on later switch-ins.
+  if (!field.teamCheckPermanentAiFieldPatched) {
+    if (typeof field.setWeather === 'function') {
+      const setWeather = field.setWeather.bind(field);
+      field.setWeather = (...args: any[]) => {
+        const result = setWeather(...args);
+        if (args[1]?.side?.id === 'p2' && field.weatherState) field.weatherState.duration = 0;
+        return result;
+      };
+    }
+    if (typeof field.setTerrain === 'function') {
+      const setTerrain = field.setTerrain.bind(field);
+      field.setTerrain = (...args: any[]) => {
+        const result = setTerrain(...args);
+        if (args[1]?.side?.id === 'p2' && field.terrainState) field.terrainState.duration = 0;
+        return result;
+      };
+    }
+    if (field.weatherState?.source?.side?.id === 'p2') field.weatherState.duration = 0;
+    if (field.terrainState?.source?.side?.id === 'p2') field.terrainState.duration = 0;
+    field.teamCheckPermanentAiFieldPatched = true;
+  }
   if (!effects.length) return true;
   // Team preview requests can arrive before either side has an active Pokémon.
   // Defer scripted field setup until the first actual active slot exists.
