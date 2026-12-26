@@ -538,11 +538,9 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
 
   let score = 100;
   const hpRatio = attacker?.maxhp ? attacker.hp / attacker.maxhp : 1;
-  if (move.heal) {
-    if (hpRatio >= 0.99) score -= 10;
-    else if (hpRatio >= 0.9) score -= 9;
-    else if (hpRatio < 0.5) score += 14;
-    else score += 7;
+  if (move.heal || id(String(move.id ?? move.name ?? '')) === 'rest' ||
+      id(String(move.id ?? move.name ?? '')) === 'wish') {
+    score += getRadicalRedRecoveryMoveBonus(move, attacker, target, battle);
   }
   if (move.boosts) {
     score += getRadicalRedStatBoostMoveBonus(move, attacker, target, battle);
@@ -1010,6 +1008,65 @@ export function getRadicalRedSleepMoveBonus(
       return 0;
   }
   return 0;
+}
+
+/** CFRU ShouldRecover + recovery-role viability, using the RR 93% damage estimate. */
+export function getRadicalRedRecoveryMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const maxHp = Math.max(1, Number(attacker?.maxhp ?? attacker?.maxHp ?? 1));
+  const hp = Math.max(0, Number(attacker?.hp ?? 0));
+  if (hp >= maxHp) return -10;
+
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  let healAmount = 0;
+  if (moveId === 'rest') {
+    healAmount = maxHp - hp;
+  } else if (moveId === 'wish') {
+    healAmount = Math.floor(maxHp / 2);
+  } else if (Array.isArray(move?.heal) && Number(move.heal[1]) > 0) {
+    healAmount = Math.floor(maxHp * Number(move.heal[0]) / Number(move.heal[1]));
+  }
+  healAmount = Math.max(0, Math.min(maxHp - hp, healAmount));
+  if (healAmount <= 0) return -8;
+
+  const targetIncapacitated = ['slp', 'frz'].includes(id(String(target?.status ?? ''))) ||
+    Boolean(target?.volatiles?.flinch);
+  const targetDamage = targetIncapacitated ? 0 : getTargetTrainerDamage(target, attacker, battle);
+  if (targetDamage <= 0) return -8;
+
+  const targetCanKo = targetDamage >= hp;
+  const targetCan2Hko = targetDamage * 2 >= hp;
+  const attackerPriority = getEffectiveMovePriority(attacker, move, battle);
+  const targetPriority = Math.max(0, ...getUsableMoveSlots(target).map((slot: any) => {
+    const candidate = rrDex.moves.get(slot.id);
+    return isRrCalcDamageMove(candidate)
+      ? getEffectiveMovePriority(target, candidate, battle)
+      : 0;
+  }));
+  const attackerMovesFirst = attackerPriority > targetPriority ||
+    (attackerPriority === targetPriority &&
+      pokemonStat(attacker, 'spe') > pokemonStat(target, 'spe'));
+
+  let shouldRecover = false;
+  if (attackerMovesFirst) {
+    if (targetCanKo && hp + healAmount > targetDamage) {
+      shouldRecover = true;
+    } else if (targetCan2Hko && !targetIncapacitated && healAmount > hp) {
+      shouldRecover = true;
+    }
+  } else if (!targetCanKo && !targetIncapacitated && targetCan2Hko &&
+      hp - targetDamage + healAmount > targetDamage) {
+    shouldRecover = true;
+  }
+
+  if (!shouldRecover) return -8;
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  if (role === 'stall' || role === 'phazing-support') return 8;
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
 }
 
 /**
