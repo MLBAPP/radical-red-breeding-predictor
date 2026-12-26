@@ -977,10 +977,11 @@ export function getRadicalRedStatBoostMoveBonus(
   const targetAbility = id(getEffectiveAbility(target, battle));
   if (targetAbility === 'unaware' && !hasStoredPowerSynergy) return -8;
 
-  const targetMoves = getUsableMoveSlots(target)
+  const targetUsableMoves = getUsableMoveSlots(target)
     .map((slot: any) => rrDex.moves.get(slot.id))
-    .filter((candidate: any) => isRrCalcDamageMove(candidate));
-  const targetCanResetBoosts = targetMoves.some((candidate: any) =>
+    .filter((candidate: any) => candidate?.exists);
+  const targetMoves = targetUsableMoves.filter((candidate: any) => isRrCalcDamageMove(candidate));
+  const targetCanResetBoosts = targetUsableMoves.some((candidate: any) =>
     ['haze', 'clearsmog'].includes(id(String(candidate.id))),
   );
   if (targetCanResetBoosts && !hasStoredPowerSynergy) return -8;
