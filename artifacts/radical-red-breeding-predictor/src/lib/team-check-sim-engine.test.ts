@@ -1076,6 +1076,8 @@ async function main() {
   
   const slowKoAttacker = {
     ...eruptionAttacker(90),
+    species: { name: 'Blissey' },
+    getTypes: () => ['Normal'],
     hp: 90,
     moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }],
   };
@@ -1097,6 +1099,9 @@ async function main() {
   const slowKoThreatDamage = getDamage(slowKoTarget, slowKoAttacker, 'Seismic Toss', {}, { skipTurnOrder: true });
   assert.ok(slowKoThreatDamage, 'Seismic Toss fixed damage must be resolvable for KO threat checks');
   assert.equal(slowKoThreatDamage!.max, 50, 'Seismic Toss must deal the trainer user’s level as fixed damage');
+  assert.equal(getDamage(
+    slowKoTarget, eruptionAttacker(90), 'Seismic Toss', {}, { skipTurnOrder: true },
+  )?.max, 0, 'Seismic Toss must still respect Ghost-type immunity');
   assert.ok(estimateRadicalRedTrainerAiDamage(slowKoThreatDamage!.max) * 2 >= slowKoAttacker.hp,
     'Seismic Toss should be recognized as a two-hit threat for the last-foe slow-KO rule');
   assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
