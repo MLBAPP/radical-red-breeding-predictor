@@ -3112,6 +3112,8 @@ export function getDoublesProtectFromPartnerBonus(
   if (id(String(move?.id ?? move?.name ?? '')) !== 'protect') return 0;
   if (!['allAdjacent', 'all'].includes(String(partnerMove?.target ?? ''))) return 0;
   if (partnerAttacker && protectedPokemon) {
+    if (protectedPokemon?.volatiles?.protect ||
+        protectedPokemon?.volatiles?.fly || protectedPokemon?.volatiles?.dig) return 0;
     if (isMoveAbsorbedByAbility(protectedPokemon, partnerMove, battle, partnerAttacker)) return 0;
     const damage = getDamage(partnerAttacker, protectedPokemon, partnerMove.name, battle);
     if (!damage || damage.max <= 0) return 0;
