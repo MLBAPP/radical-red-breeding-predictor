@@ -1756,23 +1756,12 @@ async function main() {
   assert.equal(getRadicalRedSubstituteMoveBonus(
     substituteMove, fastSubstituteAttacker, statusMoveTarget, {}, null,
   ), 8, 'Substitute is favored when the opponent is predicted to switch');
-  const damagingSubstituteAttacker = {
-    ...fastSubstituteAttacker,
-    hp: 1, maxhp: 1,
-    storedStats: { spe: 120, atk: 100, def: 1, spa: 100, spd: 100 },
-  };
-  const damagingSubstituteTarget = {
-    ...safeSetupTarget,
-    storedStats: { spe: 50, atk: 300, def: 100, spa: 100, spd: 100 },
-    moveSlots: [{ id: 'tackle', pp: 35 }],
-  };
   assert.ok((getDamage(
-    damagingSubstituteTarget, damagingSubstituteAttacker, 'Tackle', {},
+    recoveryTarget, recoveryStall, 'Seismic Toss', {},
     { skipTurnOrder: true },
-  )?.max ?? 0) > 0, 'The Substitute test fixture must deal positive damage');
+  )?.max ?? 0) >= 25, 'The Substitute test fixture must deal at least one-quarter maximum HP');
   assert.equal(getRadicalRedSubstituteMoveBonus(
-    substituteMove, damagingSubstituteAttacker, damagingSubstituteTarget, {},
-    rrDex.moves.get('Tackle'),
+    substituteMove, recoveryStall, recoveryTarget, {}, rrDex.moves.get('Seismic Toss'),
   ), -8, 'Substitute is rejected when the faster trainer would take at least one-quarter maximum HP');
   const allOutSubstituteAttacker = {
     ...fastSubstituteAttacker,
