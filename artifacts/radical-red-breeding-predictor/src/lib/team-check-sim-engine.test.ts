@@ -1490,7 +1490,7 @@ async function main() {
     slowKoTrainer, poisonedPredictedFoe, predictedRest, {},
   ), true, 'A predicted healing move is an exception to the self-faint gate');
   assert.equal(shouldApplyRadicalRedSlowKoBonus(
-    slowKoTrainer, contactAttacker, contactMove, {},
+    roughSkinDefender, contactAttacker, contactMove, {},
   ), false, 'The slow-KO bonus is suppressed if the predicted contact move faints its user to Rough Skin');
   assert.equal(shouldApplyRadicalRedSlowKoBonus(
     { ...slowKoTrainer, moveSlots: [{ id: 'protect', pp: 10 }] },
