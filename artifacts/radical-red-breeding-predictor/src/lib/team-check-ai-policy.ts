@@ -1098,7 +1098,12 @@ export function getRadicalRedClericMoveBonus(
       );
       if ((targetCan2Hko && !hasProtection) || willFaintFromSecondaryDamage(attacker, battle)) return -8;
     }
-    if (livingParty.length === 1 && canTargetKnockOutTrainer(attacker, target, battle, 1)) return -8;
+    const targetParty = Array.isArray(target?.side?.pokemon)
+      ? target.side.pokemon.filter((pokemon: any) =>
+          pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+        )
+      : [];
+    if (targetParty.length === 1 && canTargetKnockOutTrainer(attacker, target, battle, 1)) return -8;
     return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
   }
 
