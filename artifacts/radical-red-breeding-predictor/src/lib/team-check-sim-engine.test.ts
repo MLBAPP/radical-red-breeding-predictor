@@ -1662,7 +1662,8 @@ async function main() {
           fieldEffectProbe.terrainAfterClear = battle.field.terrain;
           fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
           fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
-          fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.rrpermanentswamp?.duration;
+          const swampConditionId = battle.dex.conditions.get('rrpermanentswamp').id;
+          fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.[swampConditionId]?.duration;
           const activePlayer = battle.sides?.[0]?.active?.[0];
           fieldEffectProbe.playerSpeed = activePlayer?.getStat?.('spe');
           fieldEffectProbe.playerBaseSpeed = activePlayer?.storedStats?.spe;
