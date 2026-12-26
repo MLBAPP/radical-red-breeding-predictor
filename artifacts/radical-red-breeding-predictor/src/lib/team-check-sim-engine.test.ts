@@ -2722,6 +2722,32 @@ async function main() {
     rrDex.moves.get('Protect'), rrDex.moves.get('Earthquake'), 'all-out-attacker',
     tagProtectPlayer, tagProtectPartner, tagProtectBattle,
   ), 15, 'A non-immune partner must receive the role-specific Protect-from-ally bonus');
+  assert.equal(getDoublesAllyHitPenalty(
+    tagProtectPlayer, [tagProtectPlayer, tagProtectPartner], 'Earthquake', tagProtectBattle,
+  ), -3, 'A spread move that can hit the tag partner must receive the documented ally-hit penalty');
+  assert.equal(getDoublesAllyHitPenalty(
+    tagPartnerCorphish, [tagPartnerCorphish, tagPlayerTirtouga], 'Surf', tagPartnerTargetBattle,
+  ), 0, 'A spread move absorbed by the partner must not receive the ally-hit penalty');
+  const tagFlyingPartner = {
+    ...tagProtectPartner,
+    types: ['Flying'],
+    species: { ...tagProtectPartner.species, types: ['Flying'] },
+  };
+  const tagFlyingBattle = {
+    ...tagProtectBattle,
+    sides: [
+      {
+        ...tagProtectBattle.sides[0],
+        active: [tagProtectPlayer, tagFlyingPartner],
+        pokemon: [tagProtectPlayer, tagFlyingPartner],
+      },
+      tagProtectBattle.sides[1],
+    ],
+  };
+  assert.equal(getDoublesAllyHitPenalty(
+    tagProtectPlayer, [tagProtectPlayer, tagFlyingPartner], 'Earthquake', tagFlyingBattle,
+  ), 0, 'A Ground spread move must not be penalized when the ally is Flying-type immune');
+
   const tagProtectChoice = chooseRadicalRedPlayerAction({
     active: [
       { moves: [{ id: 'earthquake', target: 'allAdjacent', disabled: false }] },
