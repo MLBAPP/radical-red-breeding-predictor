@@ -2878,7 +2878,8 @@ function getRadicalRedStatDropPenalty(
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
   const bypassesAbilities = ['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility);
   const ability = bypassesAbilities ? '' : id(getEffectiveAbility(target, battle, [target]));
-  const sameSide = Boolean(attacker?.side && target?.side && attacker.side === target.side);
+  const sameSide = targetIsPartner ||
+    Boolean(attacker?.side && target?.side && attacker.side === target.side);
   const isStatusMove = String(move?.category ?? '').toLowerCase() === 'status';
   const droppedStats = new Set(drops.map((entry) => entry.stat));
   const targetBoosts = target?.boosts ?? {};
