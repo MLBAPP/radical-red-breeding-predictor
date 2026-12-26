@@ -15283,6 +15283,7 @@
       "id": "silph-ariana-archer",
       "trainerIndexId": "rr41-046",
       "name": "Ariana & Archer",
+      "requiresPartnerTeam": true,
       "location": "Silph Co.",
       "levelCap": 56,
       "sourcePage": 41,
