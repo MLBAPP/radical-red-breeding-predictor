@@ -3999,6 +3999,30 @@ async function main() {
     'A non-thawing damaging move must not receive the frozen-trainer thaw bonus',
   );
 
+  const blockAttacker = {
+    ...abilityTriggerAttacker,
+    moveSlots: [
+      { id: 'thunderbolt', pp: 15 },
+      { id: 'hypervoice', pp: 10 },
+      { id: 'aurasphere', pp: 20 },
+    ],
+  };
+  assert.equal(scoreMove(
+    blockAttacker, { ...abilityTriggerTarget, ability: 'Volt Absorb' },
+    'Thunderbolt', {}, true, false, false, false,
+  ).score, 80,
+  'Type-absorbing abilities receive the source-backed -20 move viability penalty rather than being treated as impossible');
+  assert.equal(scoreMove(
+    blockAttacker, { ...abilityTriggerTarget, ability: 'Soundproof' },
+    'Hyper Voice', {}, true, false, false, false,
+  ).score, 90,
+  'Soundproof receives the source-backed -10 viability penalty');
+  assert.equal(scoreMove(
+    blockAttacker, { ...abilityTriggerTarget, ability: 'Bulletproof' },
+    'Aura Sphere', {}, true, false, false, false,
+  ).score, 90,
+  'Bulletproof receives the source-backed -10 viability penalty');
+
   const destinyBondMove = rrDex.moves.get('Destiny Bond');
   const destinyBondTrainer: any = {
     ...safeSetupAttacker,
