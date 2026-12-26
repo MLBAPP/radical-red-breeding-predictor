@@ -751,7 +751,7 @@ export function getRadicalRedFieldEffectMoveBonus(
     }
     const role = getRadicalRedSinglesAiRole(attacker, battle);
     if (['setup-stats-sweeper', 'setup-status-sweeper', 'screens-support',
-      'cleric-support', 'baton-pass-support', 'phazing-support'].includes(role)) {
+      'cleric', 'baton-pass-support', 'phazing-support'].includes(role)) {
       return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
     }
     return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
