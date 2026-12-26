@@ -349,16 +349,14 @@ export type RrBattleFormat = Record<string, unknown> & {
 export function applyRadicalRedInitialFieldEffects(
   battle: any,
   effects: string[] = [],
-): void {
+): boolean {
   const field = battle?.field;
   if (!field) throw new Error('Radical Red battle field is unavailable');
-  // Use whichever side has already sent out an active Pokémon. The first
-  // request can arrive before the boss side's active slot is populated.
-  const source = battle.sides?.[1]?.active?.[0] ??
-    battle.sides?.[0]?.active?.[0] ??
-    battle.sides?.[1]?.pokemon?.[0] ??
-    battle.sides?.[0]?.pokemon?.[0];
-  if (!source) throw new Error('Hardcore field effects require a battle Pokémon source');
+  if (!effects.length) return true;
+  // Team preview requests can arrive before either side has an active Pokémon.
+  // Defer scripted field setup until the first actual active slot exists.
+  const source = battle.sides?.[1]?.active?.[0] ?? battle.sides?.[0]?.active?.[0];
+  if (!source) return false;
   const getCondition = (id: string) => battle.dex?.conditions?.get?.(id) ?? null;
   const permanentWeather: Record<string, string> = {
     'permanent sandstorm': 'sandstorm',
@@ -410,13 +408,15 @@ export function applyRadicalRedInitialFieldEffects(
     }
     if (effect === 'permanent tailwind') {
       const bossSide = battle.sides?.[1];
-      if (!bossSide?.addSideCondition?.('tailwind', source, getCondition('tailwind'))) {
+      if (!bossSide?.sideConditions?.tailwind &&
+          !bossSide?.addSideCondition?.('tailwind', source, getCondition('tailwind'))) {
         throw new Error('Could not apply Hardcore Tailwind');
       }
       const state = bossSide.sideConditions?.tailwind;
       if (state) state.duration = 0;
     }
   }
+  return true;
 }
 
 
@@ -663,8 +663,8 @@ export async function simulateRadicalRedBattle(
       const request = JSON.parse(requestLine.slice('|request|'.length));
       const battleContext = stream.battle as any;
       if (!battleContext.teamCheckInitialFieldEffectsApplied) {
-        applyRadicalRedInitialFieldEffects(battleContext, options.battleEffects ?? []);
-        battleContext.teamCheckInitialFieldEffectsApplied = true;
+        battleContext.teamCheckInitialFieldEffectsApplied =
+          applyRadicalRedInitialFieldEffects(battleContext, options.battleEffects ?? []);
       }
       // Team Check campaign battles use Hardcore + Set. Forced replacements are
       // selected automatically; no Shift-style free switch is offered after a KO.
