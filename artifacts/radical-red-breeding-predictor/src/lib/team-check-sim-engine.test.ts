@@ -1861,8 +1861,8 @@ async function main() {
     safeSetupAttacker, { ...safeSetupTarget, boosts: { atk: 1 } }, {},
   ), -8, 'Psych Up is rejected when the target has no +2 stat stage');
   assert.equal(getRadicalRedPsychUpMoveBonus(
-    safeSetupAttacker, { ...safeSetupTarget, boosts: { atk: 2 } }, {},
-  ), 6, 'Psych Up can copy the target boost when the trainer has not yet reached that stage');
+    { ...safeSetupAttacker, boosts: { atk: 2 } }, boostedTarget, {},
+  ), -8, 'Psych Up is rejected when the trainer already has the target stat stage');
   assert.equal(getRadicalRedPsychUpMoveBonus(
     { ...safeSetupAttacker, ability: 'Contrary' }, boostedTarget, {},
   ), -8, 'Psych Up is rejected with Contrary');
