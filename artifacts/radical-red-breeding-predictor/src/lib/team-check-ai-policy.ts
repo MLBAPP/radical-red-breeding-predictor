@@ -1455,6 +1455,32 @@ export function shouldApplyRadicalRedSlowKoBonus(
   return !predictedFoeWillFaint || predictedMoveHeals || trainerHasMoxie;
 }
 
+/** Sucker Punch only works if the predicted target action deals damage this turn. */
+export function isRadicalRedSuckerPunchValid(predictedMove: any, battle?: any): boolean {
+  if (!predictedMove) return false;
+  const category = String(predictedMove.category ?? '').toLowerCase();
+  if (!['physical', 'special'].includes(category)) return false;
+  const moveId = id(String(predictedMove.id ?? predictedMove.name ?? ''));
+  if (['bide', 'futuresight', 'doomdesire'].includes(moveId)) return false;
+  if (predictedMove.flags?.charge) {
+    const weather = id(String(battle?.field?.weather ?? ''));
+    if (!(['solarbeam', 'solarblade'].includes(moveId) &&
+        ['sunnyday', 'desolateland'].includes(weather))) return false;
+  }
+  return true;
+}
+
+/** Fake Out and First Impression are only viable on the first active turn. */
+export function getRadicalRedFirstTurnMoveBonus(
+  move: any,
+  isFirstTurn: boolean,
+  isTrainer: boolean,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  if (!['fakeout', 'firstimpression'].includes(moveId)) return 0;
+  return isFirstTurn ? (isTrainer ? 8 : 10) : (isTrainer ? -10 : -12);
+}
+
 function scoreMove(
   attacker: any,
   target: any,
@@ -1478,6 +1504,10 @@ function scoreMove(
   const predictedDefenderMove = isTrainer && usePredictedAction
     ? predictPlayerMove(target, attacker, battle)
     : undefined;
+  if (isTrainer && usePredictedAction && id(moveName) === 'suckerpunch' &&
+      !isRadicalRedSuckerPunchValid(predictedDefenderMove, battle)) {
+    return { score: -1000, maxDamage: 0 };
+  }
   const damage = getDamage(attacker, target, moveName, battle, {
     predictedDefenderMove,
   });
@@ -1532,7 +1562,7 @@ function scoreMove(
   if (isTrainer && allowRandomBonuses) {
     score += getRadicalRedSpeedDropMoveBonus(attacker, target, move, battle);
   }
-  if (id(moveName) === 'fakeout') score += isFirstTurn ? (isTrainer ? 8 : 10) : (isTrainer ? -10 : -12);
+  score += getRadicalRedFirstTurnMoveBonus(move, isFirstTurn, isTrainer);
   if (move.selfSwitch) score += isTrainer ? 3 : 2;
   if (move.recoil && attacker?.hp / Math.max(1, attacker?.maxhp) < 0.35 && maxDamage < hp) score -= 6;
   return { score, maxDamage };
