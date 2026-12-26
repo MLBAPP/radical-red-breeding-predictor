@@ -1640,6 +1640,53 @@ async function main() {
     'move ' + expectedCorphishAquaJetSlot,
     'With the optional speed-drop roll disabled, the same live Corphish and pre-switch Koffing state must choose Aqua Jet',
   );
+
+  // The next observed switch was Tirtouga -> Totodile. Verify that the
+  // original trainer decision sees Tirtouga, not the incoming Totodile.
+  const observedTotodile = toRadicalRedPlayerSet({
+    id: 'brendan-observed-totodile',
+    species: 'Totodile',
+    level: 16,
+    nature: 'Hardy',
+    ability: 'Self-Sufficient',
+    heldItem: null,
+    ivs: fixedDamageIvs,
+    evs: fixedDamageEvs,
+    moves: [{ id: 'Overdrive', maxPp: 10 }],
+  });
+  let brendanTwoSwitchPlayerChoices = 0;
+  const brendanTwoSwitchTargets: string[] = [];
+  const observedTwoSwitchBattle = await simulateRadicalRedBattle(
+    [observedKoffing, observedTirtouga, observedTotodile],
+    [toRadicalRedOpponentSet(
+      brendanCorphishRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
+    )],
+    {
+      seed: [16, 5, 12, 26],
+      choosePlayerAction: (request) => {
+        if (request.teamPreview) return 'team 123';
+        brendanTwoSwitchPlayerChoices += 1;
+        if (brendanTwoSwitchPlayerChoices === 1) return 'switch 2';
+        if (brendanTwoSwitchPlayerChoices === 2) return 'switch 3';
+        return 'move 1';
+      },
+      chooseOpponentAction: (request, side, battle) => {
+        const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
+        brendanTwoSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
+        return chooseRadicalRedTrainerAction(request, side, battle);
+      },
+    },
+  );
+  assert.ok(observedTwoSwitchBattle.choiceLog.includes('p1: switch 2'),
+    'The second Brendan replay first switches Koffing to Tirtouga');
+  assert.ok(observedTwoSwitchBattle.choiceLog.includes('p1: switch 3'),
+    'The second Brendan replay then switches Tirtouga to Totodile');
+  assert.equal(brendanTwoSwitchTargets[0], 'Koffing',
+    'The first trainer decision must retain Koffing as the outgoing target');
+  assert.equal(brendanTwoSwitchTargets[1], 'Tirtouga',
+    'The second trainer decision must retain Tirtouga as the outgoing target');
+  assert.equal(observedTwoSwitchBattle.playerParty.find((pokemon) => pokemon.species === 'Totodile')?.fainted, false,
+    'The second-switch calibration must keep Totodile alive for the decision replay');
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
     'Brendan Meditite Rock Tomb should match the observed 10–12 HP range; got ' +
