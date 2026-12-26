@@ -1653,14 +1653,16 @@ async function main() {
       seed: [4, 1, 1, 41],
       battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind'],
       choosePlayerAction: (request, side, battle) => {
-        fieldEffectProbe.weather = battle.field.weather;
-        fieldEffectProbe.weatherDuration = battle.field.weatherState?.duration;
-        fieldEffectProbe.terrain = battle.field.terrain;
-        fieldEffectProbe.terrainDuration = battle.field.terrainState?.duration;
-        fieldEffectProbe.terrainClearResult = battle.field.clearTerrain();
-        fieldEffectProbe.terrainAfterClear = battle.field.terrain;
-        fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
-        fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
+        if (request.active?.length) {
+          fieldEffectProbe.weather = battle.field.weather;
+          fieldEffectProbe.weatherDuration = battle.field.weatherState?.duration;
+          fieldEffectProbe.terrain = battle.field.terrain;
+          fieldEffectProbe.terrainDuration = battle.field.terrainState?.duration;
+          fieldEffectProbe.terrainClearResult = battle.field.clearTerrain();
+          fieldEffectProbe.terrainAfterClear = battle.field.terrain;
+          fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
+          fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
+        }
         return chooseRadicalRedPlayerAction(request, side, battle);
       },
       chooseOpponentAction: chooseRadicalRedTrainerAction,
