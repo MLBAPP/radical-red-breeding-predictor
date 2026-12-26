@@ -1392,7 +1392,14 @@ export function getEffectiveMovePriority(pokemon: any, move: any, battle: any): 
   if (ability === 'triage' && (move?.heal || move?.drain)) priority += 3;
   if (ability === 'galewings' && move?.type === 'Flying' &&
       Number(pokemon?.hp ?? 0) >= Number(pokemon?.maxhp ?? 1)) priority += 1;
-  if (ability === 'stall') priority -= 1;
+  // Stall, Lagging Tail and Full Incense move last within the same
+  // priority bracket; they do not drop into the next priority bracket.
+  if (ability === 'stall' ||
+      (ability === 'myceliummight' && move?.category === 'Status')) priority -= 0.1;
+  const item = id(String(pokemon?.item ?? ''));
+  const itemActive = !battle?.field?.pseudoWeather?.magicroom &&
+    !pokemon?.volatiles?.embargo && ability !== 'klutz';
+  if (itemActive && ['laggingtail', 'fullincense'].includes(item)) priority -= 0.1;
   if (moveId === 'grassyglide' && id(String(battle?.field?.terrain ?? '')) === 'grassyterrain') priority += 1;
   return priority;
 }
@@ -1470,8 +1477,8 @@ export function getRadicalRedEffectiveSpeed(pokemon: any, battle: any): number {
   if (weatherActive) {
     if (ability === 'swiftswim' && ['raindance', 'primordialsea'].includes(weather)) speed *= 2;
     if (ability === 'chlorophyll' && ['sunnyday', 'desolateland'].includes(weather)) speed *= 2;
-    if (ability === 'sandrush' && weather === 'sandstorm') speed *= 2;
-    if (ability === 'slushrush' && ['hail', 'snowscape'].includes(weather)) speed *= 2;
+    if (ability === 'sandrush' && ['sandstorm', 'sandstormstrong'].includes(weather)) speed *= 2;
+    if (ability === 'slushrush' && ['hail', 'snow', 'snowscape'].includes(weather)) speed *= 2;
   }
   if (terrainActive && ability === 'surgesurfer' && terrain === 'electricterrain') speed *= 2;
   if (sideConditions.tailwind) speed *= 2;
