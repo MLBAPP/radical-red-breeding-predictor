@@ -111,16 +111,21 @@ Particularly important tests:
 
 ### P1 — doubles
 
-The initial comparison found that the current implementation awarded damage points to every damaging candidate. This was corrected on `cloudflare-workers-deploy`: it now selects one best damaging move per target, uses the battle RNG to break equal-point move ties, and leaves other effective attacks at the base score. Additional corrections distinguish -30 type immunity from -40 ability absorption, remove the KO bonus into Destiny Bond, recognize 50%+ secondary effects in either `secondary` or `secondaries`, and use predicted player move order for partner coordination. Regression assertions cover best-move selection and both no-effect penalties. The full GitHub Actions workflow passed on commit `6400ce6` (workspace typecheck, app build, ability/shard tests, battle-engine smoke test, and shop-item test). These changes still require in-game validation. The remaining doubles gaps are:
-- faster enemy acting first and slower partner using the faster partner's chosen move/target;
-- one best damaging move per target receiving the damage bonus;
-- spread-move scoring, partner damage, and retargeting;
-- Implemented on `cloudflare-workers-deploy`: the documented -3 doubles ally-hit penalty is now applied to damaging `allAdjacent` moves when the trainer's living partner would take damage. It is not applied to `allAdjacentFoes`/single-target moves or when the partner is immune. Targeted regression tests cover all three cases. This remains source-derived and needs live doubles validation;
-- Implemented on `cloudflare-workers-deploy`: when the opposing side has Wide Guard, the AI now removes spread-move damage bonuses on a 75% RNG check, preserving the 25% chance to still score spread attacks. Regression tests verify the probability and the no-Wide-Guard path. This source-derived rule still needs live doubles validation.
-- attacker vs support-role target tie-breaks;
-- partner already KOing a target;
-- doubles post-KO switch-in scoring summed across both player actives;
-- doubles mid-turn switch checks and the recent-switch cooldown.
+The initial comparison found that the current implementation awarded damage points to every damaging candidate. This was corrected on `cloudflare-workers-deploy`: it now selects one best damaging move per target, uses the battle RNG to break equal-point move ties, and leaves other effective attacks at the base score. Additional corrections distinguish -30 type immunity from -40 ability absorption, remove the KO bonus into Destiny Bond, recognize 50%+ secondary effects in either `secondary` or `secondaries`, and use predicted player move order for partner coordination. Regression assertions cover best-move selection and both no-effect penalties. The full GitHub Actions workflow passed on commit `6400ce6` (workspace typecheck, app build, ability/shard tests, battle-engine smoke test, and shop-item test). These changes still require in-game validation. Implemented on `cloudflare-workers-deploy` (source-derived; still requires live doubles validation):
+- The faster trainer active is processed first by Speed; the slower active receives the faster partner's selected move and target.
+- Only the best damaging move per target receives the damage bonus; equal-scoring move ties use the battle RNG.
+- The slower partner treats a target as already handled when the faster partner is predicted to act first and deal enough damage to KO it. It avoids spending its own attack or status move on that target.
+- Spread moves aggregate damage points across both foes.
+- The documented -3 ally-hit penalty applies to damaging `allAdjacent` moves when the trainer's living partner would take damage. It does not apply to `allAdjacentFoes`/single-target moves or when the partner is immune.
+- When the opposing side has Wide Guard, the AI removes spread moves from best-per-target damage scoring on a 75% RNG check, preserving the 25% chance to score them normally. Regression tests verify the probability, no-Wide-Guard path, and spread-move exclusion.
+
+Remaining doubles gaps:
+- Role-specific target tie-breaks: attackers should use KO/threat/damage rules, while support roles use their documented random tie behavior.
+- Targeting the trainer's own partner for positive ability synergies, and retargeting when a selected own-partner target has a negative score.
+- Doubles post-KO switch-in scoring summed across both player actives.
+- Doubles mid-turn switch checks and the recent-switch cooldown.
+
+Do not infer doubles correctness from singles tests.
 
 Do not infer doubles correctness from singles tests.
 
