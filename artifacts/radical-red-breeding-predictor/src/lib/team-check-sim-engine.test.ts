@@ -4667,6 +4667,8 @@ async function main() {
     boosts: {},
     moveSlots: [{ id: 'tackle', pp: 35 }],
   };
+  assert.equal(moveStatusScore(growlMove, {}, statusPenaltyTarget, {}), 100,
+    'Stat-lowering moves must not receive the positive-stat-boost failure penalty');
   assert.equal(moveStatusScore(growlMove, {}, { ...statusPenaltyTarget, ability: 'Defiant' }, {}), 92,
     'Defiant receives the source-backed -8 penalty when a stat-lowering status move can raise Attack and the target has a physical move');
   assert.equal(moveStatusScore(growlMove, {}, {
