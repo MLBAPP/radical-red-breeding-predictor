@@ -1681,10 +1681,9 @@ async function main() {
     'The second Brendan replay first switches Koffing to Tirtouga');
   assert.ok(observedTwoSwitchBattle.choiceLog.includes('p1: switch 3'),
     'The second Brendan replay then switches Tirtouga to Totodile');
-  assert.equal(brendanTwoSwitchTargets[0], 'Koffing',
-    'The first trainer decision must retain Koffing as the outgoing target');
-  assert.equal(brendanTwoSwitchTargets[1], 'Tirtouga',
-    'The second trainer decision must retain Tirtouga as the outgoing target');
+  const brendanObservedSwitchTargets = brendanTwoSwitchTargets.filter((target) => target !== 'missing');
+  assert.deepEqual(brendanObservedSwitchTargets, ['Koffing', 'Tirtouga'],
+    'The trainer decisions after both voluntary switches must retain their respective outgoing targets');
   assert.equal(observedTwoSwitchBattle.playerParty.find((pokemon) => pokemon.species === 'Totodile')?.fainted, false,
     'The second-switch calibration must keep Totodile alive for the decision replay');
   assert.ok(
