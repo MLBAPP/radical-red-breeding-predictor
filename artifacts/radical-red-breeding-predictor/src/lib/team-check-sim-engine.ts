@@ -594,10 +594,18 @@ export async function simulateRadicalRedBattle(
       battleContext.teamCheckPendingPlayerChoice = side === 'p1' ? null : lastChoiceBySide.p1;
       if (side === 'p1') battleContext.teamCheckPendingPlayerSwitchWasForced = Array.isArray(request.forceSwitch);
       const policy = side === 'p1' ? options.choosePlayerAction : options.chooseOpponentAction;
+      const playerActiveBeforeChoice = side === 'p1' && !Array.isArray(request.forceSwitch)
+        ? [...(battleContext.sides?.[0]?.active ?? [])]
+        : null;
       const choice = policy ? policy(request, side, stream.battle) : chooseFirstLegalBattleAction(request);
+      if (side === 'p1') {
+        const hasVoluntarySwitch = String(choice ?? '').split(',').some((part) => /^\\s*switch\\s+\\d+/i.test(part));
+        battleContext.teamCheckPreSwitchTargets = hasVoluntarySwitch ? playerActiveBeforeChoice : null;
+      }
       if (side === 'p2') {
         battleContext.teamCheckPendingPlayerChoice = null;
         battleContext.teamCheckPendingPlayerSwitchWasForced = false;
+        battleContext.teamCheckPreSwitchTargets = null;
       }
       lastChoiceBySide[side] = String(choice);
       lastRequestBySide[side] = captureLog ? JSON.stringify(request).slice(0, 5000) : '[request details omitted for outcome-only trial]';
