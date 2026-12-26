@@ -537,6 +537,66 @@ export function getRadicalRedTrickMoveBonus(
   return -8;
 }
 
+/** CFRU weather-move viability, including team ability/move synergy. */
+export function getRadicalRedWeatherMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const weatherByMove: Record<string, string> = {
+    raindance: 'raindance',
+    sunnyday: 'sunnyday',
+    sandstorm: 'sandstorm',
+    hail: 'hail',
+    snowscape: 'snow',
+  };
+  const weather = weatherByMove[moveId];
+  if (!weather) return 0;
+  const currentWeather = id(String(battle?.field?.weather ?? ''));
+  if (currentWeather === weather || (weather === 'snow' && currentWeather === 'hail')) return -8;
+
+  const ability = id(getEffectiveAbility(attacker, battle));
+  const item = id(String(attacker?.item ?? ''));
+  const ownTypes = getSafePokemonTypes(attacker);
+  const ownMoves = getUsableMoveSlots(attacker).map((slot: any) => rrDex.moves.get(slot.id));
+  const foeMoves = getUsableMoveSlots(target).map((slot: any) => rrDex.moves.get(slot.id));
+  const ownMoveIds = new Set(ownMoves.map((candidate: any) => id(String(candidate?.id))));
+  const hasOwnMoveType = (type: string) => ownMoves.some((candidate: any) =>
+    id(String(candidate?.type ?? '')) === id(type),
+  );
+  const foeHasMoveType = (type: string) => foeMoves.some((candidate: any) =>
+    id(String(candidate?.type ?? '')) === id(type),
+  );
+  let synergy = false;
+
+  if (weather === 'raindance') {
+    synergy = ['swiftswim', 'forecast', 'hydration', 'raindish', 'dryskin'].includes(ability) ||
+      ownMoveIds.has('thunder') || ownMoveIds.has('hurricane') || ownMoveIds.has('weatherball') ||
+      hasOwnMoveType('Water') || foeHasMoveType('Fire') || item === 'damprock';
+    if (item === 'utilityumbrella') synergy = false;
+  } else if (weather === 'sunnyday') {
+    synergy = ['chlorophyll', 'flowergift', 'forecast', 'leafguard', 'solarpower', 'harvest'].includes(ability) ||
+      ownMoveIds.has('solarbeam') || ownMoveIds.has('morningsun') || ownMoveIds.has('weatherball') ||
+      ownMoveIds.has('growth') || hasOwnMoveType('Fire') || foeHasMoveType('Water') || item === 'heatrock';
+    if (item === 'utilityumbrella') synergy = false;
+  } else if (weather === 'sandstorm') {
+    synergy = ['sandveil', 'sandrush', 'sandforce', 'overcoat', 'magicguard'].includes(ability) ||
+      ownTypes.some((type) => ['Rock', 'Steel', 'Ground'].includes(type)) ||
+      ownMoveIds.has('shoreup') || ownMoveIds.has('weatherball') || item === 'smoothrock';
+  } else {
+    synergy = ['snowcloak', 'slushrush', 'icebody', 'iceface'].includes(ability) ||
+      ownTypes.includes('Ice') || ownMoveIds.has('auroraveil') ||
+      ownMoveIds.has('blizzard') || ownMoveIds.has('weatherball') || item === 'icyrock';
+  }
+
+  if (!synergy) return -8;
+  if (battle?.gameType === 'doubles' &&
+      getRadicalRedDoublesAiRole(attacker, battle) === 'team-support') return 17;
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+}
+
 /** Role-aware scoring for status-locking moves based on the foe's last/predicted action. */
 export function getRadicalRedLockMoveBonus(
   move: any,
@@ -719,6 +779,9 @@ export function moveStatusScore(
   }
   if (['trick', 'switcheroo'].includes(id(String(move.id ?? move.name ?? ''))) ) {
     score += getRadicalRedTrickMoveBonus(move, attacker, target, battle);
+  }
+  if (['raindance', 'sunnyday', 'sandstorm', 'hail', 'snowscape'].includes(id(String(move.id ?? move.name ?? '')))) {
+    score += getRadicalRedWeatherMoveBonus(move, attacker, target, battle);
   }
   if (['taunt', 'encore', 'disable', 'torment'].includes(volatile)) {
     score += getRadicalRedLockMoveBonus(move, attacker, target, battle, predictedDefenderMove);
