@@ -386,6 +386,14 @@ export function applyRadicalRedInitialFieldEffects(
         throw new Error('Could not apply Hardcore terrain effect: ' + rawEffect);
       }
       if (field.terrainState) field.terrainState.duration = 0;
+      field.teamCheckPermanentTerrain = true;
+      if (!field.teamCheckClearTerrainPatched && typeof field.clearTerrain === 'function') {
+        const clearTerrain = field.clearTerrain.bind(field);
+        field.clearTerrain = (...args: unknown[]) => field.teamCheckPermanentTerrain
+          ? false
+          : clearTerrain(...args);
+        field.teamCheckClearTerrainPatched = true;
+      }
       continue;
     }
     if (effect === 'permanent trick room') {
