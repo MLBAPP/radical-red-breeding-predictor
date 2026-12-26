@@ -127,7 +127,7 @@ Implemented on `cloudflare-workers-deploy` (source-derived; still needs live tag
 
 Remaining doubles gaps:
 - Positive partner-target scoring now covers absorb abilities and the documented Justified, Rattled and Steam Engine triggers, using the source's 101 minimum target threshold; partner candidates below 101 are discarded. Exact status/support-target move weights and any additional ability synergies remain unmodeled.
-- Doubles mid-turn switch checks and the recent-switch cooldown still need broader scenario coverage, especially with separated player/partner rosters.
+- Voluntary and forced tag-partner roster isolation now has regression coverage. Remaining doubles mid-turn switch ordering and recent-switch cooldown interactions still need broader scenario coverage and live validation.
 
 Do not infer doubles correctness from singles tests.
 
