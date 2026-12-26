@@ -223,7 +223,9 @@ export function getCampaignOpponentIvCoverage(routeChoice?: CampaignRouteChoice)
   let verifiedPokemon = 0;
   for (const trainer of campaign) {
     for (const record of getVerifiedOpponentRecords(trainer.id)) {
-      for (const pokemon of record.team) {
+      // Partner Pokémon are active combatants in doubles battles and must be
+      // included in the same source-IV coverage guarantee as the lead team.
+      for (const pokemon of [...record.team, ...(record.partnerTeam ?? [])]) {
         requiredPokemon += 1;
         const ivs = pokemon.ivs;
         const verified = !!ivs && ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].every((stat) =>
