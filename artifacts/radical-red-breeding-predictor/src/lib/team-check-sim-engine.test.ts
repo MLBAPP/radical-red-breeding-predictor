@@ -2511,7 +2511,7 @@ async function main() {
 
   const brendanPartnerCorphish = {
     ...brendanCorphish,
-    set: { ...(brendanCorphish.set ?? {}), name: 'partner-brendan-1' },
+    set: { name: 'partner-brendan-1' },
   };
   const brendanPartnerDecisionBattle = {
     ...brendanDecisionBattle,
