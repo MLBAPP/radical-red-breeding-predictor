@@ -343,11 +343,11 @@ export function getDamage(
   const attackerSet = attacker?.set ?? {};
   const defenderSet = defender?.set ?? {};
   const fixedMove = rrDex.moves.get(moveName);
+  const attackerLevel = Math.max(1, Number(attacker?.level ?? 1));
+  const defenderLevel = Math.max(1, Number(defender?.level ?? 1));
   const fixedDamage = (() => {
     const targetHp = Math.max(0, Number(defender?.hp ?? 0));
     const attackerHp = Math.max(0, Number(attacker?.hp ?? 0));
-    const attackerLevel = Math.max(1, Number(attacker?.level ?? 1));
-    const defenderLevel = Math.max(1, Number(defender?.level ?? 1));
     switch (moveId) {
       case 'seismictoss':
       case 'nightshade':
