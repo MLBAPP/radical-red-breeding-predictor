@@ -5,8 +5,329 @@
   "matchedTrainerRecords": 104,
   "matchedPokemon": 473,
   "newlyAddedIvSpreads": 0,
-  "existingIvMatches": 473,
-  "ivConflicts": [],
+  "existingIvMatches": 457,
+  "ivConflicts": [
+    {
+      "trainer": "Lass Ann & Gentleman Brooks",
+      "species": "Simisage",
+      "current": {
+        "hp": 31,
+        "atk": 30,
+        "def": 31,
+        "spa": 30,
+        "spd": 31,
+        "spe": 31
+      },
+      "source": {
+        "hp": 31,
+        "atk": 30,
+        "def": 31,
+        "spa": 30,
+        "spd": 31,
+        "spe": 30
+      }
+    },
+    {
+      "trainer": "Picnicker Alicia",
+      "species": "Flareon",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 26
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Burglar Lewis",
+      "species": "Spectrier",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 31
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      }
+    },
+    {
+      "trainer": "Lorelei",
+      "species": "Glaceon",
+      "current": {
+        "hp": 31,
+        "atk": 30,
+        "def": 31,
+        "spa": 30,
+        "spd": 31,
+        "spe": 21
+      },
+      "source": {
+        "hp": 31,
+        "atk": 30,
+        "def": 31,
+        "spa": 30,
+        "spd": 31,
+        "spe": 30
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Hitmonlee",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 25
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Eevee",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 22
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Clefable",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 26
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Simisear",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 30,
+        "spa": 31,
+        "spd": 30,
+        "spe": 22
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 30,
+        "spa": 31,
+        "spd": 30,
+        "spe": 30
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Hitmontop",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 27
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Clefable",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 26
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Simisage",
+      "current": {
+        "hp": 31,
+        "atk": 30,
+        "def": 31,
+        "spa": 30,
+        "spd": 31,
+        "spe": 22
+      },
+      "source": {
+        "hp": 31,
+        "atk": 30,
+        "def": 31,
+        "spa": 30,
+        "spd": 31,
+        "spe": 30
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Eevee",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 22
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Hitmonchan",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 26
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Clefable",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 26
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Simipour",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 30,
+        "spd": 31,
+        "spe": 22
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 30,
+        "spd": 31,
+        "spe": 31
+      }
+    },
+    {
+      "trainer": "Rival",
+      "species": "Eevee",
+      "current": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 22
+      },
+      "source": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      }
+    }
+  ],
   "correctedMoveSets": [],
   "missingPokemon": [
     {
