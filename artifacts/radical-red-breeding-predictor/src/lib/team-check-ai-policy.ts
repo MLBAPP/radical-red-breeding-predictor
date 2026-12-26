@@ -1205,6 +1205,9 @@ export function moveStatusScore(
   if (moveId === 'painsplit') {
     score += getRadicalRedPainSplitMoveBonus(move, attacker, target, battle, predictedDefenderMove);
   }
+  if (moveId === 'spite') {
+    score += getRadicalRedSpiteMoveBonus(move, attacker, target, battle, predictedDefenderMove);
+  }
   if (moveId === 'wish' || moveId === 'healbell' || moveId === 'aromatherapy') {
     score += getRadicalRedClericMoveBonus(move, attacker, target, battle);
   } else if (moveId === 'rest' || (
@@ -1229,7 +1232,7 @@ export function moveStatusScore(
     }
     score += getRadicalRedSleepMoveBonus(move, attacker, target, battle);
   } else if (move.status || move.volatileStatus) {
-    const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(volatile);
+    const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond', 'spite'].includes(volatile);
     if (!lockVolatile && (target?.status || target?.statusState?.status)) score -= 10;
     else if (!lockVolatile &&
         !['toxic', 'leechseed'].includes(id(String(move.id ?? move.name ?? '')))) {
@@ -1810,6 +1813,29 @@ export function getRadicalRedRecoveryMoveBonus(
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
 }
 
+/** CFRU Spite viability: punish low remaining PP or a predicted status action. */
+export function getRadicalRedSpiteMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): number {
+  if (!predictedDefenderMove) return 0;
+  if (String(predictedDefenderMove.category ?? '').toLowerCase() === 'status') {
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+  }
+  const movesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+  if (movesFirst !== true) return 0;
+  const predictedId = id(String(predictedDefenderMove.id ?? predictedDefenderMove.name ?? ''));
+  const predictedSlot = getUsableMoveSlots(target).find((slot: any) =>
+    id(String(slot.id ?? slot.move ?? '')) === predictedId,
+  );
+  return predictedSlot && Number(predictedSlot.pp ?? 0) <= 4
+    ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 3)
+    : 0;
+}
+
 /** CFRU Leech Seed viability: reject Grass, existing seeds, Rapid Spin, and healing counterplay. */
 export function getRadicalRedLeechSeedMoveBonus(
   attacker: any,
@@ -2380,7 +2406,7 @@ function scoreMove(
   const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
   );
-  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit'].includes(
+  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit', 'spite'].includes(
     id(String(move.id ?? move.name ?? '')),
   );
   const predictedDefenderMove = isTrainer && usePredictedAction &&
