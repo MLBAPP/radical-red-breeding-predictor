@@ -15190,6 +15190,7 @@
         {
           "species": "Masquerain",
           "level": 55,
+          "ivs": { "hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31 },
           "nature": "Modest",
           "ability": "Intimidate",
           "item": "Iapapa Berry",
@@ -15459,6 +15460,7 @@
         {
           "species": "Masquerain",
           "level": 55,
+          "ivs": { "hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31 },
           "nature": "Modest",
           "ability": "Intimidate",
           "item": "Iapapa Berry",
