@@ -1709,6 +1709,40 @@ async function main() {
   assert.ok(fieldEffectBattle.turns > 0,
     'A battle with source-listed permanent field effects must complete normally');
 
+  let sereneGraceRain = '';
+  let sereneGraceRainDuration: unknown;
+  let rivalIronHeadSecondaryChance: unknown;
+  const sereneGraceBattle = await simulateRadicalRedBattle(
+    [calibrationYamask], [calibrationMeditite], {
+      seed: [4, 1, 1, 42],
+      battleEffects: ['Permanent Rain + rival has Serene Grace effect'],
+      choosePlayerAction: (request, side, battle) => {
+        if (request.active?.length) {
+          sereneGraceRain = battle.field.weather;
+          sereneGraceRainDuration = battle.field.weatherState?.duration;
+          const condition = battle.dex.conditions.get('radicalredserenegrace') as any;
+          const ironHead = battle.dex.moves.get('ironhead');
+          const testMove = {
+            ...ironHead,
+            secondaries: ironHead.secondaries?.map((secondary: any) => ({ ...secondary })),
+          };
+          condition.onModifyMove(testMove, battle.sides[1].active[0]);
+          rivalIronHeadSecondaryChance = testMove.secondaries?.[0]?.chance;
+        }
+        return chooseRadicalRedPlayerAction(request, side, battle);
+      },
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+    },
+  );
+  assert.equal(sereneGraceRain, 'raindance',
+    'The Squirtle-branch Rival effect must install permanent rain');
+  assert.equal(sereneGraceRainDuration, 0,
+    'The Squirtle-branch Rival rain must remain permanent');
+  assert.equal(rivalIronHeadSecondaryChance, 60,
+    'The Rival Serene Grace effect must double a 30% secondary effect to 60%');
+  assert.ok(sereneGraceBattle.turns > 0,
+    'The permanent rain and Serene Grace battle must complete normally');
+
   assert.equal(soupercellBattle.opponentParty[0]?.level, 250,
     'The battle engine must preserve the documented level-250 Soupercell Pokémon');
 
