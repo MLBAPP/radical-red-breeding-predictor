@@ -3015,7 +3015,11 @@ export function getDoublesDamagePoints(
   const hasUsefulSecondary = secondaryEffects.some((effect: any) => {
     let chance = Number(effect?.chance ?? 100);
     if (attackerAbility === 'serenegrace') chance = Math.min(100, chance * 2);
-    return chance >= 50 && (effect?.status || effect?.boosts);
+    const flinchCanLand = effect?.volatileStatus === 'flinch' &&
+      id(getEffectiveAbility(target, battle)) !== 'innerfocus' &&
+      !target?.volatiles?.substitute &&
+      actsBefore(attacker, move, target, battle, predictPlayerMove(target, attacker, battle)) === true;
+    return chance >= 50 && (effect?.status || effect?.boosts || flinchCanLand);
   });
   if (!targetBlocksAddedEffects && hasUsefulSecondary) points = Math.max(points, 4);
   return points;
