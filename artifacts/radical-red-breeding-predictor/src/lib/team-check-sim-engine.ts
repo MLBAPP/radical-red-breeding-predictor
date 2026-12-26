@@ -531,6 +531,23 @@ export function applyRadicalRedInitialFieldEffects(
   }
   if (effects.some((effect) => /stats? cannot be reduced/i.test(effect))) {
     addBossPseudoWeather('radicalredstatlock');
+    const context = battle as any;
+    if (!context.teamCheckStatLockPatched) {
+      const originalRunEvent = battle.runEvent.bind(battle);
+      context.runEvent = (eventId: string, ...args: any[]) => {
+        const result = originalRunEvent(eventId as any, ...args);
+        if (eventId === 'TryBoost') {
+          const target = args[0] as any;
+          if (target?.side?.id === 'p2' && result && typeof result === 'object') {
+            for (const stat of Object.keys(result)) {
+              if (result[stat] < 0) delete result[stat];
+            }
+          }
+        }
+        return result;
+      };
+      context.teamCheckStatLockPatched = true;
+    }
   }
   if (effects.some((effect) => /magnet rise/i.test(effect))) {
     addBossPseudoWeather('radicalredmagnetrise');
