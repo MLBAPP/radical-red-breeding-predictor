@@ -1227,6 +1227,8 @@ async function main() {
     'The doubles switch-in cooldown also applies on the following turn');
   assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 2 }, { gameType: 'doubles', turn: 3 }), false,
     'The doubles switch-in cooldown expires by turn number even if a 25% switch-skip bypassed the checks');
+  assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 0 }, { gameType: 'doubles', turn: 1 }), false,
+    'An unset cooldown must not become active merely because the battle turn is zero or missing');
   assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 2 }, { gameType: 'singles', turn: 2 }), false,
     'The observed two-turn cooldown is only applied to doubles decisions');
 
