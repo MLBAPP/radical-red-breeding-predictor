@@ -2711,7 +2711,10 @@ export function scoreMove(
     return { score: moveStatusScore(move, attacker, target, battle, predictedDefenderMove), maxDamage: 0 };
   }
 
-  
+  if (isMoveAbsorbedByAbility(target, move, battle, attacker)) {
+    return { score: -1000, maxDamage: 0 };
+  }
+
   if (isTrainer && usePredictedAction && id(moveName) === 'suckerpunch' &&
       !isRadicalRedSuckerPunchValid(predictedDefenderMove, battle)) {
     return { score: -1000, maxDamage: 0 };
