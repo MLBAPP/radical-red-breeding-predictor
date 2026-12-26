@@ -58,6 +58,14 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 			return this.chainModify(1.5);
 		},
 	},
+	radicalredpermanentswamp: {
+		name: 'Radical Red Permanent Swamp',
+		effectType: 'Condition',
+		duration: 0,
+		onModifySpe(speed, pokemon) {
+			if (pokemon.side.id === 'p1') return this.modify(speed, 0.25);
+		},
+	},
 	desolateland: {
 		name: 'DesolateLand',
 		effectType: 'Weather',
