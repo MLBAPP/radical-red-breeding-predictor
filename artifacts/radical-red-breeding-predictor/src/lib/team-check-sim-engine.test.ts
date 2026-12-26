@@ -5931,8 +5931,10 @@ async function main() {
         if (battle.sides[0].active[1]?.fainted) return 'move 1';
         return 'move 1, move 1 1';
       },
-      chooseOpponentAction: (request: any) =>
-        request?.teamPreview ? 'default' : 'move 1, move 1',
+      chooseOpponentAction: (request: any) => {
+        if (request?.wait) return null;
+        return request?.teamPreview ? 'default' : 'move 1, move 1';
+      },
     },
   );
   assert.equal(forcedPassWasAttempted, true,
