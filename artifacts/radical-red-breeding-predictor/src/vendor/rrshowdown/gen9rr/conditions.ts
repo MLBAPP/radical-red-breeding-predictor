@@ -70,7 +70,7 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 		name: 'Radical Red Permanent Magma Storm',
 		effectType: 'PseudoWeather',
 		duration: 0,
-		onTrapPokemon(pokemon) {
+		onFoeTrapPokemon(pokemon) {
 			if (pokemon.side.id === 'p1' && !pokemon.hasType('Fire')) pokemon.tryTrap();
 		},
 		onResidualOrder: 13,
