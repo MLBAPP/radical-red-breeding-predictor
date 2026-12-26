@@ -5347,6 +5347,22 @@ async function main() {
   assert.deepEqual(campaignResult.replay?.carryoverState.after[0]?.pp, campaignResult.nextState.pokemon[0].pp, 'Replay after-state PP should match persistent campaign state');
   assert.ok(campaignResult.nextState.pokemon[0].maxHp > 0, 'Campaign runner should retain player max HP');
 
+  for (const trainerId of ['rr41-044', 'rr41-046']) {
+    const tagBattle = resolvedMainStory.records.find((entry) => entry.trainer.id === trainerId);
+    assert.ok(tagBattle, 'The verified Brendan tag battle must resolve for ' + trainerId);
+    const tagResult = await campaignRunner({
+      trainer: tagBattle!.trainer,
+      opponent: tagBattle!.opponent,
+      sequenceGroup: tagBattle!.trainer.sequenceGroup,
+    }, initialCampaignState, 0);
+    assert.ok(tagResult.replay, 'Tag battle must produce an inspectable replay for ' + trainerId);
+    assert.deepEqual(tagResult.replay?.partnerTeam?.map((pokemon) => pokemon.species),
+      ['Masquerain', 'Exploud', 'Sceptile-Mega'],
+      'Campaign simulation must pass Brendan’s encoded lineup into the active allied battle team for ' + trainerId);
+    assert.equal(tagResult.replay?.partnerTeam?.[2]?.ability, 'Technician',
+      'Mega Sceptile must enter the tag battle with its Mega ability for ' + trainerId);
+  }
+
   const representativeReplay = {
     turns: 1, winner: 'p1', battleLog: ['|turn|1'], choiceLog: [],
     playerTeam: [], opponentTeam: [],
