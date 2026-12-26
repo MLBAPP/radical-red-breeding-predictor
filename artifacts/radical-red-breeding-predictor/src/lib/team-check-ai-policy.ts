@@ -1846,10 +1846,15 @@ export function getRadicalRedSubstituteMoveBonus(
   if (!shouldUse) return -8;
 
   if (battle?.gameType === 'doubles') {
-    const role = getRadicalRedDoublesAiRole(attacker, battle);
-    if (role === 'all-out-attacker') return 0;
-    if (role === 'trick-room-setter') return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
-    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+    switch (getRadicalRedDoublesAiRole(attacker, battle)) {
+      case 'all-out-attacker': return 0;
+      case 'setup-attacker':
+      case 'trick-room-attacker': return 5;
+      case 'trick-room-setter': return 8;
+      case 'utility': return 4;
+      case 'phazer': return 9;
+      case 'team-support': return 3;
+    }
   }
   switch (getRadicalRedSinglesAiRole(attacker, battle)) {
     case 'pure-attacker': return 0;
