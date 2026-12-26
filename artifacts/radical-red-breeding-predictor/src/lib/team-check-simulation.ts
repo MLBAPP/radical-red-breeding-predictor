@@ -17,6 +17,7 @@ import { getCampaignOpponentForTrial, type CampaignBattle, type CampaignTrialRun
 import { resolveCampaignOpponentRecords, type CampaignRouteChoice, type HardcoreOpponentPokemon, type HardcoreOpponentRecord } from './team-check-data';
 import type { TeamCheckPlayerProfile } from './team-check-player-data';
 import type { AbilityPrediction } from './ability-randomizer';
+import { applyHardcoreAbilityReplacement } from './hardcore-rules';
 import {
   calculateRadicalRedMaxHp,
   simulateRadicalRedBattle,
@@ -77,6 +78,38 @@ const normalSpeciesRandomizerPool =
 const speciesByNormalizedName = new Map(
   [...speciesById.values()].map((species) => [moveId(species.name), species] as const),
 );
+
+/**
+ * Resolve the save-seeded ability for a source-listed trainer Pokemon.
+ * The same per-species mapping applies to trainer teams as to player-owned
+ * Pokemon; without a verified save prediction, preserve the documented ability.
+ */
+export function getRandomizedOpponentAbility(
+  pokemon: Pick<HardcoreOpponentPokemon, 'species' | 'ability'>,
+  context: Pick<TeamCheckRandomizerContext, 'getAbilityPredictionForSpecies' | 'hardcore'>,
+): string {
+  const species = speciesByNormalizedName.get(moveId(pokemon.species));
+  if (!species) return pokemon.ability;
+  const prediction = context.getAbilityPredictionForSpecies?.(species.id);
+  if (!prediction?.isVerifiedForSave) return pokemon.ability;
+
+  const originalSlot = prediction.slots.find((slot) => slot.originalName === pokemon.ability);
+  const randomizedSlot = originalSlot ?? prediction.slots.find((slot) =>
+    slot.randomizedName === pokemon.ability ||
+    (context.hardcore && applyHardcoreAbilityReplacement(slot.originalName, species.name) === pokemon.ability),
+  );
+  return randomizedSlot?.randomizedName ?? pokemon.ability;
+}
+
+export function applyRandomizedOpponentAbilities<T extends Pick<HardcoreOpponentPokemon, 'species' | 'ability'>>(
+  team: T[],
+  context: Pick<TeamCheckRandomizerContext, 'getAbilityPredictionForSpecies' | 'hardcore'>,
+): T[] {
+  return team.map((pokemon) => ({
+    ...pokemon,
+    ability: getRandomizedOpponentAbility(pokemon, context),
+  }));
+}
 
 const RIVAL_STARTER_FAMILIES: Record<string, Set<string>> = {
   'rival-has-squirtle': new Set(['squirtle', 'wartortle', 'blastoise', 'blastoisemega']),
