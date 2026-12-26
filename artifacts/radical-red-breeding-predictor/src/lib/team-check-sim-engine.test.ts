@@ -5725,6 +5725,41 @@ async function main() {
     'Brendan’s Masquerain must be an active allied battler, not replay-only metadata, for ' + trainerId);
   }
 
+  // Full source-backed tag-battle integration: unlike the wiring probes above,
+  // these runs keep each encounter's real opposing team and battle effects.
+  // The synthetic six-Mewtwo party is deliberately used only as a stable test
+  // harness; the assertion is that the complete battle executes with the
+  // documented partner and opponent parties, not that this party is a legal run.
+  for (const trainerId of ['rr41-044', 'rr41-046', 'rr41-096']) {
+    const tagBattle = resolvedMainStory.records.find((entry) => entry.trainer.id === trainerId);
+    assert.ok(tagBattle, 'The full source-backed tag battle must resolve for ' + trainerId);
+    assert.ok((tagBattle!.opponent.team ?? []).length >= 1,
+      'The full source-backed opposing team must be present for ' + trainerId);
+    assert.ok((tagBattle!.opponent.partnerTeam ?? []).length === 3,
+      'The full source-backed allied partner team must contain three Pokémon for ' + trainerId);
+    const fullTagResult = await tagCampaignRunner({
+      trainer: tagBattle!.trainer,
+      opponent: tagBattle!.opponent,
+      sequenceGroup: tagBattle!.trainer.sequenceGroup,
+    }, tagInitialState, 0);
+    assert.ok(fullTagResult.replay,
+      'The complete source-backed tag battle must return a replay for ' + trainerId);
+    assert.ok((fullTagResult.replay?.turns ?? 0) > 0,
+      'The complete source-backed tag battle must execute at least one turn for ' + trainerId);
+    assert.deepEqual(
+      fullTagResult.replay?.partnerTeam?.map((pokemon) => pokemon.species),
+      tagBattle!.opponent.partnerTeam!.map((pokemon) => pokemon.species),
+      'The complete tag battle must retain the source partner lineup for ' + trainerId,
+    );
+    assert.deepEqual(
+      fullTagResult.replay?.opponentTeam?.map((pokemon) => pokemon.species),
+      tagBattle!.opponent.team.map((pokemon) => pokemon.species),
+      'The complete tag battle must use the actual source opponent lineup, not substitute test targets, for ' + trainerId,
+    );
+    assert.ok(fullTagResult.replay?.battleLog.some((line) => line.startsWith('|turn|')),
+      'The complete source-backed tag battle must retain a real turn log for ' + trainerId);
+  }
+
   const representativeReplay = {
     turns: 1, winner: 'p1', battleLog: ['|turn|1'], choiceLog: [],
     playerTeam: [], opponentTeam: [],
