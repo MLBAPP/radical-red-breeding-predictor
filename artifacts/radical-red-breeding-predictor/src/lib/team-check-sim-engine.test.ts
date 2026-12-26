@@ -925,6 +925,28 @@ async function main() {
     moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
       { id: 'willowisp', pp: 15 }, { id: 'recover', pp: 10 }],
   }), 'setup-status-sweeper', 'Two attacks plus status moves should classify as a setup-status sweeper');
+  assert.equal(getRadicalRedSinglesAiRole({
+    item: 'Choice Band',
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 }],
+  }), 'pure-attacker', 'A Choice item takes priority over move-count setup classification');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'wish', pp: 10 }, { id: 'protect', pp: 10 }],
+  }), 'cleric', 'Wish classifies as cleric support');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }],
+    side: { pokemon: [{ hp: 50, fainted: false }, { hp: 30, fainted: false }] },
+  }), 'baton-pass-support', 'Baton Pass classifies as support when another teammate is available');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'reflect', pp: 20 }, { id: 'tackle', pp: 35 }],
+    side: { sideConditions: {} },
+  }), 'screens-support', 'A screen move classifies as screens support');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'roar', pp: 20 }],
+    side: { sideConditions: {} },
+  }), 'phazing-support', 'An available hazard plus Roar classifies as phazing support');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }],
+  }), 'stall', 'Zero- or one-attack utility sets classify as stall');
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }] },
