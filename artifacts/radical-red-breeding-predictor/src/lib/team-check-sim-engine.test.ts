@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1837,6 +1837,38 @@ async function main() {
   ), -8, 'Belly Drum is rejected when no physical damaging move can use the Attack boost');
   assert.equal(moveStatusScore(bellyDrumMove, safeSetupAttacker, safeSetupTarget, {}), 105,
     'Belly Drum uses its dedicated move-effect score rather than a generic status bonus');
+
+    const snatchMove = rrDex.moves.get('Snatch');
+  const recoverMoveForSnatch = rrDex.moves.get('Recover');
+  assert.equal(getRadicalRedSnatchMoveBonus(
+    safeSetupAttacker, safeSetupTarget, {}, recoverMoveForSnatch,
+  ), getRadicalRedStatusViabilityBonus(safeSetupAttacker, safeSetupTarget, {}, 3),
+  'Snatch is favored when the opponent is predicted to use a Snatch-affected recovery move');
+  assert.equal(getRadicalRedSnatchMoveBonus(
+    safeSetupAttacker, safeSetupTarget, {}, rrDex.moves.get('Tackle'),
+  ), 0, 'Snatch is not favored against a predicted move that cannot be stolen');
+  assert.equal(moveStatusScore(
+    snatchMove, safeSetupAttacker, safeSetupTarget, {}, recoverMoveForSnatch,
+  ), 100 + getRadicalRedStatusViabilityBonus(safeSetupAttacker, safeSetupTarget, {}, 3),
+  'Snatch uses the predicted move flag rather than a generic status bonus');
+
+  const psychUpMove = rrDex.moves.get('Psych Up');
+  const boostedTarget = { ...safeSetupTarget, boosts: { atk: 2 } };
+  assert.equal(getRadicalRedPsychUpMoveBonus(
+    safeSetupAttacker, boostedTarget, {},
+  ), 6, 'Psych Up is strongly favored when a damage role can copy a +2 offensive boost');
+  assert.equal(getRadicalRedPsychUpMoveBonus(
+    safeSetupAttacker, { ...safeSetupTarget, boosts: { atk: 1 } }, {},
+  ), -8, 'Psych Up is rejected when the target has no +2 stat stage');
+  assert.equal(getRadicalRedPsychUpMoveBonus(
+    safeSetupAttacker, { ...safeSetupTarget, boosts: { atk: 2 } }, {},
+  ), 6, 'Psych Up can copy the target boost when the trainer has not yet reached that stage');
+  assert.equal(getRadicalRedPsychUpMoveBonus(
+    { ...safeSetupAttacker, ability: 'Contrary' }, boostedTarget, {},
+  ), -8, 'Psych Up is rejected with Contrary');
+  assert.equal(moveStatusScore(
+    psychUpMove, safeSetupAttacker, boostedTarget, {},
+  ), 106, 'Psych Up uses its dedicated copied-stat score');
 
     const laserFocusMove = rrDex.moves.get('Laser Focus');
   assert.equal(getRadicalRedLaserFocusMoveBonus(
