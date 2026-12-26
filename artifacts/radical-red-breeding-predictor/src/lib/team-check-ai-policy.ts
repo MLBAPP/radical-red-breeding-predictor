@@ -767,20 +767,9 @@ function getRadicalRedActiveSideAverageSpeed(pokemon: any, battle: any): number 
     member && !member.fainted && Number(member.hp ?? 1) > 0,
   );
   if (!active.length) return pokemonStat(pokemon, 'spe');
-  const weather = id(String(battle?.field?.weather ?? ''));
-  const speeds = active.map((member: any) => {
-    let speed = pokemonStat(member, 'spe');
-    const ability = id(getEffectiveAbility(member, battle, [member]));
-    const status = id(String(member.status ?? ''));
-    if (status === 'par' && ability !== 'quickfeet') speed = Math.floor(speed / 2);
-    else if (status && ability === 'quickfeet') speed *= 2;
-    if ((ability === 'swiftswim' && ['raindance', 'primordialsea'].includes(weather)) ||
-        (ability === 'chlorophyll' && ['sunnyday', 'desolateland'].includes(weather)) ||
-        (ability === 'sandrush' && ['sandstorm', 'sandstormstrong'].includes(weather)) ||
-        (ability === 'slushrush' && ['hail', 'snow'].includes(weather))) speed *= 2;
-    if (member?.side?.sideConditions?.tailwind) speed *= 2;
-    return speed;
-  });
+  const speeds = active.map((member: any) =>
+    getRadicalRedEffectiveSpeed(member, battle),
+  );
   return Math.floor(speeds.reduce((sum: number, speed: number) => sum + speed, 0) / speeds.length);
 }
 
@@ -1456,6 +1445,49 @@ function getRadicalRedPriorityBlockPenalty(
 }
 
 /** Priority brackets resolve before Speed; Trick Room reverses Speed only within a bracket. */
+/**
+ * Event-free approximation of Showdown's effective Speed for trainer turn-order
+ * decisions. pokemonStat supplies the staged stat; these explicit modifiers
+ * cover common weather, terrain, status, side-condition and held-item rules.
+ */
+export function getRadicalRedEffectiveSpeed(pokemon: any, battle: any): number {
+  let speed = pokemonStat(pokemon, 'spe');
+  if (speed <= 0) return 0;
+  const ability = id(getEffectiveAbility(pokemon, battle, [pokemon]));
+  const status = id(String(pokemon?.status ?? ''));
+  const item = id(String(pokemon?.item ?? ''));
+  const field = battle?.field ?? {};
+  const weather = id(String(field.weather ?? ''));
+  const terrain = id(String(field.terrain ?? ''));
+  const weatherActive = field.weatherState?.suppressed !== true;
+  const terrainActive = field.terrainState?.suppressed !== true;
+  const magicRoom = Boolean(field.pseudoWeather?.magicroom);
+  const itemActive = !magicRoom && !pokemon?.volatiles?.embargo && ability !== 'klutz';
+  const sideConditions = pokemon?.side?.sideConditions ?? {};
+
+  if (status === 'par' && ability !== 'quickfeet') speed = Math.floor(speed / 2);
+  if (ability === 'quickfeet' && status) speed = Math.floor(speed * 1.5);
+  if (weatherActive) {
+    if (ability === 'swiftswim' && ['raindance', 'primordialsea'].includes(weather)) speed *= 2;
+    if (ability === 'chlorophyll' && ['sunnyday', 'desolateland'].includes(weather)) speed *= 2;
+    if (ability === 'sandrush' && weather === 'sandstorm') speed *= 2;
+    if (ability === 'slushrush' && ['hail', 'snowscape'].includes(weather)) speed *= 2;
+  }
+  if (terrainActive && ability === 'surgesurfer' && terrain === 'electricterrain') speed *= 2;
+  if (sideConditions.tailwind) speed *= 2;
+  if (ability === 'unburden' && pokemon?.volatiles?.unburden) speed *= 2;
+  if (ability === 'slowstart' && pokemon?.volatiles?.slowstart) speed = Math.floor(speed / 2);
+  if (itemActive && item === 'choicescarf') speed = Math.floor(speed * 1.5);
+  if (itemActive && [
+    'ironball', 'machobrace', 'powerweight', 'powerbracer', 'powerbelt',
+    'powerlens', 'powerband', 'poweranklet',
+  ].includes(item)) speed = Math.floor(speed / 2);
+  if (itemActive && item === 'quickpowder' &&
+      id(String(pokemon?.species?.name ?? pokemon?.species ?? '')) === 'ditto' &&
+      !pokemon?.volatiles?.transform) speed *= 2;
+  return Math.max(1, Math.floor(speed));
+}
+
 export function actsBefore(
   attacker: any,
   attackerMove: any,
@@ -1478,8 +1510,8 @@ export function actsBefore(
       ? Math.max(...defenderMoves.map((move: any) => getEffectiveMovePriority(defender, move, battle)))
       : 0;
   if (attackerPriority !== defenderPriority) return attackerPriority > defenderPriority;
-  const attackerSpeed = pokemonStat(attacker, 'spe');
-  const defenderSpeed = pokemonStat(defender, 'spe');
+  const attackerSpeed = getRadicalRedEffectiveSpeed(attacker, battle);
+  const defenderSpeed = getRadicalRedEffectiveSpeed(defender, battle);
   if (attackerSpeed === defenderSpeed) return null;
   const trickRoom = Boolean(battle?.field?.pseudoWeather?.trickroom);
   return trickRoom ? attackerSpeed < defenderSpeed : attackerSpeed > defenderSpeed;
@@ -2831,7 +2863,8 @@ function getRadicalRedAbilityTriggerPenalty(
   const twoHitKo = aiDamage * 2 >= targetHp;
   const canRaise = (stat: string) =>
     ability !== 'contrary' && Number(target?.boosts?.[stat] ?? 0) < 6;
-  const attackerFaster = pokemonStat(attacker, 'spe') > pokemonStat(target, 'spe');
+  const attackerFaster = getRadicalRedEffectiveSpeed(attacker, battle) >
+    getRadicalRedEffectiveSpeed(target, battle);
 
   if (ability === 'justified' && moveType === 'dark' && canRaise('atk') &&
       !twoHitKo) {
@@ -3686,7 +3719,7 @@ export function getSwitchInEndOfTurnRecovery(
 export function getSwitchInEffectiveSpeed(candidate: any, battle: any): number {
   // getStat already applies stat stages, paralysis and ModifySpe abilities.
   // Sticky Web is different: its drop only happens after the bench Pokemon enters.
-  let speed = pokemonStat(candidate, 'spe');
+  let speed = getRadicalRedEffectiveSpeed(candidate, battle);
   const conditions = candidate?.side?.sideConditions ?? {};
   const item = id(String(candidate?.item ?? ''));
   const ability = id(getEffectiveAbility(candidate, battle, [candidate]));
