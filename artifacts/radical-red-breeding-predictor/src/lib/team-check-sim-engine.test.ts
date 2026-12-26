@@ -1155,6 +1155,16 @@ async function main() {
       ...safeSetupTarget, item: 'Choice Band', moveSlots: [{ id: 'tackle', pp: 35 }],
     }, {}, lockPredictedTackle,
   ), -8, 'Taunt is discouraged when the target is Choice-locked into a damaging move');
+  assert.equal(getRadicalRedLockMoveBonus(
+    tauntMove, fastLockAttacker, {
+      ...targetUsedStatusMove, item: 'Mental Herb',
+    }, {}, swordsDanceMove,
+  ), -8, 'Taunt is discouraged against Mental Herb');
+  assert.equal(getRadicalRedLockMoveBonus(
+    tauntMove, fastLockAttacker, {
+      ...targetUsedStatusMove, volatiles: { taunt: true },
+    }, {}, swordsDanceMove,
+  ), -8, 'Taunt is discouraged when the target is already Taunted');
 
   const roleSleepSporeMove = rrDex.moves.get('Spore');
   const roleSleepHypnosisMove = rrDex.moves.get('Hypnosis');
