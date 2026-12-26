@@ -918,8 +918,8 @@ async function main() {
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }],
   }), 'pure-attacker', 'Four damaging moves should classify as a pure attacker');
   assert.equal(getRadicalRedSinglesAiRole({
-    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 },
-      { id: 'protect', pp: 10 }, { id: 'willowisp', pp: 15 }],
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'swordsdance', pp: 20 }, { id: 'willowisp', pp: 15 }],
   }), 'setup-stats-sweeper', 'A boosting move with two attacks should classify as a setup-stats sweeper');
   assert.equal(getRadicalRedSinglesAiRole({
     moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
