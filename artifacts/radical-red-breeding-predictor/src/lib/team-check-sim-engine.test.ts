@@ -1374,6 +1374,49 @@ async function main() {
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Corphish')?.item, 'Mystic Water');
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Numel')?.item, 'Passho Berry');
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Treecko')?.item, 'Oran Berry');
+
+  // The RR 4.1 boss sheet gives Brendan's team staggered levels below the cap.
+  // These exact levels matter to both damage rolls and KO thresholds.
+  const brendanLevels = Object.fromEntries(
+    brendanTrainerRecord.team.map((pokemon) => [
+      pokemon.species,
+      resolveRadicalRedOpponentLevel(pokemon.levelRule, brendanTrainerRecord.levelCap, pokemon.level),
+    ]),
+  );
+  assert.deepEqual(brendanLevels, {
+    Meditite: 14, Corphish: 15, Numel: 15, Treecko: 16,
+  }, "Brendan's level offsets must match the RR 4.1 boss sheet");
+
+  const brendanMedititeRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Meditite');
+  assert.ok(brendanMedititeRecord, 'Brendan Meditite source record is available');
+  const calibrationYamask = toRadicalRedPlayerSet({
+    id: 'brendan-calibration-yamask',
+    species: 'Yamask',
+    level: 16,
+    nature: 'Bold',
+    ability: 'Mummy',
+    heldItem: null,
+    ivs: fixedDamageIvs,
+    evs: fixedDamageEvs,
+    moves: [{ id: 'Shadow Ball', maxPp: 15 }],
+  });
+  const calibrationMeditite = toRadicalRedOpponentSet(
+    brendanMedititeRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
+  );
+  assert.equal(calibrationMeditite.level, 14, 'Meditite must be level 14, not the level cap');
+  const calibrationBattle = await simulateRadicalRedBattle(
+    [calibrationYamask], [calibrationMeditite], { seed: [1, 2, 1, 41] },
+  );
+  assert.equal(calibrationBattle.opponentParty[0]?.hp, 0,
+    'Level-16 Yamask Shadow Ball should OHKO level-14 Brendan Meditite');
+  const calibrationYamaskHp = calibrationBattle.playerParty[0]?.hp ?? 0;
+  const calibrationRockTombDamage = calibrationYamask.maxHp - calibrationYamaskHp;
+  assert.ok(
+    calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
+    'Brendan Meditite Rock Tomb should match the observed 10–12 HP range; got ' +
+      calibrationRockTombDamage + ' HP. Battle log: ' + calibrationBattle.battleLog.join(' '),
+  );
+
   const brendanNumel = {
     species: { name: 'Numel', types: ['Fire', 'Ground'] },
     ability: 'Simple', item: 'Passho Berry', level: 50, hp: 100, maxhp: 100,
