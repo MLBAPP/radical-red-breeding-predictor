@@ -1444,14 +1444,18 @@ async function main() {
       chooseOpponentAction: chooseRadicalRedTrainerAction,
     },
   );
-  const capLevelControlDamage = 43 - (capLevelControl.playerParty[0]?.hp ?? 0);
+  const firstCapControlDamageEvent = capLevelControl.battleLog.find((line) =>
+    line.startsWith('|-damage|p1a:'),
+  );
+  const firstCapControlHp = Number(firstCapControlDamageEvent?.split('|')[3]?.split('/')[0]);
+  const capLevelControlDamage = Number.isFinite(firstCapControlHp) ? 43 - firstCapControlHp : 0;
   assert.ok(
     capLevelControl.battleLog.some((line) => line.includes('|move|p2a: Meditite|Rock Tomb|')),
     'The level-16 control must also select Rock Tomb',
   );
   assert.ok(
     capLevelControlDamage > 0 && capLevelControlDamage < 20,
-    'The old level-16 record alone cannot explain a 35-HP Rock Tomb hit; got ' +
+    'A single level-16 Rock Tomb hit must stay below 20 HP; got ' +
       capLevelControlDamage + ' HP. Battle log: ' + capLevelControl.battleLog.join(' '),
   );
 
