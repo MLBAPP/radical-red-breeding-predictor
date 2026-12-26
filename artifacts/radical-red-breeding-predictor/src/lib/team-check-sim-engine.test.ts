@@ -1610,7 +1610,8 @@ async function main() {
   );
   assert.ok(
     observedFirstSwitchBattle.choiceLog.includes('p2: move ' + expectedCorphishAquaJetSlot),
-    'Brendan Corphish must preselect Aqua Jet against Koffing before the first player switch; Hardcore re-pick is not yet eligible',
+    'Brendan Corphish must preselect Aqua Jet against Koffing before the first player switch; actual choices: ' +
+      observedFirstSwitchBattle.choiceLog.join(' | ') + '; battle: ' + observedFirstSwitchBattle.battleLog.join(' '),
   );
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
