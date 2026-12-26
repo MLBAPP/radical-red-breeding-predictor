@@ -5946,7 +5946,10 @@ async function main() {
         if (request?.forceSwitch) return 'pass, pass';
         return 'move 1, move 1';
       },
-      chooseOpponentAction: (request: any) => request?.teamPreview ? 'default' : 'move 1, move 1',
+      chooseOpponentAction: (request: any, _side: string, battle: any) => {
+        if (battle.requestState === 'switch') return null;
+        return request?.teamPreview ? 'default' : 'move 1, move 1';
+      },
     },
   );
   assert.equal(forcedPassWasAttempted, true,
