@@ -10,6 +10,8 @@ Primary reference: https://github.com/senorale/radical-red-battle-ai
 
 Partner Brendan IV provenance: the Radical Red 4.1 Hardcore trainer dump lists Trainer Brendan (ID 0x37) with the same level-55 Masquerain / Exploud / Sceptile lineup, moves, natures and items. Its IV spreads are used for both Brendan tag-battle partner records: Masquerain and Exploud 31 across all stats; Sceptile 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe. The dump lists base Sceptile's Overgrow; the active Mega Sceptile ability remains Technician (Mega), as confirmed by the user's in-game data. Source: https://gist.github.com/Rudo2204/ed23cfda024998b566128318963ea7a5
 
+Partner Lance provenance: the partner-specific Cerulean Cave listing confirms Dragapult / Dialga / Mega Salamence at levels 83 / 83 / 82, including Dialga's partner ability Telepathy. The Hardcore trainer dump's Champion Lance entry confirms the matching all-31 IV spreads and corresponding moves, natures and items; the partner-specific Telepathy ability is retained rather than substituting Champion Lance's Pressure ability. Sources: https://nuzlockeatlas.com/radical-red/boss-teams/ and https://gist.github.com/Rudo2204/ed23cfda024998b566128318963ea7a5
+
 The reference is explicitly beta. Its README and findings document say that the in-game evidence came from one playthrough only through the second gym, with a few dozen trainer battles, a handful of doubles battles, and repeat tests from a few savestates. Most rules are code-derived hypotheses. It explicitly says later bosses, most abilities/items, weather, terrain, Hardcore Mode, and most doubles battles had not been tested in-game.
 
 Use its labels consistently:
