@@ -468,6 +468,73 @@ export function getDamage(
   }
 }
 
+/** CFRU item-quality table for Trick and Switcheroo. */
+export function getRadicalRedTrickMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  if (!['trick', 'switcheroo'].includes(moveId)) return 0;
+  const itemId = id(String(attacker?.item ?? ''));
+  const targetItemId = id(String(target?.item ?? ''));
+  if (!itemId || isRadicalRedItemUnremovable(itemId, rrDex.items.get(itemId)) ||
+      (targetItemId && isRadicalRedItemUnremovable(targetItemId, rrDex.items.get(targetItemId)))) {
+    return -8;
+  }
+
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  const targetAbility = id(getEffectiveAbility(target, battle));
+  const targetTypes = getSafePokemonTypes(target);
+  const targetMoves = getUsableMoveSlots(target).map((slot: any) => rrDex.moves.get(slot.id));
+  const hasPhysicalMove = targetMoves.some((candidate: any) =>
+    String(candidate?.category ?? '').toLowerCase() === 'physical',
+  );
+  const hasSpecialMove = targetMoves.some((candidate: any) =>
+    String(candidate?.category ?? '').toLowerCase() === 'special',
+  );
+  const targetCanBePoisoned = !target?.status &&
+    !targetTypes.some((type) => ['Poison', 'Steel'].includes(type)) &&
+    !['immunity', 'pastelveil', 'purifyingsalt'].includes(targetAbility) &&
+    !target?.side?.sideConditions?.safeguard &&
+    !(id(String(battle?.field?.terrain ?? '')) === 'mistyterrain' &&
+      isStaticGroundedForSwitch(target, battle));
+  const targetCanBeBurned = !target?.status && !targetTypes.includes('Fire') &&
+    !['waterveil', 'waterbubble', 'thermalexchange', 'purifyingsalt'].includes(targetAbility) &&
+    !target?.side?.sideConditions?.safeguard &&
+    !(id(String(battle?.field?.terrain ?? '')) === 'mistyterrain' &&
+      isStaticGroundedForSwitch(target, battle));
+
+  if (itemId === 'choicescarf') return 2;
+  if (itemId === 'choiceband') return hasPhysicalMove ? 0 : 2;
+  if (itemId === 'choicespecs') return hasSpecialMove ? 0 : 2;
+  if (itemId === 'toxicorb') {
+    return ['poisonheal', 'toxicboost', 'quickfeet', 'magicguard'].includes(attackerAbility)
+      ? 0 : targetCanBePoisoned ? 2 : -8;
+  }
+  if (itemId === 'flameorb') {
+    return ['guts', 'flareboost', 'quickfeet', 'magicguard'].includes(attackerAbility)
+      ? 0 : targetCanBeBurned ? 2 : -8;
+  }
+  if (itemId === 'blacksludge') return targetTypes.includes('Poison') ? 0 : 3;
+  if (itemId === 'laggingtail' || itemId === 'stickybarb') return 3;
+  if (itemId === 'ironball') {
+    const targetHasFling = targetMoves.some((candidate: any) => id(String(candidate?.id)) === 'fling');
+    const targetIsAirborne = targetTypes.includes('Flying') ||
+      targetAbility === 'levitate' || Boolean(target?.volatiles?.magnetrise);
+    return targetIsAirborne && !targetHasFling ? 2 : 0;
+  }
+  if (itemId === 'utilityumbrella') {
+    const weather = id(String(battle?.field?.weather ?? ''));
+    if ((targetAbility === 'swiftswim' && weather === 'raindance') ||
+        (targetAbility === 'chlorophyll' && weather === 'sunnyday') ||
+        (targetAbility === 'flowergift' && weather === 'sunnyday')) return 3;
+  }
+  if (itemId === 'assaultvest' && hasStatusMove(target)) return 2;
+  return -8;
+}
+
 /** Role-aware scoring for status-locking moves based on the foe's last/predicted action. */
 export function getRadicalRedLockMoveBonus(
   move: any,
@@ -647,6 +714,9 @@ export function moveStatusScore(
     const lockVolatile = ['taunt', 'encore', 'disable', 'torment'].includes(volatile);
     if (!lockVolatile && (target?.status || target?.statusState?.status)) score -= 10;
     else if (!lockVolatile) score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+  }
+  if (['trick', 'switcheroo'].includes(id(String(move.id ?? move.name ?? ''))) ) {
+    score += getRadicalRedTrickMoveBonus(move, attacker, target, battle);
   }
   if (['taunt', 'encore', 'disable', 'torment'].includes(volatile)) {
     score += getRadicalRedLockMoveBonus(move, attacker, target, battle, predictedDefenderMove);
