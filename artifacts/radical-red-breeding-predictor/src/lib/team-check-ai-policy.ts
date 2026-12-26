@@ -644,10 +644,12 @@ export function getRadicalRedSlowKoBonus(attacker: any, target: any): number {
   const role = getRadicalRedSinglesAiRole(attacker);
   if (role === 'pure-attacker' || role === 'setup-status-sweeper') return 8;
   if (role === 'setup-stats-sweeper') {
-    const livingTargets = (target?.side?.pokemon ?? []).filter((pokemon: any) =>
+    const party = target?.side?.pokemon;
+    if (!Array.isArray(party)) return 6;
+    const livingTargets = party.filter((pokemon: any) =>
       pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
     ).length;
-    return livingTargets <= 1 ? 8 : 6;
+    return livingTargets === 1 ? 8 : 6;
   }
   return 3;
 }
@@ -697,7 +699,9 @@ function scoreMove(
     if (aiDamage >= hp && hp > 0) {
       if (movesFirst === true && damage.accuracy >= 70) score += 9;
       else if (movesFirst === null) score += 6;
-      else score += getRadicalRedSlowKoBonus(attacker, target);
+      else if (predictedDefenderMove && !getUsableMoveSlots(attacker).some((slot: any) => id(slot.id) === 'protect')) {
+        score += getRadicalRedSlowKoBonus(attacker, target);
+      }
     } else {
       const strongestDamage = Math.max(0, ...getUsableMoveSlots(attacker).map((slot: any) => {
         const candidateMove = rrDex.moves.get(slot.id);
