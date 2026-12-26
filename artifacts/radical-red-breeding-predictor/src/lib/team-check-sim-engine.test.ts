@@ -2554,6 +2554,35 @@ async function main() {
   assert.equal(brendanPartnerChoice, brendanTrainerChoice,
     'Partner-controlled Pokémon on the player side must use the trainer AI policy, not the player policy');
 
+  const tagPlayerTirtouga = { ...brendanTirtouga, set: { name: 'player-roster-1' } };
+  const tagPartnerCorphish = { ...brendanCorphish, set: { name: 'partner-brendan-1' } };
+  const tagFoeTirtougaOne = { ...brendanTirtouga, set: { name: 'foe-tirtouga-1' } };
+  const tagFoeTirtougaTwo = { ...brendanTirtouga, set: { name: 'foe-tirtouga-2' } };
+  const tagPartnerTargetBattle = {
+    ...brendanDecisionBattle,
+    gameType: 'doubles',
+    sides: [
+      {
+        active: [tagPlayerTirtouga, tagPartnerCorphish],
+        pokemon: [tagPlayerTirtouga, tagPartnerCorphish],
+        sideConditions: {},
+      },
+      {
+        active: [tagFoeTirtougaOne, tagFoeTirtougaTwo],
+        pokemon: [tagFoeTirtougaOne, tagFoeTirtougaTwo],
+        sideConditions: {},
+      },
+    ],
+  };
+  const tagPartnerTargetChoice = chooseRadicalRedPlayerAction({
+    active: [
+      { moves: [{ id: 'rocktomb', target: 'normal', disabled: false }] },
+      { moves: [{ id: 'aquajet', target: 'normal', disabled: false }] },
+    ],
+  }, 'p1', tagPartnerTargetBattle);
+  assert.ok(tagPartnerTargetChoice.includes('move 1 -1'),
+    'A trainer-controlled tag partner should target its Water-absorbing ally using Showdown negative ally targeting');
+
   const trickMove = rrDex.moves.get('Trick');
   const switcherooMove = rrDex.moves.get('Switcheroo');
   assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
