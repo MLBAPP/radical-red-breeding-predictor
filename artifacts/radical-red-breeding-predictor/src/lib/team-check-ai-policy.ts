@@ -1221,6 +1221,8 @@ export function moveStatusScore(
   }
   if (moveId === 'bellydrum') {
     score += getRadicalRedBellyDrumMoveBonus(move, attacker, target, battle);
+  } else if (moveId === 'stockpile' || moveId === 'charge') {
+    score += getRadicalRedChargeStockpileMoveBonus(move, attacker, target, battle);
   } else if (move.boosts) {
     score += getRadicalRedStatBoostMoveBonus(move, attacker, target, battle);
     if (target?.hp && target.hp / Math.max(1, target.maxhp) < 0.25) score -= 5;
@@ -1895,6 +1897,36 @@ export function getRadicalRedSpiteMoveBonus(
   return predictedSlot && Number(predictedSlot.pp ?? 0) <= 4
     ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 3)
     : 0;
+}
+
+/** CFRU Charge and Stockpile move-effect decisions. */
+export function getRadicalRedChargeStockpileMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const moves = getUsableMoveSlots(attacker).map((slot: any) => rrDex.moves.get(slot.id));
+  if (moveId === 'stockpile') {
+    if (moves.some((candidate: any) =>
+      ['swallow', 'spitup'].includes(id(String(candidate?.id ?? ''))),
+    )) return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+    if (id(getEffectiveAbility(attacker, battle)) === 'contrary') return -8;
+    return getRadicalRedStatBoostMoveBonus(
+      { ...move, boosts: move?.boosts ?? { def: 1, spd: 1 } }, attacker, target, battle,
+    );
+  }
+  if (moveId === 'charge') {
+    if (moves.some((candidate: any) => isRrCalcDamageMove(candidate) &&
+        id(String(candidate?.type ?? '')) === 'electric')) {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+    }
+    return getRadicalRedStatBoostMoveBonus(
+      { ...move, boosts: move?.boosts ?? { spd: 1 } }, attacker, target, battle,
+    );
+  }
+  return 0;
 }
 
 /** CFRU Belly Drum: require a usable physical follow-up and enough HP to pay the cost. */
