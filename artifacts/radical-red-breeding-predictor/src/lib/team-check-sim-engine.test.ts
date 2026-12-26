@@ -4578,8 +4578,8 @@ async function main() {
   assert.equal(scoreMove(
     eruptionAttacker(135), { ...eruptionDefender, ability: 'Dazzling' },
     'Quick Attack', {}, true, false, false, false,
-  ).score, 80,
-  'Dazzling receives the source-backed -20 priority-block penalty');
+  ).score, 90,
+  'Dazzling receives the source-backed -10 priority-block penalty');
   assert.equal(scoreMove(
     { ...eruptionAttacker(135), ability: 'Prankster' },
     { ...eruptionDefender, species: { name: 'Umbreon', types: ['Dark'] }, getTypes: () => ['Dark'] },
