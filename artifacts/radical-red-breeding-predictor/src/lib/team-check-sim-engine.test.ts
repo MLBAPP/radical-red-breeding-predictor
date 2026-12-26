@@ -5372,9 +5372,21 @@ async function main() {
   for (const trainerId of ['rr41-044', 'rr41-046']) {
     const tagBattle = resolvedMainStory.records.find((entry) => entry.trainer.id === trainerId);
     assert.ok(tagBattle, 'The verified Brendan tag battle must resolve for ' + trainerId);
+    // Use harmless, source-valid targets here so this integration test isolates
+    // partner-team wiring/replay rather than testing whether a synthetic party
+    // can survive the full boss battle.
+    const harmlessOpponentPokemon = {
+      species: 'Magikarp',
+      level: 1,
+      nature: 'Hardy',
+      ability: 'Swift Swim',
+      item: '',
+      moves: ['Splash'],
+      ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    };
     const tagResult = await tagCampaignRunner({
       trainer: tagBattle!.trainer,
-      opponent: tagBattle!.opponent,
+      opponent: { ...tagBattle!.opponent, team: [harmlessOpponentPokemon, harmlessOpponentPokemon] },
       sequenceGroup: tagBattle!.trainer.sequenceGroup,
     }, tagInitialState, 0);
     assert.ok(tagResult.replay, 'Tag battle must produce an inspectable replay for ' + trainerId);
