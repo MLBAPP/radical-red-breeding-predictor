@@ -1602,7 +1602,22 @@ async function main() {
       },
       chooseOpponentAction: (request, side, battle) => {
         const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
-        brendanPreSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
+        const attacker = battle?.sides?.[1]?.active?.[0];
+        let scoreDiagnostic = '';
+        if (snapshot && attacker) {
+          const decisionBattle = Object.create(Object.getPrototypeOf(battle));
+          Object.assign(decisionBattle, battle);
+          decisionBattle.sides = [...battle.sides];
+          decisionBattle.sides[0] = { ...battle.sides[0], active: [snapshot] };
+          scoreDiagnostic = ['aquajet', 'aerialace', 'rocktomb', 'knockoff']
+            .map((move) => move + '=' + scoreMove(
+              attacker, snapshot, move, decisionBattle, true, decisionBattle.turn <= 1, false,
+            ).score)
+            .join('/');
+        }
+        brendanPreSwitchTargets.push(
+          (snapshot?.species?.name ?? snapshot?.name ?? 'missing') + '[' + scoreDiagnostic + ']',
+        );
         return chooseRadicalRedTrainerAction(request, side, battle);
       },
     },
