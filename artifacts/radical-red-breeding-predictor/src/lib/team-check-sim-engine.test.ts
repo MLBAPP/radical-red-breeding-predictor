@@ -1724,8 +1724,11 @@ async function main() {
   let sereneGraceRain = '';
   let sereneGraceRainDuration: unknown;
   let rivalIronHeadSecondaryChance: unknown;
+  const sereneGraceOpponent = toRadicalRedOpponentSet(
+    brendanMedititeRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
+  );
   const sereneGraceBattle = await simulateRadicalRedBattle(
-    [calibrationYamask], [calibrationMeditite], {
+    [calibrationYamask], [sereneGraceOpponent], {
       seed: [4, 1, 1, 42],
       battleEffects: ['Permanent Rain + rival has Serene Grace effect'],
       choosePlayerAction: (request, side, battle) => {
