@@ -122,10 +122,11 @@ export function randomizeRivalStarterSlot(
   const mappedSpecies = speciesById.get(mappedSpeciesId);
   if (!mappedSpecies) throw new Error('Randomized Rival starter species is unavailable for ID ' + mappedSpeciesId);
 
-  const abilityPrediction = context.getAbilityPredictionForSpecies?.(mappedSpeciesId);
-  const primaryAbility = abilityPrediction?.slots.find((slot) => slot.slot === 'Primary');
-  const ability = primaryAbility?.randomizedName ?? primaryAbility?.originalName ?? mappedSpecies.regularAbilities?.[0];
-  if (!ability) throw new Error('Randomized Rival starter ability is unavailable for ' + mappedSpecies.name);
+  // Ability randomization does not affect boss teams. The rival's species
+  // follows the save's species-randomizer mapping, but its ability is the
+  // mapped species' ordinary primary ability, not the player's randomized slot.
+  const ability = mappedSpecies.regularAbilities?.[0];
+  if (!ability) throw new Error('Primary ability is unavailable for randomized Rival starter ' + mappedSpecies.name);
 
   const team = opponent.team.map((pokemon, index) => index === starterIndex
     ? { ...pokemon, species: mappedSpecies.name, ability }
