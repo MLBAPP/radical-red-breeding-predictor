@@ -12,6 +12,11 @@ const normalize = (value: string) => value.toLowerCase().replace(/\s*\[[^\]]*\]/
 const aliases: Record<string, string> = { dreammist: 'dreampatch' };
 const canonical = (value: string) => aliases[normalize(value)] ?? normalize(value);
 
+const HARDCORE_UNOBTAINABLE_ITEM_KEYS = new Set([
+  'weaknesspolicy', 'throatspray', 'airballoon', 'lightclay',
+  'heatrock', 'damprock', 'smoothrock', 'icyrock',
+]);
+
 type FieldMoveName = 'Cut' | 'Surf' | 'Rock Smash' | 'Strength';
 const overworldSourceRequirements = new Map<string, Array<{ area: string; requiredFieldMoveOptions: FieldMoveName[][] }>>();
 const wildSourceAreas = new Map<string, Set<string>>();
@@ -31,7 +36,8 @@ const overworldSources = new Map<string, string[]>();
 for (const area of (itemLocationData as ItemLocationData).overworld) {
   for (const item of area.items) {
     const key = canonical(item.name);
-    if (!key) continue;
+    if (!key || HARDCORE_UNOBTAINABLE_ITEM_KEYS.has(key)) continue;
+    if (/default mode(?:s)? only|default modes/i.test(item.location ?? '')) continue;
     const label = item.location ? area.area + ' — ' + item.location : area.area;
     const requirements = overworldSourceRequirements.get(key) ?? [];
     requirements.push({ area: area.area, requiredFieldMoveOptions: requiredFieldMoveOptionsForLocation(item.location ?? '') });
@@ -52,7 +58,7 @@ for (const record of (encounterLocationData as EncounterLocationData).records) {
 }
 for (const held of (heldItemData as HeldItemData).records) {
   const key = canonical(held.itemName);
-  if (!key) continue;
+  if (!key || HARDCORE_UNOBTAINABLE_ITEM_KEYS.has(key)) continue;
   for (const encounter of encountersBySpecies.get(held.speciesId) ?? []) {
     const wildAreas = wildSourceAreas.get(key) ?? new Set<string>();
     wildAreas.add(encounter.areaName);
@@ -92,6 +98,9 @@ export function getTeamCheckCollectibleHeldItemInventory(
     focussash: 52,
     lifeorb: 82,
     choicespecs: 92,
+    electricseed: 28,
+    mistyseed: 53,
+    psychicseed: 82,
   };
   const normalizeArea = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   const reached = reachedLocations.map(normalizeArea);
@@ -131,6 +140,7 @@ export function getTeamCheckCollectibleHeldItemInventory(
  */
 export function getTeamCheckItemAcquisitionSources(itemKey: string, limit = 3): string[] {
   const key = canonical(itemKey);
+  if (HARDCORE_UNOBTAINABLE_ITEM_KEYS.has(key)) return [];
   const sources = [...(overworldSources.get(key) ?? []), ...(wildSources.get(key) ?? [])];
   return [...new Set(sources)].slice(0, Math.max(0, limit));
 }
