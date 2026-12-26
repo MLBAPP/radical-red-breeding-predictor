@@ -589,6 +589,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     'batonpass', 'shedtail', 'chillyreception'].includes(id(String(move.id ?? move.name ?? ''))) ) {
     score += getRadicalRedPivotMoveBonus(move, attacker, target, battle);
   }
+  if (willFaintFromContactDamage(attacker, target, move, battle)) score -= 12;
   if (move.stallingMove) {
     score += getRadicalRedProtectMoveBonus(move, attacker, target, battle);
   }
@@ -866,6 +867,45 @@ export function getRadicalRedSlowKoBonus(attacker: any, target: any, battle?: an
       return canTargetKnockOutTrainer(target, attacker, battle, 2) ? 6 : 3;
   }
   return 3;
+}
+
+/** CFRU GetContactDamage / WillFaintFromContactDamage. */
+export function getRadicalRedContactDamage(
+  attacker: any,
+  defender: any,
+  move: any,
+  battle: any,
+): number {
+  if (!move?.flags?.contact || defender?.volatiles?.substitute) return 0;
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  const attackerItem = id(String(attacker?.item ?? ''));
+  if (attackerAbility === 'magicguard' || attackerAbility === 'longreach' ||
+      (!battle?.field?.pseudoWeather?.magicroom && attackerItem === 'protectivepads') ||
+      (move?.flags?.punch && !battle?.field?.pseudoWeather?.magicroom && attackerItem === 'punchingglove')) {
+    return 0;
+  }
+  const maxHp = Math.max(1, Number(attacker?.maxhp ?? attacker?.maxHp ?? attacker?.hp ?? 1));
+  const defenderAbility = id(getEffectiveAbility(defender, battle));
+  const defenderItem = id(String(defender?.item ?? ''));
+  let damage = 0;
+  if (['roughskin', 'ironbarbs'].includes(defenderAbility)) {
+    damage += Math.floor(maxHp / 8);
+  }
+  if (!battle?.field?.pseudoWeather?.magicroom && defenderItem === 'rockyhelmet') {
+    damage += Math.floor(maxHp / 6);
+  }
+  return damage;
+}
+
+export function willFaintFromContactDamage(
+  attacker: any,
+  defender: any,
+  move: any,
+  battle: any,
+): boolean {
+  const hp = Number(attacker?.hp);
+  return Number.isFinite(hp) && hp > 0 &&
+    getRadicalRedContactDamage(attacker, defender, move, battle) >= hp;
 }
 
 /**
@@ -1440,7 +1480,9 @@ function scoreMove(
     if (aiDamage >= hp && hp > 0) {
       if (movesFirst === true && damage.accuracy >= 70) score += 9;
       else if (movesFirst === null) score += 6;
-      else if (predictedDefenderMove && !getUsableMoveSlots(attacker).some((slot: any) => id(slot.id) === 'protect') && !willFaintFromSecondaryDamage(attacker, battle)) {
+      else if (predictedDefenderMove && !getUsableMoveSlots(attacker).some((slot: any) => id(slot.id) === 'protect') &&
+    !willFaintFromSecondaryDamage(attacker, battle) &&
+    !willFaintFromContactDamage(attacker, target, move, battle)) {
         score += getRadicalRedSlowKoBonus(attacker, target, battle);
       }
     } else {
