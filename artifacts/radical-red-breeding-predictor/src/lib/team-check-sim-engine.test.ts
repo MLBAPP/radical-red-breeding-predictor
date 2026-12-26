@@ -4633,12 +4633,12 @@ async function main() {
     'Sleep moves must be rejected against grounded targets under Electric Terrain');
   assert.equal(moveStatusScore(sporeMove, {}, {
     getTypes: () => ['Grass'],
-  }, {}), 90,
-    'Powder-based sleep moves receive the source-backed -10 penalty against Grass types');
+  }, {}), 96,
+    'Powder-based sleep moves receive the source-backed -10 penalty before Spore’s +6 sleep viability bonus');
   assert.equal(moveStatusScore(sporeMove, {}, {
     ability: 'Overcoat', getTypes: () => ['Normal'],
-  }, {}), 90,
-    'Powder-based sleep moves receive the source-backed -10 penalty against Overcoat');
+  }, {}), 96,
+    'Powder-based sleep moves receive the source-backed -10 penalty before Spore’s +6 sleep viability bonus against Overcoat');
   const tauntMove = rrDex.moves.get('Taunt');
   assert.ok(tauntMove?.exists, 'Taunt immunity tests require Taunt data');
   assert.equal(moveStatusScore(tauntMove, {}, {
