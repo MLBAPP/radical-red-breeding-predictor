@@ -1537,6 +1537,48 @@ async function main() {
     magicRoomMove, safeSetupAttacker, safeSetupTarget, {},
   ), getRadicalRedStatusViabilityBonus(safeSetupAttacker, safeSetupTarget, {}, 1),
   'Magic Room uses the CFRU base status viability');
+  const magnetRiseMove = rrDex.moves.get('Magnet Rise');
+  const ionDelugeMove = rrDex.moves.get('Ion Deluge');
+  const courtChangeMove = rrDex.moves.get('Court Change');
+  const magnetRiseAttacker = {
+    ...safeSetupAttacker,
+    storedStats: { spe: 120, atk: 100, def: 100, spa: 100, spd: 100 },
+  };
+  const groundMoveTarget = {
+    ...safeSetupTarget,
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'earthquake', pp: 10 }],
+  };
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    magnetRiseMove, magnetRiseAttacker, groundMoveTarget, {}, rrDex.moves.get('Earthquake'),
+  ), getRadicalRedStatusViabilityBonus(
+    magnetRiseAttacker, groundMoveTarget, {}, 3,
+  ), 'Magnet Rise gets the stronger bonus when it acts before a predicted Ground attack');
+  const ionDelugeAttacker = { ...safeSetupAttacker, ability: 'Volt Absorb' };
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    ionDelugeMove, ionDelugeAttacker, {
+      ...groundMoveTarget, moveSlots: [{ id: 'tackle', pp: 35 }],
+    }, {}, rrDex.moves.get('Tackle'),
+  ), getRadicalRedStatusViabilityBonus(
+    ionDelugeAttacker, groundMoveTarget, {}, 2,
+  ), 'Ion Deluge is favored when a Volt Absorb user predicts a Normal-type attack');
+  const courtChangeAttacker = {
+    ...safeSetupAttacker, side: { sideConditions: { stealthrock: true } },
+  };
+  const courtChangeTarget = {
+    ...safeSetupTarget, side: { sideConditions: { reflect: true } },
+  };
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    courtChangeMove, courtChangeAttacker, courtChangeTarget, {},
+  ), getRadicalRedStatusViabilityBonus(courtChangeAttacker, courtChangeTarget, {}, 2),
+  'Court Change is favored when it removes the trainer hazards and steals the foe screen');
+  assert.equal(getRadicalRedFieldEffectMoveBonus(
+    courtChangeMove, {
+      ...courtChangeAttacker, side: { sideConditions: { reflect: true } },
+    }, {
+      ...courtChangeTarget, side: { sideConditions: { stealthrock: true } },
+    }, {},
+  ), -10, 'Court Change is rejected when it would give the opponent a beneficial screen and transfer hazards to the trainer');
 
   const screenReflectMove = rrDex.moves.get('Reflect');
   const lightScreenMove = rrDex.moves.get('Light Screen');
