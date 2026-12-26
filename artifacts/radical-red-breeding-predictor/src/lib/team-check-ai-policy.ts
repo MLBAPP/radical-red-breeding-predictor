@@ -753,6 +753,69 @@ export function getRadicalRedSlowKoBonus(attacker: any, target: any, battle?: an
   }
 }
 
+/**
+ * Conservative model of the ROM's WillFaintFromSecondaryDamage gate.
+ * Perish Song is an immediate KO at its final count; other supported residual
+ * sources are accumulated before the known end-of-turn recovery items.
+ */
+export function willFaintFromSecondaryDamage(attacker: any, battle: any): boolean {
+  if (shouldSwitchForPerishSong(attacker, 0)) return true;
+  const ability = id(getEffectiveAbility(attacker, battle));
+  if (ability === 'magicguard') return false;
+
+  const maxHp = Math.max(1, Number(attacker?.maxhp ?? attacker?.maxHp ?? 1));
+  const hp = Math.max(0, Number(attacker?.hp ?? 0));
+  if (hp <= 0) return true;
+  const volatiles = attacker?.volatiles ?? {};
+  const types = getSafePokemonTypes(attacker);
+  let residual = 0;
+
+  if (volatiles.curse) residual += Math.floor(maxHp / 4);
+  if (volatiles.nightmare && id(String(attacker?.status ?? '')) === 'slp') {
+    residual += Math.floor(maxHp / 4);
+  }
+  if (volatiles.leechseed) residual += Math.floor(maxHp / 8);
+
+  const status = id(String(attacker?.status ?? ''));
+  if (status === 'tox' && ability !== 'poisonheal') {
+    const toxicTurns = Math.max(1, Number(
+      attacker?.statusState?.toxicTurns ?? attacker?.statusState?.time ?? 1,
+    ));
+    residual += Math.floor(maxHp * toxicTurns / 16);
+  } else if (status === 'psn' && ability !== 'poisonheal') {
+    residual += Math.floor(maxHp / 8);
+  }
+  if (status === 'brn') residual += Math.floor(maxHp / 16);
+
+  const weather = id(String(battle?.field?.weather ?? ''));
+  const weatherDuration = Number(battle?.field?.weatherState?.duration ?? 0);
+  const weatherEndsThisTurn = weatherDuration === 1;
+  const item = id(String(attacker?.item ?? ''));
+  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
+  const weatherProtected = ['overcoat', 'magicguard', 'icebody'].includes(ability) ||
+    item === 'safetygoggles';
+  if (!weatherEndsThisTurn && !weatherProtected) {
+    if (weather === 'sandstorm' &&
+        !types.some((type) => ['Rock', 'Ground', 'Steel'].includes(type)) &&
+        !['sandrush', 'sandveil', 'sandforce'].includes(ability)) {
+      residual += Math.floor(maxHp / 16);
+    } else if (weather === 'hail' && !types.includes('Ice')) {
+      residual += Math.floor(maxHp / 16);
+    }
+  }
+
+  let recovery = 0;
+  if (!magicRoom && (item === 'leftovers' ||
+      (item === 'blacksludge' && types.includes('Poison')))) {
+    recovery += Math.floor(maxHp / 16);
+  }
+  if (ability === 'poisonheal' && ['psn', 'tox'].includes(status)) {
+    recovery += Math.floor(maxHp / 8);
+  }
+  const effectiveHp = Math.min(maxHp, hp + recovery);
+  return residual >= effectiveHp;
+}
+
 function scoreMove(
   attacker: any,
   target: any,
@@ -798,7 +861,7 @@ function scoreMove(
     if (aiDamage >= hp && hp > 0) {
       if (movesFirst === true && damage.accuracy >= 70) score += 9;
       else if (movesFirst === null) score += 6;
-      else if (predictedDefenderMove && !getUsableMoveSlots(attacker).some((slot: any) => id(slot.id) === 'protect')) {
+      else if (predictedDefenderMove && !getUsableMoveSlots(attacker).some((slot: any) => id(slot.id) === 'protect') && !willFaintFromSecondaryDamage(attacker, battle)) {
         score += getRadicalRedSlowKoBonus(attacker, target, battle);
       }
     } else {
