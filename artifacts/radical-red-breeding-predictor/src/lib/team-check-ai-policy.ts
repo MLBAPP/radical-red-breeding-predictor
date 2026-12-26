@@ -1217,7 +1217,6 @@ export function moveStatusScore(
     (targetTypes.includes('Grass') || targetAbility === 'overcoat' ||
       id(String(target?.item ?? '')) === 'safetygoggles'));
   const statDropPenalty = getRadicalRedStatDropPenalty(attacker, target, move, battle);
-  if (statDropPenalty < 0) return 100 + statDropPenalty;
   // Pokemon.isGrounded() dispatches Battle.runEvent('Type'). Calling it
   // from trainer move scoring re-enters the AI policy and can overflow the stack.
   const grounded = isStaticGroundedForSwitch(target, battle);
@@ -1279,7 +1278,7 @@ export function moveStatusScore(
 
   // CFRU's powder-move check is a -10 viability penalty, not a hard
   // rejection; the move can still be selected if every alternative is worse.
-  let score = powderBlocked ? 90 : 100;
+  let score = (powderBlocked ? 90 : 100) + statDropPenalty;
   const moveId = id(String(move.id ?? move.name ?? ''));
   if (moveId === 'painsplit') {
     score += getRadicalRedPainSplitMoveBonus(move, attacker, target, battle, predictedDefenderMove);
@@ -2860,6 +2859,7 @@ function getRadicalRedStatDropPenalty(
   target: any,
   move: any,
   battle: any,
+  targetIsPartner = false,
 ): number {
   const effects = [
     ...(move?.boosts ? [{ boosts: move.boosts, secondary: false }] : []),
@@ -2878,18 +2878,25 @@ function getRadicalRedStatDropPenalty(
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
   const bypassesAbilities = ['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility);
   const ability = bypassesAbilities ? '' : id(getEffectiveAbility(target, battle, [target]));
+  const sameSide = Boolean(attacker?.side && target?.side && attacker.side === target.side);
+  const isStatusMove = String(move?.category ?? '').toLowerCase() === 'status';
   const droppedStats = new Set(drops.map((entry) => entry.stat));
   const targetBoosts = target?.boosts ?? {};
   const canRaise = (stat: string) => Number(targetBoosts[stat] ?? 0) < 6;
   const targetMoves = getUsableMoveSlots(target).map((slot: any) => rrDex.moves.get(slot.id));
   const hasPhysicalMove = targetMoves.some((entry: any) =>
-    entry?.category === 'Physical' && Number(entry.basePower ?? 0) > 0);
+    entry?.category === 'Physical' && Number(entry.basePower ?? 0) > 0 &&
+      !['counter', 'fakeout', 'foulplay', 'bodypress'].includes(id(String(entry.id ?? entry.name ?? ''))));
   const hasSpecialMove = targetMoves.some((entry: any) =>
-    entry?.category === 'Special' && Number(entry.basePower ?? 0) > 0);
+    entry?.category === 'Special' && Number(entry.basePower ?? 0) > 0 &&
+      !['mirrorcoat', 'metalburst'].includes(id(String(entry.id ?? entry.name ?? ''))));
 
-  if (ability === 'contrary' || ability === 'mirrorarmor') return -20;
-  if (ability === 'defiant' && droppedStats.has('atk') && canRaise('atk') && hasPhysicalMove) return -8;
-  if (ability === 'competitive' && canRaise('spa') && hasSpecialMove) return -8;
+  if (ability === 'contrary' && !sameSide) return -20;
+  if (ability === 'mirrorarmor') return -20;
+  if (isStatusMove && !sameSide && ability === 'defiant' &&
+      droppedStats.has('atk') && canRaise('atk') && hasPhysicalMove) return -8;
+  if (isStatusMove && !sameSide && ability === 'competitive' &&
+      canRaise('spa') && hasSpecialMove) return -8;
   if (['clearbody', 'whitesmoke', 'fullmetalbody'].includes(ability)) return -10;
   if (ability === 'hypercutter' && droppedStats.has('atk')) return -10;
   if (ability === 'bigpecks' && droppedStats.has('def')) return -10;
@@ -2933,7 +2940,8 @@ export function scoreMove(
     // and harmful status moves at 100; only documented positive ability
     // triggers are allowed through until support-move weights are confirmed.
     return {
-      score: hasRadicalRedPartnerTargetSynergy(attacker, target, move, battle) ? 101 : 100,
+      score: (hasRadicalRedPartnerTargetSynergy(attacker, target, move, battle) ? 101 : 100) +
+        getRadicalRedStatDropPenalty(attacker, target, move, battle, true),
       maxDamage: 0,
     };
   }
