@@ -805,6 +805,14 @@ export function getRadicalRedScreenMoveBonus(
   const hasSpecial = opposingMoves.some((candidate: any) =>
     String(candidate.category ?? '').toLowerCase() === 'special',
   );
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  const doublesSupport = battle?.gameType === 'doubles' &&
+    getRadicalRedDoublesAiRole(attacker, battle) === 'team-support';
+  const roleBonus = doublesSupport ? 15 :
+    (screenId === 'auroraveil' && role === 'screens-support' ? 8 :
+      role === 'screens-support' ? 7 :
+        getRadicalRedStatusViabilityBonus(attacker, target, battle, 2));
+  if (screenId !== 'auroraveil' && !hasPhysical && !hasSpecial) return roleBonus;
   if (screenId === 'auroraveil') {
     if (!hasPhysical && !hasSpecial) return 0;
   } else {
@@ -820,12 +828,7 @@ export function getRadicalRedScreenMoveBonus(
     }
   }
 
-  const role = getRadicalRedSinglesAiRole(attacker, battle);
-  if (battle?.gameType === 'doubles' &&
-      getRadicalRedDoublesAiRole(attacker, battle) === 'team-support') return 15;
-  if (screenId === 'auroraveil' && role === 'screens-support') return 8;
-  if (role === 'screens-support') return 7;
-  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+  return roleBonus;
 }
 
 export function moveStatusScore(
