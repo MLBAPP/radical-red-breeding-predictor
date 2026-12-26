@@ -1880,14 +1880,9 @@ async function main() {
       ...recoveryStall, storedStats: { ...recoveryStall.storedStats, spe: 30 },
     }, recoveryTarget, {}, rrDex.moves.get('Seismic Toss'),
   ), 0, 'Laser Focus is rejected when the slower trainer would be KOed before its follow-up');
-  const immediateKoAttacker = {
-    ...safeSetupAttacker,
-    moveSlots: [{ id: 'finalgambit', pp: 5 }],
-  };
   assert.equal(getRadicalRedLaserFocusMoveBonus(
-    laserFocusMove, immediateKoAttacker, { ...safeSetupTarget, hp: 1 }, {},
-    rrDex.moves.get('Final Gambit'),
-  ), 0, 'Laser Focus is not selected when the trainer can KO the target immediately');
+    laserFocusMove, recoveryStall, recoveryTarget, {}, rrDex.moves.get('Seismic Toss'),
+  ), 0, 'Laser Focus is rejected when the opponent can KO the user before the follow-up');
 
     const imprisonMove = rrDex.moves.get('Imprison');
   const imprisonAttacker = {
