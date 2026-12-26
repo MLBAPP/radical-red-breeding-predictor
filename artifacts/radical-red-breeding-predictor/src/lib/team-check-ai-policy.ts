@@ -1213,6 +1213,9 @@ export function moveStatusScore(
   const status = id(String(move?.status ?? ''));
   const volatile = id(String(move?.volatileStatus ?? ''));
   const inflictsSleep = status === 'slp' || volatile === 'yawn';
+  const powderBlocked = Boolean(move?.flags?.powder &&
+    (targetTypes.includes('Grass') || targetAbility === 'overcoat' ||
+      id(String(target?.item ?? '')) === 'safetygoggles'));
   // Pokemon.isGrounded() dispatches Battle.runEvent('Type'). Calling it
   // from trainer move scoring re-enters the AI policy and can overflow the stack.
   const grounded = isStaticGroundedForSwitch(target, battle);
@@ -1230,9 +1233,6 @@ export function moveStatusScore(
       ['normal', 'adjacentFoe', 'any'].includes(String(move?.target ?? ''))) return -1000;
   if ((status || move?.volatileStatus) && move?.flags?.reflectable &&
       targetAbility === 'magicbounce') return -1000;
-  if (status === 'slp' && move?.flags?.powder &&
-      (targetTypes.includes('Grass') || targetAbility === 'overcoat' ||
-       id(String(target?.item ?? '')) === 'safetygoggles')) return -1000;
   const mentalVolatiles = ['taunt', 'encore', 'torment', 'disable', 'healblock', 'infatuation'];
   const allies = target?.side?.active ?? [];
   const aromaVeilProtects = allies.some((ally: any) =>
@@ -1275,7 +1275,9 @@ export function moveStatusScore(
   if ((status || inflictsSleep) && target?.volatiles?.substitute) return -1000;
   if ((status || inflictsSleep) && target?.status) return -1000;
 
-  let score = 100;
+  // CFRU's powder-move check is a -10 viability penalty, not a hard
+  // rejection; the move can still be selected if every alternative is worse.
+  let score = powderBlocked ? 90 : 100;
   const moveId = id(String(move.id ?? move.name ?? ''));
   if (moveId === 'painsplit') {
     score += getRadicalRedPainSplitMoveBonus(move, attacker, target, battle, predictedDefenderMove);
