@@ -3924,7 +3924,9 @@ export function chooseDoublesTrainerTargetCandidate(
     const maxHp = Math.max(1, Number(target?.maxhp ?? target?.hp ?? 1));
     return { candidate, percent: damageForTarget(candidate, targetIndex) / maxHp };
   });
-  if (damagePercents.length > 1 && damagePercents.every((entry) => entry.percent >= 0.5)) {
+  const bothHitsAreHeavy = damagePercents.length > 1 &&
+    damagePercents.every((entry) => entry.percent >= 0.5);
+  if (mostKOs > 0 || bothHitsAreHeavy) {
     const threatScores = damagePercents.map(({ candidate }) => {
       const target = foes[candidate.targetIndex as number];
       const predictedMove = predictPlayerMove(target, attacker, battle);
@@ -3938,7 +3940,22 @@ export function chooseDoublesTrainerTargetCandidate(
     });
     const threatening = threatScores.filter((entry) => entry.canKoAttacker).map((entry) => entry.candidate);
     if (threatening.length === 1) return threatening[0];
-    if (threatening.length > 1) return chooseHighestScoringCandidate(threatening, battle, true);
+    if (threatening.length > 1) {
+      return chooseHighestScoringCandidate(threatening, battle, true);
+    }
+  }
+
+  // When tied attacker targets would each be KO'd, Radical Red next prefers
+  // the Mega-Evolved foe after its threat check, before the weighted damage roll.
+  if (mostKOs > 0) {
+    const megaTargets = koWinners.filter((candidate) => {
+      const target = foes[candidate.targetIndex as number];
+      return Boolean(target?.species?.isMega || /-mega(?:-|$)/i.test(pokemonName(target)));
+    });
+    if (megaTargets.length === 1) return megaTargets[0];
+    if (megaTargets.length > 1 && megaTargets.length < koWinners.length) {
+      return chooseHighestScoringCandidate(megaTargets, battle, true);
+    }
   }
 
   const preferHarderHit = typeof battle?.randomChance === 'function' && battle.randomChance(1, 4);
