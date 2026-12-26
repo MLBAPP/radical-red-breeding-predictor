@@ -613,18 +613,13 @@ export function getRadicalRedDestinyBondBonus(
   battle: any,
   predictedDefenderMove?: any,
 ): number {
-  if (target?.volatiles?.destinybond || predictedDefenderMove === null ||
-      !predictedDefenderMove ||
-      String(predictedDefenderMove.category ?? '').toLowerCase() === 'status') return -8;
-  const predictedDamage = getDamage(
-    target, attacker, predictedDefenderMove.name, battle, { skipTurnOrder: true },
-  );
-  if (!predictedDamage || predictedDamage.max <= 0) return -8;
-  const estimatedDamage = estimateRadicalRedTrainerAiDamage(predictedDamage.max);
+  if (target?.volatiles?.destinybond) return -8;
   const trainerMovesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+  // CFRU uses the foe's strongest usable move for this threat check, even
+  // though predicted move order still decides whether a 1HKO or 2HKO is needed.
   const canTriggerBond = trainerMovesFirst === true
-    ? estimatedDamage >= Number(attacker?.hp ?? Infinity)
-    : estimatedDamage * 2 >= Number(attacker?.hp ?? Infinity);
+    ? canTargetKnockOutTrainer(target, attacker, battle, 1)
+    : canTargetKnockOutTrainer(target, attacker, battle, 2);
   return canTriggerBond
     ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 3)
     : -8;
