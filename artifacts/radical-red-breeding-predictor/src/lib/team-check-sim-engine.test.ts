@@ -1435,6 +1435,26 @@ async function main() {
       calibrationRockTombDamage + ' HP. Battle log: ' + calibrationBattle.battleLog.join(' '),
   );
 
+  // Control: the old bad record used level 16 for Meditite. That two-level
+  // error changes damage slightly, but must not turn Rock Tomb into a 35-HP hit.
+  const capLevelControl = await simulateRadicalRedBattle(
+    [calibrationYamask], [{ ...calibrationMeditite, level: 16 }], {
+      seed: [1, 2, 1, 41],
+      choosePlayerAction: chooseRadicalRedPlayerAction,
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+    },
+  );
+  const capLevelControlDamage = 43 - (capLevelControl.playerParty[0]?.hp ?? 0);
+  assert.ok(
+    capLevelControl.battleLog.some((line) => line.includes('|move|p2a: Meditite|Rock Tomb|')),
+    'The level-16 control must also select Rock Tomb',
+  );
+  assert.ok(
+    capLevelControlDamage > 0 && capLevelControlDamage < 20,
+    'The old level-16 record alone cannot explain a 35-HP Rock Tomb hit; got ' +
+      capLevelControlDamage + ' HP. Battle log: ' + capLevelControl.battleLog.join(' '),
+  );
+
   const brendanNumel = {
     species: { name: 'Numel', types: ['Fire', 'Ground'] },
     ability: 'Simple', item: 'Passho Berry', level: 50, hp: 100, maxhp: 100,
