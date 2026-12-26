@@ -4309,7 +4309,19 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
 }
 
 export const chooseRadicalRedTrainerAction: RadicalRedChoicePolicy = (request, side, battle) => {
-  const originalChoice = chooseAction(request, side, battle, true);
+  // Radical Red chooses its trainer action before a voluntary player switch is
+  // resolved. The simulator asks p2 after applying p1's choice, so reconstruct
+  // the pre-switch target for the original choice. Hardcore re-picks, when
+  // eligible, still use the live post-switch battle state below.
+  let decisionBattle = battle;
+  const preSwitchTargets = side === 'p2' ? battle?.teamCheckPreSwitchTargets : null;
+  if (Array.isArray(preSwitchTargets) && preSwitchTargets.length) {
+    decisionBattle = Object.create(Object.getPrototypeOf(battle));
+    Object.assign(decisionBattle, battle);
+    decisionBattle.sides = [...battle.sides];
+    decisionBattle.sides[0] = { ...battle.sides[0], active: [...preSwitchTargets] };
+  }
+  const originalChoice = chooseAction(request, side, decisionBattle, true);
   return maybeHardcoreRepick(request, side, battle, originalChoice);
 };
 
