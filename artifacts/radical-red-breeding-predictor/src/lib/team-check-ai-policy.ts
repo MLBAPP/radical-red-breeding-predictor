@@ -517,7 +517,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
       (targetAbility === 'aromaveil' || aromaVeilProtects)) return -1000;
   if (inflictsSleep && sweetVeilProtects) return -1000;
   if (status && ['psn', 'tox'].includes(status) && pastelVeilProtects) return -1000;
-  if (status && flowerVeilProtects) return -1000;
+  if ((status || inflictsSleep) && flowerVeilProtects) return -1000;
   const immuneByType =
     (status === 'par' && targetTypes.includes('Electric')) ||
     (['psn', 'tox'].includes(status) && (targetTypes.includes('Poison') || targetTypes.includes('Steel'))) ||
@@ -526,14 +526,14 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   if (status && immuneByType) return -1000;
   if (status === 'par' && move?.type === 'Electric' && targetTypes.includes('Ground')) return -1000;
   const weather = id(String(battle?.field?.weather ?? ''));
-  if (status && targetAbility === 'leafguard' &&
+  if ((status || inflictsSleep) && targetAbility === 'leafguard' &&
       ['sunnyday', 'desolateland'].includes(weather)) return -1000;
-  if (status && ['purifyingsalt', 'comatose'].includes(targetAbility)) return -1000;
-  if (status && target?.side?.sideConditions?.safeguard) return -1000;
+  if ((status || inflictsSleep) && ['purifyingsalt', 'comatose'].includes(targetAbility)) return -1000;
+  if ((status || inflictsSleep) && target?.side?.sideConditions?.safeguard) return -1000;
   const terrain = id(String(battle?.field?.terrain ?? ''));
-  if (status && grounded && terrain === 'mistyterrain') return -1000;
+  if ((status || inflictsSleep) && grounded && terrain === 'mistyterrain') return -1000;
   if (inflictsSleep && grounded && terrain === 'electricterrain') return -1000;
-  if (status && target?.volatiles?.substitute) return -1000;
+  if ((status || inflictsSleep) && target?.volatiles?.substitute) return -1000;
   if ((status || inflictsSleep) && target?.status) return -1000;
 
   let score = 100;
