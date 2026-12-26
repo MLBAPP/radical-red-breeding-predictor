@@ -816,9 +816,13 @@ export function moveStatusScore(
   if (inflictsSleep && sweetVeilProtects) return -1000;
   if (status && ['psn', 'tox'].includes(status) && pastelVeilProtects) return -1000;
   if ((status || inflictsSleep) && flowerVeilProtects) return -1000;
+  const corrosionBypassesTypeImmunity = status === 'tox' &&
+    id(getEffectiveAbility(attacker, battle)) === 'corrosion';
   const immuneByType =
     (status === 'par' && targetTypes.includes('Electric')) ||
-    (['psn', 'tox'].includes(status) && (targetTypes.includes('Poison') || targetTypes.includes('Steel'))) ||
+    (['psn', 'tox'].includes(status) &&
+      (targetTypes.includes('Poison') || targetTypes.includes('Steel')) &&
+      !corrosionBypassesTypeImmunity) ||
     (status === 'brn' && targetTypes.includes('Fire')) ||
     (status === 'frz' && targetTypes.includes('Ice'));
   if (status && immuneByType) return -1000;
