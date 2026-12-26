@@ -361,11 +361,26 @@ export function getDamage(
     }
   })();
   if (fixedDamage !== null) {
-    const fixedType = metadata.type ?? fixedMove?.type;
+    const fixedType = metadata.type || fixedMove?.type || ({
+      seismictoss: 'Fighting',
+      nightshade: 'Ghost',
+      dragonrage: 'Dragon',
+      sonicboom: 'Normal',
+      finalgambit: 'Fighting',
+      guardianofalola: 'Fairy',
+    } as Record<string, string>)[moveId];
+    const canonicalFixedAccuracy = ({
+      seismictoss: 100,
+      nightshade: 100,
+      dragonrage: 100,
+      sonicboom: 90,
+      finalgambit: 100,
+      guardianofalola: 100,
+    } as Record<string, number>)[moveId];
     const fixedAccuracy = metadata.accuracy ??
       (typeof fixedMove?.accuracy === 'number' ? fixedMove.accuracy :
-        fixedMove?.accuracy === true ? 100 : null);
-    if (!fixedType || fixedAccuracy === null) return null;
+        fixedMove?.accuracy === true ? 100 : canonicalFixedAccuracy);
+    if (!fixedType || fixedAccuracy === null || fixedAccuracy === undefined) return null;
     const effectiveness = getTeamCheckTypeEffectiveness(
       fixedType,
       getSafePokemonTypes(defender),
