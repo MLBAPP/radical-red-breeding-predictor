@@ -1295,6 +1295,18 @@ async function main() {
     'Hail receives the stronger bonus for an Aurora Veil screener');
   assert.equal(getRadicalRedWeatherMoveBonus(rainDanceMove, safeSetupAttacker, safeSetupTarget, {}), -8,
     'Weather is discouraged when neither side has a useful rain interaction');
+  assert.equal(getRadicalRedWeatherMoveBonus(rainDanceMove, {
+    ...safeSetupAttacker,
+    ability: 'Swift Swim',
+    moveSlots: [
+      { id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'swordsdance', pp: 20 },
+    ],
+  }, safeSetupTarget, { gameType: 'doubles' }), 9,
+  'A doubles setup attacker receives the weather synergy bonus');
+  assert.equal(getRadicalRedWeatherMoveBonus(hailMove, doublesSupportTerrainUser, safeSetupTarget, {
+    gameType: 'doubles',
+  }), 17, 'A doubles Aurora Veil team-support Pokémon receives the stronger hail bonus');
 
   const electricTerrainMove = rrDex.moves.get('Electric Terrain');
   const grassyTerrainMove = rrDex.moves.get('Grassy Terrain');
