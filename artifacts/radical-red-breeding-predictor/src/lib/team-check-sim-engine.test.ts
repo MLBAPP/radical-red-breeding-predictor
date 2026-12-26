@@ -107,6 +107,22 @@ async function main() {
     assert.ok(entry, 'Trainer index entry exists: ' + id);
     return entry;
   };
+  const channelerRuthIndex = trainerIndexEntry('rr41-040');
+  assert.equal(channelerRuthIndex.name, 'Channeler Ruth',
+    'Channeler Ruth must resolve to her Pokémon Tower trainer-index record');
+  const channelerRuthRecord = getVerifiedOpponentRecord('rr41-040');
+  assert.ok(channelerRuthRecord, 'Channeler Ruth must have a verified Hardcore opponent record');
+  assert.deepEqual(channelerRuthRecord.battleEffects, [
+    'Doubles', 'Omni-boosted', '252 HP EVs', 'Stats cannot be reduced', 'Safeguard',
+  ], 'Channeler Ruth must retain all source-listed doubles battle effects');
+  assert.equal(channelerRuthRecord.team.length, 5,
+    'Channeler Ruth’s complete five-Pokémon source team must be retained');
+  assert.equal(channelerRuthRecord.team[0].species, 'Pincurchin');
+  assert.equal(channelerRuthRecord.team[0].ability, 'Electric Surge',
+    'Channeler Ruth’s Pincurchin must retain its official Hardcore ability');
+  assert.deepEqual(channelerRuthRecord.team[0].moves,
+    ['Rising Voltage', 'Bouncy Bubble', 'Volt Switch', 'Spikes'],
+    'Channeler Ruth’s Pincurchin moves must match the source trainer record');
   for (const id of ['rr41-012', 'rr41-034', 'rr41-076', 'rr41-070']) {
     const records = getVerifiedOpponentRecords(id);
     assert.ok(records.length > 0, 'Source-backed opponent record exists: ' + id);
