@@ -91,6 +91,24 @@ async function main() {
     species: 'Marowak-A',
     evs: { hp: 252, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
   }], 'Ghost Marowak must remain the sole Hardcore trainer EV exception');
+  for (const trainer of allTrainerRecords) {
+    const party = [...trainer.team, ...(trainer.partnerTeam ?? [])];
+    const hasTrickRoom = party.some((pokemon) =>
+      (pokemon.moves ?? []).some((move) => /^Trick Room$/i.test(move)),
+    );
+    if (hasTrickRoom) {
+      for (const pokemon of party) {
+        assert.equal(pokemon.ivs?.spe, 0,
+          'Every member of a documented Trick Room trainer team must retain its zero Speed IV: ' + trainer.name + ' ' + pokemon.species);
+      }
+    }
+    for (const pokemon of party) {
+      if ((pokemon.moves ?? []).some((move) => /^Gyro Ball$/i.test(move))) {
+        assert.equal(pokemon.ivs?.spe, 0,
+          'A trainer Pokémon with Gyro Ball must retain its zero Speed IV: ' + trainer.name + ' ' + pokemon.species);
+      }
+    }
+  }
   const ghostMarowakRecord = allTrainerRecords.find((trainer) => trainer.trainerIndexId === 'rr41-041');
   assert.ok(ghostMarowakRecord, 'The documented Ghost Marowak trainer record must be present');
   const ghostMarowakSet = toRadicalRedOpponentSet(
