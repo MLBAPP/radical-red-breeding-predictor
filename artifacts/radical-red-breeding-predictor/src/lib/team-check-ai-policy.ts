@@ -531,7 +531,9 @@ export function getRadicalRedTrickMoveBonus(
         (targetAbility === 'chlorophyll' && weather === 'sunnyday') ||
         (targetAbility === 'flowergift' && weather === 'sunnyday')) return 3;
   }
-  if (itemId === 'assaultvest' && hasStatusMove(target)) return 2;
+  if (itemId === 'assaultvest' && targetMoves.some((candidate: any) =>
+    String(candidate?.category ?? '').toLowerCase() === 'status',
+  )) return 2;
   return -8;
 }
 
