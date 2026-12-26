@@ -1048,7 +1048,7 @@ async function main() {
     hp: 100,
     moveSlots: [{ id: 'seismictoss', pp: 20 }],
   };
-  targetCanTwoHko.side = { pokemon: [targetCanTwoHko] };
+  targetCanTwoHko.side = { pokemon: [targetCanTwoHko, { hp: 100, fainted: false }] };
   const twoHkoRoleCases: Array<{ moves: any[]; expected: number; label: string; side?: any }> = [
     { moves: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }], expected: 8, label: 'Baton Pass support gets +8 when the target can 2HKO', side: { pokemon: [] } },
     { moves: [{ id: 'wish', pp: 10 }, { id: 'tackle', pp: 35 }], expected: 7, label: 'cleric gets +7 when the target can 2HKO' },
