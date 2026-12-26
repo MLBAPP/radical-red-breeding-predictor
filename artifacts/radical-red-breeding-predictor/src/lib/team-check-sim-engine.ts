@@ -429,6 +429,19 @@ export function applyRadicalRedInitialFieldEffects(
       }
       const state = field.pseudoWeather?.[magmaId];
       if (state) state.duration = 0;
+      const context = battle as any;
+      if (!context.teamCheckMagmaTrapPatched) {
+        const originalRunEvent = battle.runEvent.bind(battle);
+        context.runEvent = (eventId: string, ...args: any[]) => {
+          const result = originalRunEvent(eventId as any, ...args);
+          if (eventId === 'TrapPokemon') {
+            const pokemon = args[0] as any;
+            if (pokemon?.side?.id === 'p1' && !pokemon.hasType('Fire')) pokemon.tryTrap();
+          }
+          return result;
+        };
+        context.teamCheckMagmaTrapPatched = true;
+      }
       continue;
     }
     if (effect.startsWith('permanent swamp')) {
