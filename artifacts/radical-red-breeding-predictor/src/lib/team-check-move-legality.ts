@@ -38,6 +38,23 @@ function validMove(moveId: string, maxPp: number): boolean {
   return moveId.trim().length > 0 && Number.isInteger(maxPp) && maxPp > 0;
 }
 
+const HARDCORE_BANNED_MOVE_IDS = new Set([
+  'aquastep', 'fellstinger', 'flamecharge', 'poweruppunch', 'scaleshot', 'skullbash', 'trailblaze',
+  'chargebeam', 'electroshot', 'esperwing', 'fierydance', 'mete beam'.replace(/\s/g, ''), 'spitup', 'torchsong',
+  'acidarmor', 'agility', 'amnesia', 'autotomize', 'barrier', 'bellydrum', 'bulkup', 'calmmind',
+  'coaching', 'coil', 'cosmicpower', 'cottonguard', 'curse', 'defensecurl', 'dragondance',
+  'filletaway', 'geomancy', 'growth', 'harden', 'honeclaws', 'howl', 'irondefense', 'meditate',
+  'nastyplot', 'noretreat', 'quiverdance', 'rockpolish', 'shellsmash', 'shiftgear', 'stockpile',
+  'swallow', 'swordsdance', 'tailglow', 'tailwind', 'tidyup', 'victorydance', 'withdraw', 'workup',
+  'chillyreception', 'electricterrain', 'grassyterrain', 'mistyterrain', 'psychicterrain',
+  'raindance', 'sandstorm', 'snowscape', 'sunnyday', 'trickroom',
+  'spikes', 'stealthrock', 'stickyweb', 'toxicspikes',
+]);
+
+export function isHardcoreBannedMove(moveId: string): boolean {
+  return HARDCORE_BANNED_MOVE_IDS.has(moveId.toLowerCase().replace(/[^a-z0-9]/g, ''));
+}
+
 /**
  * Return only moves legal at this checkpoint.
  * During the Elite Four, relearner access is disabled; already prepared moves
@@ -53,7 +70,8 @@ export function getLegalMoveCandidates(
   const candidates: TeamCheckMoveCandidate[] = [];
   const seen = new Set<string>();
   const add = (candidate: TeamCheckMoveCandidate) => {
-    if (!validMove(candidate.moveId, candidate.maxPp) || seen.has(candidate.moveId)) return;
+    if (!validMove(candidate.moveId, candidate.maxPp) ||
+        isHardcoreBannedMove(candidate.moveId) || seen.has(candidate.moveId)) return;
     seen.add(candidate.moveId);
     candidates.push(candidate);
   };
