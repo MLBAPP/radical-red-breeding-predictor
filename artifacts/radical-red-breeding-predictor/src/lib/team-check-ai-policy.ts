@@ -2791,6 +2791,9 @@ export function scoreMove(
   let score = 100;
 
   if (maxDamage <= 0 || damage.effectiveness === 0) {
+    if (id(moveName) === 'knockoff') {
+      return { score: 100 + getRadicalRedKnockOffBonus(attacker, target), maxDamage: 0 };
+    }
     // A move that cannot damage this target is not a viable tactical choice.
     return { score: -1000, maxDamage: 0 };
   } else if (isTrainer) {
