@@ -3025,6 +3025,9 @@ export function getDoublesAllyHitPenalty(
   if (move?.target !== 'allAdjacent') return 0;
   const partner = allies.find((pokemon) => pokemon && pokemon !== attacker && !pokemon.fainted);
   if (!partner) return 0;
+  // The ROM does not penalize the move when the partner is protected or
+  // currently in Fly/Dig's semi-invulnerable turn.
+  if (partner.volatiles?.protect || partner.volatiles?.fly || partner.volatiles?.dig) return 0;
   const damage = getDamage(attacker, partner, moveName, battle);
   return damage && damage.max > 0 ? -3 : 0;
 }
