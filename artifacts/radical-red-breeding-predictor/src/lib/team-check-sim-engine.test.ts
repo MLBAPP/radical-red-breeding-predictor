@@ -1555,12 +1555,11 @@ async function main() {
     magnetRiseAttacker, groundMoveTarget, {}, 3,
   ), 'Magnet Rise gets the stronger bonus when it acts before a predicted Ground attack');
   const ionDelugeAttacker = { ...safeSetupAttacker, ability: 'Volt Absorb' };
+  const ionDelugeTarget = { ...groundMoveTarget, moveSlots: [{ id: 'tackle', pp: 35 }] };
   assert.equal(getRadicalRedFieldEffectMoveBonus(
-    ionDelugeMove, ionDelugeAttacker, {
-      ...groundMoveTarget, moveSlots: [{ id: 'tackle', pp: 35 }],
-    }, {}, rrDex.moves.get('Tackle'),
+    ionDelugeMove, ionDelugeAttacker, ionDelugeTarget, {}, rrDex.moves.get('Tackle'),
   ), getRadicalRedStatusViabilityBonus(
-    ionDelugeAttacker, groundMoveTarget, {}, 2,
+    ionDelugeAttacker, ionDelugeTarget, {}, 2,
   ), 'Ion Deluge is favored when a Volt Absorb user predicts a Normal-type attack');
   const courtChangeAttacker = {
     ...safeSetupAttacker, side: { sideConditions: { stealthrock: true } },
