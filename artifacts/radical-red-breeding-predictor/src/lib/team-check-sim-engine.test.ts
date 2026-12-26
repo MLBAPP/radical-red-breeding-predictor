@@ -1304,7 +1304,19 @@ async function main() {
     ],
   }, safeSetupTarget, { gameType: 'doubles' }), 9,
   'A doubles setup attacker receives the weather synergy bonus');
-  assert.equal(getRadicalRedWeatherMoveBonus(hailMove, doublesSupportTerrainUser, safeSetupTarget, {
+  const doublesWeatherScreener: any = {
+    ...safeSetupAttacker,
+    moveSlots: [
+      { id: 'reflect', pp: 20 }, { id: 'lightscreen', pp: 20 },
+      { id: 'auroraveil', pp: 20 }, { id: 'tackle', pp: 35 },
+    ],
+    side: { active: [] },
+  };
+  const doublesWeatherPartner: any = {
+    ...safeSetupTarget, moveSlots: [{ id: 'expandingforce', pp: 10 }],
+  };
+  doublesWeatherScreener.side.active = [doublesWeatherScreener, doublesWeatherPartner];
+  assert.equal(getRadicalRedWeatherMoveBonus(hailMove, doublesWeatherScreener, safeSetupTarget, {
     gameType: 'doubles',
   }), 17, 'A doubles Aurora Veil team-support Pokémon receives the stronger hail bonus');
 
