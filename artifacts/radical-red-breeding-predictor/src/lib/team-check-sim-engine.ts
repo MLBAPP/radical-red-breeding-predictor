@@ -383,6 +383,16 @@ export function applyRadicalRedInitialFieldEffects(
         throw new Error('Could not apply Hardcore weather effect: ' + rawEffect);
       }
       if (field.weatherState) field.weatherState.duration = 0;
+      if (effect.includes('serene grace')) {
+        const sereneCondition = getCondition('radicalredserenegrace');
+        const sereneId = sereneCondition?.id ?? 'radicalredserenegrace';
+        if (!field.pseudoWeather?.[sereneId] &&
+            !field.addPseudoWeather?.('radicalredserenegrace', source, sereneCondition)) {
+          throw new Error('Could not apply Hardcore Rival Serene Grace field effect');
+        }
+        const state = field.pseudoWeather?.[sereneId];
+        if (state) state.duration = 0;
+      }
       continue;
     }
     const terrain = permanentTerrain[effect];
