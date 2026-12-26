@@ -371,8 +371,21 @@ export function applyRadicalRedInitialFieldEffects(
         return result;
       };
     }
-    if (field.weatherState?.source?.side?.id === 'p2') field.weatherState.duration = 0;
-    if (field.terrainState?.source?.side?.id === 'p2') field.terrainState.duration = 0;
+    const bossActive = battle.sides?.[1]?.active?.[0];
+    const bossAbility = String(bossActive?.ability ?? '').toLowerCase();
+    const weatherAbilities = new Set([
+      'drought', 'drizzle', 'sandstream', 'snowwarning', 'orichalcumpulse',
+      'desolateland', 'primordialsea', 'deltastream',
+    ]);
+    const terrainAbilities = new Set([
+      'electricsurge', 'grassysurge', 'psychicsurge', 'mistysurge',
+    ]);
+    if (field.weatherState?.source?.side?.id === 'p2' || weatherAbilities.has(bossAbility)) {
+      if (field.weatherState) field.weatherState.duration = 0;
+    }
+    if (field.terrainState?.source?.side?.id === 'p2' || terrainAbilities.has(bossAbility)) {
+      if (field.terrainState) field.terrainState.duration = 0;
+    }
     field.teamCheckPermanentAiFieldPatched = true;
   }
   if (effects.some((effect) => /cannot\s+remove\s+hazards/i.test(effect)) &&
