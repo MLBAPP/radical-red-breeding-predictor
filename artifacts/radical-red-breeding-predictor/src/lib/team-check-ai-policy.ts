@@ -490,7 +490,16 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   }
   if (move.sideCondition) {
     const conditions = attacker?.side?.sideConditions ?? {};
-    score += conditions[id(move.sideCondition)] ? -8 : 8;
+    const conditionId = id(String(move.sideCondition));
+    if (conditions[conditionId]) {
+      score -= 8;
+    } else {
+      const role = getRadicalRedSinglesAiRole(attacker, battle);
+      const isScreen = ['reflect', 'lightscreen', 'auroraveil'].includes(conditionId);
+      score += isScreen && role === 'screens-support'
+        ? 7
+        : getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+    }
   }
   if (move.weather && battle?.field?.weather === id(move.weather)) score -= 5;
   if (move.stallingMove) {
