@@ -1725,6 +1725,16 @@ async function main() {
     'Lance partner levels must match the documented 83/83/82 lineup rather than Giovanni’s level-80 cap');
   assert.equal(ceruleanGiovanniRecord?.partnerTeamStatus, 'encoded');
   assert.equal(ceruleanGiovanniRecord?.requiresPartnerTeam, true);
+  const speedBoostNatures = new Set(['timid', 'jolly', 'hasty', 'naive']);
+  const speedDropNatures = new Set(['brave', 'relaxed', 'quiet', 'sassy']);
+  const calculateDocumentedSpeed = (pokemon: any) => {
+    const raw = Math.floor((
+      2 * pokemon.baseStats.spe + pokemon.ivs.spe + Math.floor((pokemon.evs?.spe ?? 0) / 4)
+    ) * pokemon.level / 100) + 5;
+    const nature = String(pokemon.nature).toLowerCase();
+    const multiplier = speedBoostNatures.has(nature) ? 1.1 : speedDropNatures.has(nature) ? 0.9 : 1;
+    return Math.floor(raw * multiplier);
+  };
   const convertedLancePartner = (ceruleanGiovanniRecord?.partnerTeam ?? []).map((pokemon) =>
     toRadicalRedOpponentSet(pokemon, 85, 'cerulean-giovanni-partner'),
   );
@@ -1751,16 +1761,6 @@ async function main() {
     'Boss moveset randomization must not alter Giovanni Delphox’s source-listed moves');
   const towerGruntThreeRecord = getVerifiedOpponentRecord('rr41-044');
   const silphTagBattleRecord = getVerifiedOpponentRecord('rr41-046');
-  const speedBoostNatures = new Set(['timid', 'jolly', 'hasty', 'naive']);
-  const speedDropNatures = new Set(['brave', 'relaxed', 'quiet', 'sassy']);
-  const calculateDocumentedSpeed = (pokemon: any) => {
-    const raw = Math.floor((
-      2 * pokemon.baseStats.spe + pokemon.ivs.spe + Math.floor((pokemon.evs?.spe ?? 0) / 4)
-    ) * pokemon.level / 100) + 5;
-    const nature = String(pokemon.nature).toLowerCase();
-    const multiplier = speedBoostNatures.has(nature) ? 1.1 : speedDropNatures.has(nature) ? 0.9 : 1;
-    return Math.floor(raw * multiplier);
-  };
   const expectedPartnerSpecies = ['Masquerain', 'Exploud', 'Sceptile-Mega'];
   for (const [label, record] of [
     ['Pokémon Tower Grunt 3', towerGruntThreeRecord],
