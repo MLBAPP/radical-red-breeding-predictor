@@ -947,6 +947,38 @@ async function main() {
   assert.equal(getRadicalRedSinglesAiRole({
     moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }],
   }), 'stall', 'Zero- or one-attack utility sets classify as stall');
+  assert.equal(getRadicalRedSinglesAiRole({
+    ability: 'Gorilla Tactics',
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'swordsdance', pp: 20 }],
+  }), 'pure-attacker', 'Gorilla Tactics takes priority over move-count setup classification');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }],
+    side: { pokemon: [{ hp: 50, fainted: false }] },
+  }), 'stall', 'Baton Pass without another living teammate does not receive the support role');
+  const hazardRoleMoves = [
+    { id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 },
+    { id: 'shadowball', pp: 15 }, { id: 'quickattack', pp: 30 },
+  ];
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: hazardRoleMoves, side: { sideConditions: {} },
+  }), 'hazard-setter', 'An available Stealth Rock move takes the hazard-setter role');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: hazardRoleMoves, side: { sideConditions: { stealthrock: true } },
+  }), 'pure-attacker', 'A fully set hazard no longer grants the hazard-setter role');
+  const veilRoleMoves = [
+    { id: 'auroraveil', pp: 20 }, { id: 'tackle', pp: 35 },
+    { id: 'shadowball', pp: 15 }, { id: 'quickattack', pp: 30 },
+  ];
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: veilRoleMoves, side: { sideConditions: {} },
+  }), 'screens-support', 'Aurora Veil grants screens support while the screen is not active');
+  assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: veilRoleMoves, side: { sideConditions: { auroraveil: true } },
+  }), 'pure-attacker', 'An already-active Aurora Veil no longer grants screens support');
+  assert.equal(getRadicalRedSlowKoBonus(
+    { moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }] },
+    { side: { pokemon: [{ hp: 20, fainted: false }] } },
+  ), 3, 'Unmodeled support-role slow-KO scoring stays on the conservative fallback');
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }] },
