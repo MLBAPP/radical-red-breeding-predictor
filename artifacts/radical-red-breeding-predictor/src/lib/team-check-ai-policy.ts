@@ -1183,6 +1183,7 @@ export function getRadicalRedPivotMoveBonus(
     'batonpass', 'shedtail', 'chillyreception',
   ]);
   if (!move?.selfSwitch && !pivotIds.has(moveId)) return 0;
+  if (willFaintFromContactDamage(attacker, target, move, battle)) return -9;
 
   const party = Array.isArray(attacker?.side?.pokemon) ? attacker.side.pokemon : [];
   const active = attacker?.side?.active ?? [attacker];
