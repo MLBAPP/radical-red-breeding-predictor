@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1119,6 +1119,36 @@ async function main() {
   assert.equal(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
     ...eruptionDefender, hp: 1,
   }, {}), -1000, 'Yawn is rejected when the trainer can KO the target instead of delaying sleep');
+
+  const recoverMove = { id: 'recover', name: 'Recover', heal: [1, 2], target: 'self', priority: 0 };
+  const recoveryTarget: any = {
+    species: { name: 'Blissey', types: ['Normal'] },
+    level: 50, hp: 100, maxhp: 100, ability: 'None', item: '',
+    status: null, volatiles: {}, boosts: {},
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'seismictoss', pp: 20 }],
+  };
+  const recoveryStall: any = {
+    species: { name: 'Blissey', types: ['Normal'] },
+    level: 50, hp: 30, maxhp: 100, ability: 'None', item: '',
+    status: null, volatiles: {}, boosts: {},
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }],
+  };
+  assert.equal(getRadicalRedRecoveryMoveBonus(recoverMove, {
+    ...recoveryStall, hp: 100,
+  }, recoveryTarget, {}), -10, 'Recovery is discouraged at full HP');
+  assert.equal(getRadicalRedRecoveryMoveBonus(recoverMove, recoveryStall, recoveryTarget, {}), 8,
+    'Stall should recover when it moves first and healing prevents a predicted KO');
+  assert.equal(getRadicalRedRecoveryMoveBonus(recoverMove, {
+    ...recoveryStall, hp: 30, storedStats: { ...recoveryStall.storedStats, spe: 30 },
+  }, recoveryTarget, {}), -8, 'Recovery is rejected when the opponent KOs before the slower trainer can heal');
+  assert.equal(getRadicalRedRecoveryMoveBonus(recoverMove, {
+    ...recoveryStall, hp: 80, storedStats: { ...recoveryStall.storedStats, spe: 30 },
+  }, recoveryTarget, {}), 8, 'A slower stall trainer can recover between hits when the heal prevents the 2HKO');
+  assert.equal(getRadicalRedRecoveryMoveBonus(recoverMove, recoveryStall, {
+    ...recoveryTarget, status: 'slp',
+  }, {}), -8, 'Recovery is not selected against an incapacitated target that cannot attack');
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }] },
