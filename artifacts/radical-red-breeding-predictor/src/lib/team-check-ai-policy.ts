@@ -819,11 +819,14 @@ export function getRadicalRedEntryHazardBonus(
 ): number {
   const hazard = id(String(move?.sideCondition ?? ''));
   if (!['stealthrock', 'spikes', 'toxicspikes', 'stickyweb'].includes(hazard)) return 0;
-  const conditions = target?.side?.sideConditions ?? {};
-  if (hazard === 'stealthrock' && conditions.stealthrock) return -8;
-  if (hazard === 'stickyweb' && conditions.stickyweb) return -8;
-  if (hazard === 'spikes' && sideConditionLayers(target?.side, 'spikes') >= 3) return -8;
-  if (hazard === 'toxicspikes' && sideConditionLayers(target?.side, 'toxicspikes') >= 2) return -8;
+  const targetConditions = target?.side?.sideConditions ?? {};
+  const attackerConditions = attacker?.side?.sideConditions ?? {};
+  if (hazard === 'stealthrock' && (targetConditions.stealthrock || attackerConditions.stealthrock)) return -8;
+  if (hazard === 'stickyweb' && (targetConditions.stickyweb || attackerConditions.stickyweb)) return -8;
+  if (hazard === 'spikes' &&
+      (sideConditionLayers(target?.side, 'spikes') >= 3 || sideConditionLayers(attacker?.side, 'spikes') >= 3)) return -8;
+  if (hazard === 'toxicspikes' &&
+      (sideConditionLayers(target?.side, 'toxicspikes') >= 2 || sideConditionLayers(attacker?.side, 'toxicspikes') >= 2)) return -8;
 
   const role = getRadicalRedSinglesAiRole(attacker, battle);
   if (role !== 'hazard-setter') {
