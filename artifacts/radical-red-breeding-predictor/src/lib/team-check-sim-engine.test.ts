@@ -3893,6 +3893,69 @@ async function main() {
   ).score, -1000,
   'A faster trainer must not score Metal Burst before the incoming hit');
 
+  const abilityTriggerAttacker = {
+    ...eruptionAttacker(135),
+    ability: 'Pressure',
+    storedStats: { spe: 200, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'darkpulse', pp: 15 }, { id: 'flamethrower', pp: 15 }],
+  };
+  const abilityTriggerTarget = {
+    ...eruptionDefender,
+    hp: 1000, maxhp: 1000, boosts: {},
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  const neutralDarkPulseScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Natural Cure' },
+    'Dark Pulse', {}, true, false, false, false,
+  ).score;
+  const justifiedDarkPulseScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Justified' },
+    'Dark Pulse', {}, true, false, false, false,
+  ).score;
+  assert.equal(neutralDarkPulseScore - justifiedDarkPulseScore, 4,
+    'Dark attacks receive the source-backed -4 penalty when Justified can raise Attack and the target has a real physical move');
+  const rattledDarkPulseScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Rattled' },
+    'Dark Pulse', {}, true, false, false, false,
+  ).score;
+  assert.equal(neutralDarkPulseScore - rattledDarkPulseScore, 9,
+    'Dark attacks receive the -9 Rattled penalty when the faster attacker cannot KO within two hits');
+  const justifiedWithoutPhysicalMoveScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Justified', moveSlots: [] },
+    'Dark Pulse', {}, true, false, false, false,
+  ).score;
+  assert.equal(neutralDarkPulseScore, justifiedWithoutPhysicalMoveScore,
+    'Justified must not be penalized when the target has no real physical attack to benefit from its Attack boost');
+  const triggerDamage = getDamage(abilityTriggerAttacker, abilityTriggerTarget, 'Dark Pulse', {});
+  assert.ok(triggerDamage && triggerDamage.max > 0, 'Ability-trigger penalty fixtures require resolved Dark Pulse damage');
+  const rattledTwoHitHp = Math.floor(estimateRadicalRedTrainerAiDamage(triggerDamage!.max) * 1.5);
+  const rattledTwoHitScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Rattled', hp: rattledTwoHitHp, maxhp: rattledTwoHitHp },
+    'Dark Pulse', {}, true, false, false, false,
+  ).score;
+  assert.equal(neutralDarkPulseScore - rattledTwoHitScore, 1,
+    'Rattled uses the smaller -1 penalty when the move can KO in two hits but not one');
+  const neutralFlamethrowerScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Natural Cure' },
+    'Flamethrower', {}, true, false, false, false,
+  ).score;
+  const steamEngineScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Steam Engine' },
+    'Flamethrower', {}, true, false, false, false,
+  ).score;
+  assert.equal(neutralFlamethrowerScore - steamEngineScore, 9,
+    'Fire attacks receive the -9 Steam Engine penalty when the faster attacker cannot KO within two hits');
+  const steamEngineDamage = getDamage(abilityTriggerAttacker, abilityTriggerTarget, 'Flamethrower', {});
+  assert.ok(steamEngineDamage && steamEngineDamage.max > 0, 'Steam Engine fixture requires resolved Flamethrower damage');
+  const steamEngineTwoHitHp = Math.floor(estimateRadicalRedTrainerAiDamage(steamEngineDamage!.max) * 1.5);
+  const steamEngineTwoHitScore = scoreMove(
+    abilityTriggerAttacker, { ...abilityTriggerTarget, ability: 'Steam Engine', hp: steamEngineTwoHitHp, maxhp: steamEngineTwoHitHp },
+    'Flamethrower', {}, true, false, false, false,
+  ).score;
+  assert.equal(neutralFlamethrowerScore - steamEngineTwoHitScore, 5,
+    'Steam Engine uses the smaller -5 penalty when the move can KO in two hits but not one');
+
   const destinyBondMove = rrDex.moves.get('Destiny Bond');
   const destinyBondTrainer: any = {
     ...safeSetupAttacker,
