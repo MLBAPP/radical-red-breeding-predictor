@@ -775,8 +775,7 @@ export function getRadicalRedPhazingMoveBonus(
 ): number {
   const moveId = id(String(move?.id ?? move?.name ?? ''));
   if (!['roar', 'whirlwind', 'dragon tail', 'circle throw'].map(id).includes(moveId)) return 0;
-  if (target?.volatiles?.dynamax || target?.volatiles?.gigantamax ||
-      target?.volatiles?.substitute) return -8;
+  if (target?.volatiles?.dynamax || target?.volatiles?.gigantamax) return -8;
 
   const attackerCanKo = getUsableMoveSlots(attacker).some((slot: any) => {
     const candidate = rrDex.moves.get(slot.id);
