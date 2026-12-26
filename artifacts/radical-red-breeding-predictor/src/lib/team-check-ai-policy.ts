@@ -2951,6 +2951,12 @@ export function scoreMove(
 
   if (isTrainer) {
     score += getRadicalRedAbilityTriggerPenalty(attacker, target, move, damage, battle);
+    // A frozen trainer gets the documented thaw bonus for a damaging Fire
+    // move that thaws its user: +10 in singles, +20 in doubles.
+    if (attacker?.status === 'frz' && metadata.category !== 'status' &&
+        String(move.type).toLowerCase() === 'fire') {
+      score += battle?.gameType === 'doubles' ? 20 : 10;
+    }
   }
   if (isTrainer && allowRandomBonuses) {
     score += getRadicalRedSpeedDropMoveBonus(attacker, target, move, battle);
