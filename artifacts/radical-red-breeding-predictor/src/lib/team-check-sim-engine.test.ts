@@ -1665,6 +1665,16 @@ async function main() {
       ['Mega Drain', 'Dragon Breath', 'Focus Blast', 'Hidden Power Fire'],
     ]);
     assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.speedStat), [110, 112, 199]);
+    const convertedPartnerSets = (record?.partnerTeam ?? []).map((pokemon) =>
+      toRadicalRedOpponentSet(pokemon, 55, record?.trainerIndexId + '-partner'),
+    );
+    assert.deepEqual(convertedPartnerSets.map((pokemon) => pokemon.level), [55, 55, 55],
+      `${label} must preserve Brendan's documented level-55 partner levels`);
+    assert.deepEqual(convertedPartnerSets.map((pokemon) => pokemon.ability), ['Intimidate', 'Punk Rock', 'Technician'],
+      `${label} must convert Brendan's base and Mega abilities into battle-ready abilities`);
+    assert.ok(convertedPartnerSets.every((pokemon) =>
+      Object.values(pokemon.ivs).every((value) => value === 31),
+    ), `${label} must apply Hardcore Minimal Grinding trainer IV rules`);
   }
   const brendanTrainerRecord = getVerifiedOpponentRecord('rr41-002', 'Standard');
   assert.ok(brendanTrainerRecord, 'The verified Viridian Forest Brendan record is available to Team Check');
