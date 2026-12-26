@@ -115,12 +115,13 @@ Particularly important tests:
 Additional source-derived scoring corrections now have regression coverage:
 
 - Counter, Mirror Coat and Metal Burst are treated as counterattacks rather than generic status moves. They require a predicted damaging hit; Counter requires physical, Mirror Coat special, and Metal Burst requires the trainer to move after the incoming hit. Counter and Mirror Coat receive the documented 50% −10 penalty; Metal Burst does not inherit that penalty.
-- Known opposing ability interactions use source-backed viability penalties instead of being treated as impossible choices: type-absorbing abilities −20; Soundproof and Bulletproof −10; Levitate and ordinary type immunity / no-effect moves −15. Mold Breaker, Teravolt and Turboblaze bypass the relevant ability blocks.
+- Known opposing ability interactions use source-backed viability penalties instead of being treated as impossible choices: type-absorbing abilities −20; Soundproof, Bulletproof and Overcoat −10; Levitate and ordinary type immunity / no-effect damaging moves −15. Mold Breaker, Teravolt and Turboblaze bypass the relevant ability blocks. Powder moves receive the documented −10 penalty against Grass types, Overcoat and Safety Goggles; priority-blocking abilities/terrain receive −10.
 - Dark attacks that trigger Justified, Bug/Dark/Ghost attacks that trigger Rattled, and Fire/Water attacks that trigger Steam Engine receive conditional −4 to −9 penalties, reduced when the move can 2HKO. Regression tests cover the ability, speed and KO thresholds.
+- Stat-lowering move penalties now cover Contrary and Mirror Armor (−20), Clear Body / White Smoke / Full Metal Body and Clear Amulet (−10), Hyper Cutter / Keen Eye / Big Pecks (−10), and Defiant / Competitive (−8) when their stat can rise and the target has a corresponding physical/special move. Covert Cloak, Shield Dust, Frozen Mist and Mist are also considered for secondary stat drops. Partner-target handling preserves the source distinction: Contrary/Defiant/Competitive are not penalized when targeting an ally, while Mirror Armor remains a bad partner target.
 - A frozen trainer receives +10 for a damaging Fire move in singles and +20 in doubles.
 - Doubles damage scoring now preserves the full hit points for a 50%+ flinch secondary only when the attacker moves first and the target is not protected by Inner Focus or Substitute.
 
-These are source-derived model improvements, not proof of complete ROM parity. Remaining ability-trigger cases—especially Defiant and Competitive—and live-battle confirmation still need work.
+These are source-derived model improvements, not proof of complete ROM parity. Other ability interactions and live-battle confirmation still need work.
 
 ### P1 — switch-in and switch-out edge cases
 
