@@ -1101,7 +1101,7 @@ export function getRadicalRedProtectMoveBonus(
     return 8;
   }
 
-  if (willFaintFromSecondaryDamage(target, battle)) return 6;
+  if (Number(target?.hp ?? 0) > 0 && willFaintFromSecondaryDamage(target, battle)) return 6;
   const targetHasResidual = Boolean(
     target?.status || target?.volatiles?.leechseed || target?.volatiles?.curse ||
     target?.volatiles?.partiallytrapped || target?.volatiles?.saltcure ||
