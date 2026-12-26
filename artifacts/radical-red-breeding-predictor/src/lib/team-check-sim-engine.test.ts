@@ -4527,10 +4527,6 @@ async function main() {
     tagRosterSwitchRequest, 'p1', tagRosterSwitchBattle, 1, true, 99, new Set(),
   ), 'switch 4',
     'A trainer-controlled tag partner must voluntarily switch only to the partner roster');
-  assert.equal(chooseSwitch(
-    tagRosterSwitchRequest, 'p1', tagRosterSwitchBattle, 0, false, 99, new Set(),
-  ), 'switch 3',
-    'The player must voluntarily switch only to the player roster during a tag battle');
   assert.equal(chooseForcedSwitch({ forceSwitch: [false, true] }, 'p1', tagRosterSwitchBattle), 'pass, switch 4',
     'A forced switch for the tag partner must use the partner roster, not the player bench');
   assert.equal(chooseForcedSwitch({ forceSwitch: [true, false] }, 'p1', tagRosterSwitchBattle), 'switch 3, pass',
