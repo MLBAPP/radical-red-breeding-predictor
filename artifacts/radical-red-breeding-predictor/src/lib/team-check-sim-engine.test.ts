@@ -3,6 +3,7 @@ import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRe
 import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrainerIndex } from './team-check-data';
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 import { getTeamCheckBattleLevelCap, isPlayerPokemonAllowedByBattleEffects } from './team-check-simulation';
+import { getLegalMoveCandidates, isHardcoreBannedMove } from './team-check-move-legality';
 import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
@@ -55,6 +56,45 @@ async function main() {
 
   // The index may show multiple historical caps (e.g. 36/44 or 59/68).
   // Team Check must use the cap from the selected source-page opponent record.
+  const hardcoreLegalMoves = getLegalMoveCandidates({
+    levelCap: 85,
+    duringEliteFour: false,
+    levelUpMoves: [
+      { moveId: 'Dragon Dance', requiredLevel: 1, maxPp: 20 },
+      { moveId: 'Ancient Power', requiredLevel: 1, maxPp: 5 },
+    ],
+    relearnerMoves: [
+      { moveId: 'Swords Dance', maxPp: 20 },
+      { moveId: 'Shadow Ball', maxPp: 15 },
+    ],
+    availableTmMoves: [
+      { moveId: 'Rain Dance', tmId: '001', maxPp: 5 },
+      { moveId: 'Flamethrower', tmId: '002', maxPp: 15 },
+    ],
+  });
+  assert.deepEqual(hardcoreLegalMoves.map((move) => move.moveId),
+    ['Ancient Power', 'Shadow Ball', 'Flamethrower'],
+    'Team Check must remove banned setup and weather moves from all player move sources');
+  assert.equal(isHardcoreBannedMove('Meteor Beam'), true,
+    'Meteor Beam must be blocked by the Hardcore move list');
+  assert.equal(isHardcoreBannedMove('Chilly Reception'), true,
+    'Chilly Reception must be blocked by the Hardcore terrain/weather move list');
+  assert.equal(isHardcoreBannedMove('Ancient Power'), false,
+    'Ancient Power remains legal, but its player omni-boost secondary is disabled');
+  const e4LockedMoves = getLegalMoveCandidates({
+    levelCap: 85,
+    duringEliteFour: true,
+    levelUpMoves: [],
+    relearnerMoves: [],
+    availableTmMoves: [],
+    lockedPreparedMoves: [
+      { moveId: 'Dragon Dance', maxPp: 20 },
+      { moveId: 'Ancient Power', maxPp: 5 },
+    ],
+  });
+  assert.deepEqual(e4LockedMoves.map((move) => move.moveId), ['Ancient Power'],
+    'Elite Four locked moves must still be rejected if they violate Hardcore restrictions');
+
   assert.equal(isPlayerPokemonAllowedByBattleEffects('Sylveon', ['Cannot use Fairy types']), false,
     'Clair’s Hardcore battle must exclude Fairy-type player Pokémon');
   assert.equal(isPlayerPokemonAllowedByBattleEffects('Flareon', ['Cannot use Fairy types']), true,
