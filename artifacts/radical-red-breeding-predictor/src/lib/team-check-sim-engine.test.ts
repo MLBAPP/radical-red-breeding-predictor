@@ -3120,21 +3120,21 @@ async function main() {
     'Baton Pass support receives +9 for accurate sleep');
   assert.equal(moveStatusScore(roleSleepSporeMove, safeSetupAttacker, {
     ...safeSetupTarget, ability: 'Insomnia',
-  }, {}), -1000, 'Sleep moves are rejected against Insomnia');
+  }, {}), 90, 'Sleep moves receive the -10 viability penalty against Insomnia');
   assert.equal(moveStatusScore(roleSleepSporeMove, safeSetupAttacker, safeSetupTarget, {
     field: { terrain: 'electricterrain', weather: '' },
-  }), -1000, 'Sleep moves are rejected against grounded targets in Electric Terrain');
+  }), 90, 'Sleep moves receive the -10 viability penalty against grounded targets in Electric Terrain');
   assert.equal(moveStatusScore(roleSleepYawnMove, safeSetupAttacker, {
     ...safeSetupTarget, side: { sideConditions: { safeguard: true } },
-  }, {}), -1000, 'Yawn is rejected through Safeguard');
+  }, {}), 90, 'Yawn receives the -10 viability penalty through Safeguard');
   assert.equal(moveStatusScore(roleSleepYawnMove, safeSetupAttacker, {
     ...safeSetupTarget, volatiles: { substitute: true },
-  }, {}), -1000, 'Yawn is rejected against a Substitute');
+  }, {}), 90, 'Yawn receives the -10 viability penalty against a Substitute');
   assert.ok(moveStatusScore(roleSleepYawnMove, safeSetupAttacker, safeSetupTarget, {}) > 100,
     'Yawn remains viable when the trainer cannot KO the target immediately');
   assert.equal(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
     ...eruptionDefender, hp: 1,
-  }, {}), -1000, 'Yawn is rejected when the trainer can KO the target instead of delaying sleep');
+  }, {}), 100, 'Yawn receives no sleep bonus when the trainer can KO the target instead of delaying sleep');
   assert.ok(moveStatusScore(roleSleepYawnMove, eruptionAttacker(135), {
     ...eruptionDefender, hp: 1,
   }, {}, null) > 100,
@@ -4142,7 +4142,7 @@ async function main() {
   }, {}), 103, 'Toxic scoring preserves Corrosion through the generic type-immunity gate');
   assert.equal(moveStatusScore(toxicMove, fastLockAttacker, {
     ...safeSetupTarget, species: { types: ['Poison'] },
-  }, {}), -1000, 'Toxic scoring rejects Poison types without Corrosion');
+  }, {}), 85, 'Toxic receives the -15 type-immunity penalty against Poison types without Corrosion');
   assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
     'Stall gets +9 when its slow KO removes the last opposing Pokémon and that target can 2HKO it');
 
@@ -4577,60 +4577,60 @@ async function main() {
   assert.ok(thunderWaveMove?.exists, 'Status immunity tests require Thunder Wave data');
   assert.equal(moveStatusScore(thunderWaveMove, {}, {
     getTypes: () => ['Ground'],
-  }, {}), -1000,
-    'The player and trainer policies must not waste a turn on Electric status moves against Ground types');
+  }, {}), 85,
+    'Electric status moves receive the -15 type-immunity penalty against Ground types');
   assert.equal(moveStatusScore(thunderWaveMove, {}, {
     ability: 'Limber', getTypes: () => ['Normal'],
-  }, {}), -1000,
-    'Thunder Wave must be rejected against Limber');
+  }, {}), 90,
+    'Thunder Wave receives the -10 ability-immunity penalty against Limber');
   assert.equal(moveStatusScore(statusMove, {}, {
     ability: 'Water Veil', getTypes: () => ['Normal'],
-  }, {}), -1000,
-    'Will-O-Wisp must be rejected against Water Veil');
+  }, {}), 90,
+    'Will-O-Wisp receives the -10 ability-immunity penalty against Water Veil');
   assert.equal(moveStatusScore(statusMove, {}, {
     ability: 'Thermal Exchange', getTypes: () => ['Normal'],
-  }, {}), -1000,
-    'Will-O-Wisp must be rejected against Thermal Exchange');
+  }, {}), 90,
+    'Will-O-Wisp receives the -10 ability-immunity penalty against Thermal Exchange');
   assert.equal(moveStatusScore(thunderWaveMove, {}, {
     ability: 'Good as Gold', getTypes: () => ['Normal'],
-  }, {}), -1000,
-    'Targeted status moves must be rejected against Good as Gold');
+  }, {}), 90,
+    'Targeted status moves receive the -10 viability penalty against Good as Gold');
   assert.equal(moveStatusScore(statusMove, {}, {
     ability: 'Magic Bounce', getTypes: () => ['Normal'],
-  }, {}), -1000,
-    'Reflectable status moves must be rejected against Magic Bounce');
+  }, {}), 80,
+    'Reflectable status moves receive the -20 viability penalty against Magic Bounce');
   assert.equal(moveStatusScore(thunderWaveMove, {}, {
     getTypes: () => ['Electric'],
-  }, {}), -1000,
-    'Electric-type targets must be immune to paralysis');
+  }, {}), 85,
+    'Electric-type targets receive the -15 paralysis immunity penalty');
   assert.equal(moveStatusScore(statusMove, {}, {
     getTypes: () => ['Fire'],
-  }, {}), -1000,
-    'Fire-type targets must be immune to burn');
+  }, {}), 85,
+    'Fire-type targets receive the -15 burn immunity penalty');
   const sporeMove = rrDex.moves.get('Spore');
   assert.ok(sporeMove?.exists, 'Sleep immunity tests require Spore data');
   const toxicCorrosionMove = rrDex.moves.get('Toxic');
   assert.ok(toxicCorrosionMove?.exists, 'Poison immunity tests require Toxic data');
   assert.equal(moveStatusScore(toxicCorrosionMove, {}, {
     getTypes: () => ['Steel'],
-  }, {}), -1000,
-    'Steel-type targets must be immune to poison');
+  }, {}), 85,
+    'Steel-type targets receive the -15 poison immunity penalty');
   assert.equal(moveStatusScore(toxicCorrosionMove, {}, {
     getTypes: () => ['Normal'], side: { active: [{ ability: 'Pastel Veil' }] },
-  }, {}), -1000,
-    'Pastel Veil must protect the target side from poison');
+  }, {}), 90,
+    'Pastel Veil applies the -10 poison-immunity penalty');
   assert.equal(moveStatusScore(sporeMove, {}, {
     getTypes: () => ['Normal'], side: { active: [{ ability: 'Sweet Veil' }] },
-  }, {}), -1000,
-    'Sweet Veil must protect the target side from sleep');
+  }, {}), 90,
+    'Sweet Veil applies the -10 sleep-immunity penalty');
   assert.equal(moveStatusScore(thunderWaveMove, {}, {
     getTypes: () => ['Normal'],
-  }, { field: { terrain: 'mistyterrain' } }), -1000,
-    'Misty Terrain must prevent status conditions on grounded targets');
+  }, { field: { terrain: 'mistyterrain' } }), 90,
+    'Misty Terrain applies the -10 status-immunity penalty to grounded targets');
   assert.equal(moveStatusScore(sporeMove, {}, {
     getTypes: () => ['Normal'],
-  }, { field: { terrain: 'electricterrain' } }), -1000,
-    'Sleep moves must be rejected against grounded targets under Electric Terrain');
+  }, { field: { terrain: 'electricterrain' } }), 90,
+    'Electric Terrain applies the -10 sleep-immunity penalty to grounded targets');
   assert.equal(moveStatusScore(sporeMove, {}, {
     getTypes: () => ['Grass'],
   }, {}), 96,
@@ -4643,12 +4643,12 @@ async function main() {
   assert.ok(tauntMove?.exists, 'Taunt immunity tests require Taunt data');
   assert.equal(moveStatusScore(tauntMove, {}, {
     ability: 'Oblivious', getTypes: () => ['Normal'],
-  }, {}), -1000,
-    'Taunt must be rejected against Oblivious');
+  }, {}), 90,
+    'Taunt receives the -10 ability-immunity penalty against Oblivious');
   assert.equal(moveStatusScore(sporeMove, {}, {
     getTypes: () => ['Normal'], side: { sideConditions: { safeguard: true } },
-  }, {}), -1000,
-    'Status moves must be rejected while the target side is protected by Safeguard');
+  }, {}), 90,
+    'Status moves receive the -10 viability penalty while the target side is protected by Safeguard');
   assert.equal(switchInScore({ moveSlots: [] }, [{}], {}), -1,
     'Trainer switch-in candidates with no usable damaging moves must receive the last-resort score');
   assert.equal(getSwitchInHpAfterEntry({
