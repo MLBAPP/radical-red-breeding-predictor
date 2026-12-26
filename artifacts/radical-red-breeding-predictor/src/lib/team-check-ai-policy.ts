@@ -215,23 +215,11 @@ function pokemonName(pokemon: any): string {
 }
 
 function pokemonStat(pokemon: any, stat: string): number {
-  // Test doubles and detached data objects may safely provide a getStat
-  // function. A live Showdown Pokemon has a battle/side reference; its
-  // getStat() dispatches battle events and can recursively request moves.
-  if (!pokemon?.battle && !pokemon?.side?.battle && typeof pokemon?.getStat === 'function') {
-    try {
-      return Number(pokemon.getStat(stat));
-    } catch {
-      // Fall through to the event-free stored-stat estimate.
-    }
+  try {
+    return Number(pokemon.getStat(stat));
+  } catch {
+    return Number(pokemon?.stats?.[stat] ?? 0);
   }
-  const base = Number(pokemon?.storedStats?.[stat] ?? pokemon?.stats?.[stat] ?? 0);
-  if (!Number.isFinite(base) || base <= 0) return 0;
-  const stage = Math.max(-6, Math.min(6, Number(pokemon?.boosts?.[stat] ?? 0)));
-  const boosted = stage >= 0
-    ? base * (2 + stage) / 2
-    : base * 2 / (2 - stage);
-  return Math.floor(boosted);
 }
 
 /** Return the move forced by a lock-in volatile, if one is active. */
