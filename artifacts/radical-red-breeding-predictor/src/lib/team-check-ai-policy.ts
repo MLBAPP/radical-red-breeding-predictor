@@ -540,7 +540,10 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   const moveId = id(String(move.id ?? move.name ?? ''));
   if (moveId === 'wish' || moveId === 'healbell' || moveId === 'aromatherapy') {
     score += getRadicalRedClericMoveBonus(move, attacker, target, battle);
-  } else if (move.heal || moveId === 'rest') {
+  } else if (moveId === 'rest' || (
+    move.heal && (move.target === 'self' ||
+      ['strengthsap', 'junglehealing', 'lifedew', 'lunarsblessing'].includes(moveId))
+  )) {
     score += getRadicalRedRecoveryMoveBonus(move, attacker, target, battle);
   }
   if (move.boosts) {
