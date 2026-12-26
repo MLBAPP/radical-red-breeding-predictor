@@ -126,7 +126,7 @@ Implemented on `cloudflare-workers-deploy` (source-derived; still needs live tag
 - Doubles post-KO switch-in scores are summed across both live opposing Pokemon; regression coverage verifies per-foe Speed and defensive contributions.
 
 Remaining doubles gaps:
-- Positive partner-target scoring now covers absorb abilities and the documented Justified, Rattled, Steam Engine, Defiant and Competitive triggers, using the source's 101 minimum target threshold; partner candidates below 101 are discarded. Exact status/support-target move weights and any additional ability synergies remain unmodeled.
+- Positive partner-target scoring now covers absorb abilities and the documented Justified, Rattled and Steam Engine triggers, using the source's 101 minimum target threshold; partner candidates below 101 are discarded. Exact status/support-target move weights and any additional ability synergies remain unmodeled.
 - Doubles mid-turn switch checks and the recent-switch cooldown still need broader scenario coverage, especially with separated player/partner rosters.
 
 Do not infer doubles correctness from singles tests.
