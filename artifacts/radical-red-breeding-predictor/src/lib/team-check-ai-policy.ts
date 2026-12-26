@@ -766,6 +766,63 @@ export function getRadicalRedLockMoveBonus(
   return 0;
 }
 
+/** CFRU ShouldSetUpScreens: choose the screen that best matches the foe's real threat. */
+export function getRadicalRedScreenMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const screenId = moveId === 'reflect' ? 'reflect' :
+    moveId === 'lightscreen' ? 'lightscreen' :
+    moveId === 'auroraveil' ? 'auroraveil' : '';
+  if (!screenId) return 0;
+  const conditions = attacker?.side?.sideConditions ?? {};
+  if (screenId === 'auroraveil') {
+    const weather = id(String(battle?.field?.weather ?? ''));
+    if (!['hail', 'snow'].includes(weather) ||
+        conditions.auroraveil || (conditions.reflect && conditions.lightscreen)) return -8;
+  } else {
+    if (conditions[screenId] || conditions.auroraveil) return -8;
+  }
+
+  const opposingActive = (target?.side?.active ?? [target]).filter((pokemon: any) =>
+    pokemon && Number(pokemon.hp ?? 0) > 0,
+  );
+  const opposingMoves = opposingActive.flatMap((pokemon: any) =>
+    getUsableMoveSlots(pokemon).map((slot: any) => rrDex.moves.get(slot.id)),
+  ).filter((candidate: any) => isRrCalcDamageMove(candidate));
+  const hasPhysical = opposingMoves.some((candidate: any) =>
+    String(candidate.category ?? '').toLowerCase() === 'physical',
+  );
+  const hasSpecial = opposingMoves.some((candidate: any) =>
+    String(candidate.category ?? '').toLowerCase() === 'special',
+  );
+  if (screenId === 'auroraveil') {
+    if (!hasPhysical && !hasSpecial) return 0;
+  } else {
+    const wanted = screenId === 'reflect' ? 'physical' : 'special';
+    const other = wanted === 'physical' ? 'special' : 'physical';
+    const hasWanted = wanted === 'physical' ? hasPhysical : hasSpecial;
+    const hasOther = other === 'physical' ? hasPhysical : hasSpecial;
+    if (!hasWanted) return -8;
+    if (hasOther) {
+      const predictedCategory = String(predictedDefenderMove?.category ?? '').toLowerCase();
+      if (predictedCategory === other) return -8;
+      if (predictedCategory !== wanted) return 0;
+    }
+  }
+
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  if (battle?.gameType === 'doubles' &&
+      getRadicalRedDoublesAiRole(attacker, battle) === 'team-support') return 15;
+  if (screenId === 'auroraveil' && role === 'screens-support') return 8;
+  if (role === 'screens-support') return 7;
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+}
+
 export function moveStatusScore(
   move: any, attacker: any, target: any, battle: any, predictedDefenderMove?: any,
 ): number {
@@ -893,14 +950,12 @@ export function moveStatusScore(
   if (move.sideCondition) {
     const conditions = attacker?.side?.sideConditions ?? {};
     const conditionId = id(String(move.sideCondition));
-    if (conditions[conditionId]) {
+    if (['reflect', 'lightscreen', 'auroraveil'].includes(conditionId)) {
+      score += getRadicalRedScreenMoveBonus(move, attacker, target, battle, predictedDefenderMove);
+    } else if (conditions[conditionId]) {
       score -= 8;
     } else {
-      const role = getRadicalRedSinglesAiRole(attacker, battle);
-      const isScreen = ['reflect', 'lightscreen', 'auroraveil'].includes(conditionId);
-      score += isScreen && role === 'screens-support'
-        ? 7
-        : getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
+      score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
     }
   }
   if (move.weather && battle?.field?.weather === id(move.weather)) score -= 5;
