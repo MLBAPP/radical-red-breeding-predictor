@@ -1654,6 +1654,7 @@ async function main() {
     assert.ok(record, `${label} record must be present`);
     assert.equal(record?.partnerName, 'Brendan');
     assert.equal(record?.partnerTeamStatus, 'encoded');
+    assert.equal(record?.requiresPartnerTeam, true);
     assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.species), expectedPartnerSpecies);
     assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.level), [55, 55, 55]);
     assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.nature), ['Modest', 'Timid', 'Timid']);
@@ -1672,6 +1673,11 @@ async function main() {
       `${label} must preserve Brendan's documented level-55 partner levels`);
     assert.deepEqual(convertedPartnerSets.map((pokemon) => pokemon.ability), ['Intimidate', 'Punk Rock', 'Technician'],
       `${label} must convert Brendan's base and Mega abilities into battle-ready abilities`);
+    assert.deepEqual(convertedPartnerSets.map((pokemon) => pokemon.moves), [
+      ['Bug Buzz', 'Scald', 'Giga Drain', 'Stun Spore'],
+      ['Flamethrower', 'Surf', 'Focus Blast', 'Hyper Voice'],
+      ['Mega Drain', 'Dragon Breath', 'Focus Blast', 'Hidden Power Fire'],
+    ], `${label} must convert every documented Brendan move into a battle-ready move`);
     assert.ok(convertedPartnerSets.every((pokemon) =>
       Object.values(pokemon.ivs).every((value) => value === 31),
     ), `${label} must apply Hardcore Minimal Grinding trainer IV rules`);
