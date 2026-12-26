@@ -75,13 +75,13 @@ async function main() {
   }
   assert.equal(auditedTrainerPokemon, 560,
     'All 560 Pokémon across every encoded trainer and documented partner team are included in the level audit');
-  const ssAnneBrendan = allTrainerRecords.find((trainer) => trainer.id === 'brendan-ss-anne');
-  assert.ok(ssAnneBrendan, 'Brendan’s S.S. Anne trainer record must be present');
-  const ssAnneCrawdaunt = ssAnneBrendan!.team.find((pokemon) => pokemon.species === 'Crawdaunt');
-  assert.ok(ssAnneCrawdaunt, 'Brendan’s S.S. Anne Crawdaunt must be present');
-  assert.equal(toRadicalRedOpponentSet(ssAnneCrawdaunt as any, 28, 'rr41-024', 27).level, 27,
+  const ssAnneBrendanAuditRecord = allTrainerRecords.find((trainer) => trainer.id === 'brendan-ss-anne');
+  assert.ok(ssAnneBrendanAuditRecord, 'Brendan’s S.S. Anne trainer record must be present');
+  const ssAnneCrawdauntAudit = ssAnneBrendanAuditRecord!.team.find((pokemon) => pokemon.species === 'Crawdaunt');
+  assert.ok(ssAnneCrawdauntAudit, 'Brendan’s S.S. Anne Crawdaunt must be present');
+  assert.equal(toRadicalRedOpponentSet(ssAnneCrawdauntAudit as any, 28, 'rr41-024', 27).level, 27,
     'Player Max Level trainer sets must use the current party maximum, not a stored placeholder level');
-  assert.equal(toRadicalRedOpponentSet(ssAnneCrawdaunt as any, 28, 'rr41-024', 28).level, 28,
+  assert.equal(toRadicalRedOpponentSet(ssAnneCrawdauntAudit as any, 28, 'rr41-024', 28).level, 28,
     'Player Max Level trainer sets must scale to the current party maximum at the level cap');
   const nonzeroTrainerEvSpreads = allTrainerRecords.flatMap((trainer) =>
     [...trainer.team, ...(trainer.partnerTeam ?? [])]
