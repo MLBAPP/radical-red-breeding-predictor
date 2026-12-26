@@ -3112,6 +3112,9 @@ function bestMoveCandidates(
     .filter((entry: any) => entry.pokemon && !entry.pokemon.fainted);
   const foeActives = foeActiveSlots.map((entry: any) => entry.pokemon);
   const allyActives = (sideObject?.active ?? []).filter((pokemon: any) => pokemon && !pokemon.fainted);
+  const allyActiveSlots = (sideObject?.active ?? []).map((pokemon: any, slotIndex: number) => ({
+    pokemon, slotIndex,
+  })).filter((entry: any) => entry.pokemon && entry.pokemon !== attacker && !entry.pokemon.fainted);
   // Tag-battle partners are placed on p1 beside the player's Pokémon, but
   // their active set name routes them through trainer policy. They must receive
   // the same doubles role/damage scoring as ordinary p2 trainer Pokémon.
@@ -3138,23 +3141,46 @@ function bestMoveCandidates(
     const { move: requestMove, index: slotIndex } = legalMoves[moveIndex];
     const moveData = rrDex.moves.get(requestMove.id);
     if (!moveData?.exists) continue;
-    const spreadTarget = ['allAdjacentFoes', 'allAdjacent'].includes(requestMove.target);
-    const needsTarget = ['normal', 'adjacentFoe', 'any', 'randomNormal'].includes(requestMove.target);
-    const targets = spreadTarget ? [null] : needsTarget ? foeActives.map((_: any, index: number) => index) : [null];
+    const spreadTarget = ['allAdjacentFoes', 'allAdjacent', 'all'].includes(requestMove.target);
+    const needsTarget = [
+      'normal', 'adjacentFoe', 'any', 'randomNormal', 'adjacentAlly', 'adjacentAllyOrSelf',
+    ].includes(requestMove.target);
+    const foeTargetEntries = foeActiveSlots.map((entry: any, index: number) => ({
+      target: entry.pokemon, targetIndex: index, targetPosition: entry.slotIndex + 1, partnerTarget: false,
+    }));
+    const partnerTargetEntries = isDoublesTrainer &&
+        ['normal', 'any', 'adjacentAlly', 'adjacentAllyOrSelf'].includes(requestMove.target)
+      ? allyActiveSlots.map((entry: any, index: number) => ({
+          target: entry.pokemon, targetIndex: -1 - index, targetPosition: -(entry.slotIndex + 1), partnerTarget: true,
+        }))
+      : [];
+    const targets = spreadTarget ? [null]
+      : requestMove.target === 'adjacentAlly' ? partnerTargetEntries
+        : requestMove.target === 'adjacentAllyOrSelf'
+          ? [{ target: attacker, targetIndex: null, targetPosition: null, partnerTarget: false }, ...partnerTargetEntries]
+          : needsTarget
+            ? [...foeTargetEntries, ...(
+                ['normal', 'any'].includes(requestMove.target) ? partnerTargetEntries : []
+              )]
+            : [null];
     if (needsTarget && !targets.length) continue;
 
-    for (const targetIndex of targets) {
-      const targetsToScore = spreadTarget ? foeActives : targetIndex === null ? [null] : [foeActives[targetIndex]];
+    for (const targetEntry of targets) {
+      const targetIndex = targetEntry?.targetIndex ?? null;
+      const targetsToScore = spreadTarget ? foeActives : targetEntry ? [targetEntry.target] : [null];
       const targetScores = targetsToScore.map((target: any) =>
-        target ? scoreMove(attacker, target, moveData.name, battle, isTrainer, battle?.turn <= 1, false) : { score: 100, maxDamage: 0 },
+        target ? scoreMove(
+          attacker, target, moveData.name, battle, isTrainer, battle?.turn <= 1,
+          false, true, Boolean(targetEntry?.partnerTarget),
+        ) : { score: 100, maxDamage: 0 },
       );
       let score = spreadTarget
         ? targetScores.reduce((sum: number, item: any) => sum + item.score, 0) / Math.max(1, targetScores.length) + 3
         : targetIndex === null && moveData.category === 'Status'
-          ? moveStatusScore(moveData, attacker, attacker, battle)
+          ? moveStatusScore(moveData, attacker, targetEntry?.target ?? attacker, battle)
           : targetScores[0]?.score ?? 100;
 
-      if (isDoublesTrainer && doublesRole) {
+      if (isDoublesTrainer && doublesRole && !targetEntry?.partnerTarget) {
         if (moveData.category === 'Status') {
           score = moveStatusScore(moveData, attacker, targetsToScore[0] ?? attacker, battle);
           if (moveData.id === 'trickroom' && doublesRole.startsWith('trick-room')) score += 19;
@@ -3205,25 +3231,30 @@ function bestMoveCandidates(
       // Showdown. They must never include an explicit target position, even
       // though we score each possible foe to estimate their expected value.
       if (needsTarget && requestMove.target !== 'randomNormal' &&
-          targetIndex !== null && battle?.gameType === 'doubles') {
-        const targetPosition = (foeActiveSlots[targetIndex]?.slotIndex ?? targetIndex) + 1;
-        choice += ' ' + targetPosition;
+          targetEntry && targetIndex !== null && battle?.gameType === 'doubles') {
+        choice += ' ' + targetEntry.targetPosition;
       }
       if (activeRequest?.canMegaEvo) choice += ' mega';
       else if (activeRequest?.canUltraBurst) choice += ' ultra';
       const targetedDamage = spreadTarget
         ? targetScores.map((item: any, index: number) => ({ targetIndex: index, damage: item.maxDamage }))
-        : targetIndex === null ? [] : [{ targetIndex, damage: targetScores[0]?.maxDamage ?? 0 }];
+        : targetIndex === null || targetEntry?.partnerTarget
+          ? []
+          : [{ targetIndex, damage: targetScores[0]?.maxDamage ?? 0 }];
       candidates.push({
         choice, score, maxDamage, targetIndex, targetedDamage,
         moveId: moveData.id,
         randomTarget: requestMove.target === 'randomNormal',
+        partnerTarget: Boolean(targetEntry?.partnerTarget),
       });
     }
   }
 
   if (isTrainer) {
-    if (!isDoublesTrainer || !partnerDecision) return candidates;
+    const eligibleCandidates = candidates.filter((candidate) =>
+      !candidate.partnerTarget || candidate.score >= 101,
+    );
+    if (!isDoublesTrainer || !partnerDecision) return eligibleCandidates;
     const partnerHandledTargets = new Set<number>();
     const partnerMove = rrDex.moves.get(partnerDecision.candidate.moveId);
     for (const hit of partnerDecision.candidate.targetedDamage) {
@@ -3238,7 +3269,7 @@ function bestMoveCandidates(
         partnerHandledTargets.add(hit.targetIndex);
       }
     }
-    return candidates.map((candidate) => {
+    return eligibleCandidates.map((candidate) => {
       if (candidate.moveId === 'fakeout' && partnerDecision.candidate.moveId === 'fakeout' &&
           candidate.targetIndex !== null && candidate.targetIndex === partnerDecision.candidate.targetIndex) {
         return { ...candidate, score: 80 };
