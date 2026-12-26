@@ -537,8 +537,10 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
   if ((status || inflictsSleep) && target?.status) return -1000;
 
   let score = 100;
-  if (move.heal || id(String(move.id ?? move.name ?? '')) === 'rest' ||
-      id(String(move.id ?? move.name ?? '')) === 'wish') {
+  const moveId = id(String(move.id ?? move.name ?? ''));
+  if (moveId === 'wish' || moveId === 'healbell' || moveId === 'aromatherapy') {
+    score += getRadicalRedClericMoveBonus(move, attacker, target, battle);
+  } else if (move.heal || moveId === 'rest') {
     score += getRadicalRedRecoveryMoveBonus(move, attacker, target, battle);
   }
   if (move.boosts) {
@@ -1065,6 +1067,53 @@ export function getRadicalRedRecoveryMoveBonus(
   const role = getRadicalRedSinglesAiRole(attacker, battle);
   if (role === 'stall' || role === 'phazing-support') return 8;
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+}
+
+/** CFRU ShouldUseWishAromatherapy and cleric refresh viability. */
+export function getRadicalRedClericMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  const moveId = id(String(move?.id ?? move?.name ?? ''));
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  const party = Array.isArray(attacker?.side?.pokemon) ? attacker.side.pokemon : [];
+  const livingParty = party.filter((pokemon: any) =>
+    pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+  );
+  if (moveId === 'wish') {
+    if (role !== 'cleric' || !livingParty.length) return -8;
+    const partyNeedsHealing = livingParty.some((pokemon: any) => {
+      const maxHp = Math.max(1, Number(pokemon.maxhp ?? pokemon.maxHp ?? 1));
+      return Number(pokemon.hp ?? 0) / maxHp < 0.65;
+    });
+    if (!partyNeedsHealing) return -8;
+    if (livingParty.length === 1) {
+      const targetDamage = getTargetTrainerDamage(target, attacker, battle);
+      const targetCan2Hko = targetDamage * 2 >= Number(attacker?.hp ?? 0);
+      const hasProtection = getUsableMoveSlots(attacker).some((slot: any) =>
+        ['protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker', 'silktrap', 'burningbulwark']
+          .includes(id(String(slot.id))),
+      );
+      if ((targetCan2Hko && !hasProtection) || willFaintFromSecondaryDamage(attacker, battle)) return -8;
+    }
+    if (livingParty.length === 1 && canTargetKnockOutTrainer(attacker, target, battle, 1)) return -8;
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+  }
+
+  if (moveId === 'healbell' || moveId === 'aromatherapy') {
+    const hasCureTarget = livingParty.some((pokemon: any) =>
+      Boolean(pokemon.status || pokemon.statusState?.status) &&
+      !(moveId === 'healbell' && id(getEffectiveAbility(pokemon, battle)) === 'soundproof'),
+    );
+    const attackerNeedsCure = Boolean(attacker?.status || attacker?.statusState?.status);
+    if (!hasCureTarget && !attackerNeedsCure) return -8;
+    if (role === 'cleric' || attackerNeedsCure) {
+      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    }
+  }
+  return -8;
 }
 
 /** CFRU ShouldProtect decision gates, expressed as move-score adjustments. */
