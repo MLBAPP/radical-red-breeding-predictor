@@ -1403,6 +1403,9 @@ async function main() {
     brendanFlameCharge, brendanNumel, safeSetupTarget, {},
   ), 4, 'Brendan Numel Simple receives role-aware value for Flame Charge Speed setup');
   assert.equal(getRadicalRedSecondaryStatBoostBonus(
+    rrDex.moves.get('Power-Up Punch'), brendanTreecko, safeSetupTarget, {},
+  ), 4, 'Brendan Treecko receives role-aware value for Power-Up Punch Attack setup');
+  assert.equal(getRadicalRedSecondaryStatBoostBonus(
     brendanFlameCharge, { ...brendanNumel, boosts: { spe: 6 } }, safeSetupTarget, {},
   ), 0, 'A capped Speed stage receives no secondary setup bonus');
   assert.equal(getRadicalRedSecondaryStatBoostBonus(
