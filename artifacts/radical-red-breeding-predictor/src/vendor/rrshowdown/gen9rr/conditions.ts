@@ -138,6 +138,37 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 			}
 		},
 	},
+	radicalredchuckendure: {
+		name: 'Radical Red Chuck Automatic Endure',
+		effectType: 'PseudoWeather',
+		duration: 0,
+		onDamage(damage, target, source, effect) {
+			if (target.side.id === 'p2' && target.hp > target.maxhp * 0.75 &&
+				damage >= target.hp && effect?.effectType === 'Move') {
+				return target.hp - 1;
+			}
+		},
+	},
+	radicalrednoomniboostplayer: {
+		name: 'Radical Red Player Omni-Boost Restriction',
+		effectType: 'PseudoWeather',
+		duration: 0,
+		onModifyMove(move, pokemon) {
+			if (pokemon.side.id !== 'p1' || !move.secondaries) return;
+			move.secondaries = move.secondaries.filter((secondary) => {
+				const boosts = secondary.self?.boosts;
+				return !(boosts && ['atk', 'def', 'spa', 'spd', 'spe'].every((stat) => (boosts as any)[stat] > 0));
+			});
+		},
+	},
+	radicalredfireimmunity: {
+		name: 'Radical Red Boss Fire Immunity',
+		effectType: 'PseudoWeather',
+		duration: 0,
+		onTryHit(target, source, move) {
+			if (target.side.id === 'p2' && move.type === 'Fire') return false;
+		},
+	},
 	desolateland: {
 		name: 'DesolateLand',
 		effectType: 'Weather',
