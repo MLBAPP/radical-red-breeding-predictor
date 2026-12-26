@@ -1618,6 +1618,16 @@ async function main() {
     'Giovanni must carry the documented Lance partner team');
   assert.ok(ceruleanGiovanniRecord?.team.some((pokemon) => pokemon.species === 'Mewtwo-MegaY'),
     'Giovanni’s team must include the documented Mewtwo-MegaY');
+  const giovanniDelphoxRecord = ceruleanGiovanniRecord!.team.find((pokemon) => pokemon.species === 'Delphox');
+  assert.ok(giovanniDelphoxRecord, 'Giovanni Delphox source set is available');
+  const giovanniDelphoxSet = toRadicalRedOpponentSet(
+    giovanniDelphoxRecord!, ceruleanGiovanniRecord!.levelCap, ceruleanGiovanniRecord!.trainerIndexId,
+  );
+  assert.equal(giovanniDelphoxSet.ability, 'Magic Guard',
+    'Boss ability randomization must not replace Giovanni Delphox’s source-listed ability');
+  assert.deepEqual(giovanniDelphoxSet.moves.map((move) => move.id),
+    giovanniDelphoxRecord!.moves,
+    'Boss moveset randomization must not alter Giovanni Delphox’s source-listed moves');
   const brendanTrainerRecord = getVerifiedOpponentRecord('rr41-002', 'Standard');
   assert.ok(brendanTrainerRecord, 'The verified Viridian Forest Brendan record is available to Team Check');
   assert.deepEqual(
@@ -1719,7 +1729,7 @@ async function main() {
   const mewtwoRevivalBattle = await simulateRadicalRedBattle(
     [calibrationYamask], [giovanniMewtwoSet], {
       seed: [4, 1, 1, 44],
-      battleEffects: ['Mewtwo Mega Evolves after fainting for first time'],
+      battleEffects: ceruleanGiovanniRecord!.battleEffects,
       choosePlayerAction: (request, side, battle) => {
         if (request.active?.length && !mewtwoRevivedForm) {
           const bossMewtwo = battle.sides[1].pokemon.find((pokemon: any) => pokemon.species.baseSpecies === 'Mewtwo');
