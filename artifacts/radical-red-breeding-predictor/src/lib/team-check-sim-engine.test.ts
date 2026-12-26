@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -991,6 +991,43 @@ async function main() {
     { moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }] },
     { side: { pokemon: [{ hp: 20, fainted: false }] } },
   ), 3, 'Unmodeled support-role slow-KO scoring stays on the conservative fallback');
+
+  const statusTarget: any = {
+    hp: 100, maxhp: 100, moveSlots: [],
+    side: { pokemon: [{ hp: 100, fainted: false }] },
+  };
+  assert.equal(getRadicalRedStatusViabilityBonus({
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
+      { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }],
+  }, statusTarget, {}), 0, 'Pure attackers do not receive the generic status-move bonus');
+  assert.equal(getRadicalRedStatusViabilityBonus({
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'swordsdance', pp: 20 }, { id: 'willowisp', pp: 15 }],
+  }, statusTarget, {}), 3, 'Setup-stats sweepers receive +3 only when the opponent cannot 2HKO them');
+  assert.equal(getRadicalRedStatusViabilityBonus({
+    moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
+      { id: 'willowisp', pp: 15 }, { id: 'thunderwave', pp: 20 }],
+  }, statusTarget, {}), 5, 'Setup-status sweepers receive +4 plus the effect weight');
+  assert.equal(getRadicalRedStatusViabilityBonus({
+    moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }],
+  }, statusTarget, {}, 2), 5, 'Stall receives +3 plus the effect weight');
+  assert.equal(getRadicalRedStatusViabilityBonus({
+    moveSlots: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }],
+    side: { pokemon: [{ hp: 100, fainted: false }, { hp: 100, fainted: false }] },
+  }, statusTarget, {}, 2), 0, 'Baton Pass support receives no generic low-weight status bonus');
+  assert.equal(getRadicalRedStatusViabilityBonus({
+    moveSlots: [{ id: 'wish', pp: 10 }, { id: 'tackle', pp: 35 }],
+  }, statusTarget, {}), 4, 'Clerics receive +3 plus the effect weight');
+  assert.equal(getRadicalRedStatusViabilityBonus({
+    moveSlots: [{ id: 'reflect', pp: 20 }, { id: 'tackle', pp: 35 }],
+  }, statusTarget, {}), 3, 'Screens support receives +2 plus the effect weight');
+  assert.equal(getRadicalRedStatusViabilityBonus({
+    moveSlots: [{ id: 'haze', pp: 30 }, { id: 'tackle', pp: 35 }],
+  }, statusTarget, {}), 5, 'Phazing support receives +4 plus the effect weight');
+  assert.equal(getRadicalRedStatusViabilityBonus({
+    moveSlots: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }],
+    side: { sideConditions: {} },
+  }, statusTarget, {}), 3, 'Hazard setters receive +3 for a generic status effect');
   assert.equal(getRadicalRedSlowKoBonus(
     { moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }] },
