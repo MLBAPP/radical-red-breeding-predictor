@@ -2730,7 +2730,14 @@ export function scoreMove(
   const damage = getDamage(attacker, target, moveName, battle, {
     predictedDefenderMove,
   });
-  if (!damage) return { score: -1000, maxDamage: 0 };
+  if (!damage) {
+    // Knock Off's damage can be unresolved in a partial battle fixture, but
+    // its removable-item value remains a real trainer decision signal.
+    if (id(moveName) === 'knockoff') {
+      return { score: 100 + getRadicalRedKnockOffBonus(attacker, target), maxDamage: 0 };
+    }
+    return { score: -1000, maxDamage: 0 };
+  }
   const maxDamage = damage.max;
   const hp = Number(target?.hp ?? 0);
   let score = 100;
