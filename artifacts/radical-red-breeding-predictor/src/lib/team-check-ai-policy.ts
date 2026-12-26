@@ -496,12 +496,12 @@ export function getRadicalRedTrickMoveBonus(
   );
   const targetCanBePoisoned = !target?.status &&
     !targetTypes.some((type) => ['Poison', 'Steel'].includes(type)) &&
-    !['immunity', 'pastelveil', 'purifyingsalt'].includes(targetAbility) &&
+    !['immunity', 'pastelveil', 'purifyingsalt', 'poisonheal', 'toxicboost', 'quickfeet'].includes(targetAbility) &&
     !target?.side?.sideConditions?.safeguard &&
     !(id(String(battle?.field?.terrain ?? '')) === 'mistyterrain' &&
       isStaticGroundedForSwitch(target, battle));
   const targetCanBeBurned = !target?.status && !targetTypes.includes('Fire') &&
-    !['waterveil', 'waterbubble', 'thermalexchange', 'purifyingsalt'].includes(targetAbility) &&
+    !['waterveil', 'waterbubble', 'thermalexchange', 'purifyingsalt', 'guts', 'flareboost', 'quickfeet'].includes(targetAbility) &&
     !target?.side?.sideConditions?.safeguard &&
     !(id(String(battle?.field?.terrain ?? '')) === 'mistyterrain' &&
       isStaticGroundedForSwitch(target, battle));
