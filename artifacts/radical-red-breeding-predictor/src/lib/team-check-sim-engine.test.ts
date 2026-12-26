@@ -3483,6 +3483,30 @@ async function main() {
     'After declining a voluntary switch, the trainer should resolve the tied move choice');
   assert.deepEqual(actionRandomCalls, ['1/4', '1/2'],
     'The full trainer action must roll the switch-skip before consuming a random move tie-break');
+
+  const firstPlayerSwitchRandomCalls: string[] = [];
+  const firstPlayerSwitchBattle = {
+    ...actionBattle,
+    randomChance: (numerator: number, denominator: number) => {
+      firstPlayerSwitchRandomCalls.push(numerator + '/' + denominator);
+      return denominator === 2;
+    },
+    teamCheckPendingPlayerChoice: 'switch 2',
+    sides: [
+      { active: [actionPlayer], pokemon: [actionPlayer, { ...actionBench, species: { name: 'Tirtouga' } }] },
+      { active: [actionEnemy], pokemon: [actionEnemy, actionBench] },
+    ],
+  };
+  const firstPlayerSwitchChoice = chooseRadicalRedTrainerAction({
+    active: [{ moves: [
+      { id: 'tackle', target: 'normal', disabled: false },
+      { id: 'tackle', target: 'normal', disabled: false },
+    ] }],
+  }, 'p2', firstPlayerSwitchBattle);
+  assert.equal(firstPlayerSwitchChoice, 'move 2',
+    'A first player switch must leave the trainer move selected against the outgoing active Pokémon');
+  assert.deepEqual(firstPlayerSwitchRandomCalls, ['1/4', '1/2'],
+    'The first switch adds only the normal switch-skip and move-tie rolls; no Hardcore re-pick is eligible below counter 9');
   const wishCandidate = {
     ...switchCandidate,
     hp: 40, maxhp: 100,
