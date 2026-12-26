@@ -6353,7 +6353,15 @@
             "spd": 70,
             "spe": 123
           },
-          "speedAtLevel68": 212
+          "speedAtLevel68": 212,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Serperior",
@@ -6375,7 +6383,15 @@
             "spd": 95,
             "spe": 113
           },
-          "speedAtLevel68": 196
+          "speedAtLevel68": 196,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 30,
+            "spd": 31,
+            "spe": 30
+          }
         },
         {
           "species": "Hawlucha",
@@ -6398,7 +6414,15 @@
             "spe": 118
           },
           "speedAtLevel68": 186,
-          "speedWithUnburden": 372
+          "speedWithUnburden": 372,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Kartana",
@@ -6420,7 +6444,15 @@
             "spd": 31,
             "spe": 109
           },
-          "speedAtLevel68": 191
+          "speedAtLevel68": 191,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Magearna",
@@ -6442,7 +6474,15 @@
             "spd": 115,
             "spe": 65
           },
-          "speedAtLevel68": 114
+          "speedAtLevel68": 114,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Ampharos-Mega",
@@ -6464,7 +6504,15 @@
             "spd": 110,
             "spe": 45
           },
-          "speedAtLevel68": 87
+          "speedAtLevel68": 87,
+          "ivs": {
+            "hp": 31,
+            "atk": 30,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     },
@@ -8640,7 +8688,15 @@
             "spd": 75,
             "spe": 142
           },
-          "speedStat": 292
+          "speedStat": 292,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Dialga",
@@ -8662,7 +8718,15 @@
             "spd": 100,
             "spe": 90
           },
-          "speedStat": 180
+          "speedStat": 180,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Salamence-Mega",
@@ -8684,9 +8748,19 @@
             "spd": 90,
             "spe": 120
           },
-          "speedStat": 249
+          "speedStat": 249,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
-      ]
+      ],
+      "requiresPartnerTeam": true,
+      "partnerTeamStatus": "encoded"
     },
     {
       "id": "clair-viridian",
@@ -17584,7 +17658,15 @@
             "spd": 75,
             "spe": 110
           },
-          "speedStat": 192
+          "speedStat": 192,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Nihilego",
@@ -17608,7 +17690,12 @@
           },
           "speedStat": 182,
           "ivs": {
-            "spd": 21
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 21,
+            "spe": 31
           }
         },
         {
@@ -17631,7 +17718,15 @@
             "spd": 75,
             "spe": 130
           },
-          "speedStat": 222
+          "speedStat": 222,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Urshifu-Rapid-Strike",
@@ -17653,7 +17748,15 @@
             "spd": 60,
             "spe": 97
           },
-          "speedStat": 173
+          "speedStat": 173,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Deoxys-Attack",
@@ -17675,7 +17778,15 @@
             "spd": 20,
             "spe": 150
           },
-          "speedStat": 253
+          "speedStat": 253,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         },
         {
           "species": "Sceptile-Mega",
@@ -17697,7 +17808,15 @@
             "spd": 85,
             "spe": 145
           },
-          "speedStat": 245
+          "speedStat": 245,
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          }
         }
       ]
     }
