@@ -147,6 +147,7 @@ export type CandidateMove = {
   targetedDamage: Array<{ targetIndex: number; damage: number }>;
   moveId: string;
   randomTarget: boolean;
+  partnerTarget?: boolean;
 };
 
 function id(value: string): string {
@@ -3940,13 +3941,15 @@ export function chooseDoublesTrainerTargetCandidate(
     if (bestMove) bestPerTarget.push(bestMove);
   }
 
-  const nonTargetCandidates = candidates.filter((candidate) => candidate.targetIndex === null);
+  const nonTargetCandidates = candidates.filter((candidate) =>
+    candidate.targetIndex === null || candidate.targetIndex < 0,
+  );
   const comparable = [...bestPerTarget, ...nonTargetCandidates];
   if (!comparable.length) return undefined;
   const topScore = Math.max(...comparable.map((candidate) => candidate.score));
   const tied = comparable.filter((candidate) => candidate.score === topScore);
-  const tiedTargets = tied.filter((candidate) => candidate.targetIndex !== null);
-  const tiedNonTargets = tied.filter((candidate) => candidate.targetIndex === null);
+  const tiedTargets = tied.filter((candidate) => candidate.targetIndex !== null && candidate.targetIndex >= 0);
+  const tiedNonTargets = tied.filter((candidate) => candidate.targetIndex === null || candidate.targetIndex < 0);
   if (tied.length <= 1) return tied[0];
   if (tiedTargets.length < 2 || tiedNonTargets.length > 0) {
     return chooseHighestScoringCandidate(tied, battle, true);
@@ -4590,7 +4593,7 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
           )
         : chooseHighestScoringCandidate(scoredAfterSwitch, battle, activeUsesTrainerPolicy);
     choices[activeIndex] = switchChoice ?? bestMove?.choice ?? 'move 1';
-    if (!switchChoice && activeUsesTrainerPolicy && side === 'p2' && bestMove) {
+    if (!switchChoice && activeUsesTrainerPolicy && side === 'p2' && bestMove && !bestMove.partnerTarget) {
       partnerDecision = { attacker: activePokemon, candidate: bestMove };
     }
   }
