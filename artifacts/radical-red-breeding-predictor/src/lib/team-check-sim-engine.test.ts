@@ -1872,7 +1872,10 @@ async function main() {
   ), -8, 'Destiny Bond is discouraged when the predicted attack cannot KO or 2HKO the trainer');
   assert.equal(getRadicalRedDestinyBondBonus(
     destinyBondMove, destinyBondTrainer, destinyBondFoe, {}, rrDex.moves.get('Thunder Wave'),
-  ), -8, 'Destiny Bond is discouraged against a predicted status move');
+  ), 6, 'Destiny Bond follows the CFRU strongest-usable-move threat check even if a status move is predicted');
+  assert.equal(getRadicalRedDestinyBondBonus(
+    destinyBondMove, destinyBondTrainer, destinyBondFoe, {}, null,
+  ), 6, 'Destiny Bond uses switch priority ordering but still checks the foe strongest usable move');
   assert.equal(getRadicalRedDestinyBondBonus(
     destinyBondMove, destinyBondTrainer, {
       ...destinyBondFoe, volatiles: { destinybond: true },
