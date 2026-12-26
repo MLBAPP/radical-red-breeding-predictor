@@ -1405,7 +1405,11 @@ async function main() {
   );
   assert.equal(calibrationMeditite.level, 14, 'Meditite must be level 14, not the level cap');
   const calibrationBattle = await simulateRadicalRedBattle(
-    [calibrationYamask], [calibrationMeditite], { seed: [1, 2, 1, 41] },
+    [calibrationYamask], [calibrationMeditite], {
+      seed: [1, 2, 1, 41],
+      choosePlayerAction: (request) => request.teamPreview ? 'team 1' : 'move 1',
+      chooseOpponentAction: (request) => request.teamPreview ? 'team 1' : 'move 4',
+    },
   );
   assert.equal(calibrationBattle.opponentParty[0]?.hp, 0,
     'Level-16 Yamask Shadow Ball should OHKO level-14 Brendan Meditite');
