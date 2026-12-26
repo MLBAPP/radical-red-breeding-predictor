@@ -361,7 +361,7 @@ export function getDamage(
     }
   })();
   if (fixedDamage !== null) {
-    const fixedType = metadata.type || fixedMove?.type || ({
+    const canonicalFixedType = ({
       seismictoss: 'Fighting',
       nightshade: 'Ghost',
       dragonrage: 'Dragon',
@@ -369,6 +369,7 @@ export function getDamage(
       finalgambit: 'Fighting',
       guardianofalola: 'Fairy',
     } as Record<string, string>)[moveId];
+    const fixedType = canonicalFixedType || metadata.type || fixedMove?.type;
     const canonicalFixedAccuracy = ({
       seismictoss: 100,
       nightshade: 100,
@@ -377,9 +378,10 @@ export function getDamage(
       finalgambit: 100,
       guardianofalola: 100,
     } as Record<string, number>)[moveId];
-    const fixedAccuracy = metadata.accuracy ??
+    const fixedAccuracy = canonicalFixedAccuracy ??
+      metadata.accuracy ??
       (typeof fixedMove?.accuracy === 'number' ? fixedMove.accuracy :
-        fixedMove?.accuracy === true ? 100 : canonicalFixedAccuracy);
+        fixedMove?.accuracy === true ? 100 : null);
     if (!fixedType || fixedAccuracy === null || fixedAccuracy === undefined) return null;
     const effectiveness = getTeamCheckTypeEffectiveness(
       fixedType,
