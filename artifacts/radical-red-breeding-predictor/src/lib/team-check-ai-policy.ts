@@ -477,6 +477,7 @@ export function getRadicalRedLockMoveBonus(
   predictedDefenderMove?: any,
 ): number {
   const moveId = id(String(move?.id ?? move?.name ?? ''));
+  if (predictedDefenderMove === null) return -8;
   const targetItem = id(String(target?.item ?? ''));
   const mentalHerb = targetItem === 'mentalherb';
   const lastMoveId = id(String(
