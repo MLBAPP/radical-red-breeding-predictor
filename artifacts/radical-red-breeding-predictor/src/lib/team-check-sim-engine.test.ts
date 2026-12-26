@@ -801,6 +801,20 @@ async function main() {
   assert.equal(shouldSwitchForResidualDamage({
     volatiles: { leechseed: true },
   }, { randomChance: () => false }), false, 'Leech Seed should not always force a switch');
+  assert.equal(shouldSwitchForResidualDamage({
+    hp: 5, maxhp: 100, status: 'brn', ability: 'None', volatiles: {},
+  }, {}), true, 'Switch before burn residual damage faints the active Pokémon');
+  assert.equal(shouldSwitchForResidualDamage({
+    hp: 14, maxhp: 100, item: 'Binding Band', ability: 'None',
+    volatiles: { partiallytrapped: { duration: 3 } },
+  }, {}), true, 'Switch before Binding Band trapping damage faints the active Pokémon');
+  assert.equal(shouldSwitchForResidualDamage({
+    hp: 20, maxhp: 100, ability: 'None', species: { types: ['Water'] },
+    volatiles: { saltcure: true },
+  }, {}), true, 'Switch before Salt Cure faints a Water-type active Pokémon');
+  assert.equal(shouldSwitchForResidualDamage({
+    hp: 5, maxhp: 100, status: 'psn', ability: 'Magic Guard', volatiles: {},
+  }, {}), false, 'Magic Guard prevents residual faint switching from poison');
 
   assert.equal(shouldSwitchForNaturalCureOrRegenerator({
     ability: 'Natural Cure', status: 'brn', hp: 60, maxhp: 100,
