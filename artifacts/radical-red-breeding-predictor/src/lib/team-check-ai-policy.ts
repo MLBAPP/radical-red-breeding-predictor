@@ -542,7 +542,7 @@ export function moveStatusScore(move: any, attacker: any, target: any, battle: a
     score += getRadicalRedClericMoveBonus(move, attacker, target, battle);
   } else if (moveId === 'rest' || (
     move.heal && (move.target === 'self' ||
-      ['strengthsap', 'junglehealing', 'lifedew', 'lunarsblessing'].includes(moveId))
+      ['strengthsap', 'junglehealing', 'lifedew', 'lunarblessing'].includes(moveId))
   )) {
     score += getRadicalRedRecoveryMoveBonus(move, attacker, target, battle);
   }
