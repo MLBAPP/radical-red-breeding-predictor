@@ -1320,7 +1320,7 @@ async function main() {
     gameType: 'doubles',
   }), 17, 'A doubles Aurora Veil team-support Pokémon receives the stronger hail bonus');
 
-  const reflectMove = rrDex.moves.get('Reflect');
+  const screenReflectMove = rrDex.moves.get('Reflect');
   const lightScreenMove = rrDex.moves.get('Light Screen');
   const auroraVeilMove = rrDex.moves.get('Aurora Veil');
   const physicalThreat = {
@@ -1334,13 +1334,13 @@ async function main() {
     side: { active: [] as any[] },
   };
   assert.equal(getRadicalRedScreenMoveBonus(
-    reflectMove, safeSetupAttacker, physicalThreat, {},
+    screenReflectMove, safeSetupAttacker, physicalThreat, {},
   ), 3, 'Reflect is favored against a physical-only threat');
   assert.equal(getRadicalRedScreenMoveBonus(
     lightScreenMove, safeSetupAttacker, specialThreat, {},
   ), 3, 'Light Screen is favored against a special-only threat');
   assert.equal(getRadicalRedScreenMoveBonus(
-    reflectMove, safeSetupAttacker, {
+    screenReflectMove, safeSetupAttacker, {
       ...physicalThreat, moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 }],
     }, {}, rrDex.moves.get('Shadow Ball'),
   ), -8, 'Reflect is rejected when the mixed-threat opponent is predicted to use a special move');
@@ -1357,7 +1357,7 @@ async function main() {
       field: { weather: 'hail' },
     }), 3, 'Aurora Veil is favored when hail is active');
   assert.equal(getRadicalRedScreenMoveBonus(
-    reflectMove, {
+    screenReflectMove, {
       ...safeSetupAttacker, side: { sideConditions: { reflect: true } },
     }, physicalThreat, {},
   ), -8, 'Reflect is rejected when it is already active');
