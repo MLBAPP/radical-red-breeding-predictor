@@ -2476,6 +2476,7 @@ export function hasRadicalRedRecentSwitchInCooldown(active: any, battle: any): b
 
 export function shouldSwitchForResidualDamage(active: any, battle: any): boolean {
   const volatiles = active?.volatiles ?? {};
+  if (willFaintFromSecondaryDamage(active, battle)) return true;
   if (volatiles.curse || volatiles.nightmare) return true;
   if (active?.status === 'tox') {
     const toxicTurns = Number(
