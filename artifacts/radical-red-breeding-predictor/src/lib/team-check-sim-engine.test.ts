@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1881,6 +1881,44 @@ async function main() {
       ...destinyBondFoe, volatiles: { destinybond: true },
     }, {}, rrDex.moves.get('Seismic Toss'),
   ), -8, 'Destiny Bond is discouraged when already active');
+
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, safeSetupTarget, {}), 3,
+    'Toxic receives role-specific status viability against a susceptible target');
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
+    ...safeSetupTarget, species: { types: ['Poison'] },
+  }, {}), -8, 'Toxic is rejected against a Poison-type target without Corrosion');
+  assert.equal(getRadicalRedToxicMoveBonus({
+    ...fastLockAttacker, ability: 'Corrosion',
+  }, {
+    ...safeSetupTarget, species: { types: ['Steel'] },
+  }, {}), 3, 'Corrosion allows Toxic against Steel-type targets');
+  assert.equal(getRadicalRedToxicMoveBonus({
+    ...fastLockAttacker, ability: 'Corrosion',
+  }, {
+    ...safeSetupTarget, species: { types: ['Steel'] }, ability: 'Immunity',
+  }, {}), -8, 'Corrosion does not bypass status-immunity abilities');
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
+    ...safeSetupTarget, ability: 'Poison Heal',
+  }, {}), -8, 'Toxic is rejected against Poison Heal');
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
+    ...safeSetupTarget, ability: 'Magic Guard',
+  }, {}), -8, 'Toxic is rejected against Magic Guard');
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
+    ...safeSetupTarget, side: { sideConditions: { safeguard: true } },
+  }, {}), -8, 'Toxic is rejected through Safeguard');
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, safeSetupTarget, {
+    field: { terrain: 'mistyterrain' },
+  }), -8, 'Toxic is rejected against a grounded target in Misty Terrain');
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
+    ...safeSetupTarget, species: { types: ['Flying'] },
+  }, { field: { terrain: 'mistyterrain' } }), 3,
+  'Misty Terrain does not block Toxic against an airborne target');
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
+    ...safeSetupTarget, status: 'psn',
+  }, {}), -8, 'Toxic is rejected when the target already has a major status');
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
+    ...safeSetupTarget, volatiles: { substitute: true },
+  }, {}), -8, 'Toxic is rejected when blocked by Substitute');
   assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
     'Stall gets +9 when its slow KO removes the last opposing Pokémon and that target can 2HKO it');
 
