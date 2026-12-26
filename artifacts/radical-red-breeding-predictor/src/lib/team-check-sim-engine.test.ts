@@ -579,6 +579,10 @@ async function main() {
   assert.equal(scoreMove(
     { ability: 'Torrent', hp: 100 }, { ability: 'Intimidate', hp: 100 }, 'Toxic', {}, true, false, false, false, true,
   ).score, 100, 'A harmful status move must not be selected against the trainer\'s own partner');
+  assert.equal(scoreMove(
+    { ability: 'Prankster', hp: 100 }, { ability: 'Intimidate', hp: 100, species: { types: ['Dark'] } },
+    'Toxic', {}, true, false, false, false, true,
+  ).score, 100, 'Prankster must not treat a Dark-type ally as an opposing target');
 
   const dazzlingAlly = { ability: 'Dazzling', hp: 100, volatiles: {} };
   const priorityTarget = {
