@@ -1553,6 +1553,64 @@ async function main() {
   const calibrationYamaskHp = calibrationBattle.playerParty[0]?.hp ?? 0;
   const calibrationRockTombDamage = 43 - calibrationYamaskHp;
   console.log('Brendan calibration: level-14 Rock Tomb damage =', calibrationRockTombDamage);
+
+  const brendanCorphishRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Corphish');
+  assert.ok(brendanCorphishRecord, 'Brendan Corphish source record is available');
+  const observedKoffing = toRadicalRedPlayerSet({
+    id: 'brendan-observed-koffing',
+    species: 'Koffing',
+    level: 16,
+    nature: 'Naive',
+    ability: 'Flame Body',
+    heldItem: null,
+    ivs: fixedDamageIvs,
+    evs: fixedDamageEvs,
+    moves: [
+      { id: 'Lunge', maxPp: 20 },
+      { id: 'Zen Headbutt', maxPp: 15 },
+      { id: 'Fishious Rend', maxPp: 10 },
+      { id: "Land's Wrath", maxPp: 10 },
+    ],
+  });
+  const observedTirtouga = toRadicalRedPlayerSet({
+    id: 'brendan-observed-tirtouga',
+    species: 'Tirtouga',
+    level: 16,
+    nature: 'Hardy',
+    ability: 'Dry Skin',
+    heldItem: null,
+    ivs: fixedDamageIvs,
+    evs: fixedDamageEvs,
+    moves: [
+      { id: 'Mountain Gale', maxPp: 10 },
+      { id: 'Spirit Shackle', maxPp: 10 },
+    ],
+  });
+  let brendanPlayerChoices = 0;
+  const observedFirstSwitchBattle = await simulateRadicalRedBattle(
+    [observedKoffing, observedTirtouga],
+    [toRadicalRedOpponentSet(
+      brendanCorphishRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
+    )],
+    {
+      seed: [16, 5, 12, 25],
+      choosePlayerAction: () => {
+        brendanPlayerChoices += 1;
+        return brendanPlayerChoices === 1 ? 'switch 2' : 'move 1';
+      },
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+    },
+  );
+  const expectedCorphishAquaJetSlot = brendanCorphishRecord.moves.findIndex((move) => move === 'Aqua Jet') + 1;
+  assert.ok(expectedCorphishAquaJetSlot > 0, 'The source-backed Corphish set includes Aqua Jet');
+  assert.ok(
+    observedFirstSwitchBattle.choiceLog.includes('p1: switch 2'),
+    'The controlled Brendan replay must switch from Koffing to Tirtouga on turn one',
+  );
+  assert.ok(
+    observedFirstSwitchBattle.choiceLog.includes('p2: move ' + expectedCorphishAquaJetSlot),
+    'Brendan Corphish must preselect Aqua Jet against Koffing before the first player switch; Hardcore re-pick is not yet eligible',
+  );
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
     'Brendan Meditite Rock Tomb should match the observed 10–12 HP range; got ' +
