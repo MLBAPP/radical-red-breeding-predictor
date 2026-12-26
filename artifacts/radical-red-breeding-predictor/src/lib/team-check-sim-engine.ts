@@ -411,16 +411,14 @@ export function applyRadicalRedInitialFieldEffects(
       continue;
     }
     if (effect.startsWith('permanent swamp')) {
-      const playerParty = battle.sides?.[0]?.pokemon ?? [];
-      for (const pokemon of playerParty) {
-        if (!pokemon || pokemon.teamCheckPermanentSwampApplied) continue;
-        const originalSpeed = Number(pokemon.storedStats?.spe ?? 0);
-        if (originalSpeed > 0) {
-          pokemon.teamCheckOriginalSpeed = originalSpeed;
-          pokemon.storedStats.spe = Math.floor(originalSpeed / 4);
-          pokemon.teamCheckPermanentSwampApplied = true;
-        }
+      const swampCondition = getCondition('radicalredpermanentswamp');
+      const swampId = swampCondition?.id ?? 'radicalredpermanentswamp';
+      if (!field.pseudoWeather?.[swampId] &&
+          !field.addPseudoWeather?.('radicalredpermanentswamp', source, swampCondition)) {
+        throw new Error('Could not apply Hardcore Permanent Swamp');
       }
+      const state = field.pseudoWeather?.[swampId];
+      if (state) state.duration = 0;
       continue;
     }
     if (effect === 'permanent tailwind') {
