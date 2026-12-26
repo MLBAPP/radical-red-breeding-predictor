@@ -1436,6 +1436,25 @@ export function getRadicalRedStatBoostMoveBonus(
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
 }
 
+/** CFRU gate for the slow-KO bonus: the predicted foe must not faint on its own. */
+export function shouldApplyRadicalRedSlowKoBonus(
+  attacker: any,
+  target: any,
+  predictedDefenderMove: any,
+  battle: any,
+): boolean {
+  if (!predictedDefenderMove) return false;
+  if (getUsableMoveSlots(attacker).some((slot: any) => id(String(slot.id)) === 'protect')) return false;
+
+  const predictedMoveId = id(String(predictedDefenderMove.id ?? predictedDefenderMove.name ?? ''));
+  const predictedMoveHeals = Boolean(predictedDefenderMove.heal) ||
+    ['rest', 'wish'].includes(predictedMoveId);
+  const trainerHasMoxie = id(getEffectiveAbility(attacker, battle)) === 'moxie';
+  const predictedFoeWillFaint = willFaintFromSecondaryDamage(target, battle) ||
+    willFaintFromContactDamage(target, attacker, predictedDefenderMove, battle);
+  return !predictedFoeWillFaint || predictedMoveHeals || trainerHasMoxie;
+}
+
 function scoreMove(
   attacker: any,
   target: any,
@@ -1481,9 +1500,7 @@ function scoreMove(
     if (aiDamage >= hp && hp > 0) {
       if (movesFirst === true && damage.accuracy >= 70) score += 9;
       else if (movesFirst === null) score += 6;
-      else if (predictedDefenderMove && !getUsableMoveSlots(attacker).some((slot: any) => id(slot.id) === 'protect') &&
-    !willFaintFromSecondaryDamage(attacker, battle) &&
-    !willFaintFromContactDamage(attacker, target, move, battle)) {
+      else if (shouldApplyRadicalRedSlowKoBonus(attacker, target, predictedDefenderMove, battle)) {
         score += getRadicalRedSlowKoBonus(attacker, target, battle);
       }
     } else {
