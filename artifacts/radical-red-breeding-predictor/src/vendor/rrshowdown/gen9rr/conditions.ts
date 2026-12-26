@@ -60,7 +60,7 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 	},
 	radicalredpermanentswamp: {
 		name: 'Radical Red Permanent Swamp',
-		effectType: 'Condition',
+		effectType: 'PseudoWeather',
 		duration: 0,
 		onModifySpe(speed, pokemon) {
 			if (pokemon.side.id === 'p1') return this.modify(speed, 0.25);
