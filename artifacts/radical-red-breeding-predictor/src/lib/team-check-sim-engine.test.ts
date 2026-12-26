@@ -1651,13 +1651,14 @@ async function main() {
   const fieldEffectBattle = await simulateRadicalRedBattle(
     [calibrationYamask], [level250Gigalith], {
       seed: [4, 1, 1, 41],
-      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room'],
+      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind'],
       choosePlayerAction: (request, side, battle) => {
         fieldEffectProbe.weather = battle.field.weather;
         fieldEffectProbe.weatherDuration = battle.field.weatherState?.duration;
         fieldEffectProbe.terrain = battle.field.terrain;
         fieldEffectProbe.terrainDuration = battle.field.terrainState?.duration;
         fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
+        fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
         return chooseRadicalRedPlayerAction(request, side, battle);
       },
       chooseOpponentAction: chooseRadicalRedTrainerAction,
@@ -1673,6 +1674,8 @@ async function main() {
     'Hardcore terrain must not expire after the ordinary terrain timer');
   assert.equal(fieldEffectProbe.trickRoomDuration, 0,
     'Hardcore permanent Trick Room must not expire after the ordinary duration');
+  assert.equal(fieldEffectProbe.bossTailwindDuration, 0,
+    'Hardcore permanent Tailwind must remain active on the boss side');
   assert.ok(fieldEffectBattle.turns > 0,
     'A battle with source-listed permanent field effects must complete normally');
 
