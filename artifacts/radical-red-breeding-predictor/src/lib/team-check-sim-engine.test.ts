@@ -146,6 +146,12 @@ async function main() {
       hp: 100, maxhp: 100, species: { types: ['Poison'] }, item: '',
     }] },
   }, {}), 0, 'Toxic Spikes are discouraged when a Poison type can absorb them');
+  assert.equal(getRadicalRedEntryHazardBonus(rrDex.moves.get('Toxic Spikes'), hazardSetter, {
+    ...hazardTarget,
+    side: { sideConditions: {}, pokemon: [hazardFoeA, hazardFoeB, {
+      hp: 100, maxhp: 100, species: { types: ['Poison', 'Flying'] }, item: '',
+    }] },
+  }, {}), 5, 'An airborne Poison type cannot absorb Toxic Spikes on entry');
   assert.equal(getRadicalRedEntryHazardBonus(stealthRockMove, hazardSetter, {
     ...hazardTarget,
     side: { sideConditions: {}, pokemon: [
