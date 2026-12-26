@@ -1662,7 +1662,7 @@ async function main() {
   const fieldEffectBattle = await simulateRadicalRedBattle(
     [fieldEffectProbePlayer], [level250Gigalith], {
       seed: [4, 1, 1, 41],
-      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind', 'Permanent Magma Storm (Fire types are immune)', "Permanent Swamp; player's Pokémon Speed stat is quartered"],
+      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind', 'Permanent Magma Storm (Fire types are immune)', 'Cannot remove hazards', "Permanent Swamp; player's Pokémon Speed stat is quartered"],
       choosePlayerAction: (request, side, battle) => {
         if (request.active?.length) {
           fieldEffectProbe.weather = battle.field.weather;
@@ -1675,6 +1675,11 @@ async function main() {
           fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
           const activePlayer = battle.sides?.[0]?.active?.[0];
           fieldEffectProbe.playerSide = activePlayer?.side?.id;
+          const stealthRock = battle.dex.conditions.get('stealthrock');
+          const playerSide = battle.sides[0];
+          playerSide.addSideCondition('stealthrock', activePlayer, stealthRock);
+          fieldEffectProbe.hazardRemovalResult = playerSide.removeSideCondition('stealthrock');
+          fieldEffectProbe.hazardStillPresent = Boolean(playerSide.sideConditions.stealthrock);
           const swampCondition = battle.dex.conditions.get('radicalredpermanentswamp');
           const swampConditionId = swampCondition.id;
           fieldEffectProbe.swampCallback = typeof swampCondition.onModifySpe;
@@ -1715,6 +1720,10 @@ async function main() {
     'Hardcore permanent Swamp must remain active for the entire battle: ' + JSON.stringify(fieldEffectProbe));
   assert.equal(fieldEffectProbe.magmaStormDuration, 0,
     'Hardcore permanent Magma Storm must remain active for the entire battle');
+  assert.equal(fieldEffectProbe.hazardRemovalResult, false,
+    'Boss battles marked Cannot remove hazards must reject hazard removal');
+  assert.equal(fieldEffectProbe.hazardStillPresent, true,
+    'Boss-set entry hazards must remain after a removal attempt');
   assert.equal(fieldEffectProbe.playerTrapped, true,
     'Hardcore permanent Magma Storm must trap a non-Fire player Pokémon');
   assert.ok(Number(fieldEffectProbe.magmaResidualDamage) > 0,
