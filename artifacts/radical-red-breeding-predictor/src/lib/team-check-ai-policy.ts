@@ -139,7 +139,7 @@ function maybeHardcoreRepick(
   return mergeHardcoreRepickChoices(originalChoice, String(repickedChoice ?? ''), pursuitChoices);
 }
 
-type CandidateMove = {
+export type CandidateMove = {
   choice: string;
   score: number;
   maxDamage: number;
@@ -2890,7 +2890,7 @@ export function scoreMove(
   return { score, maxDamage };
 }
 
-type RadicalRedDoublesRole =
+export type RadicalRedDoublesRole =
   | 'all-out-attacker' | 'setup-attacker' | 'trick-room-attacker'
   | 'trick-room-setter' | 'utility' | 'phazer' | 'team-support';
 
@@ -3841,6 +3841,117 @@ export function chooseHighestScoringCandidate<T extends { score: number }>(
   return best;
 }
 
+/**
+ * Radical Red's doubles target tie-break. Resolve move ties per target first;
+ * attackers then prefer more KOs, a target that threatens them when both hits
+ * are 50%+, and finally the 25%-weighted harder-hit target rule. Support roles
+ * choose randomly among tied targets.
+ */
+export function chooseDoublesTrainerTargetCandidate(
+  candidates: CandidateMove[],
+  attacker: any,
+  foes: any[],
+  battle: any,
+  role: RadicalRedDoublesRole,
+  partnerDecision?: { attacker: any; candidate: CandidateMove },
+): CandidateMove | undefined {
+  if (!candidates.length) return undefined;
+  const bestPerTarget: CandidateMove[] = [];
+  for (let targetIndex = 0; targetIndex < foes.length; targetIndex += 1) {
+    const targetCandidates = candidates.filter((candidate) => candidate.targetIndex === targetIndex);
+    if (!targetCandidates.length) continue;
+    const topScore = Math.max(...targetCandidates.map((candidate) => candidate.score));
+    const tiedMoves = targetCandidates.filter((candidate) => candidate.score === topScore);
+    const bestMove = chooseHighestScoringCandidate(tiedMoves, battle, true);
+    if (bestMove) bestPerTarget.push(bestMove);
+  }
+
+  const nonTargetCandidates = candidates.filter((candidate) => candidate.targetIndex === null);
+  const comparable = [...bestPerTarget, ...nonTargetCandidates];
+  if (!comparable.length) return undefined;
+  const topScore = Math.max(...comparable.map((candidate) => candidate.score));
+  const tied = comparable.filter((candidate) => candidate.score === topScore);
+  const tiedTargets = tied.filter((candidate) => candidate.targetIndex !== null);
+  const tiedNonTargets = tied.filter((candidate) => candidate.targetIndex === null);
+  if (tied.length <= 1) return tied[0];
+  if (tiedTargets.length < 2 || tiedNonTargets.length > 0) {
+    return chooseHighestScoringCandidate(tied, battle, true);
+  }
+
+  const isAttackerRole = ['all-out-attacker', 'setup-attacker', 'trick-room-attacker'].includes(role);
+  if (!isAttackerRole) return chooseHighestScoringCandidate(tiedTargets, battle, true);
+
+  const damageForTarget = (candidate: CandidateMove, targetIndex: number): number =>
+    candidate.targetedDamage.find((hit) => hit.targetIndex === targetIndex)?.damage ??
+    (candidate.targetIndex === targetIndex ? candidate.maxDamage : 0);
+
+  const koCountForCandidate = (candidate: CandidateMove): number => {
+    let count = 0;
+    for (let targetIndex = 0; targetIndex < foes.length; targetIndex += 1) {
+      const target = foes[targetIndex];
+      if (!target || Number(target.hp ?? 0) <= 0 || target.volatiles?.destinybond) continue;
+      const ownDamage = damageForTarget(candidate, targetIndex);
+      let combinedDamage = estimateRadicalRedTrainerAiDamage(ownDamage);
+      const partnerHit = partnerDecision?.candidate.targetedDamage.find((hit) =>
+        hit.targetIndex === targetIndex,
+      );
+      if (partnerDecision && partnerHit && partnerHit.damage > 0 &&
+          !partnerDecision.candidate.randomTarget) {
+        const partnerMove = rrDex.moves.get(partnerDecision.candidate.moveId);
+        const predictedTargetMove = predictPlayerMove(target, partnerDecision.attacker, battle);
+        const partnerMovesFirst = partnerMove && actsBefore(
+          partnerDecision.attacker, partnerMove, target, battle, predictedTargetMove,
+        ) === true;
+        if (partnerMovesFirst) {
+          combinedDamage += estimateRadicalRedTrainerAiDamage(partnerHit.damage);
+        }
+      }
+      if (combinedDamage >= Number(target.hp ?? 0)) count += 1;
+    }
+    return count;
+  };
+
+  const koCounts = tiedTargets.map((candidate) => ({
+    candidate, count: koCountForCandidate(candidate),
+  }));
+  const mostKOs = Math.max(...koCounts.map((entry) => entry.count));
+  const koWinners = koCounts.filter((entry) => entry.count === mostKOs).map((entry) => entry.candidate);
+  if (koWinners.length === 1) return koWinners[0];
+
+  const damagePercents = koWinners.map((candidate) => {
+    const targetIndex = candidate.targetIndex as number;
+    const target = foes[targetIndex];
+    const maxHp = Math.max(1, Number(target?.maxhp ?? target?.hp ?? 1));
+    return { candidate, percent: damageForTarget(candidate, targetIndex) / maxHp };
+  });
+  if (damagePercents.length > 1 && damagePercents.every((entry) => entry.percent >= 0.5)) {
+    const threatScores = damagePercents.map(({ candidate }) => {
+      const target = foes[candidate.targetIndex as number];
+      const predictedMove = predictPlayerMove(target, attacker, battle);
+      const damage = predictedMove && isRrCalcDamageMove(predictedMove)
+        ? getDamage(target, attacker, predictedMove.name, battle)
+        : null;
+      return {
+        candidate,
+        canKoAttacker: Boolean(damage && estimateRadicalRedTrainerAiDamage(damage.max) >= Number(attacker?.hp ?? 0)),
+      };
+    });
+    const threatening = threatScores.filter((entry) => entry.canKoAttacker).map((entry) => entry.candidate);
+    if (threatening.length === 1) return threatening[0];
+    if (threatening.length > 1) return chooseHighestScoringCandidate(threatening, battle, true);
+  }
+
+  const preferHarderHit = typeof battle?.randomChance === 'function' && battle.randomChance(1, 4);
+  if (preferHarderHit) {
+    const highestPercent = Math.max(...damagePercents.map((entry) => entry.percent));
+    const harderHit = damagePercents.filter((entry) => entry.percent === highestPercent)
+      .map((entry) => entry.candidate);
+    if (harderHit.length === 1) return harderHit[0];
+    return chooseHighestScoringCandidate(harderHit, battle, true);
+  }
+  return chooseHighestScoringCandidate(koWinners, battle, true);
+}
+
 export function canSurviveThreePredictedHits(active: any, predictedDamage: any): boolean {
   if (!predictedDamage) return false;
   const hp = Number(active?.hp ?? 0);
@@ -4367,9 +4478,17 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
             ? { ...candidate, score: candidate.score + getRadicalRedSpeedDropMoveBonus(activePokemon, target, move, battle) }
             : candidate;
         });
+    const useDoublesTargetRules = shouldUseRadicalRedDoublesTrainerPolicy(
+      activeUsesTrainerPolicy, battle, sideObject?.active?.filter(Boolean).length ?? 0, foeActives.length,
+    );
     const bestMove = switchChoice
       ? undefined
-      : chooseHighestScoringCandidate(scoredAfterSwitch, battle, activeUsesTrainerPolicy);
+      : useDoublesTargetRules
+        ? chooseDoublesTrainerTargetCandidate(
+            scoredAfterSwitch, activePokemon, foeActives, battle,
+            getRadicalRedDoublesAiRole(activePokemon, battle), partnerDecision,
+          )
+        : chooseHighestScoringCandidate(scoredAfterSwitch, battle, activeUsesTrainerPolicy);
     choices[activeIndex] = switchChoice ?? bestMove?.choice ?? 'move 1';
     if (!switchChoice && activeUsesTrainerPolicy && side === 'p2' && bestMove) {
       partnerDecision = { attacker: activePokemon, candidate: bestMove };
