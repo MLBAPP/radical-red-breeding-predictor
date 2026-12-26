@@ -1447,7 +1447,7 @@ function getRadicalRedPriorityBlockPenalty(
   const allyBlocks = (target?.side?.active ?? []).some((ally: any) =>
     ally !== target && priorityBlockers.includes(id(getEffectiveAbility(ally, battle))),
   );
-  if (priorityBlockers.includes(targetAbility) || allyBlocks) return -20;
+  if (priorityBlockers.includes(targetAbility) || allyBlocks) return -10;
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
   if (attackerAbility === 'prankster' && move?.category === 'Status' &&
       getSafePokemonTypes(target).includes('Dark')) return -10;
