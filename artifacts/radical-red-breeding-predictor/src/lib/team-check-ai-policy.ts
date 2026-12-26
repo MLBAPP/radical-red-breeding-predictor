@@ -2995,10 +2995,12 @@ export function getBestDoublesDamageMoveForTarget(
   target: any,
   battle: any,
   livingFoeCount: number,
+  ignoreSpreadMoves = false,
 ): { moveId: string; points: number } | undefined {
   const moves = getUsableMoveSlots(attacker)
     .map((slot: any) => rrDex.moves.get(slot.id))
-    .filter((move: any) => isRrCalcDamageMove(move));
+    .filter((move: any) => isRrCalcDamageMove(move) &&
+      !(ignoreSpreadMoves && ['allAdjacent', 'allAdjacentFoes', 'all'].includes(String(move.target))));
   if (!moves.length) return undefined;
   const strongestDamage = Math.max(0, ...moves.map((move: any) =>
     getDamage(attacker, target, move.name, battle)?.max ?? 0,
@@ -3075,7 +3077,7 @@ function bestMoveCandidates(
   if (isDoublesTrainer) {
     foeActives.forEach((target: any, targetIndex: number) => {
       const bestDamageMove = getBestDoublesDamageMoveForTarget(
-        attacker, target, battle, foeActives.length,
+        attacker, target, battle, foeActives.length, ignoreSpreadMoves,
       );
       if (bestDamageMove) bestDamageMoveByTarget.set(targetIndex, bestDamageMove.moveId);
     });
