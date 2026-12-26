@@ -2596,6 +2596,49 @@ async function main() {
   assert.ok(tagPartnerTargetChoice.includes('move 1 -1'),
     'A trainer-controlled tag partner should target its Water-absorbing ally using Showdown negative ally targeting');
 
+  const tagProtectPlayer = {
+    ...brendanTirtouga,
+    set: { name: 'player-roster-1' },
+    storedStats: { ...(brendanTirtouga.storedStats ?? {}), spe: 200 },
+  };
+  const tagProtectPartner = {
+    ...brendanCorphish,
+    set: { name: 'partner-brendan-1' },
+    storedStats: { ...(brendanCorphish.storedStats ?? {}), spe: 80 },
+  };
+  const tagProtectFoeOne = { ...brendanTirtouga, set: { name: 'foe-protect-1' } };
+  const tagProtectFoeTwo = { ...brendanTirtouga, set: { name: 'foe-protect-2' } };
+  const tagProtectBattle = {
+    ...brendanDecisionBattle,
+    gameType: 'doubles',
+    randomChance: () => false,
+    sides: [
+      {
+        active: [tagProtectPlayer, tagProtectPartner],
+        pokemon: [tagProtectPlayer, tagProtectPartner],
+        sideConditions: {},
+      },
+      {
+        active: [tagProtectFoeOne, tagProtectFoeTwo],
+        pokemon: [tagProtectFoeOne, tagProtectFoeTwo],
+        sideConditions: {},
+      },
+    ],
+  };
+  const tagProtectChoice = chooseRadicalRedPlayerAction({
+    active: [
+      { moves: [{ id: 'earthquake', target: 'allAdjacent', disabled: false }] },
+      {
+        moves: [
+          { id: 'protect', target: 'self', disabled: false },
+          { id: 'aquajet', target: 'normal', disabled: false },
+        ],
+      },
+    ],
+  }, 'p1', tagProtectBattle);
+  assert.equal(tagProtectChoice, 'move 1, move 1',
+    'A slower NPC tag partner should Protect when the faster player selected a spread move that hits allies');
+
   const trickMove = rrDex.moves.get('Trick');
   const switcherooMove = rrDex.moves.get('Switcheroo');
   assert.equal(getRadicalRedTrickMoveBonus(trickMove, {
