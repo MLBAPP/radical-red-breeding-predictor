@@ -642,8 +642,9 @@ export function moveStatusScore(
     }
     score += getRadicalRedSleepMoveBonus(move, attacker, target, battle);
   } else if (move.status || move.volatileStatus) {
-    if (target?.status || target?.statusState?.status) score -= 10;
-    else score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+    const lockVolatile = ['taunt', 'encore', 'disable', 'torment'].includes(volatile);
+    if (!lockVolatile && (target?.status || target?.statusState?.status)) score -= 10;
+    else if (!lockVolatile) score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
   }
   if (['taunt', 'encore', 'disable', 'torment'].includes(volatile)) {
     score += getRadicalRedLockMoveBonus(move, attacker, target, battle, predictedDefenderMove);
