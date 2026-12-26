@@ -574,6 +574,37 @@ export function applyRadicalRedInitialFieldEffects(
   if (effects.some((effect) => /immune to fire type attacks/i.test(effect))) {
     addBossPseudoWeather('radicalredfireimmunity');
   }
+  if (effects.some((effect) => /mewtwo mega evolves after fainting/i.test(effect)) &&
+      !battle.teamCheckMewtwoRevivalApplied) {
+    const mewtwo = (battle.sides?.[1]?.pokemon ?? []).find((pokemon: any) =>
+      pokemon.species?.baseSpecies === 'Mewtwo' && /mega.?y/i.test(pokemon.species?.forme ?? pokemon.species?.name ?? ''),
+    );
+    if (mewtwo) {
+      // The source sheet lists the post-revival Mega Y form. In battle it
+      // starts as base Mewtwo with Unnerve, then returns as Mega Y after
+      // the first otherwise-fatal hit.
+      mewtwo.formeChange('Mewtwo', null, true);
+      mewtwo.setAbility('unnerve', mewtwo, null, true);
+      let revived = false;
+      const originalBattleDamage = battle.damage.bind(battle);
+      battle.damage = (damage: number, target: any, damageSource: any, effect: any) => {
+        if (target === mewtwo && !revived && mewtwo.hp > 0 && damage >= mewtwo.hp) {
+          const leaveAtOne = Math.max(0, mewtwo.hp - 1);
+          const dealt = originalBattleDamage(leaveAtOne, target, damageSource, effect);
+          if (dealt) {
+            revived = true;
+            mewtwo.formeChange('Mewtwo-MegaY', effect, true);
+            mewtwo.setAbility('insomnia', mewtwo, effect, true);
+            mewtwo.hp = mewtwo.maxhp;
+            battle.add('-heal', mewtwo, mewtwo.getHealth(), '[from] ability: Mega Evolution');
+          }
+          return dealt;
+        }
+        return originalBattleDamage(damage, target, damageSource, effect);
+      };
+      battle.teamCheckMewtwoRevivalApplied = true;
+    }
+  }
   return true;
 }
 
