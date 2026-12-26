@@ -50,7 +50,7 @@ The following are the main calibration gaps, ordered by likely impact:
 
 ### P0 — singles role-aware scoring
 
-- A first partial singles role classifier is now implemented in `team-check-ai-policy.ts`: pure attackers and setup-status sweepers receive +8 for a slow KO; setup-stats sweepers receive +6, or +8 when the target has no other living party members. Regression assertions cover these cases.
+- A first partial singles role classifier is now implemented in `team-check-ai-policy.ts`: pure attackers and setup-status sweepers receive +8 for a slow KO; setup-stats sweepers receive +6, or +8 when the target has exactly one living party member. The bonus is suppressed when the AI predicts the player will switch or the AI has Protect, matching the beta's documented prerequisites. Regression assertions cover the role and bonus cases.
 - The classifier is intentionally incomplete: it recognizes attack counts, boosting moves and status moves, but does not yet model all immediate-role rules for Baton Pass, Haze/phazing, Wish/Heal Bell, trapping, screens, hazards, Choice items/abilities, Assault Vest, or all stall/cleric/support distinctions. Unclassified roles retain a conservative +3 fallback. Do not treat this as full role parity.
 - Move selection must model the beta's rule that the AI favors its strongest move when it cannot secure the relevant KO bonus; raw maximum damage is not itself the entire scoring algorithm.
 
