@@ -2608,6 +2608,11 @@ async function main() {
   };
   const tagProtectFoeOne = { ...brendanTirtouga, set: { name: 'foe-protect-1' } };
   const tagProtectFoeTwo = { ...brendanTirtouga, set: { name: 'foe-protect-2' } };
+  assert.equal(getDoublesProtectFromPartnerBonus(
+    rrDex.moves.get('Protect'), rrDex.moves.get('Surf'), 'all-out-attacker',
+    brendanCorphish, brendanTirtouga, brendanDecisionBattle,
+  ), 0, 'Protect from an ally spread move must not be rewarded when the partner absorbs that move');
+
   const tagProtectBattle = {
     ...brendanDecisionBattle,
     gameType: 'doubles',
