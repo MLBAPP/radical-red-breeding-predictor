@@ -853,6 +853,14 @@ export function getRadicalRedEntryHazardBonus(
       (sideConditionLayers(target?.side, 'spikes') >= 3 || sideConditionLayers(attacker?.side, 'spikes') >= 3)) return -8;
   if (hazard === 'toxicspikes' &&
       (sideConditionLayers(target?.side, 'toxicspikes') >= 2 || sideConditionLayers(attacker?.side, 'toxicspikes') >= 2)) return -8;
+  const recentTargetMoves = [
+    ...(Array.isArray(target?.moveHistory) ? target.moveHistory : []),
+    target?.lastMove,
+    target?.lastMoveUsed,
+  ];
+  if (recentTargetMoves.some((recent: any) =>
+    id(String(recent?.id ?? recent?.move ?? recent?.name ?? recent ?? '')) === 'magiccoat',
+  )) return 0;
 
   const role = getRadicalRedSinglesAiRole(attacker, battle);
   if (role !== 'hazard-setter') {
