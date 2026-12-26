@@ -30,6 +30,8 @@ export type CampaignBattleReplay = {
   battleLog: string[];
   choiceLog: string[];
   playerTeam: Array<{ name?: string; species: string; level: number; nature: string; ability: string; item: string; moves: string[]; shopSource?: string | null }>;
+  /** Encoded NPC tag partner, kept separate from the user's captured roster. */
+  partnerTeam?: Array<{ name?: string; species: string; level: number; nature: string; ability: string; item: string; moves: string[] }>;
   opponentTeam: Array<{ species: string; level: number; nature: string; ability: string; item: string; moves: string[] }>;
   /** Exact persistent player state entering and leaving this battle, before checkpoint recovery. */
   carryoverState: {
