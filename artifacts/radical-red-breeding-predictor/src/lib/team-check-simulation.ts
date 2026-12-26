@@ -1207,8 +1207,12 @@ export function createCampaignTrialRunner(
     const selectedOpponent = randomizeRivalStarterSlot(
       getCampaignOpponentForTrial(battle, trialNumber), battle.trainer.name, randomizerContext,
     );
+    const playerMaxLevel = Math.max(
+      1,
+      ...preparedState.pokemon.map((member) => profiles[member.id]?.level ?? 1),
+    );
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
-      toRadicalRedOpponentSet(pokemon, cap, battle.trainer.id),
+      toRadicalRedOpponentSet(pokemon, cap, battle.trainer.id, playerMaxLevel),
     );
     const partnerEntries = selectedOpponent.partnerTeam ?? [];
     const hasPartner = partnerEntries.length > 0;
