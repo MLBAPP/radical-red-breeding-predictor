@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { applyRadicalRedInitialFieldEffects, getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
+import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrainerIndex } from './team-check-data';
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 import { getTeamCheckBattleLevelCap } from './team-check-simulation';
