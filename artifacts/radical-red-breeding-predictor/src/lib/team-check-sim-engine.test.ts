@@ -5034,7 +5034,7 @@ async function main() {
   const trainerConversionErrors: string[] = [];
   for (const trainer of campaignIndex.values()) {
     for (const record of getVerifiedOpponentRecords(trainer.id)) {
-      for (const pokemon of record.team) {
+      for (const pokemon of [...record.team, ...(record.partnerTeam ?? [])]) {
         const isPlayerScaled = /^player\s+max\s+level$/i.test(pokemon.levelRule?.trim() ?? '');
         if (!isPlayerScaled) {
           resolveRadicalRedOpponentLevel(pokemon.levelRule, record.levelCap, pokemon.level);
@@ -5059,11 +5059,25 @@ async function main() {
   assert.equal(trainerPokemonMissingIvs, 0, 'Every required campaign opponent must have a verified IV spread');
   assert.deepEqual(trainerConversionErrors, [], 'Every required trainer Pokémon must convert into a valid Radical Red battle set');
   const westIvCoverage = getCampaignOpponentIvCoverage('west');
-  assert.equal(westIvCoverage.missingPokemon.length, 0, 'West campaign opponent IV coverage should be complete');
+  const expectedWestPokemonCount = getMainStoryTrainerIndex('west').reduce((total, trainer) =>
+    total + getVerifiedOpponentRecords(trainer.id).reduce((count, record) =>
+      count + record.team.length + (record.partnerTeam?.length ?? 0), 0), 0);
+  assert.equal(westIvCoverage.requiredPokemon, expectedWestPokemonCount,
+    'West campaign IV coverage must count every trainer and doubles-partner Pokémon');
+  assert.equal(westIvCoverage.verifiedPokemon, westIvCoverage.requiredPokemon,
+    'West campaign IV coverage must verify all trainer and doubles-partner Pokémon');
+  assert.equal(westIvCoverage.missingPokemon.length, 0, 'West campaign opponent and partner IV coverage should be complete');
   assert.equal(canRunCampaignTeamCheck('west'), true,
     'West campaign should now be enabled because all required trainer and partner data is complete');
   const eastIvCoverage = getCampaignOpponentIvCoverage('east');
-  assert.equal(eastIvCoverage.missingPokemon.length, 0, 'East campaign opponent IV coverage should be complete');
+  const expectedEastPokemonCount = getMainStoryTrainerIndex('east').reduce((total, trainer) =>
+    total + getVerifiedOpponentRecords(trainer.id).reduce((count, record) =>
+      count + record.team.length + (record.partnerTeam?.length ?? 0), 0), 0);
+  assert.equal(eastIvCoverage.requiredPokemon, expectedEastPokemonCount,
+    'East campaign IV coverage must count every trainer and doubles-partner Pokémon');
+  assert.equal(eastIvCoverage.verifiedPokemon, eastIvCoverage.requiredPokemon,
+    'East campaign IV coverage must verify all trainer and doubles-partner Pokémon');
+  assert.equal(eastIvCoverage.missingPokemon.length, 0, 'East campaign opponent and partner IV coverage should be complete');
   assert.equal(canRunCampaignTeamCheck('east'), true,
     'East campaign should now be enabled because all required trainer and partner data is complete');
   for (const starterBranch of ['rival-has-squirtle', 'rival-has-charmander', 'rival-has-bulbasaur']) {
