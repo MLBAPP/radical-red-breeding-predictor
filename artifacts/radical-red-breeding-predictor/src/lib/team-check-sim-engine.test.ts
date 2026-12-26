@@ -1226,6 +1226,22 @@ async function main() {
     rrDex.moves.get('Tackle'), predictionOrderPlayer, {}, null,
   ), true, 'A predicted player switch must use switch priority rather than the bench Pokemon move set');
 
+  const liveStatTrainer = {
+    side: { battle: {} },
+    storedStats: { spe: 80 },
+    getStat: () => { throw new Error('live AI speed checks must not dispatch battle events'); },
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  const liveStatTarget = {
+    side: { battle: {} },
+    storedStats: { spe: 40 },
+    getStat: () => { throw new Error('live AI speed checks must not dispatch battle events'); },
+    moveSlots: [{ id: 'tackle', pp: 35 }],
+  };
+  assert.equal(actsBefore(
+    liveStatTrainer, rrDex.moves.get('Tackle'), liveStatTarget, {},
+  ), true, 'Live battle speed comparisons must use stored stats without dispatching recursive battle events');
+
   const quickAttackMove = rrDex.moves.get('Quick Attack');
   const statusMove = rrDex.moves.get('Will-O-Wisp');
   const drainMove = rrDex.moves.get('Giga Drain');
