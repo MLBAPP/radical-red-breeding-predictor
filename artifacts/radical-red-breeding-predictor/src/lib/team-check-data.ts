@@ -252,7 +252,8 @@ export function canRunCampaignTeamCheck(routeChoice: CampaignRouteChoice): boole
   const opponentIvCoverage = getCampaignOpponentIvCoverage(routeChoice);
   const hasUnmodeledPartnerTeam = getMainStoryTrainerIndex(routeChoice).some((trainer) =>
     getVerifiedOpponentRecords(trainer.id).some((record) =>
-      record.requiresPartnerTeam && !record.partnerTeam?.length,
+      record.requiresPartnerTeam &&
+      (record.partnerTeamStatus !== 'encoded' || !record.partnerTeam?.length),
     ),
   );
   return trainerCoverage.missingTrainerIds.length === 0 &&
@@ -322,9 +323,8 @@ export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoi
       continue;
     }
     records.push({ trainer, opponent: selected, opponentVariants });
-    if (selected.requiresPartnerTeam && selected.partnerTeamStatus === 'not-provided-in-source') {
-      partnerSourceLimitations.push(trainer.id);
-    } else if (selected.requiresPartnerTeam && !selected.partnerTeam?.length) {
+    if (selected.requiresPartnerTeam &&
+        (selected.partnerTeamStatus !== 'encoded' || !selected.partnerTeam?.length)) {
       partnerSourceLimitations.push(trainer.id);
     }
   }
