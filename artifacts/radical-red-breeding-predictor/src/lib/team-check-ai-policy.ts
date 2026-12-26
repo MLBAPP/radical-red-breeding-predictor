@@ -3246,7 +3246,7 @@ function bestMoveCandidates(
       else if (activeRequest?.canUltraBurst) choice += ' ultra';
       const targetedDamage = spreadTarget
         ? targetScores.map((item: any, index: number) => ({ targetIndex: index, damage: item.maxDamage }))
-        : targetIndex === null || targetEntry?.partnerTarget
+        : targetIndex === null || targetIndex < 0
           ? []
           : [{ targetIndex, damage: targetScores[0]?.maxDamage ?? 0 }];
       candidates.push({
