@@ -936,10 +936,15 @@ async function main() {
     moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 },
       { id: 'quickattack', pp: 30 }, { id: 'firespin', pp: 15 }],
   }), 'stall', 'A trapping attack takes priority over an otherwise pure-attacker move count');
-  assert.equal(getRadicalRedSinglesAiRole({
+  const batonPassWithBench: any = {
+    hp: 50, fainted: false,
     moveSlots: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }],
-    side: { pokemon: [{ hp: 50, fainted: false }, { hp: 30, fainted: false }] },
-  }), 'baton-pass-support', 'Baton Pass classifies as support when another teammate is available');
+  };
+  batonPassWithBench.side = {
+    pokemon: [batonPassWithBench, { hp: 30, fainted: false }],
+  };
+  assert.equal(getRadicalRedSinglesAiRole(batonPassWithBench), 'baton-pass-support',
+    'Baton Pass classifies as support when another teammate is available');
   assert.equal(getRadicalRedSinglesAiRole({
     moveSlots: [{ id: 'reflect', pp: 20 }, { id: 'tackle', pp: 35 }],
     side: { sideConditions: {} },
