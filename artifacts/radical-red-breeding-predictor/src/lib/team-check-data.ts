@@ -248,8 +248,14 @@ export function getCampaignOpponentIvCoverage(routeChoice?: CampaignRouteChoice)
 export function canRunCampaignTeamCheck(routeChoice: CampaignRouteChoice): boolean {
   const trainerCoverage = getCampaignTrainerTeamDataCoverage(routeChoice);
   const opponentIvCoverage = getCampaignOpponentIvCoverage(routeChoice);
+  const hasUnmodeledPartnerTeam = getMainStoryTrainerIndex(routeChoice).some((trainer) =>
+    getVerifiedOpponentRecords(trainer.id).some((record) =>
+      record.requiresPartnerTeam && !record.partnerTeam?.length,
+    ),
+  );
   return trainerCoverage.missingTrainerIds.length === 0 &&
-    opponentIvCoverage.missingPokemon.length === 0;
+    opponentIvCoverage.missingPokemon.length === 0 &&
+    !hasUnmodeledPartnerTeam;
 }
 
 /**
