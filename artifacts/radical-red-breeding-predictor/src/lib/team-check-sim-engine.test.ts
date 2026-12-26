@@ -1904,6 +1904,10 @@ async function main() {
     ...safeSetupTarget, ability: 'Magic Guard',
   }, {}), -8, 'Toxic is rejected against Magic Guard');
   assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
+    ...safeSetupTarget, ability: 'Hydration',
+  }, { field: { weather: 'raindance' } }), -8,
+  'Toxic is discouraged when rain will immediately cure Hydration');
+  assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
     ...safeSetupTarget, side: { sideConditions: { safeguard: true } },
   }, {}), -8, 'Toxic is rejected through Safeguard');
   assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, safeSetupTarget, {
