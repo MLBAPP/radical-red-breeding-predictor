@@ -605,6 +605,31 @@ export function getRadicalRedWeatherMoveBonus(
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
 }
 
+/** Destiny Bond is valuable only when the predicted attack can trigger the faint. */
+export function getRadicalRedDestinyBondBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): number {
+  if (target?.volatiles?.destinybond || predictedDefenderMove === null ||
+      !predictedDefenderMove ||
+      String(predictedDefenderMove.category ?? '').toLowerCase() === 'status') return -8;
+  const predictedDamage = getDamage(
+    target, attacker, predictedDefenderMove.name, battle, { skipTurnOrder: true },
+  );
+  if (!predictedDamage || predictedDamage.max <= 0) return -8;
+  const estimatedDamage = estimateRadicalRedTrainerAiDamage(predictedDamage.max);
+  const trainerMovesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+  const canTriggerBond = trainerMovesFirst === true
+    ? estimatedDamage >= Number(attacker?.hp ?? Infinity)
+    : estimatedDamage * 2 >= Number(attacker?.hp ?? Infinity);
+  return canTriggerBond
+    ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 3)
+    : -8;
+}
+
 /** CFRU terrain-setting viability, including Yawn prevention and doubles partner support. */
 export function getRadicalRedTerrainMoveBonus(
   move: any,
@@ -817,9 +842,12 @@ export function moveStatusScore(
     }
     score += getRadicalRedSleepMoveBonus(move, attacker, target, battle);
   } else if (move.status || move.volatileStatus) {
-    const lockVolatile = ['taunt', 'encore', 'disable', 'torment'].includes(volatile);
+    const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(volatile);
     if (!lockVolatile && (target?.status || target?.statusState?.status)) score -= 10;
     else if (!lockVolatile) score += getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+  }
+  if (volatile === 'destinybond') {
+    score += getRadicalRedDestinyBondBonus(move, attacker, target, battle, predictedDefenderMove);
   }
   if (['trick', 'switcheroo'].includes(id(String(move.id ?? move.name ?? ''))) ) {
     score += getRadicalRedTrickMoveBonus(move, attacker, target, battle);
