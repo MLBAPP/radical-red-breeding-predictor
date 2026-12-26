@@ -1211,6 +1211,9 @@ export function moveStatusScore(
   if (moveId === 'imprison') {
     score += getRadicalRedImprisonMoveBonus(attacker, target, battle, predictedDefenderMove);
   }
+  if (moveId === 'laserfocus') {
+    score += getRadicalRedLaserFocusMoveBonus(move, attacker, target, battle, predictedDefenderMove);
+  }
   if (moveId === 'substitute') {
     score += getRadicalRedSubstituteMoveBonus(move, attacker, target, battle, predictedDefenderMove);
   }
@@ -1242,7 +1245,7 @@ export function moveStatusScore(
     }
     score += getRadicalRedSleepMoveBonus(move, attacker, target, battle);
   } else if (move.status || move.volatileStatus) {
-    const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond', 'spite', 'substitute', 'imprison'].includes(volatile);
+    const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond', 'spite', 'substitute', 'imprison', 'laserfocus'].includes(volatile);
     if (!lockVolatile && (target?.status || target?.statusState?.status)) score -= 10;
     else if (!lockVolatile &&
         !['toxic', 'leechseed'].includes(id(String(move.id ?? move.name ?? '')))) {
@@ -1877,6 +1880,24 @@ export function getRadicalRedSubstituteMoveBonus(
       return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
   }
   return 0;
+}
+
+/** CFRU Laser Focus viability: only spend the turn if the user can survive to cash in. */
+export function getRadicalRedLaserFocusMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): number {
+  if (canTargetKnockOutTrainer(attacker, target, battle, 1)) return 0;
+  const movesFirst = actsBefore(attacker, move, target, battle, predictedDefenderMove);
+  if (movesFirst === true) {
+    if (canTargetKnockOutTrainer(target, attacker, battle, 1)) return 0;
+  } else if (canTargetKnockOutTrainer(target, attacker, battle, 2)) {
+    return 0;
+  }
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
 }
 
 /** CFRU Imprison viability: strongest when the foe is predicted to use a shared move. */
@@ -2547,7 +2568,7 @@ function scoreMove(
   const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
   );
-  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit', 'spite', 'substitute', 'imprison'].includes(
+  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit', 'spite', 'substitute', 'imprison', 'laserfocus'].includes(
     id(String(move.id ?? move.name ?? '')),
   );
   const predictedDefenderMove = isTrainer && usePredictedAction &&
