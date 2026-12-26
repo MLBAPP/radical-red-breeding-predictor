@@ -1651,7 +1651,7 @@ async function main() {
   const fieldEffectBattle = await simulateRadicalRedBattle(
     [calibrationYamask], [level250Gigalith], {
       seed: [4, 1, 1, 41],
-      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind'],
+      battleEffects: ['Permanent Sandstorm', 'Permanent Electric Terrain', 'Permanent Trick Room', 'Permanent Tailwind', "Permanent Swamp; player's Pokémon Speed stat is quartered"],
       choosePlayerAction: (request, side, battle) => {
         if (request.active?.length) {
           fieldEffectProbe.weather = battle.field.weather;
@@ -1662,6 +1662,10 @@ async function main() {
           fieldEffectProbe.terrainAfterClear = battle.field.terrain;
           fieldEffectProbe.trickRoomDuration = battle.field.pseudoWeather?.trickroom?.duration;
           fieldEffectProbe.bossTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
+          fieldEffectProbe.swampDuration = battle.field.pseudoWeather?.rrpermanentswamp?.duration;
+          const activePlayer = battle.sides?.[0]?.active?.[0];
+          fieldEffectProbe.playerSpeed = activePlayer?.getStat?.('spe');
+          fieldEffectProbe.playerBaseSpeed = activePlayer?.storedStats?.spe;
         }
         return chooseRadicalRedPlayerAction(request, side, battle);
       },
@@ -1684,6 +1688,12 @@ async function main() {
     'Hardcore permanent Trick Room must not expire after the ordinary duration');
   assert.equal(fieldEffectProbe.bossTailwindDuration, 0,
     'Hardcore permanent Tailwind must remain active on the boss side');
+  assert.equal(fieldEffectProbe.swampDuration, 0,
+    'Hardcore permanent Swamp must remain active for the entire battle');
+  assert.ok(
+    Math.abs(Number(fieldEffectProbe.playerSpeed) - Number(fieldEffectProbe.playerBaseSpeed) / 4) <= 1,
+    'Hardcore Swamp must quarter the player Pokémon Speed stat',
+  );
   assert.ok(fieldEffectBattle.turns > 0,
     'A battle with source-listed permanent field effects must complete normally');
 
