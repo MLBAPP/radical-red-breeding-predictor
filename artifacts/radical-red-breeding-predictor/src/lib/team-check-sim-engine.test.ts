@@ -3979,6 +3979,18 @@ async function main() {
   assert.equal(getDoublesAllyHitPenalty(
     allyHitAttacker, [allyHitAttacker, eruptionDefender], 'Earthquake', {},
   ), -3, 'A spread move that damages the trainer partner receives the documented -3 doubles penalty');
+  const protectingPartner = { ...eruptionDefender, volatiles: { protect: true } };
+  assert.equal(getDoublesAllyHitPenalty(
+    allyHitAttacker, [allyHitAttacker, protectingPartner], 'Earthquake', {},
+  ), 0, 'A partner protected by Protect does not trigger the ally-hit penalty');
+  const flyingPartner = { ...eruptionDefender, volatiles: { fly: true } };
+  assert.equal(getDoublesAllyHitPenalty(
+    allyHitAttacker, [allyHitAttacker, flyingPartner], 'Earthquake', {},
+  ), 0, 'A partner currently flying does not trigger the ally-hit penalty');
+  const diggingPartner = { ...eruptionDefender, volatiles: { dig: true } };
+  assert.equal(getDoublesAllyHitPenalty(
+    allyHitAttacker, [allyHitAttacker, diggingPartner], 'Earthquake', {},
+  ), 0, 'A partner currently underground does not trigger the ally-hit penalty');
   const levitatePartner = { ...eruptionDefender, ability: 'Levitate' };
   assert.equal(getDoublesAllyHitPenalty(
     allyHitAttacker, [allyHitAttacker, levitatePartner],
