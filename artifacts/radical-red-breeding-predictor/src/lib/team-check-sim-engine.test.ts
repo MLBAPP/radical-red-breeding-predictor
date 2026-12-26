@@ -1919,6 +1919,15 @@ async function main() {
   assert.equal(getRadicalRedToxicMoveBonus(fastLockAttacker, {
     ...safeSetupTarget, volatiles: { substitute: true },
   }, {}), -8, 'Toxic is rejected when blocked by Substitute');
+  const toxicMove = rrDex.moves.get('Toxic');
+  assert.equal(moveStatusScore(toxicMove, {
+    ...fastLockAttacker, ability: 'Corrosion',
+  }, {
+    ...safeSetupTarget, species: { types: ['Steel'] },
+  }, {}), 103, 'Toxic scoring preserves Corrosion through the generic type-immunity gate');
+  assert.equal(moveStatusScore(toxicMove, fastLockAttacker, {
+    ...safeSetupTarget, species: { types: ['Poison'] },
+  }, {}), -1000, 'Toxic scoring rejects Poison types without Corrosion');
   assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
     'Stall gets +9 when its slow KO removes the last opposing Pokémon and that target can 2HKO it');
 
