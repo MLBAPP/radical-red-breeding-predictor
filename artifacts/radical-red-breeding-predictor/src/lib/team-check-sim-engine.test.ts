@@ -2630,6 +2630,15 @@ async function main() {
       },
     ],
   };
+  const tagProtectEarthquakeDamage = getDamage(
+    tagProtectPlayer, tagProtectPartner, 'Earthquake', tagProtectBattle,
+  );
+  assert.ok(tagProtectEarthquakeDamage && tagProtectEarthquakeDamage.max > 0,
+    'The Protect coordination fixture must model Earthquake as damaging the partner');
+  assert.equal(getDoublesProtectFromPartnerBonus(
+    rrDex.moves.get('Protect'), rrDex.moves.get('Earthquake'), 'all-out-attacker',
+    tagProtectPlayer, tagProtectPartner, tagProtectBattle,
+  ), 15, 'A non-immune partner must receive the role-specific Protect-from-ally bonus');
   const tagProtectChoice = chooseRadicalRedPlayerAction({
     active: [
       { moves: [{ id: 'earthquake', target: 'allAdjacent', disabled: false }] },
