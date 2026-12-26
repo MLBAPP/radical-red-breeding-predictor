@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
+import { getVerifiedOpponentRecord } from './team-check-data';
 import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
@@ -1338,6 +1339,32 @@ async function main() {
     corphish: ['aquajet', 'aerialace', 'rocktomb', 'knockoff'],
     numel: ['ancientpower', 'flamecharge', 'rocktomb', 'bulldoze'],
   };
+  const brendanTrainerRecord = getVerifiedOpponentRecord('rr41-002', 'Standard');
+  assert.ok(brendanTrainerRecord, 'The verified Viridian Forest Brendan record is available to Team Check');
+  assert.deepEqual(
+    brendanTrainerRecord?.team.map((pokemon) => pokemon.species),
+    ['Meditite', 'Corphish', 'Numel', 'Treecko'],
+    'The Brendan regression uses the recorded four-Pokemon team in trainer order',
+  );
+  assert.deepEqual(
+    brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Treecko')?.moves,
+    ['Power-Up Punch', 'Bullet Seed', 'Drain Punch', 'Rock Tomb'],
+    'The verified Treecko set uses Power-Up Punch, not the misspelled move alias',
+  );
+  assert.deepEqual(
+    brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Corphish')?.moves,
+    ['Aqua Jet', 'Aerial Ace', 'Rock Tomb', 'Knock Off'],
+    'The verified Corphish moveset matches the user's observed battle data',
+  );
+  assert.deepEqual(
+    brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Numel')?.moves,
+    ['Ancient Power', 'Flame Charge', 'Rock Tomb', 'Bulldoze'],
+    'The verified Numel moveset matches the user's observed battle data',
+  );
+  assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Numel')?.ability, 'Simple');
+  assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Treecko')?.ability, 'Unburden');
+  assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Corphish')?.ability, 'Adaptability');
+
   for (const [species, moves] of Object.entries(brendanObservedMovesets)) {
     assert.equal(moves.length, 4, `Brendan ${species} fixture has four recorded moves`);
     for (const moveId of moves) {
