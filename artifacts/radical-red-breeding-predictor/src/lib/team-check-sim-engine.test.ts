@@ -1417,9 +1417,13 @@ async function main() {
   const calibrationBattle = await simulateRadicalRedBattle(
     [calibrationYamask], [calibrationMeditite], {
       seed: [1, 2, 1, 41],
-      choosePlayerAction: (request) => request.teamPreview ? 'team 1' : 'move 1',
-      chooseOpponentAction: (request) => request.teamPreview ? 'team 1' : 'move 4',
+      choosePlayerAction: chooseRadicalRedPlayerAction,
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
     },
+  );
+  assert.ok(
+    calibrationBattle.battleLog.some((line) => line.includes('|move|p2a: Meditite|Rock Tomb|')),
+    'Brendan AI should choose Rock Tomb against Yamask in the calibrated matchup',
   );
   assert.equal(calibrationBattle.opponentParty[0]?.hp, 0,
     'Level-16 Yamask Shadow Ball should OHKO level-14 Brendan Meditite');
