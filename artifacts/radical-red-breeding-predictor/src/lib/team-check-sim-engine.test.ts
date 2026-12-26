@@ -1107,7 +1107,7 @@ async function main() {
   const encoreMove = rrDex.moves.get('Encore');
   const disableMove = rrDex.moves.get('Disable');
   const tormentMove = rrDex.moves.get('Torment');
-  const tauntMove = rrDex.moves.get('Taunt');
+  const lockTauntMove = rrDex.moves.get('Taunt');
   const lockPredictedTackle = rrDex.moves.get('Tackle');
   const fastLockAttacker = {
     ...safeSetupAttacker,
@@ -1148,20 +1148,20 @@ async function main() {
     }, {}, lockPredictedTackle,
   ), 2, 'Torment is favored against a Choice-locked target');
   assert.equal(getRadicalRedLockMoveBonus(
-    tauntMove, fastLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
+    lockTauntMove, fastLockAttacker, targetUsedStatusMove, {}, swordsDanceMove,
   ), 3, 'Taunt receives its stronger bonus when the predicted opponent action is a status move');
   assert.equal(getRadicalRedLockMoveBonus(
-    tauntMove, fastLockAttacker, {
+    lockTauntMove, fastLockAttacker, {
       ...safeSetupTarget, item: 'Choice Band', moveSlots: [{ id: 'tackle', pp: 35 }],
     }, {}, lockPredictedTackle,
   ), -8, 'Taunt is discouraged when the target is Choice-locked into a damaging move');
   assert.equal(getRadicalRedLockMoveBonus(
-    tauntMove, fastLockAttacker, {
+    lockTauntMove, fastLockAttacker, {
       ...targetUsedStatusMove, item: 'Mental Herb',
     }, {}, swordsDanceMove,
   ), -8, 'Taunt is discouraged against Mental Herb');
   assert.equal(getRadicalRedLockMoveBonus(
-    tauntMove, fastLockAttacker, {
+    lockTauntMove, fastLockAttacker, {
       ...targetUsedStatusMove, volatiles: { taunt: true },
     }, {}, swordsDanceMove,
   ), -8, 'Taunt is discouraged when the target is already Taunted');
