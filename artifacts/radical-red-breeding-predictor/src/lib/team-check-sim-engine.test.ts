@@ -3980,6 +3980,16 @@ async function main() {
   assert.equal(megaTargetChoice?.targetIndex, 1,
     'When attacker targets tie on KOs and threat, prefer the Mega-Evolved foe');
 
+  const dynamaxTargetChoice = chooseDoublesTrainerTargetCandidate([
+    { choice: 'move 1 1', score: 110, maxDamage: 50, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 50 }], moveId: 'tackle', randomTarget: false },
+    { choice: 'move 1 2', score: 110, maxDamage: 50, targetIndex: 1, targetedDamage: [{ targetIndex: 1, damage: 50 }], moveId: 'tackle', randomTarget: false },
+  ], targetTieAttacker, [
+    { hp: 40, maxhp: 100, species: { name: 'Pikachu' }, moveSlots: [], storedStats: { spe: 80 }, volatiles: {} },
+    { hp: 40, maxhp: 100, species: { name: 'Pikachu' }, moveSlots: [], storedStats: { spe: 80 }, volatiles: { dynamax: {} } },
+  ], { randomChance: () => { throw new Error('Dynamax target tie-break should not roll'); } }, 'all-out-attacker');
+  assert.equal(dynamaxTargetChoice?.targetIndex, 1,
+    'When attacker targets tie on KOs and threat, prefer the Dynamaxed foe');
+
   const partnerKoTargetChoice = chooseDoublesTrainerTargetCandidate([
     { choice: 'move 1 1', score: 110, maxDamage: 20, targetIndex: 0, targetedDamage: [{ targetIndex: 0, damage: 20 }], moveId: 'tackle', randomTarget: false },
     { choice: 'move 1 2', score: 110, maxDamage: 35, targetIndex: 1, targetedDamage: [{ targetIndex: 1, damage: 35 }], moveId: 'tackle', randomTarget: false },
