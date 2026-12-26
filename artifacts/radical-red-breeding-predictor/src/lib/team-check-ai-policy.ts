@@ -982,7 +982,6 @@ export function getRadicalRedSleepMoveBonus(
     case 'phazing-support': return 9;
     case 'hazard-setter': return 8;
     case 'pure-attacker':
-    case 'other':
       return 0;
   }
   return 0;
