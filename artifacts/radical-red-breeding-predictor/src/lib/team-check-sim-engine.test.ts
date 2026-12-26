@@ -1730,8 +1730,12 @@ async function main() {
           if (numelPlayerChoices === 1) return 'switch 2';
           if (numelPlayerChoices === 2) return 'switch 3';
         }
-        numelTirtougaMoveChoices += 1;
-        return numelTirtougaMoveChoices === 1 ? 'move 1' : 'move 2';
+        const activePokemon = request.side?.pokemon?.find((pokemon: any) => pokemon.active);
+        if (String(activePokemon?.details ?? '').startsWith('Tirtouga')) {
+          numelTirtougaMoveChoices += 1;
+          return numelTirtougaMoveChoices === 1 ? 'move 1' : 'move 2';
+        }
+        return 'move 1';
       },
       chooseOpponentAction: (request, side, battle) => {
         const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
@@ -1814,6 +1818,9 @@ async function main() {
     incomingTargetScores: numelIncomingScores,
     secondaryDiagnostics: numelSecondaryDiagnostics,
     laterTirtougaTurns: numelTirtougaTurns,
+    tirtougaFaintedInModel: observedNumelSwitchBattle.playerParty.find(
+      (pokemon) => pokemon.species === 'Tirtouga',
+    )?.fainted,
   }));
   assert.ok(
     calibrationRockTombDamage >= 10 && calibrationRockTombDamage <= 12,
