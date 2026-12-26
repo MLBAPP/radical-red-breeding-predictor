@@ -1062,6 +1062,27 @@ async function main() {
     assert.equal(getRadicalRedSlowKoBonus(roleAttacker, targetCanTwoHko, {}), entry.expected, entry.label);
   }
 
+  const lastTarget: any = {
+    ...slowKoTarget,
+    hp: 100,
+    moveSlots: [{ id: 'seismictoss', pp: 20 }],
+  };
+  lastTarget.side = { pokemon: [lastTarget] };
+  const lastFoeRoleCases: Array<{ moves: any[]; expected: number; label: string; side?: any }> = [
+    { moves: [{ id: 'haze', pp: 30 }, { id: 'tackle', pp: 35 }], expected: 9, label: 'phazing support gets +9 when KOing the last foe is better' },
+    { moves: [{ id: 'batonpass', pp: 40 }, { id: 'tackle', pp: 35 }], expected: 9, label: 'Baton Pass support gets +9 when KOing the last foe is better', side: { pokemon: [] } },
+    { moves: [{ id: 'wish', pp: 10 }, { id: 'tackle', pp: 35 }], expected: 9, label: 'cleric gets +9 when KOing the last foe is better' },
+    { moves: [{ id: 'reflect', pp: 20 }, { id: 'tackle', pp: 35 }], expected: 9, label: 'screens support gets +9 when KOing the last foe is better', side: { sideConditions: {} } },
+    { moves: [{ id: 'stealthrock', pp: 20 }, { id: 'tackle', pp: 35 }], expected: 9, label: 'hazard setter gets +9 when KOing the last foe is better', side: { sideConditions: {} } },
+    { moves: [{ id: 'tackle', pp: 35 }, { id: 'shadowball', pp: 15 }, { id: 'swordsdance', pp: 20 }, { id: 'willowisp', pp: 15 }], expected: 8, label: 'setup-stats sweeper gets +8 when KOing the last foe is better' },
+  ];
+  for (const entry of lastFoeRoleCases) {
+    const roleAttacker: any = { ...slowKoAttacker, moveSlots: entry.moves };
+    if (entry.moves[0].id === 'batonpass') roleAttacker.side = { pokemon: [roleAttacker, { hp: 50, fainted: false }] };
+    else if (entry.side) roleAttacker.side = entry.side;
+    assert.equal(getRadicalRedSlowKoBonus(roleAttacker, lastTarget, {}), entry.expected, entry.label);
+  }
+
   const predictedPlayerStatusMove = predictPlayerMove(
     {
       ...eruptionAttacker(135),
