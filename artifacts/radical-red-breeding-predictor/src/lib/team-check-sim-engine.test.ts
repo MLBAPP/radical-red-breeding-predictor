@@ -1594,7 +1594,8 @@ async function main() {
     )],
     {
       seed: [16, 5, 12, 25],
-      choosePlayerAction: () => {
+      choosePlayerAction: (request) => {
+        if (request.teamPreview) return 'team 12';
         brendanPlayerChoices += 1;
         return brendanPlayerChoices === 1 ? 'switch 2' : 'move 1';
       },
