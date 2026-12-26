@@ -2175,13 +2175,13 @@ async function main() {
     'Fire-type targets must be immune to burn');
   const sporeMove = rrDex.moves.get('Spore');
   assert.ok(sporeMove?.exists, 'Sleep immunity tests require Spore data');
-  const toxicMove = rrDex.moves.get('Toxic');
-  assert.ok(toxicMove?.exists, 'Poison immunity tests require Toxic data');
-  assert.equal(moveStatusScore(toxicMove, {}, {
+  const toxicCorrosionMove = rrDex.moves.get('Toxic');
+  assert.ok(toxicCorrosionMove?.exists, 'Poison immunity tests require Toxic data');
+  assert.equal(moveStatusScore(toxicCorrosionMove, {}, {
     getTypes: () => ['Steel'],
   }, {}), -1000,
     'Steel-type targets must be immune to poison');
-  assert.equal(moveStatusScore(toxicMove, {}, {
+  assert.equal(moveStatusScore(toxicCorrosionMove, {}, {
     getTypes: () => ['Normal'], side: { active: [{ ability: 'Pastel Veil' }] },
   }, {}), -1000,
     'Pastel Veil must protect the target side from poison');
