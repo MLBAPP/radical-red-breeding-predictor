@@ -1221,13 +1221,13 @@ async function main() {
   assert.equal(shouldBlockRadicalRedVoluntarySwitch({}, {}, {}), false,
     'Ordinary untrapped trainer Pokemon remain eligible to switch');
 
-  assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 1 }, { gameType: 'doubles' }), true,
-    'A Pokemon that just switched into a doubles battle should have the switch-in cooldown');
-  assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 1 }, { gameType: 'doubles' }), true,
+  assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 2 }, { gameType: 'doubles', turn: 1 }), true,
+    'A Pokemon that switched in this turn retains the doubles switch-in cooldown');
+  assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 2 }, { gameType: 'doubles', turn: 2 }), true,
     'The doubles switch-in cooldown also applies on the following turn');
-  assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 0 }, { gameType: 'doubles' }), false,
-    'The doubles switch-in cooldown ends after the next turn');
-  assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 1 }, { gameType: 'singles' }), false,
+  assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 2 }, { gameType: 'doubles', turn: 3 }), false,
+    'The doubles switch-in cooldown expires by turn number even if a 25% switch-skip bypassed the checks');
+  assert.equal(hasRadicalRedRecentSwitchInCooldown({ teamCheckSwitchCooldown: 2 }, { gameType: 'singles', turn: 2 }), false,
     'The observed two-turn cooldown is only applied to doubles decisions');
 
   assert.equal(canSurviveThreePredictedHits({
