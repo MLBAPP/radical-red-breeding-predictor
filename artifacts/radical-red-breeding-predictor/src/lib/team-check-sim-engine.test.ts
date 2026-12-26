@@ -1751,6 +1751,8 @@ async function main() {
           fieldEffectProbe.bossAtkAfterDrop = activeBoss?.boosts?.atk;
           fieldEffectProbe.bossMagnetRiseDuration = activeBoss?.volatiles?.magnetrise?.duration;
           fieldEffectProbe.bossSafeguardDuration = battle.sides?.[1]?.sideConditions?.safeguard?.duration;
+          battle.boost({ spe: 1 }, activePlayer, activeBoss, battle.dex.moves.get('rapidspin'));
+          fieldEffectProbe.playerSpeedAfterRapidSpin = activePlayer?.boosts?.spe;
           fieldEffectProbe.brockReductionCallback = typeof battle.dex.conditions.get('radicalredbrockresistance').onSourceModifyDamage;
           const noOmniCondition = battle.dex.conditions.get('radicalrednoomniboostplayer');
           const ancientPower = battle.dex.moves.get('ancientpower');
@@ -1818,6 +1820,8 @@ async function main() {
     'Magnet Rise must remain active on the boss Pokémon');
   assert.equal(fieldEffectProbe.bossSafeguardDuration, 0,
     'Boss Safeguard must remain active for the battle');
+  assert.equal(fieldEffectProbe.playerSpeedAfterRapidSpin, 0,
+    'Rapid Spin must not boost Speed in Hardcore mode');
   assert.equal(fieldEffectProbe.brockReductionCallback, 'function',
     'Brock’s super-effective damage reduction must be registered');
   assert.equal(fieldEffectProbe.playerOmniSecondaryCount, 0,
