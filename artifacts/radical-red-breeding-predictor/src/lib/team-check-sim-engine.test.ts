@@ -755,8 +755,83 @@ async function main() {
 
   assert.equal(isRrCalcDamageMove(rrDex.moves.get('Seismic Toss')), true,
     'RRCalc-supported fixed-damage moves must remain eligible');
-  assert.equal(isRrCalcDamageMove(rrDex.moves.get('Super Fang')), false,
-    'Unsupported half-HP damage must not be treated as a one-power attack');
+  assert.equal(isRrCalcDamageMove(rrDex.moves.get('Super Fang')), true,
+    'Half-HP damage moves must be scored as fixed-damage attacks rather than one-power moves');
+  const fixedDamageTarget = {
+    species: { name: 'Blissey' }, level: 50, hp: 200, maxhp: 300, ability: 'Natural Cure', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Normal'], moveSlots: [],
+  };
+  const fixedDamageAttacker = {
+    species: { name: 'Gengar' }, level: 50, hp: 100, maxhp: 135, ability: 'Cursed Body', item: '',
+    set: { nature: 'Serious', ivs: fixedDamageIvs, evs: fixedDamageEvs }, boosts: {},
+    getTypes: () => ['Ghost', 'Poison'], moveSlots: [],
+  };
+  assert.deepEqual(
+    (({ min, max, accuracy }) => ({ min, max, accuracy }))(
+      getDamage(fixedDamageAttacker, fixedDamageTarget, 'Super Fang', {})!,
+    ),
+    { min: 100, max: 100, accuracy: 90 },
+    'Super Fang must deal half the target current HP at its move accuracy',
+  );
+  assert.equal(
+    getDamage(fixedDamageAttacker, fixedDamageTarget, 'Endeavor', {})?.max,
+    100,
+    'Endeavor must reduce a higher-HP target by the HP difference',
+  );
+  assert.deepEqual(
+    (({ min, max }) => ({ min, max }))(
+      getDamage(fixedDamageAttacker, fixedDamageTarget, 'Psywave', {})!,
+    ),
+    { min: 25, max: 75 },
+    'Psywave must preserve its level-scaled random damage range',
+  );
+  assert.equal(
+    getDamage(fixedDamageAttacker, fixedDamageTarget, "Nature's Madness", {})?.max,
+    100,
+    "Nature's Madness must deal half the target current HP",
+  );
+  assert.equal(
+    getDamage(fixedDamageAttacker, fixedDamageTarget, 'Ruination', {})?.max,
+    100,
+    'Ruination must deal half the target current HP',
+  );
+  assert.equal(
+    getDamage(fixedDamageAttacker, fixedDamageTarget, 'Fissure', {})?.accuracy,
+    30,
+    'An equal-level Fissure must retain its 30 percent accuracy',
+  );
+  assert.equal(
+    getDamage(
+      { ...fixedDamageAttacker, level: 60 },
+      fixedDamageTarget,
+      'Fissure',
+      {},
+    )?.accuracy,
+    40,
+    'OHKO move accuracy must increase by the attacker level difference',
+  );
+  assert.equal(
+    getDamage(
+      fixedDamageAttacker,
+      { ...fixedDamageTarget, ability: 'Sturdy' },
+      'Fissure',
+      {},
+    )?.max,
+    0,
+    'Sturdy must block OHKO moves',
+  );
+  assert.equal(
+    getDamage(
+      fixedDamageAttacker,
+      { ...fixedDamageTarget, species: { name: 'Gengar' }, getTypes: () => ['Ghost', 'Poison'] },
+      'Super Fang',
+      {},
+    )?.max,
+    0,
+    'Ghost types must be immune to Normal-type half-HP damage',
+  );
+
   for (const moveName of [
     'Beat Up', 'Rollout', 'Ice Ball', 'Fury Cutter', 'Echoed Voice', 'Rage Fist',
     'Last Respects', 'Trump Card', 'Spit Up', 'Magnitude', 'Revenge', 'Avalanche',
