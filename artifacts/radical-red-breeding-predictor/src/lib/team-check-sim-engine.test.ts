@@ -1769,7 +1769,7 @@ async function main() {
   console.log('Known Brendan Numel AI divergence:', JSON.stringify({
     observedGameMove: 'Ancient Power',
     betaModelMove: 'Bulldoze',
-    randomizedAbility: brendanNumelRecord.ability,
+    sourceAbility: brendanNumelRecord.ability,
     outgoingTargets: numelSwitchTargets,
     modelScores: numelSwitchScores,
   }));
