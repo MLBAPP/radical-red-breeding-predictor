@@ -1644,6 +1644,28 @@ async function main() {
   assert.deepEqual(giovanniDelphoxSet.moves,
     giovanniDelphoxRecord!.moves,
     'Boss moveset randomization must not alter Giovanni Delphox’s source-listed moves');
+  const towerGruntThreeRecord = getVerifiedOpponentRecord('tower-grunt-3');
+  const silphTagBattleRecord = getVerifiedOpponentRecord('silph-ariana-archer');
+  const expectedPartnerSpecies = ['Masquerain', 'Exploud', 'Sceptile-Mega'];
+  for (const [label, record] of [
+    ['Pokémon Tower Grunt 3', towerGruntThreeRecord],
+    ['Silph Co. Admin Tag Battle', silphTagBattleRecord],
+  ] as const) {
+    assert.ok(record, `${label} record must be present`);
+    assert.equal(record?.partnerName, 'Brendan');
+    assert.equal(record?.partnerTeamStatus, 'encoded');
+    assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.species), expectedPartnerSpecies);
+    assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.level), [55, 55, 55]);
+    assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.nature), ['Modest', 'Timid', 'Timid']);
+    assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.ability), ['Intimidate', 'Punk Rock', 'Technician (Mega)']);
+    assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.item), ['Iapapa Berry', 'Silk Scarf', 'Sceptilite']);
+    assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.moves), [
+      ['Bug Buzz', 'Scald', 'Giga Drain', 'Stun Spore'],
+      ['Flamethrower', 'Surf', 'Focus Blast', 'Hyper Voice'],
+      ['Mega Drain', 'Dragon Breath', 'Focus Blast', 'Hidden Power Fire'],
+    ]);
+    assert.deepEqual(record?.partnerTeam?.map((pokemon) => pokemon.speedStat), [110, 112, 199]);
+  }
   const brendanTrainerRecord = getVerifiedOpponentRecord('rr41-002', 'Standard');
   assert.ok(brendanTrainerRecord, 'The verified Viridian Forest Brendan record is available to Team Check');
   assert.deepEqual(
