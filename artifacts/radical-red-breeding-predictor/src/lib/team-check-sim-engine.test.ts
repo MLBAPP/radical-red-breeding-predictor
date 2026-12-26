@@ -17,9 +17,32 @@ import learnsetData from '../data/radical-red-learnsets.json';
 import itemData from '../data/radical-red-items.json';
 import { canRunCampaignTeamCheck, getCampaignOpponentIvCoverage, getMainStoryTrainerIndex, getVerifiedOpponentRecords, qualifiesAsReliable, resolveCampaignOpponentRecords } from './team-check-data';
 import { getPlayerProfileReadiness, matchTeamCheckSavedPokemon } from './team-check-player-data';
+import { getReplayHpChanges } from './team-check-replay';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  const replayWithPartialHp = [
+    '|switch|p1a: Yamask|Yamask, L16, F|18/43',
+    '|switch|p2a: Meditite|Meditite, L14, M|36/36',
+    '|turn|1',
+    '|move|p2a: Meditite|Rock Tomb|p1a: Yamask',
+    '|split|p1',
+    '|-damage|p1a: Yamask|8/43',
+    '|-damage|p1a: Yamask|8/43',
+  ];
+  const replayHpChanges = getReplayHpChanges(replayWithPartialHp);
+  assert.equal(replayHpChanges.get(5)?.amount, 10,
+    'Replay damage must be calculated from 18 HP before the hit to 8 HP after it');
+  assert.equal(replayHpChanges.get(6)?.amount, 10,
+    'Duplicate split-protocol damage lines must retain the same computed delta');
+
+  const replayWithFullHp = getReplayHpChanges([
+    '|switch|p1a: Yamask|Yamask, L16, F|43/43',
+    '|-damage|p1a: Yamask|8/43',
+  ]);
+  assert.equal(replayWithFullHp.get(1)?.amount, 35,
+    'The same 8/43 remaining snapshot means 35 damage only when the starting HP was 43');
+
   const researchPoolSource = selectRandomizerSpeciesPool(randomizerMetadata as any);
   assert.ok(researchPoolSource, 'The research encounter pool requires the verified randomizer species pool');
   const preBrendanResearchPool = buildPreBrendanResearchPool(
