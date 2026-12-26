@@ -1960,6 +1960,25 @@ async function main() {
   assert.ok(sereneGraceBattle.turns > 0,
     'The permanent rain and Serene Grace battle must complete normally');
 
+  let ordinaryTailwindDuration: unknown;
+  const ordinaryTailwindBattle = await simulateRadicalRedBattle(
+    [calibrationYamask], [sereneGraceOpponent], {
+      seed: [4, 1, 1, 46],
+      battleEffects: ['Tailwind is listed as a battle effect.'],
+      choosePlayerAction: (request, side, battle) => {
+        if (request.active?.length) {
+          ordinaryTailwindDuration = battle.sides?.[1]?.sideConditions?.tailwind?.duration;
+        }
+        return chooseRadicalRedPlayerAction(request, side, battle);
+      },
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+    },
+  );
+  assert.ok(Number(ordinaryTailwindDuration) > 0,
+    'A non-permanent Tailwind battle effect must use the ordinary finite duration');
+  assert.ok(ordinaryTailwindBattle.turns > 0,
+    'A battle with ordinary-duration Tailwind must complete normally');
+
   const route22CharmanderHardcoreRecord = getVerifiedOpponentRecords('rr41-101')
     .find((record) => record.teamVariant === 'Rival has Charmander');
   assert.ok(route22CharmanderHardcoreRecord,
