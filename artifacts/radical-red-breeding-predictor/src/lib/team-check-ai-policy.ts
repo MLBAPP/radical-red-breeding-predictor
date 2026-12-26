@@ -2805,13 +2805,9 @@ export function scoreMove(
     if (hasRadicalRedPartnerTargetSynergy(attacker, target, move, battle)) {
       return { score: 101, maxDamage: 0 };
     }
-    if (metadata.category === 'Status' ||
-        RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS.has(id(metadata.id)) ||
-        (metadata.power <= 0 && !RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS.has(id(metadata.id)))) {
-      return { score: moveStatusScore(move, attacker, target, battle, predictedDefenderMove), maxDamage: 0 };
-    }
-    // The trainer's own partner is not a normal damage target. The game drops
-    // partner targets below 101, reserving them for positive ability synergies.
+    // The trainer's own partner is not a normal damage/status target. The game
+    // drops partner targets below 101; only verified positive ability triggers
+    // are modeled here until partner-support move weights are source-confirmed.
     return { score: 100, maxDamage: 0 };
   }
 
