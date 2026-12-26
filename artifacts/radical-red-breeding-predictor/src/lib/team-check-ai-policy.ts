@@ -617,7 +617,9 @@ export function getRadicalRedToxicMoveBonus(
   const corrosion = attackerAbility === 'corrosion';
   const grounded = isStaticGroundedForSwitch(target, battle);
   const terrain = id(String(battle?.field?.terrain ?? ''));
-  if (target?.status || target?.statusState?.status ||
+  const weather = id(String(battle?.field?.weather ?? ''));
+  if ((ability === 'hydration' && ['raindance', 'primordialsea'].includes(weather)) ||
+      target?.status || target?.statusState?.status ||
       target?.volatiles?.substitute || target?.side?.sideConditions?.safeguard ||
       (terrain === 'mistyterrain' && grounded) ||
       ['immunity', 'pastelveil', 'purifyingsalt', 'magicguard', 'poisonheal',
