@@ -839,7 +839,7 @@ export function getTagBattleForcedSwitchCounts(active: any[], party: any[]): {
  * counts all six allied reserves together; recompute its switch/pass allowance
  * by trainer ownership immediately after that normal reset.
  */
-function applyTagBattleOwnedSwitchRules(battle: any): void {
+export function applyTagBattleOwnedSwitchRules(battle: any): void {
   for (const side of battle?.sides ?? []) {
     if (!Array.isArray(side?.pokemon) ||
         !side.pokemon.some((pokemon: any) => String(pokemon?.set?.name ?? '').startsWith('partner-')) ||
