@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
-import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, isRadicalRedCounterMoveValid, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1815,6 +1815,42 @@ async function main() {
   assert.equal(isRadicalRedCounterMoveValid(
     metalBurstMove, slowLockAttacker, targetPhysicalMove, lockPredictedTackle, {},
   ), true, 'Metal Burst is valid when the opponent moves before the trainer');
+
+  const destinyBondMove = rrDex.moves.get('Destiny Bond');
+  const destinyBondTrainer: any = {
+    ...safeSetupAttacker,
+    hp: 30, maxhp: 100, ability: 'None',
+    storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'recover', pp: 10 }, { id: 'protect', pp: 10 }],
+  };
+  const destinyBondFoe: any = {
+    ...safeSetupTarget,
+    hp: 100, maxhp: 100,
+    storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
+    moveSlots: [{ id: 'seismictoss', pp: 20 }],
+  };
+  assert.equal(getRadicalRedDestinyBondBonus(
+    destinyBondMove, destinyBondTrainer, destinyBondFoe, {}, rrDex.moves.get('Seismic Toss'),
+  ), 6, 'A faster stall Pokémon favors Destiny Bond when the predicted attack will KO it');
+  assert.equal(getRadicalRedDestinyBondBonus(
+    destinyBondMove, {
+      ...destinyBondTrainer, hp: 80,
+      storedStats: { spe: 30, atk: 100, def: 100, spa: 100, spd: 100 },
+    }, destinyBondFoe, {}, rrDex.moves.get('Seismic Toss'),
+  ), 6, 'A slower stall Pokémon favors Destiny Bond when the predicted attack can 2HKO it');
+  assert.equal(getRadicalRedDestinyBondBonus(
+    destinyBondMove, {
+      ...destinyBondTrainer, hp: 100,
+    }, destinyBondFoe, {}, rrDex.moves.get('Seismic Toss'),
+  ), -8, 'Destiny Bond is discouraged when the predicted attack cannot KO or 2HKO the trainer');
+  assert.equal(getRadicalRedDestinyBondBonus(
+    destinyBondMove, destinyBondTrainer, destinyBondFoe, {}, rrDex.moves.get('Thunder Wave'),
+  ), -8, 'Destiny Bond is discouraged against a predicted status move');
+  assert.equal(getRadicalRedDestinyBondBonus(
+    destinyBondMove, destinyBondTrainer, {
+      ...destinyBondFoe, volatiles: { destinybond: true },
+    }, {}, rrDex.moves.get('Seismic Toss'),
+  ), -8, 'Destiny Bond is discouraged when already active');
   assert.equal(getRadicalRedSlowKoBonus(slowKoAttacker, slowKoTarget, {}), 9,
     'Stall gets +9 when its slow KO removes the last opposing Pokémon and that target can 2HKO it');
 
