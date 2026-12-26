@@ -66,6 +66,20 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 			if (pokemon.side.id === 'p1') return this.modify(speed, 0.25);
 		},
 	},
+	radicalredpermanentmagmastorm: {
+		name: 'Radical Red Permanent Magma Storm',
+		effectType: 'PseudoWeather',
+		duration: 0,
+		onTrapPokemon(pokemon) {
+			if (pokemon.side.id === 'p1' && !pokemon.hasType('Fire')) pokemon.tryTrap();
+		},
+		onResidualOrder: 13,
+		onResidual(pokemon) {
+			if (pokemon.side.id === 'p1' && !pokemon.hasType('Fire')) {
+				this.damage(pokemon.baseMaxhp / 8);
+			}
+		},
+	},
 	desolateland: {
 		name: 'DesolateLand',
 		effectType: 'Weather',
