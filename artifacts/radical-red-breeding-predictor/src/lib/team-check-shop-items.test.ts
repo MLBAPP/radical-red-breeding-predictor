@@ -1,4 +1,4 @@
-import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckMgmStatEligibleHeldItems } from './team-check-item-sources';
+import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckItemAcquisitionSources, getTeamCheckMgmStatEligibleHeldItems } from './team-check-item-sources';
 import assert from 'node:assert/strict';
 import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
 
@@ -45,6 +45,13 @@ assert.equal(isTeamCheckHeldItemUnlocked('oranberry', 1), true);
 for (const item of ['weaknesspolicy', 'throatspray', 'airballoon', 'lightclay', 'damprock', 'heatrock', 'icyrock', 'smoothrock', 'ejectbutton', 'boosterenergy']) {
   assert.equal(isTeamCheckHeldItemUnlocked(item, 115, true), false, item + ' is unobtainable in Hardcore');
   assert.equal(isTeamCheckHeldItemUnlocked(item, 115, false), true, item + ' must not be blocked in ordinary mode');
+}
+for (const item of [
+  'Weakness Policy', 'Throat Spray', 'Air Balloon', 'Light Clay',
+  'Heat Rock', 'Damp Rock', 'Smooth Rock', 'Icy Rock', 'Eject Button', 'Booster Energy',
+]) {
+  assert.deepEqual(getTeamCheckItemAcquisitionSources(item), [],
+    item + ' must not be shown as an obtainable Hardcore held item');
 }
 assert.equal(isTeamCheckHeldItemUnlocked('electricseed', 1, false), true, 'terrain seed gates are Hardcore-only');
 assert.deepEqual(getTeamCheckShopHeldItemInventory(115, false), {}, 'non-Hardcore runs must not use this Hardcore shop list');
