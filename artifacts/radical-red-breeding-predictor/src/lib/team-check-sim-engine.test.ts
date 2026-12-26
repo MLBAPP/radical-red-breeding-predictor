@@ -5920,6 +5920,7 @@ async function main() {
       maxRequests: 30,
       timeoutMs: 10000,
       choosePlayerAction: (request: any, side: string, battle: any) => {
+        if (request?.teamPreview) return 'default';
         if (side === 'p1' && !forcedPassWasAttempted) {
           forcedPassWasAttempted = true;
           const alliedSide = battle.sides[0];
@@ -5948,7 +5949,7 @@ async function main() {
           ? request.forceSwitch.map((forced: boolean) => forced ? 'pass' : 'move 1').join(', ')
           : 'move 1, move 1';
       },
-      chooseOpponentAction: () => 'move 1, move 1',
+      chooseOpponentAction: (request: any) => request?.teamPreview ? 'default' : 'move 1, move 1',
     },
   );
   assert.equal(forcedPassWasAttempted, true,
