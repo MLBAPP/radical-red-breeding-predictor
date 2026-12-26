@@ -181,10 +181,11 @@ export function getEffectiveAbility(
 // as ordinary 1-power moves.
 const RR_CALC_ZERO_POWER_DAMAGE_MOVE_IDS = new Set([
   'finalgambit', 'guardianofalola', 'seismictoss', 'nightshade', 'dragonrage', 'sonicboom',
+  'superfang', 'endeavor', 'psywave', 'fissure', 'guillotine', 'horndrill', 'sheercold',
+  'naturesmadness', 'ruination',
 ]);
 const RR_CALC_UNSUPPORTED_DAMAGE_MOVE_IDS = new Set([
-  'superfang', 'endeavor', 'psywave', 'counter', 'mirrorcoat', 'metalburst', 'bide',
-  'fissure', 'guillotine', 'horndrill', 'sheercold', 'naturesmadness', 'ruination',
+  'counter', 'mirrorcoat', 'metalburst', 'bide',
   // These require party state, hit history, PP, turn history, or random power
   // that is not supplied to the single-action RRCalc resolver.
   'beatup', 'rollout', 'iceball', 'furycutter', 'echoedvoice', 'ragefist', 'lastrespects',
@@ -344,73 +345,117 @@ export function getDamage(
   const defenderSet = defender?.set ?? {};
   const fixedMove = rrDex.moves.get(moveName);
   const fixedDamage = (() => {
+    const targetHp = Math.max(0, Number(defender?.hp ?? 0));
+    const attackerHp = Math.max(0, Number(attacker?.hp ?? 0));
+    const attackerLevel = Math.max(1, Number(attacker?.level ?? 1));
+    const defenderLevel = Math.max(1, Number(defender?.level ?? 1));
     switch (moveId) {
       case 'seismictoss':
       case 'nightshade':
-        return Math.max(0, Number(attacker?.level ?? 0));
+        return { min: attackerLevel, max: attackerLevel };
       case 'dragonrage':
-        return 40;
+        return { min: 40, max: 40 };
       case 'sonicboom':
-        return 20;
+        return { min: 20, max: 20 };
       case 'finalgambit':
-        return Math.max(0, Number(attacker?.hp ?? 0));
-      case 'guardianofalola':
-        return Math.floor(Math.max(0, Number(defender?.hp ?? 0)) * 3 / 4);
+        return { min: attackerHp, max: attackerHp };
+      case 'guardianofalola': {
+        const damage = Math.floor(targetHp * 3 / 4);
+        return { min: damage, max: damage };
+      }
+      case 'superfang':
+      case 'naturesmadness':
+      case 'ruination': {
+        const damage = Math.floor(targetHp / 2);
+        return { min: damage, max: damage };
+      }
+      case 'endeavor': {
+        const damage = Math.max(0, targetHp - attackerHp);
+        return { min: damage, max: damage };
+      }
+      case 'psywave':
+        return {
+          min: Math.max(1, Math.floor(attackerLevel / 2)),
+          max: Math.max(1, Math.floor(attackerLevel * 1.5)),
+        };
+      case 'fissure':
+      case 'guillotine':
+      case 'horndrill':
+      case 'sheercold':
+        return { min: targetHp, max: targetHp };
       default:
         return null;
     }
   })();
   if (fixedDamage !== null) {
-    const canonicalFixedType = ({
+    const canonicalFixedType: Record<string, string> = {
       seismictoss: 'Fighting',
       nightshade: 'Ghost',
       dragonrage: 'Dragon',
       sonicboom: 'Normal',
       finalgambit: 'Fighting',
       guardianofalola: 'Fairy',
-    } as Record<string, string>)[moveId];
-    const fixedType = canonicalFixedType || metadata.type || fixedMove?.type;
-    const canonicalFixedAccuracy = ({
+      superfang: 'Normal',
+      endeavor: 'Normal',
+      psywave: 'Psychic',
+      fissure: 'Ground',
+      guillotine: 'Normal',
+      horndrill: 'Normal',
+      sheercold: 'Ice',
+      naturesmadness: 'Fairy',
+      ruination: 'Dark',
+    };
+    const fixedType = canonicalFixedType[moveId] || metadata.type || fixedMove?.type;
+    const canonicalFixedAccuracy: Record<string, number> = {
       seismictoss: 100,
       nightshade: 100,
       dragonrage: 100,
       sonicboom: 90,
       finalgambit: 100,
       guardianofalola: 100,
-    } as Record<string, number>)[moveId];
-    const fixedAccuracy = canonicalFixedAccuracy ??
+      superfang: 90,
+      endeavor: 100,
+      psywave: 100,
+      fissure: 30,
+      guillotine: 30,
+      horndrill: 30,
+      sheercold: 20,
+      naturesmadness: 90,
+      ruination: 90,
+    };
+    let fixedAccuracy = canonicalFixedAccuracy[moveId] ??
       metadata.accuracy ??
       (typeof fixedMove?.accuracy === 'number' ? fixedMove.accuracy :
         fixedMove?.accuracy === true ? 100 : null);
+    if (['fissure', 'guillotine', 'horndrill', 'sheercold'].includes(moveId)) {
+      fixedAccuracy = Math.max(0, Math.min(100,
+        Number(fixedAccuracy ?? 0) + attackerLevel - defenderLevel,
+      ));
+    }
+    const fixedType = canonicalFixedType[moveId] || metadata.type || fixedMove?.type;
     if (!fixedType || fixedAccuracy === null || fixedAccuracy === undefined) return null;
     const defenderTypes = getSafePokemonTypes(defender);
     const canonicalDefenderTypes = rrDex.species.get(pokemonName(defender))?.types ?? [];
     const resolvedDefenderTypes = defenderTypes.length ? defenderTypes : canonicalDefenderTypes;
     const effectiveness = getTeamCheckTypeEffectiveness(fixedType, resolvedDefenderTypes);
-    const fixedTypeImmunities: Record<string, string[]> = {
-      Fighting: ['Ghost'],
-      Ghost: ['Normal'],
-      Dragon: ['Fairy'],
-      Normal: ['Ghost'],
-      Fairy: [],
-    };
-    const typeImmune = (fixedTypeImmunities[fixedType] ?? []).some((type) =>
-      resolvedDefenderTypes.includes(type),
-    );
+    const typeImmune = typeof effectiveness === 'number' && effectiveness === 0;
     const abilityBlocked = isMoveAbsorbedByAbility(
       defender, fixedMove ?? { type: fixedType }, battle, attacker, fixedType,
+    );
+    const ohkoMove = ['fissure', 'guillotine', 'horndrill', 'sheercold'].includes(moveId);
+    const ohkoBlocked = ohkoMove && (
+      id(getEffectiveAbility(defender, battle)) === 'sturdy' ||
+      (moveId === 'sheercold' && resolvedDefenderTypes.includes('Ice'))
     );
     const wonderGuardBlocked = id(getEffectiveAbility(defender, battle)) === 'wonderguard' &&
       !(typeof effectiveness === 'number' && effectiveness > 1) &&
       moveId !== 'guardianofalola';
-    const damage = typeImmune || abilityBlocked || wonderGuardBlocked
-      ? 0
-      : fixedDamage;
+    const blocked = typeImmune || abilityBlocked || ohkoBlocked || wonderGuardBlocked;
     return {
-      min: damage,
-      max: damage,
+      min: blocked ? 0 : fixedDamage.min,
+      max: blocked ? 0 : fixedDamage.max,
       accuracy: fixedAccuracy,
-      effectiveness: damage > 0 ? 1 : 0,
+      effectiveness: blocked || fixedDamage.max <= 0 ? 0 : 1,
       type: fixedType,
     };
   }
