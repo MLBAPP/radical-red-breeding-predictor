@@ -4550,6 +4550,27 @@ async function main() {
   );
   assert.ok(nuzzleVsOrdinaryTarget > nuzzleVsFrozenMist,
     'Frozen Mist must prevent the doubles AI from awarding secondary-effect value to Nuzzle');
+  const fakeOutMove = rrDex.moves.get('Fake Out');
+  assert.ok(fakeOutMove?.exists && [fakeOutMove.secondary, ...(fakeOutMove.secondaries ?? [])]
+    .some((effect: any) => effect?.volatileStatus === 'flinch' && Number(effect?.chance ?? 100) >= 50),
+  'Fake Out must expose its high-chance flinch secondary in the move data');
+  const fakeOutAttacker = {
+    ...eruptionAttacker(135),
+    species: { name: 'Ambipom' },
+    moveSlots: [{ id: 'fakeout', pp: 10 }],
+  };
+  const fakeOutTarget = { ...eruptionDefender, hp: 3000, maxhp: 3000, moveSlots: [] };
+  const fakeOutAgainstOrdinaryTarget = getDoublesDamagePoints(
+    fakeOutAttacker, fakeOutTarget, 'Fake Out', { gameType: 'doubles' }, 100, 2,
+  );
+  const fakeOutAgainstInnerFocus = getDoublesDamagePoints(
+    fakeOutAttacker, { ...fakeOutTarget, ability: 'Inner Focus' },
+    'Fake Out', { gameType: 'doubles' }, 100, 2,
+  );
+  assert.equal(fakeOutAgainstOrdinaryTarget, 4,
+    'A high-chance flinch must retain the useful-secondary doubles damage points when the attacker acts first');
+  assert.equal(fakeOutAgainstInnerFocus, 1,
+    'Inner Focus must prevent the doubles flinch-secondary bonus');
   assert.equal(getSwitchInHpAfterEntry({
     hp: 100, maxhp: 160, item: 'Black Sludge',
     getTypes: () => ['Normal'],
