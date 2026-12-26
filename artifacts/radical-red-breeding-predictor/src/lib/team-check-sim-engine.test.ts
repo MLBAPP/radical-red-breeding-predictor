@@ -1759,11 +1759,11 @@ async function main() {
   const damagingSubstituteTarget = {
     ...safeSetupTarget,
     storedStats: { spe: 50, atk: 300, def: 100, spa: 100, spd: 100 },
-    moveSlots: [{ id: 'earthquake', pp: 10 }],
+    moveSlots: [{ id: 'explosion', pp: 5 }],
   };
   assert.equal(getRadicalRedSubstituteMoveBonus(
     substituteMove, fastSubstituteAttacker, damagingSubstituteTarget, {},
-    rrDex.moves.get('Earthquake'),
+    rrDex.moves.get('Explosion'),
   ), -8, 'Substitute is rejected when the faster trainer would take at least one-quarter maximum HP');
   const allOutSubstituteAttacker = {
     ...fastSubstituteAttacker,
