@@ -40,7 +40,7 @@ function validMove(moveId: string, maxPp: number): boolean {
 
 const HARDCORE_BANNED_MOVE_IDS = new Set([
   'aquastep', 'fellstinger', 'flamecharge', 'poweruppunch', 'scaleshot', 'skullbash', 'trailblaze',
-  'chargebeam', 'electroshot', 'esperwing', 'fierydance', 'mete beam'.replace(/\s/g, ''), 'spitup', 'torchsong',
+  'chargebeam', 'electroshot', 'esperwing', 'fierydance', 'meteorbeam', 'spitup', 'torchsong',
   'acidarmor', 'agility', 'amnesia', 'autotomize', 'barrier', 'bellydrum', 'bulkup', 'calmmind',
   'coaching', 'coil', 'cosmicpower', 'cottonguard', 'curse', 'defensecurl', 'dragondance',
   'filletaway', 'geomancy', 'growth', 'harden', 'honeclaws', 'howl', 'irondefense', 'meditate',
