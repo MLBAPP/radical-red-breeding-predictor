@@ -2602,13 +2602,13 @@ async function main() {
     ...brendanTirtouga,
     set: { name: 'player-roster-1' },
     storedStats: { ...(brendanTirtouga.storedStats ?? {}), spe: 200 },
-    getStat: (stat: string) => stat === 'spe' ? 200 : brendanTirtouga.getStat(stat),
+    getStat: (stat: string) => stat === 'spe' ? 200 : Number(brendanTirtouga.storedStats?.[stat] ?? 0),
   };
   const tagProtectPartner = {
     ...brendanCorphish,
     set: { name: 'partner-brendan-1' },
     storedStats: { ...(brendanCorphish.storedStats ?? {}), spe: 80 },
-    getStat: (stat: string) => stat === 'spe' ? 80 : brendanCorphish.getStat(stat),
+    getStat: (stat: string) => stat === 'spe' ? 80 : Number(brendanCorphish.storedStats?.[stat] ?? 0),
   };
   const tagProtectFoeOne = { ...brendanTirtouga, set: { name: 'foe-protect-1' } };
   const tagProtectFoeTwo = { ...brendanTirtouga, set: { name: 'foe-protect-2' } };
