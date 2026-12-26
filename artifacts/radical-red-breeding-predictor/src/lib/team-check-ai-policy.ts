@@ -566,29 +566,32 @@ export function getRadicalRedWeatherMoveBonus(
   const hasOwnMoveType = (type: string) => ownMoves.some((candidate: any) =>
     id(String(candidate?.type ?? '')) === id(type),
   );
-  const foeHasMoveType = (type: string) => foeMoves.some((candidate: any) =>
-    id(String(candidate?.type ?? '')) === id(type),
+  const foeHasMove = (moveId: string) => ownMoveIds.has(moveId);
+  const targetHasMove = (moveId: string) => foeMoves.some((candidate: any) =>
+    id(String(candidate?.id ?? '')) === moveId,
   );
   let synergy = false;
 
   if (weather === 'raindance') {
     synergy = ['swiftswim', 'forecast', 'hydration', 'raindish', 'dryskin'].includes(ability) ||
       ownMoveIds.has('thunder') || ownMoveIds.has('hurricane') || ownMoveIds.has('weatherball') ||
-      hasOwnMoveType('Water') || foeHasMoveType('Fire') || item === 'damprock';
+      hasOwnMoveType('Water') || targetHasMove('morningsun') || item === 'damprock';
     if (item === 'utilityumbrella') synergy = false;
   } else if (weather === 'sunnyday') {
     synergy = ['chlorophyll', 'flowergift', 'forecast', 'leafguard', 'solarpower', 'harvest'].includes(ability) ||
       ownMoveIds.has('solarbeam') || ownMoveIds.has('morningsun') || ownMoveIds.has('weatherball') ||
-      ownMoveIds.has('growth') || hasOwnMoveType('Fire') || foeHasMoveType('Water') || item === 'heatrock';
+      ownMoveIds.has('growth') || hasOwnMoveType('Fire') || targetHasMove('thunder') || item === 'heatrock';
     if (item === 'utilityumbrella') synergy = false;
   } else if (weather === 'sandstorm') {
     synergy = ['sandveil', 'sandrush', 'sandforce', 'overcoat', 'magicguard'].includes(ability) ||
       ownTypes.some((type) => ['Rock', 'Steel', 'Ground'].includes(type)) ||
       ownMoveIds.has('shoreup') || ownMoveIds.has('weatherball') || item === 'smoothrock';
   } else {
-    synergy = ['snowcloak', 'slushrush', 'icebody', 'iceface'].includes(ability) ||
-      ownTypes.includes('Ice') || ownMoveIds.has('auroraveil') ||
-      ownMoveIds.has('blizzard') || ownMoveIds.has('weatherball') || item === 'icyrock';
+    if (ownMoveIds.has('auroraveil') &&
+        getRadicalRedSinglesAiRole(attacker, battle) === 'screens-support') return 8;
+    synergy = ['snowcloak', 'slushrush', 'icebody', 'forecast', 'magicguard', 'overcoat'].includes(ability) ||
+      ownMoveIds.has('blizzard') || ownMoveIds.has('auroraveil') ||
+      ownMoveIds.has('weatherball') || targetHasMove('morningsun') || item === 'icyrock';
   }
 
   if (!synergy) return -8;
