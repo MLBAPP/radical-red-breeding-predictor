@@ -751,6 +751,7 @@ export function getRadicalRedSlowKoBonus(attacker: any, target: any, battle?: an
       if (betterToKoLastFoe) return 9;
       return canTargetKnockOutTrainer(target, attacker, battle, 2) ? 6 : 3;
   }
+  return 3;
 }
 
 /**
