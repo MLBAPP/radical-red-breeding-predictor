@@ -778,7 +778,7 @@ export function getRadicalRedPhazingMoveBonus(
   const isClearSmog = moveId === 'clearsmog';
   const isPhazingMove = ['roar', 'whirlwind', 'dragontail', 'circlethrow'].includes(moveId);
   if (!isHaze && !isClearSmog && !isPhazingMove) return 0;
-  if (!isClearSmog && (target?.volatiles?.dynamax || target?.volatiles?.gigantamax)) return -8;
+  if (target?.volatiles?.dynamax || target?.volatiles?.gigantamax) return isClearSmog ? 0 : -8;
 
   const boosts = target?.boosts ?? {};
   const hasUsefulBoost = Object.values(boosts).some((stage: any) => Number(stage) > 0);
