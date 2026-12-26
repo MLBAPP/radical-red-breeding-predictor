@@ -1737,6 +1737,10 @@ async function main() {
     ...recoveryTarget, status: 'slp',
   }, {}), -8, 'Recovery is not selected against an incapacitated target that cannot attack');
   const spiteMove = rrDex.moves.get('Spite');
+  const fastSpiteAttacker = {
+    ...safeSetupAttacker,
+    storedStats: { spe: 120, atk: 100, def: 100, spa: 100, spd: 100 },
+  };
   const lowPpTarget = {
     ...safeSetupTarget,
     storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
@@ -1748,16 +1752,16 @@ async function main() {
     moveSlots: [{ id: 'tackle', pp: 5 }],
   };
   assert.equal(getRadicalRedSpiteMoveBonus(
-    spiteMove, safeSetupAttacker, lowPpTarget, {}, rrDex.moves.get('Tackle'),
+    spiteMove, fastSpiteAttacker, lowPpTarget, {}, rrDex.moves.get('Tackle'),
   ), getRadicalRedStatusViabilityBonus(
-    safeSetupAttacker, lowPpTarget, {}, 3,
+    fastSpiteAttacker, lowPpTarget, {}, 3,
   ), 'Spite is favored when the faster trainer can drain a predicted move with four or fewer PP');
   assert.equal(getRadicalRedSpiteMoveBonus(
-    spiteMove, safeSetupAttacker, normalPpTarget, {}, rrDex.moves.get('Tackle'),
+    spiteMove, fastSpiteAttacker, normalPpTarget, {}, rrDex.moves.get('Tackle'),
   ), 0, 'Spite is not favored when the predicted move has more than four PP');
   assert.equal(getRadicalRedSpiteMoveBonus(
     spiteMove, {
-      ...safeSetupAttacker, storedStats: { spe: 30, atk: 100, def: 100, spa: 100, spd: 100 },
+      ...fastSpiteAttacker, storedStats: { spe: 30, atk: 100, def: 100, spa: 100, spd: 100 },
     }, {
       ...safeSetupTarget, moveSlots: [{ id: 'swordsdance', pp: 20 }],
     }, {}, rrDex.moves.get('Swords Dance'),
@@ -1765,7 +1769,7 @@ async function main() {
     safeSetupAttacker, safeSetupTarget, {}, 3,
   ), 'Spite receives its status-move bonus when the opponent is predicted to use a status move');
   assert.equal(getRadicalRedSpiteMoveBonus(
-    spiteMove, safeSetupAttacker, lowPpTarget, {}, null,
+    spiteMove, fastSpiteAttacker, lowPpTarget, {}, null,
   ), 0, 'Spite receives no bonus when the opponent is predicted to switch');
 
     const painSplitMove = rrDex.moves.get('Pain Split');
