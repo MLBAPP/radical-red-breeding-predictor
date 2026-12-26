@@ -1108,6 +1108,12 @@ async function main() {
   assert.equal(moveStatusScore(sporeMove, safeSetupAttacker, safeSetupTarget, {
     field: { terrain: 'electricterrain', weather: '' },
   }), -1000, 'Sleep moves are rejected against grounded targets in Electric Terrain');
+  assert.equal(moveStatusScore(yawnMove, safeSetupAttacker, {
+    ...safeSetupTarget, side: { sideConditions: { safeguard: true } },
+  }, {}), -1000, 'Yawn is rejected through Safeguard');
+  assert.equal(moveStatusScore(yawnMove, safeSetupAttacker, {
+    ...safeSetupTarget, volatiles: { substitute: true },
+  }, {}), -1000, 'Yawn is rejected against a Substitute');
   assert.ok(moveStatusScore(yawnMove, safeSetupAttacker, safeSetupTarget, {}) > 100,
     'Yawn remains viable when the trainer cannot KO the target immediately');
   assert.equal(moveStatusScore(yawnMove, eruptionAttacker(135), {
