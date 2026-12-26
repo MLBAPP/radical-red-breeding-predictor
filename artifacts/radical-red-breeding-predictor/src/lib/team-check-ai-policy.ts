@@ -792,8 +792,9 @@ export function willFaintFromSecondaryDamage(attacker: any, battle: any): boolea
   const weatherEndsThisTurn = weatherDuration === 1;
   const item = id(String(attacker?.item ?? ''));
   const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
-  const weatherProtected = ['overcoat', 'magicguard', 'icebody'].includes(ability) ||
-    item === 'safetygoggles';
+  const weatherProtected = ability === 'overcoat' || ability === 'magicguard' ||
+    (weather === 'hail' && ability === 'icebody') ||
+    (!magicRoom && item === 'safetygoggles');
   if (!weatherEndsThisTurn && !weatherProtected) {
     if (weather === 'sandstorm' &&
         !types.some((type) => ['Rock', 'Ground', 'Steel'].includes(type)) &&
@@ -808,6 +809,8 @@ export function willFaintFromSecondaryDamage(attacker: any, battle: any): boolea
   if (!magicRoom && (item === 'leftovers' ||
       (item === 'blacksludge' && types.includes('Poison')))) {
     recovery += Math.floor(maxHp / 16);
+  } else if (!magicRoom && item === 'blacksludge' && !types.includes('Poison')) {
+    residual += Math.floor(maxHp / 8);
   }
   if (ability === 'poisonheal' && ['psn', 'tox'].includes(status)) {
     recovery += Math.floor(maxHp / 8);
