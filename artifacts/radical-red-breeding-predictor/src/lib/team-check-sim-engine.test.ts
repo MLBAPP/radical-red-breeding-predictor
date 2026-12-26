@@ -1791,6 +1791,16 @@ async function main() {
     storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [{ id: 'tackle', pp: 5 }],
   };
+  assert.equal(getUsableMoveSlots(lowPpTarget).length, 1,
+    'Spite test target has one usable move slot');
+  assert.equal(getUsableMoveSlots(lowPpTarget)[0].pp, 4,
+    'Spite test target has four PP remaining');
+  assert.equal(actsBefore(
+    fastSpiteAttacker, spiteMove, lowPpTarget, {}, rrDex.moves.get('Tackle'),
+  ), true, 'Spite test attacker moves before the predicted Tackle');
+  assert.equal(getRadicalRedStatusViabilityBonus(
+    fastSpiteAttacker, lowPpTarget, {}, 3,
+  ), 3, 'Spite test role has a positive status-viability bonus');
   assert.equal(getRadicalRedSpiteMoveBonus(
     spiteMove, fastSpiteAttacker, lowPpTarget, {}, rrDex.moves.get('Tackle'),
   ), getRadicalRedStatusViabilityBonus(
