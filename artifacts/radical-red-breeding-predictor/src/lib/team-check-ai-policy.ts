@@ -715,6 +715,7 @@ export function getRadicalRedFieldEffectMoveBonus(
   attacker: any,
   target: any,
   battle: any,
+  predictedDefenderMove?: any,
 ): number {
   const moveId = id(String(move?.id ?? move?.name ?? ''));
   const pseudo = battle?.field?.pseudoWeather ?? {};
@@ -802,17 +803,18 @@ export function getRadicalRedFieldEffectMoveBonus(
         !isStaticGroundedForSwitch(attacker, battle) ||
         !targetMoves.some((candidate: any) => isRrCalcDamageMove(candidate) &&
           id(String(candidate?.type ?? '')) === 'ground')) return 0;
-    if (id(String(target?.lastMove?.type ?? '')) === 'ground') {
-      return getRadicalRedStatusViabilityBonus(attacker, target, battle, 2);
-    }
-    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+    const predictedType = id(String(predictedDefenderMove?.type ?? ''));
+    const predictsGround = predictedType === 'ground';
+    const weight = predictsGround &&
+      actsBefore(attacker, move, target, battle, predictedDefenderMove) === true ? 3 :
+      predictsGround ? 2 : 1;
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, weight);
   }
 
   if (moveId === 'iondeluge') {
     if (!['voltabsorb', 'motordrive', 'lightningrod'].includes(attackerAbility) ||
         id(String(battle?.field?.pseudoWeather?.iondeluge ?? ''))) return 0;
-    const predictedType = id(String(battle?.predictedDefenderMove?.type ??
-      battle?.ai?.predictedDefenderMove?.type ?? ''));
+    const predictedType = id(String(predictedDefenderMove?.type ?? ''));
     return predictedType === 'normal'
       ? getRadicalRedStatusViabilityBonus(attacker, target, battle, 2)
       : 0;
@@ -1249,7 +1251,7 @@ export function moveStatusScore(
     score += getRadicalRedTerrainMoveBonus(move, attacker, target, battle);
   }
   if (['trickroom', 'tailwind', 'gravity', 'magicroom', 'wonderroom', 'magnetrise', 'iondeluge', 'courtchange'].includes(id(String(move.id ?? move.name ?? '')))) {
-    score += getRadicalRedFieldEffectMoveBonus(move, attacker, target, battle);
+    score += getRadicalRedFieldEffectMoveBonus(move, attacker, target, battle, predictedDefenderMove);
   }
   if (['taunt', 'encore', 'disable', 'torment'].includes(volatile)) {
     score += getRadicalRedLockMoveBonus(move, attacker, target, battle, predictedDefenderMove);
