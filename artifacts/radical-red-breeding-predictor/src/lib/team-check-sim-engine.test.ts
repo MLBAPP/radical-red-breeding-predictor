@@ -428,8 +428,8 @@ async function main() {
   });
   assert.equal(randomizedRival.team[5].species, expectedRivalStarter.name,
     'Rival starter species must use the same save-seeded pool mapping as the player');
-  assert.equal(randomizedRival.team[5].ability, 'Randomized Primary Ability',
-    'Rival starter ability must follow the mapped species ability slot');
+  assert.equal(randomizedRival.team[5].ability, expectedRivalStarter.regularAbilities?.[0],
+    'Rival boss ability must use the mapped species ordinary primary ability, never the player ability randomizer');
   assert.equal(randomizedRival.team[0].species, rivalSquirtleVariant!.team[0].species,
     'Non-starter Rival team members must remain unchanged');
   assert.equal(randomizeRivalStarterSlot(rivalSquirtleVariant!, 'Rival', {
