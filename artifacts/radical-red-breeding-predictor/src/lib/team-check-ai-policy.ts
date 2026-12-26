@@ -985,6 +985,7 @@ export function getRadicalRedSleepMoveBonus(
     case 'other':
       return 0;
   }
+  return 0;
 }
 
 /**
