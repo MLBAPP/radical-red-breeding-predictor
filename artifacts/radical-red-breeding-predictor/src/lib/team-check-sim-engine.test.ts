@@ -5896,6 +5896,58 @@ async function main() {
   assert.equal(qualifiesAsReliable(7), false, '7/10 wins must not qualify');
 
 
+
+  // Real Showdown choice-parser regression: one player-owned active slot remains
+  // healthy, the partner-owned active slot is fainted, and only player-owned
+  // reserves remain. In a switch request, the non-forced active slot also needs
+  // an explicit pass, so both slots are submitted as "pass, pass".
+  const forcedPassProbeTeam: any[] = [
+    { name: 'player-active-probe', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'partner-lance-3', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'player-reserve-1', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 0, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+    { name: 'player-reserve-2', species: 'Mewtwo', level: 100, nature: 'Modest', ability: 'Pressure', item: '', moves: ['Recover'], ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } },
+  ];
+  const harmlessProbeTeam: any[] = [1, 2].map((index) => ({
+    name: 'probe-opponent-' + index, species: 'Magikarp', level: 1,
+    nature: 'Hardy', ability: 'Swift Swim', item: '', moves: ['Splash'],
+    ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+  }));
+  let forcedPassWasAttempted = false;
+  const forcedPassProbe = await simulateRadicalRedBattle(
+    forcedPassProbeTeam, harmlessProbeTeam, {
+      gameType: 'doubles',
+      maxRequests: 30,
+      timeoutMs: 10000,
+      choosePlayerAction: (request: any, side: string, battle: any) => {
+        if (request?.teamPreview) return 'default';
+        if (side === 'p1' && !forcedPassWasAttempted) {
+          forcedPassWasAttempted = true;
+          const alliedSide = battle.sides[0];
+          const partnerPokemon = alliedSide.pokemon.find((pokemon: any) =>
+            String(pokemon?.set?.name ?? '').startsWith('partner-'));
+          assert.ok(partnerPokemon, 'The actual Showdown roster must retain partner ownership metadata');
+          const displacedActive = alliedSide.active[1];
+          if (displacedActive) displacedActive.active = false;
+          alliedSide.active[1] = partnerPokemon;
+          partnerPokemon.active = true;
+          partnerPokemon.position = 1;
+          partnerPokemon.hp = 0;
+          partnerPokemon.fainted = true;
+          partnerPokemon.switchFlag = true;
+          return 'pass, pass';
+        }
+        if (request?.forceSwitch) return request.forceSwitch.map((forced: boolean) => forced ? 'pass' : 'pass').join(', ');
+        return 'move 1, move 1';
+      },
+      chooseOpponentAction: (request: any) => request?.teamPreview ? 'default' : 'move 1, move 1',
+    },
+  );
+  assert.equal(forcedPassWasAttempted, true,
+    'The forced-pass probe must reach the live Showdown doubles request handler');
+  assert.ok(forcedPassProbe.choiceLog.includes('p1: pass, pass'),
+    'The real Showdown battle stream must accept both forced-switch-phase passes with healthy player reserves remaining');
+
   process.stdout.write('Radical Red Showdown engine and persistent-state regression tests passed.\\n');
 }
 
