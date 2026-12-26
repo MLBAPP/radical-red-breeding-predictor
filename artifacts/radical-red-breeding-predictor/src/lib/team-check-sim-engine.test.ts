@@ -1450,6 +1450,22 @@ async function main() {
     'Falkner Pewter Museum Trumbeak is Highest Lv -2, not cap -1',
   );
 
+  const ssAnneBrendan = getVerifiedOpponentRecord('rr41-024');
+  assert.ok(ssAnneBrendan, 'S.S. Anne Brendan source record is available');
+  const playerScaledCrawdaunt = toRadicalRedOpponentSet(
+    ssAnneBrendan.team[0], ssAnneBrendan.levelCap, ssAnneBrendan.trainerIndexId, 31,
+  );
+  assert.equal(playerScaledCrawdaunt.level, 31,
+    'S.S. Anne Brendan must use the current party maximum level, not a hardcoded level 30');
+
+  const soupercellRecord = getVerifiedOpponentRecord('rr41-110');
+  assert.ok(soupercellRecord, 'Soupercell Creator source record is available');
+  const level250Gigalith = toRadicalRedOpponentSet(
+    soupercellRecord.team[0], soupercellRecord.levelCap, soupercellRecord.trainerIndexId,
+  );
+  assert.equal(level250Gigalith.level, 250,
+    'Soupercell Gigalith must retain its documented level 250 rather than falling back to the level-85 cap');
+
   const brendanMedititeRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Meditite');
   assert.ok(brendanMedititeRecord, 'Brendan Meditite source record is available');
   const calibrationYamask = toRadicalRedPlayerSet({
