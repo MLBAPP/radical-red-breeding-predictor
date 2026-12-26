@@ -8670,7 +8670,6 @@
       "partnerTeam": [
         {
           "species": "Dragapult",
-          "levelRule": "Highest Lv",
           "nature": "Hasty",
           "ability": "Clear Body",
           "item": "Spell Tag",
@@ -8696,11 +8695,11 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          }
+          },
+          "level": 83
         },
         {
           "species": "Dialga",
-          "levelRule": "Highest Lv",
           "nature": "Modest",
           "ability": "Telepathy",
           "item": "Assault Vest",
@@ -8726,11 +8725,11 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          }
+          },
+          "level": 83
         },
         {
           "species": "Salamence-Mega",
-          "levelRule": "Highest Lv",
           "nature": "Naive",
           "ability": "Intimidate; Aerilate (Mega)",
           "item": "Salamencite",
@@ -8756,7 +8755,8 @@
             "spa": 31,
             "spd": 31,
             "spe": 31
-          }
+          },
+          "level": 82
         }
       ],
       "requiresPartnerTeam": true,
