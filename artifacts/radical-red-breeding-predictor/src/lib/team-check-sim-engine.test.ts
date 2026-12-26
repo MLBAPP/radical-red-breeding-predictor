@@ -3800,6 +3800,23 @@ async function main() {
     allyHitAttacker, [allyHitAttacker, eruptionDefender], 'Thunderbolt', {},
   ), 0, 'Single-target and spread-to-foes moves do not receive the ally-hit penalty');
 
+  const spreadOnlyAttacker = {
+    ...eruptionAttacker(135),
+    moveSlots: [{ id: 'earthquake', pp: 10 }],
+  };
+  const spreadOnlyTarget = {
+    ...eruptionDefender,
+    hp: 300,
+    maxhp: 300,
+    getTypes: () => ['Fire'],
+  };
+  assert.equal(getBestDoublesDamageMoveForTarget(
+    spreadOnlyAttacker, spreadOnlyTarget, { gameType: 'doubles' }, 2,
+  )?.moveId, 'earthquake', 'Earthquake should normally receive its best-target damage bonus');
+  assert.equal(getBestDoublesDamageMoveForTarget(
+    spreadOnlyAttacker, spreadOnlyTarget, { gameType: 'doubles' }, 2, true,
+  ), undefined, 'Wide Guard avoidance must exclude spread moves from best-per-target damage bonuses');
+
   const bestDamageMove = getBestDoublesDamageMoveForTarget(
     {
       ...eruptionAttacker(135),
