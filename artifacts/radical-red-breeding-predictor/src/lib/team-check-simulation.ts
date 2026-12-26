@@ -107,13 +107,18 @@ export function getRandomizedOpponentAbility(
     ? (abilityParts.at(-1) ?? '')
     : (abilityParts[0] ?? '');
   const sourceAbility = normalizeAbilityName(selectedAbility);
+  // Rival starter remapping may already have supplied the randomized ability
+  // for the mapped species. Avoid applying the same slot mapping twice.
+  const alreadyRandomizedSlot = prediction.slots.find((slot) =>
+    normalizeAbilityName(slot.randomizedName ?? '') === sourceAbility,
+  );
+  if (alreadyRandomizedSlot?.randomizedName) return alreadyRandomizedSlot.randomizedName;
   const originalSlot = prediction.slots.find((slot) =>
     normalizeAbilityName(slot.originalName) === sourceAbility,
   );
   const randomizedSlot = originalSlot ?? prediction.slots.find((slot) =>
-    normalizeAbilityName(slot.randomizedName ?? '') === sourceAbility ||
-    (context.hardcore &&
-      normalizeAbilityName(applyHardcoreAbilityReplacement(slot.originalName, species.name)) === sourceAbility),
+    context.hardcore &&
+    normalizeAbilityName(applyHardcoreAbilityReplacement(slot.originalName, species.name)) === sourceAbility,
   );
   return randomizedSlot?.randomizedName ?? pokemon.ability;
 }
