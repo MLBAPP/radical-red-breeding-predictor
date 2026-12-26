@@ -1216,6 +1216,8 @@ export function moveStatusScore(
   const powderBlocked = Boolean(move?.flags?.powder &&
     (targetTypes.includes('Grass') || targetAbility === 'overcoat' ||
       id(String(target?.item ?? '')) === 'safetygoggles'));
+  const statDropPenalty = getRadicalRedStatDropPenalty(attacker, target, move, battle);
+  if (statDropPenalty < 0) return 100 + statDropPenalty;
   // Pokemon.isGrounded() dispatches Battle.runEvent('Type'). Calling it
   // from trainer move scoring re-enters the AI policy and can overflow the stack.
   const grounded = isStaticGroundedForSwitch(target, battle);
@@ -2831,6 +2833,59 @@ function getRadicalRedAbilityTriggerPenalty(
   return 0;
 }
 
+/** CFRU viability penalties when a move's stat drop is blocked or backfires. */
+function getRadicalRedStatDropPenalty(
+  attacker: any,
+  target: any,
+  move: any,
+  battle: any,
+): number {
+  const effects = [
+    ...(move?.boosts ? [{ boosts: move.boosts, secondary: false }] : []),
+    ...(move?.secondary ? [{ ...move.secondary, secondary: true }] : []),
+    ...(Array.isArray(move?.secondaries)
+      ? move.secondaries.map((effect: any) => ({ ...effect, secondary: true }))
+      : []),
+  ];
+  const drops = effects.flatMap((effect: any) =>
+    Object.entries(effect?.boosts ?? {})
+      .filter(([, value]) => Number(value) < 0)
+      .map(([stat]) => ({ stat, secondary: Boolean(effect.secondary) })),
+  );
+  if (!drops.length) return 0;
+
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  const bypassesAbilities = ['moldbreaker', 'teravolt', 'turboblaze'].includes(attackerAbility);
+  const ability = bypassesAbilities ? '' : id(getEffectiveAbility(target, battle, [target]));
+  const droppedStats = new Set(drops.map((entry) => entry.stat));
+  const targetBoosts = target?.boosts ?? {};
+  const canRaise = (stat: string) => Number(targetBoosts[stat] ?? 0) < 6;
+  const targetMoves = getUsableMoveSlots(target).map((slot: any) => rrDex.moves.get(slot.id));
+  const hasPhysicalMove = targetMoves.some((entry: any) =>
+    entry?.category === 'Physical' && Number(entry.basePower ?? 0) > 0);
+  const hasSpecialMove = targetMoves.some((entry: any) =>
+    entry?.category === 'Special' && Number(entry.basePower ?? 0) > 0);
+
+  if (ability === 'contrary' || ability === 'mirrorarmor') return -20;
+  if (ability === 'defiant' && droppedStats.has('atk') && canRaise('atk') && hasPhysicalMove) return -8;
+  if (ability === 'competitive' && canRaise('spa') && hasSpecialMove) return -8;
+  if (['clearbody', 'whitesmoke', 'fullmetalbody'].includes(ability)) return -10;
+  if (ability === 'hypercutter' && droppedStats.has('atk')) return -10;
+  if (ability === 'bigpecks' && droppedStats.has('def')) return -10;
+  if (ability === 'keeneye' && droppedStats.has('accuracy')) return -10;
+
+  const item = id(String(target?.item ?? ''));
+  const magicRoom = Boolean(battle?.field?.pseudoWeather?.magicroom);
+  if (!magicRoom && item === 'clearamulet') return -10;
+  if (!magicRoom && item === 'covertcloak' && drops.some((entry) => entry.secondary)) return -10;
+  if (drops.some((entry) => entry.secondary) &&
+      ['shielddust', 'frozenmist'].includes(ability)) return -10;
+  if (target?.side?.sideConditions?.mist) return -10;
+  if (!bypassesAbilities && ability === 'flowerveil' &&
+      getSafePokemonTypes(target).includes('Grass')) return -10;
+  return 0;
+}
+
 export function scoreMove(
   attacker: any,
   target: any,
@@ -2982,6 +3037,7 @@ export function scoreMove(
 
   if (isTrainer) {
     score += getRadicalRedAbilityTriggerPenalty(attacker, target, move, damage, battle);
+    score += getRadicalRedStatDropPenalty(attacker, target, move, battle);
     // A frozen trainer gets the documented thaw bonus for a damaging Fire
     // move that thaws its user: +10 in singles, +20 in doubles.
     if (attacker?.status === 'frz' &&
