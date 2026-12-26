@@ -1734,6 +1734,17 @@ export function getRadicalRedStatusViabilityBonus(
   battle: any,
   boost = 1,
 ): number {
+  if (battle?.gameType === 'doubles') {
+    switch (getRadicalRedDoublesAiRole(attacker, battle)) {
+      case 'all-out-attacker': return 0;
+      case 'setup-attacker':
+      case 'trick-room-attacker': return 4 + boost;
+      case 'trick-room-setter': return 7 + boost;
+      case 'utility': return 3 + boost;
+      case 'phazer': return 8 + boost;
+      case 'team-support': return 2 + boost;
+    }
+  }
   const role = getRadicalRedSinglesAiRole(attacker, battle);
   switch (role) {
     case 'pure-attacker':
@@ -1764,6 +1775,34 @@ export function getRadicalRedSleepMoveBonus(
   battle: any,
 ): number {
   const accuracy = move?.accuracy === true ? 100 : Number(move?.accuracy ?? 100);
+  if (battle?.gameType === 'doubles') {
+    const role = getRadicalRedDoublesAiRole(attacker, battle);
+    const targetId = id(String(move?.target ?? ''));
+    const spreadTarget = ['alladjacentfoes', 'alladjacent', 'all'].includes(targetId);
+    const partner = (target?.side?.active ?? []).find((pokemon: any) =>
+      pokemon && pokemon !== target && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+    );
+    const partnerAbility = partner ? id(getEffectiveAbility(partner, battle)) : '';
+    const partnerTypes = partner ? getSafePokemonTypes(partner) : [];
+    const partnerGrounded = partner ? isStaticGroundedForSwitch(partner, battle) : false;
+    const partnerSleepBlocked = !partner || Boolean(partner.status || partner.statusState?.status ||
+      partner.volatiles?.substitute ||
+      ['insomnia', 'vitalspirit', 'sweetveil', 'comatose', 'purifyingsalt'].includes(partnerAbility) ||
+      partner.side?.sideConditions?.safeguard ||
+      (partnerGrounded && ['mistyterrain', 'electricterrain'].includes(id(String(battle?.field?.terrain ?? '')))) ||
+      (move?.flags?.powder && (partnerTypes.includes('Grass') ||
+        partnerAbility === 'overcoat' || id(String(partner.item ?? '')) === 'safetygoggles')));
+    const spreadSleep = spreadTarget && !partnerSleepBlocked;
+    if (role === 'utility' && accuracy >= 80) return 17;
+    if (accuracy < 80) return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    if (role === 'setup-attacker') return spreadSleep ? 18 : getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    if (role === 'trick-room-attacker' || role === 'trick-room-setter') {
+      return spreadSleep ? 16 : getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    }
+    if (role === 'phazer') return spreadSleep ? 17 : getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    if (role === 'team-support') return spreadSleep ? 19 : getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+    return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+  }
   if (accuracy < 80) return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
   switch (getRadicalRedSinglesAiRole(attacker, battle)) {
     case 'setup-stats-sweeper': return 9;
