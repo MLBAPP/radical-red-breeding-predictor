@@ -2787,6 +2787,17 @@ export function scoreMove(
       maxDamage: 0,
     };
   }
+  // Counter, Mirror Coat and Metal Burst are zero-power attacks, not utility
+  // status moves. Validate them against the trainer's predicted incoming hit
+  // before the generic unsupported-damage fallback can classify them as status.
+  if (isTrainer && usePredictedAction &&
+      ['counter', 'mirrorcoat', 'metalburst'].includes(id(moveName))) {
+    const predicted = predictPlayerMove(target, attacker, battle);
+    if (!isRadicalRedCounterMoveValid(move, attacker, target, predicted, battle)) {
+      return { score: -1000, maxDamage: 0 };
+    }
+    return { score: 100, maxDamage: 0 };
+  }
   const metadata = getTeamCheckMoveMetadata(moveName);
   if (!metadata) {
     if (id(moveName) === 'knockoff') {
