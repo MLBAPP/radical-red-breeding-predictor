@@ -80,6 +80,21 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 			}
 		},
 	},
+	radicalredserenegrace: {
+		name: 'Radical Red Serene Grace Field Effect',
+		effectType: 'PseudoWeather',
+		duration: 0,
+		onModifyMovePriority: -2,
+		onModifyMove(move, pokemon) {
+			if (pokemon.side.id !== 'p2') return;
+			if (move.secondaries) {
+				for (const secondary of move.secondaries) {
+					if (secondary.chance) secondary.chance *= 2;
+				}
+			}
+			if (move.self?.chance) move.self.chance *= 2;
+		},
+	},
 	desolateland: {
 		name: 'DesolateLand',
 		effectType: 'Weather',
