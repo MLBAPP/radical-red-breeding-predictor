@@ -3949,7 +3949,11 @@ export function chooseDoublesTrainerTargetCandidate(
   if (mostKOs > 0) {
     const megaTargets = preferredTargets.filter((candidate) => {
       const target = foes[candidate.targetIndex as number];
-      return Boolean(target?.species?.isMega || /-mega(?:-|$)/i.test(pokemonName(target)));
+      return Boolean(
+        target?.species?.isMega ||
+        /-mega(?:-|$)/i.test(pokemonName(target)) ||
+        target?.volatiles?.dynamax,
+      );
     });
     if (megaTargets.length === 1) return megaTargets[0];
     if (megaTargets.length > 1 && megaTargets.length < preferredTargets.length) {
