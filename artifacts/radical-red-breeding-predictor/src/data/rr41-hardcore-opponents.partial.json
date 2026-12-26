@@ -13338,7 +13338,7 @@
       "team": [
         {
           "species": "Meditite",
-          "levelRule": "Highest Lv",
+          "levelRule": "Highest Lv -2",
           "nature": "Adamant",
           "ability": "Pure Power",
           "item": "Muscle Band",
@@ -13368,7 +13368,7 @@
         },
         {
           "species": "Corphish",
-          "levelRule": "Highest Lv",
+          "levelRule": "Highest Lv -1",
           "nature": "Adamant",
           "ability": "Adaptability",
           "item": "Mystic Water",
@@ -13398,7 +13398,7 @@
         },
         {
           "species": "Numel",
-          "levelRule": "Highest Lv",
+          "levelRule": "Highest Lv -1",
           "nature": "Lonely",
           "ability": "Simple",
           "item": "Passho Berry",
