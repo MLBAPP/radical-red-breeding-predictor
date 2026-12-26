@@ -410,6 +410,17 @@ export function applyRadicalRedInitialFieldEffects(
       if (state) state.duration = 0;
       continue;
     }
+    if (effect.startsWith('permanent magma storm')) {
+      const magmaCondition = getCondition('radicalredpermanentmagmastorm');
+      const magmaId = magmaCondition?.id ?? 'radicalredpermanentmagmastorm';
+      if (!field.pseudoWeather?.[magmaId] &&
+          !field.addPseudoWeather?.('radicalredpermanentmagmastorm', source, magmaCondition)) {
+        throw new Error('Could not apply Hardcore Permanent Magma Storm');
+      }
+      const state = field.pseudoWeather?.[magmaId];
+      if (state) state.duration = 0;
+      continue;
+    }
     if (effect.startsWith('permanent swamp')) {
       const swampCondition = getCondition('radicalredpermanentswamp');
       const swampId = swampCondition?.id ?? 'radicalredpermanentswamp';
