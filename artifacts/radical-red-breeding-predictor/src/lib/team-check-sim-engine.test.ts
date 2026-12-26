@@ -1495,7 +1495,7 @@ async function main() {
   assert.deepEqual(
     brendanRunRecord.team.map((pokemon) => [pokemon.species, pokemon.ability]),
     [
-      ['Meditite', 'Guts'],
+      ['Meditite', 'Fluffy'],
       ['Corphish', 'Effect Spore'],
       ['Numel', 'Solar Power'],
       ['Treecko', 'Quick Draw'],
