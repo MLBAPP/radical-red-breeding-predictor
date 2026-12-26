@@ -1364,6 +1364,16 @@ async function main() {
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Numel')?.ability, 'Simple');
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Treecko')?.ability, 'Unburden');
   assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Corphish')?.ability, 'Adaptability');
+  assert.deepEqual(
+    brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Meditite')?.moves,
+    ['Fake Out', 'Rock Smash', 'Bullet Punch', 'Rock Tomb'],
+    'The verified Meditite moveset retains the observed Rock Tomb and source-listed support moves',
+  );
+  assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Meditite')?.ability, 'Pure Power');
+  assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Meditite')?.item, 'Muscle Band');
+  assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Corphish')?.item, 'Mystic Water');
+  assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Numel')?.item, 'Passho Berry');
+  assert.equal(brendanTrainerRecord?.team.find((pokemon) => pokemon.species === 'Treecko')?.item, 'Oran Berry');
 
   for (const [species, moves] of Object.entries(brendanObservedMovesets)) {
     assert.equal(moves.length, 4, `Brendan ${species} fixture has four recorded moves`);
