@@ -1479,6 +1479,16 @@ async function main() {
     evs: fixedDamageEvs,
     moves: [{ id: 'Shadow Ball', maxPp: 15 }],
   });
+  const soupercellBattle = await simulateRadicalRedBattle(
+    [calibrationYamask], [level250Gigalith], {
+      seed: [1, 2, 1, 250],
+      choosePlayerAction: chooseRadicalRedPlayerAction,
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+    },
+  );
+  assert.equal(soupercellBattle.opponentParty[0]?.level, 250,
+    'The battle engine must preserve the documented level-250 Soupercell Pokémon');
+
   const calibrationMeditite = toRadicalRedOpponentSet(
     brendanMedititeRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
   );
