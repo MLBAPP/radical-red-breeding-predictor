@@ -4,7 +4,7 @@ import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrai
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 import { getTeamCheckBattleLevelCap, isPlayerPokemonAllowedByBattleEffects } from './team-check-simulation';
 import { getLegalMoveCandidates, isHardcoreBannedMove } from './team-check-move-legality';
-import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, getDoublesProtectFromPartnerBonus, shouldIgnoreDoublesSpreadMoves, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, chooseDoublesTrainerTargetCandidate, shouldUseRadicalRedDoublesTrainerPolicy, isPartnerControlledPokemon, getOwnedBenchCandidates, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, hasRadicalRedPartnerTargetSynergy, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, chooseForcedSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, getDoublesProtectFromPartnerBonus, shouldIgnoreDoublesSpreadMoves, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, chooseDoublesTrainerTargetCandidate, shouldUseRadicalRedDoublesTrainerPolicy, isPartnerControlledPokemon, getOwnedBenchCandidates, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, hasRadicalRedPartnerTargetSynergy, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, chooseForcedSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getRadicalRedEffectiveSpeed, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -5096,6 +5096,47 @@ async function main() {
   const tiedTarget = { ...equalPriorityTarget, stats: { spe: 140 } };
   assert.equal(actsBefore(quickAttacker, tackleMove, tiedTarget, {}), null,
     'Equal priority and Speed must remain an unresolved speed tie');
+  const makeSpeedTestPokemon = (
+    speed: number, ability = 'Static', status = '', item = '',
+    sideConditions: Record<string, any> = {}, volatiles: Record<string, any> = {},
+  ) => ({
+    ability, status, item, hp: 100, maxhp: 100,
+    storedStats: { spe: speed, atk: 100, def: 100, spa: 100, spd: 100 },
+    battle: {}, volatiles, side: { battle: {}, active: [], sideConditions },
+    moveSlots: [{ id: tackleMove.id, pp: 35 }],
+    species: { name: 'Testmon', types: ['Normal'] },
+  });
+  const speedTieMove = rrDex.moves.get('Tackle');
+  const rainSpeedAttacker = makeSpeedTestPokemon(100, 'Swift Swim');
+  const speed150Target = makeSpeedTestPokemon(150);
+  assert.equal(getRadicalRedEffectiveSpeed(rainSpeedAttacker, {
+    field: { weather: 'raindance', weatherState: { suppressed: false } },
+  }), 200, 'Swift Swim doubles effective Speed in active rain');
+  assert.equal(actsBefore(rainSpeedAttacker, speedTieMove, speed150Target, {
+    field: { weather: 'raindance', weatherState: { suppressed: false } },
+  }, speedTieMove), true, 'Swift Swim must affect trainer move order');
+  const paralyzedAttacker = makeSpeedTestPokemon(200, 'Static', 'par');
+  assert.equal(getRadicalRedEffectiveSpeed(paralyzedAttacker, {}), 100,
+    'Paralysis halves Speed in the current generation');
+  assert.equal(actsBefore(paralyzedAttacker, speedTieMove, speed150Target, {}, speedTieMove), false,
+    'Paralysis must affect trainer move order');
+  const quickFeetAttacker = makeSpeedTestPokemon(100, 'Quick Feet', 'par');
+  assert.equal(getRadicalRedEffectiveSpeed(quickFeetAttacker, {}), 150,
+    'Quick Feet raises Speed by 50% while statused and suppresses paralysis reduction');
+  assert.equal(actsBefore(quickFeetAttacker, speedTieMove, makeSpeedTestPokemon(120), {}, speedTieMove), true,
+    'Quick Feet must affect trainer move order');
+  const tailwindAttacker = makeSpeedTestPokemon(100, 'Static', '', '', { tailwind: { duration: 4 } });
+  assert.equal(actsBefore(tailwindAttacker, speedTieMove, speed150Target, {}, speedTieMove), true,
+    'Tailwind doubles effective Speed for its side');
+  const scarfAttacker = makeSpeedTestPokemon(100, 'Static', '', 'Choice Scarf');
+  assert.equal(actsBefore(scarfAttacker, speedTieMove, makeSpeedTestPokemon(140), {}, speedTieMove), true,
+    'Choice Scarf applies its 1.5x Speed modifier');
+  const unburdenAttacker = makeSpeedTestPokemon(100, 'Unburden', '', '', {}, { unburden: {} });
+  assert.equal(actsBefore(unburdenAttacker, speedTieMove, speed150Target, {}, speedTieMove), true,
+    'Unburden doubles Speed after its volatile activates');
+  const powerItemAttacker = makeSpeedTestPokemon(200, 'Static', '', 'Power Anklet');
+  assert.equal(actsBefore(powerItemAttacker, speedTieMove, speed150Target, {}, speedTieMove), false,
+    'Power items halve Speed while held');
   assert.equal(mergeHardcoreRepickChoices(
     'move 1 1, move 2 2',
     'move 3 1, move 4 2',
