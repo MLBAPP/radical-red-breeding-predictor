@@ -1214,6 +1214,12 @@ export function moveStatusScore(
   if (moveId === 'laserfocus') {
     score += getRadicalRedLaserFocusMoveBonus(move, attacker, target, battle, predictedDefenderMove);
   }
+  if (moveId === 'snatch') {
+    score += getRadicalRedSnatchMoveBonus(attacker, target, battle, predictedDefenderMove);
+  }
+  if (moveId === 'psychup') {
+    score += getRadicalRedPsychUpMoveBonus(attacker, target, battle);
+  }
   if (moveId === 'substitute') {
     score += getRadicalRedSubstituteMoveBonus(move, attacker, target, battle, predictedDefenderMove);
   }
@@ -1245,7 +1251,7 @@ export function moveStatusScore(
     }
     score += getRadicalRedSleepMoveBonus(move, attacker, target, battle);
   } else if (move.status || move.volatileStatus) {
-    const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond', 'spite', 'substitute', 'imprison', 'laserfocus'].includes(volatile);
+    const lockVolatile = ['taunt', 'encore', 'disable', 'torment', 'destinybond', 'spite', 'substitute', 'imprison', 'laserfocus', 'snatch', 'psychup'].includes(volatile);
     if (!lockVolatile && (target?.status || target?.statusState?.status)) score -= 10;
     else if (!lockVolatile &&
         !['toxic', 'leechseed'].includes(id(String(move.id ?? move.name ?? '')))) {
@@ -1903,6 +1909,35 @@ export function getRadicalRedLaserFocusMoveBonus(
     return 0;
   }
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+}
+
+/** CFRU Snatch viability: reward only a predicted move with the Snatch flag. */
+export function getRadicalRedSnatchMoveBonus(
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): number {
+  if (!predictedDefenderMove?.flags?.snatch) return 0;
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
+}
+
+/** CFRU Psych Up viability: copy a meaningful +2-or-higher foe stat stage. */
+export function getRadicalRedPsychUpMoveBonus(
+  attacker: any,
+  target: any,
+  battle: any,
+): number {
+  if (id(getEffectiveAbility(attacker, battle)) === 'contrary') return -8;
+  const targetBoosts = target?.boosts ?? {};
+  const attackerBoosts = attacker?.boosts ?? {};
+  const usefulBoosts = Object.entries(targetBoosts).filter(([stat, amount]) =>
+    Number(amount) >= 2 && Number(amount) > Number(attackerBoosts[stat] ?? 0),
+  );
+  if (!usefulBoosts.length) return -8;
+  const role = getRadicalRedSinglesAiRole(attacker, battle);
+  if (role === 'pure-attacker' || role === 'setup-stats-sweeper') return 6;
+  return getRadicalRedStatusViabilityBonus(attacker, target, battle, 3);
 }
 
 /** CFRU Imprison viability: strongest when the foe is predicted to use a shared move. */
@@ -2573,7 +2608,7 @@ function scoreMove(
   const statusLockMove = ['taunt', 'encore', 'disable', 'torment', 'destinybond'].includes(
     id(String(move.volatileStatus ?? '')),
   );
-  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit', 'spite', 'substitute', 'imprison', 'laserfocus'].includes(
+  const statusPredictionMove = ['reflect', 'lightscreen', 'auroraveil', 'iondeluge', 'magnetrise', 'painsplit', 'spite', 'substitute', 'imprison', 'laserfocus', 'snatch'].includes(
     id(String(move.id ?? move.name ?? '')),
   );
   const predictedDefenderMove = isTrainer && usePredictedAction &&
