@@ -579,10 +579,11 @@ async function main() {
     researchOutcomes.filter((result) => result.teamId.startsWith('coverage-')).map((result) => result.teamId).sort(),
     coverageResearchTeams.map((team) => team.id).sort(),
     'Every generated full-pool coverage roster must be represented in the battle outcomes');
-  const randomizedAbilityNames = new Set(preBrendanResearchPool.species.flatMap((entry) =>
-    (entry.abilityPrediction?.slots ?? [])
-      .map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name)),
-  ));
+  const randomizedAbilityNamesBySpeciesId = new Map(preBrendanResearchPool.species.map((entry) => [
+    entry.speciesId,
+    new Set((entry.abilityPrediction?.slots ?? [])
+      .map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name))),
+  ]));
   const researchVariantsById = new Map([
     ...researchMatrix.teams.coverageTeams,
     ...researchMatrix.teams.profileTeams,
@@ -627,10 +628,10 @@ async function main() {
     team.members.length === 6 &&
     new Set(team.members.map((member) => member.speciesId)).size === 6,
   ), 'Every research team must contain six distinct species');
-  assert.ok(researchTeamSet.coverageTeams.some((team) =>
-    team.members.some((member) =>
-      Boolean(member.abilityName && randomizedAbilityNames.has(member.abilityName))),
-  ), 'Research teams must carry ability variants produced by the verified Restricted Randomizer');
+  assert.ok([...researchTeamSet.coverageTeams, ...researchTeamSet.profileTeams].every((team) =>
+    team.members.every((member) =>
+      Boolean(member.abilityName && randomizedAbilityNamesBySpeciesId.get(member.speciesId)?.has(member.abilityName))),
+  ), 'Every research team member must use one of that species’ verified Restricted Randomizer ability slots');
   assert.equal(
     preBrendanResearchPool.speciesIds.length,
     new Set(preBrendanResearchPool.speciesIds).size,
