@@ -3868,36 +3868,40 @@ export function hasLethalSwitchInFollowUp(
   foe: any,
   outgoingActive: any,
   battle: any,
-  knownOpeningMove?: any,
+  knownOpeningMoves?: any,
 ): boolean {
   if (!candidate || !foe || !outgoingActive) return false;
   const entryHp = getSwitchInHpAfterEntry(candidate, battle);
   if (entryHp <= 0) return true;
 
-  const openingMove = knownOpeningMove === undefined
-    ? predictTrainerMove(foe, outgoingActive, battle)
-    : knownOpeningMove;
-  if (!openingMove || !isRrCalcDamageMove(openingMove)) return false;
-  const openingDamage = getDamage(foe, candidate, openingMove.name, battle, {
-    defenderSwitching: 'in',
-  });
-  if (!openingDamage) return false;
-  const hpAfterOpening = entryHp - openingDamage.max;
-  if (hpAfterOpening <= 0) return true;
+  const openingMoves = knownOpeningMoves === undefined
+    ? predictTrainerMoves(foe, outgoingActive, battle)
+    : Array.isArray(knownOpeningMoves) ? knownOpeningMoves : [knownOpeningMoves];
+  if (!openingMoves.length) return false;
+  const followUpMoves = predictTrainerMoves(foe, candidate, battle);
+  if (!followUpMoves.length) return false;
 
-  const hpAfterRecovery = Math.min(
-    Number(candidate.maxhp ?? hpAfterOpening),
-    hpAfterOpening + getSwitchInEndOfTurnRecovery(candidate, battle, hpAfterOpening),
-  );
-  const followUpMove = predictTrainerMove(foe, candidate, battle);
-  if (!followUpMove || !isRrCalcDamageMove(followUpMove)) return false;
-  const followUpDamage = getDamage(foe, candidate, followUpMove.name, battle);
-  if (!followUpDamage) return false;
-  if (followUpDamage.max < hpAfterRecovery) return false;
+  for (const openingMove of openingMoves) {
+    if (!isRrCalcDamageMove(openingMove)) continue;
+    const openingDamage = getDamage(foe, candidate, openingMove.name, battle, {
+      defenderSwitching: 'in',
+    });
+    if (!openingDamage) continue;
+    const hpAfterOpening = entryHp - openingDamage.max;
+    if (hpAfterOpening <= 0) return true;
 
-  // A candidate that can remove the foe before its next attack is not trapped
-  // in the predicted two-hit sequence.
-  return !trainerCanKoBefore(candidate, foe, battle);
+    const hpAfterRecovery = Math.min(
+      Number(candidate.maxhp ?? hpAfterOpening),
+      hpAfterOpening + getSwitchInEndOfTurnRecovery(candidate, battle, hpAfterOpening),
+    );
+    for (const followUpMove of followUpMoves) {
+      if (!isRrCalcDamageMove(followUpMove)) continue;
+      const followUpDamage = getDamage(foe, candidate, followUpMove.name, battle);
+      if (!followUpDamage || followUpDamage.max < hpAfterRecovery) continue;
+      if (!trainerCanKoBefore(candidate, foe, battle)) return true;
+    }
+  }
+  return false;
 }
 
 function playerSwitchInScore(
@@ -3913,9 +3917,9 @@ function playerSwitchInScore(
   const endTurnRecovery = getSwitchInEndOfTurnRecovery(candidate, battle, candidateHp);
   // The trainer's opening move is selected against the outgoing active. It is
   // identical for every candidate, so calculate it once per switch decision.
-  const openingMoves = new Map<any, any>();
+  const openingMoves = new Map<any, any[]>();
   if (outgoingActive && opponents.length === 1) {
-    openingMoves.set(opponents[0], predictTrainerMove(opponents[0], outgoingActive, battle));
+    openingMoves.set(opponents[0], predictTrainerMoves(opponents[0], outgoingActive, battle));
   }
   const perFoeIncoming: number[] = [];
   for (const foe of opponents) {
@@ -4101,10 +4105,10 @@ export function predictPlayerMove(attacker: any, target: any, battle: any): any 
 }
 
 /** Predict the trainer's move against the player's outgoing active, before a voluntary switch resolves. */
-export function predictTrainerMove(attacker: any, target: any, battle: any): any | null | undefined {
-  let bestMove: any = null;
+export function predictTrainerMoves(attacker: any, target: any, battle: any): any[] {
   let bestScore = -1000;
   let scoredUsableMove = false;
+  const scoredMoves: Array<{ move: any; score: number }> = [];
   for (const slot of getUsableMoveSlots(attacker)) {
     const move = rrDex.moves.get(slot.id);
     if (!move?.exists || (!isRrCalcDamageMove(move) && move.category !== 'Status')) continue;
@@ -4114,13 +4118,15 @@ export function predictTrainerMove(attacker: any, target: any, battle: any): any
       attacker, target, move.name, battle, true,
       Number(battle?.turn ?? 0) <= 1, false, false,
     ).score;
-    if (score > bestScore) {
-      bestScore = score;
-      bestMove = move;
-    }
+    scoredMoves.push({ move, score });
+    if (score > bestScore) bestScore = score;
   }
-  if (!scoredUsableMove) return undefined;
-  return bestScore >= 100 ? bestMove : null;
+  if (!scoredUsableMove || bestScore < 100) return [];
+  return scoredMoves.filter((entry) => entry.score === bestScore).map((entry) => entry.move);
+}
+
+export function predictTrainerMove(attacker: any, target: any, battle: any): any | null | undefined {
+  return predictTrainerMoves(attacker, target, battle)[0] ?? null;
 }
 
 export function doesSwitchInSurvivePredictedMove(
