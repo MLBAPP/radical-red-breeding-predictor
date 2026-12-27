@@ -62,6 +62,15 @@ function moveId(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/** A campaign battle only clears for a no-death run when the player wins and every player-owned battler survives. NPC tag partners are excluded by the caller. */
+export function isNoDeathBattleWin(
+  winner: string | null,
+  playerName: string,
+  playerParty: Array<Pick<RadicalRedBattlePokemonState, 'fainted' | 'hp'>>,
+): boolean {
+  return winner === playerName && playerParty.every((member) => !member.fainted && member.hp > 0);
+}
+
 /** Enforce trainer-specific player-side type bans documented for Hardcore bosses. */
 export function isPlayerPokemonAllowedByBattleEffects(
   speciesName: string,
@@ -1582,7 +1591,7 @@ export function createCampaignTrialRunner(
     lastOrderByTrial.set(trialNumber, battle.trainer.order);
     return {
       // The battle engine's end result uses the player name (outcome.p1), not the protocol side id ('p1').
-      won: outcome.winner === outcome.p1,
+      won: isNoDeathBattleWin(outcome.winner, outcome.p1, playerParty),
       nextState,
       ...(captureReplay ? { replay: {
         recovery: { method: recoveryMethod, center: recoveryCenter },
