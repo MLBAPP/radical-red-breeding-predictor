@@ -5942,7 +5942,7 @@ async function main() {
   assert.ok(forcedPassProbe.choiceLog.includes('p1: pass, pass'),
     'The real Showdown battle must accept the partner forced pass while player-owned reserves remain healthy');
   assert.equal(forcedPassProbe.playerParty.find((pokemon: any) =>
-    pokemon.name === 'player-reserve-1')?.fainted, false,
+    pokemon.id === 'player-reserve-1')?.fainted, false,
     'The partner pass must not consume a healthy player-owned reserve');
 
   process.stdout.write('Radical Red Showdown engine and persistent-state regression tests passed.\\n');
