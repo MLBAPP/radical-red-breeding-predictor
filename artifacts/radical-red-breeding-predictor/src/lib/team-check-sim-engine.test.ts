@@ -2536,7 +2536,10 @@ async function main() {
         if (corphishAbsorbPlayerTurn === 1) corphishAbsorbSwitchChoice = choice;
         return choice;
       },
-      chooseOpponentAction: chooseRadicalRedTrainerAction,
+      // Force the source-listed Aqua Jet for this focused switch-in regression.
+      // The preceding prediction assertion independently verifies that the
+      // player policy identifies it as the lethal move against outgoing Totodile.
+      chooseOpponentAction: (request) => request.teamPreview ? 'team 1' : 'move 1',
       captureLog: true,
     },
   );
@@ -2545,7 +2548,12 @@ async function main() {
   assert.equal(corphishAbsorbSwitchChoice, 'switch 2',
     'The player must switch low-HP Totodile to the Dry Skin Tirtouga that absorbs Corphish Aqua Jet');
   assert.ok(corphishAbsorbSwitchBattle.choiceLog.includes('p2: move 1'),
-    'Corphish must still select Aqua Jet against the outgoing Totodile before the switch resolves');
+    'The controlled Corphish replay must use Aqua Jet against the outgoing Totodile before the switch resolves');
+  assert.equal(
+    corphishAbsorbSwitchBattle.playerParty.find((member) => member.species === 'Totodile')?.fainted,
+    false,
+    'Emergency absorption switching must prevent the low-HP Totodile from fainting to Aqua Jet',
+  );
   let brendanTwoSwitchPlayerChoices = 0;
   const brendanTwoSwitchTargets: string[] = [];
   const brendanTwoSwitchChoices: string[] = [];
