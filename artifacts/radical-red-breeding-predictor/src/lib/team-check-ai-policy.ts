@@ -3856,7 +3856,53 @@ export function switchInScore(candidate: any, foes: any[], battle: any): number 
   }
   return total;
 }
-function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
+/**
+ * Check whether a switch-in survives the opponent's next two decisions:
+ * the move already selected against the outgoing active, then the move
+ * selected against the incoming Pokemon on the following turn.
+ *
+ * This is a player-side no-death safeguard, not a change to trainer AI.
+ */
+export function hasLethalSwitchInFollowUp(
+  candidate: any,
+  foe: any,
+  outgoingActive: any,
+  battle: any,
+): boolean {
+  if (!candidate || !foe || !outgoingActive) return false;
+  const entryHp = getSwitchInHpAfterEntry(candidate, battle);
+  if (entryHp <= 0) return true;
+
+  const openingMove = predictTrainerMove(foe, outgoingActive, battle);
+  if (!openingMove || !isRrCalcDamageMove(openingMove)) return false;
+  const openingDamage = getDamage(foe, candidate, openingMove.name, battle, {
+    defenderSwitching: 'in',
+  });
+  if (!openingDamage) return false;
+  const hpAfterOpening = entryHp - Math.floor(openingDamage.max * 0.96);
+  if (hpAfterOpening <= 0) return true;
+
+  const hpAfterRecovery = Math.min(
+    Number(candidate.maxhp ?? hpAfterOpening),
+    hpAfterOpening + getSwitchInEndOfTurnRecovery(candidate, battle, hpAfterOpening),
+  );
+  const followUpMove = predictTrainerMove(foe, candidate, battle);
+  if (!followUpMove || !isRrCalcDamageMove(followUpMove)) return false;
+  const followUpDamage = getDamage(foe, candidate, followUpMove.name, battle);
+  if (!followUpDamage) return false;
+  if (Math.floor(followUpDamage.max * 0.96) < hpAfterRecovery) return false;
+
+  // A candidate that can remove the foe before its next attack is not trapped
+  // in the predicted two-hit sequence.
+  return !trainerCanKoBefore(candidate, foe, battle);
+}
+
+function playerSwitchInScore(
+  candidate: any,
+  foes: any[],
+  battle: any,
+  outgoingActive?: any,
+): number {
   let score = 100;
   const opponents = foes.filter(Boolean);
   const candidateHp = getSwitchInHpAfterEntry(candidate, battle);
@@ -3889,6 +3935,13 @@ function playerSwitchInScore(candidate: any, foes: any[], battle: any): number {
     }));
     perFoeIncoming.push(bestIncoming);
     score -= Math.min(30, bestIncoming / candidateHp * 22);
+    if (outgoingActive && opponents.length === 1 &&
+        hasLethalSwitchInFollowUp(candidate, foe, outgoingActive, battle)) {
+      // This is a guaranteed KO on the opponent's next predicted action,
+      // after surviving the switch-in hit. Keep it stronger than ordinary
+      // offensive matchup bonuses, while still ranking unsafe options.
+      score -= 100;
+    }
   }
   if (opponents.length > 1) {
     const combinedIncoming = perFoeIncoming.reduce((sum, damage) => sum + damage, 0);
@@ -4588,7 +4641,9 @@ export function chooseSwitch(
 
   const scored: Array<{ pokemon: any; score: number }> = bench.map((pokemon: any) => ({
     pokemon,
-    score: isTrainer ? switchInScore(pokemon, foes, battle) : playerSwitchInScore(pokemon, foes, battle),
+    score: isTrainer
+      ? switchInScore(pokemon, foes, battle)
+      : playerSwitchInScore(pokemon, foes, battle, active),
   }));
   const best = chooseHighestSwitchScore<{ pokemon: any; score: number }>(scored, battle, isTrainer);
   if (!best) return null;
