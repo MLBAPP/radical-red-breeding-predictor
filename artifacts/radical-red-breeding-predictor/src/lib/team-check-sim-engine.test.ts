@@ -5862,6 +5862,14 @@ async function main() {
     );
     assert.ok(fullTagResult.replay?.battleLog.some((line) => line.startsWith('|turn|')),
       'The complete source-backed tag battle must retain a real turn log for ' + trainerId);
+    assert.ok(fullTagResult.replay?.choiceLog.some((choice) => /^p1:\s*(?:move|switch|pass)/i.test(choice)),
+      'The player-side policy must make a real battle decision in source-backed tag battle ' + trainerId);
+    assert.ok(fullTagResult.replay?.choiceLog.some((choice) => /^p2:\s*(?:move|switch|pass)/i.test(choice)),
+      'The opposing trainer AI must make a real battle decision in source-backed tag battle ' + trainerId);
+    assert.ok(fullTagResult.replay?.battleLog.some((line) => /^\|move\|p2[ab]:/.test(line)),
+      'The source-backed opposing team must execute an actual move in tag battle ' + trainerId);
+    assert.ok(fullTagResult.replay?.battleLog.some((line) => line.startsWith('|-damage|')),
+      'The source-backed tag battle must resolve real damage rather than only initialize its teams: ' + trainerId);
   }
 
   const representativeReplay = {
