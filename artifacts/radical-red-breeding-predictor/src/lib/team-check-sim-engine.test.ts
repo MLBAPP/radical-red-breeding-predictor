@@ -1805,6 +1805,32 @@ async function main() {
   };
   const ceruleanArianaRecord = getVerifiedOpponentRecord('rr41-095');
   const ceruleanGiovanniRecord = getVerifiedOpponentRecord('rr41-096');
+  const gorgingCramorantRecord = getVerifiedOpponentRecord('rr41-072');
+  const gorgingCramorant = gorgingCramorantRecord?.team.find((pokemon) => pokemon.species === 'Cramorant-Gorging');
+  assert.ok(gorgingCramorant, 'Bird Keeper Jacob must retain Cramorant’s source-listed Gorging Form');
+  assert.ok(gorgingCramorantRecord?.battleEffects.includes('Cramorant starts in Gorging Form'),
+    'Cramorant’s Gorging Form start condition must remain attached to its trainer');
+  const gorgingCramorantSet = toRadicalRedOpponentSet(
+    gorgingCramorant!, gorgingCramorantRecord!.levelCap, gorgingCramorantRecord!.trainerIndexId,
+  );
+  assert.equal(gorgingCramorantSet.species, 'Cramorant-Gorging');
+  assert.equal(gorgingCramorantSet.ability, 'Gulp Missile');
+  assert.equal(gorgingCramorantSet.item, 'Focus Sash',
+    'Cramorant must enter in its documented Gorging Form with its source ability and item');
+
+  const mistyRematchRecord = getVerifiedOpponentRecord('rr41-077');
+  const heroPalafin = mistyRematchRecord?.team.find((pokemon) => pokemon.species === 'Palafin-Hero');
+  assert.ok(heroPalafin, 'Misty’s rematch must retain Palafin’s source-listed Hero Form');
+  assert.ok(mistyRematchRecord?.battleEffects.includes('Palafin is pre-transformed'),
+    'Palafin’s pre-transformed battle condition must remain attached to its trainer');
+  const heroPalafinSet = toRadicalRedOpponentSet(
+    heroPalafin!, mistyRematchRecord!.levelCap, mistyRematchRecord!.trainerIndexId,
+  );
+  assert.equal(heroPalafinSet.species, 'Palafin-Hero');
+  assert.equal(heroPalafinSet.ability, 'Mold Breaker');
+  assert.equal(heroPalafinSet.item, 'Mystic Water',
+    'Palafin must enter in Hero Form with its source ability and item');
+
   assert.deepEqual(ceruleanArianaRecord?.battleEffects, [
     'Back-to-back battle: follows Archer immediately',
   ], 'Ariana must retain only her documented back-to-back battle effect');
