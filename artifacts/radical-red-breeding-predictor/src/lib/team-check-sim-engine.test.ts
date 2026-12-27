@@ -2511,39 +2511,41 @@ async function main() {
   // A low-HP Totodile is threatened by Corphish's predicted Aqua Jet. The
   // player must account for the outgoing-target prediction and switch Dry
   // Skin Tirtouga in to absorb the hit, rather than exposing Totodile to KO.
-  const lowHpObservedTotodile = { ...observedTotodile, hp: 6 };
-  const corphishAbsorbSwitchFoe = toRadicalRedOpponentSet(
-    brendanCorphishRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
-  );
-  const corphishAbsorbSwitchBattle = {
-    turn: 7,
-    randomChance: () => false,
-    sides: [
-      {
-        active: [lowHpObservedTotodile],
-        pokemon: [lowHpObservedTotodile, observedTirtouga],
-        sideConditions: {},
+  let corphishAbsorbSwitchChoice = '';
+  let corphishAbsorbPredictedMove = '';
+  let corphishAbsorbPlayerTurn = 0;
+  const corphishAbsorbSwitchBattle = await simulateRadicalRedBattle(
+    [observedTotodile, observedTirtouga],
+    [toRadicalRedOpponentSet(
+      brendanCorphishRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
+    )],
+    {
+      seed: [1, 1, 2, 41],
+      choosePlayerAction: (request, side, battle) => {
+        if (request.teamPreview) return 'team 12';
+        corphishAbsorbPlayerTurn += 1;
+        if (corphishAbsorbPlayerTurn === 1) {
+          const outgoingTotodile = battle?.sides?.[0]?.active?.[0];
+          if (outgoingTotodile) outgoingTotodile.hp = 6;
+          const corphish = battle?.sides?.[1]?.active?.[0];
+          corphishAbsorbPredictedMove = String(
+            predictTrainerMove(corphish, outgoingTotodile, battle)?.id ?? 'none',
+          );
+        }
+        const choice = chooseRadicalRedPlayerAction(request, side, battle);
+        if (corphishAbsorbPlayerTurn === 1) corphishAbsorbSwitchChoice = choice;
+        return choice;
       },
-      {
-        active: [corphishAbsorbSwitchFoe],
-        pokemon: [corphishAbsorbSwitchFoe],
-        sideConditions: {},
-      },
-    ],
-  };
-  const corphishAbsorbFoe = corphishAbsorbSwitchBattle.sides[1].active[0];
-  assert.equal(
-    predictTrainerMove(corphishAbsorbFoe, lowHpObservedTotodile, corphishAbsorbSwitchBattle)?.id,
-    'aquajet',
-    'Corphish must predict Aqua Jet as its KO move against the low-HP outgoing Totodile',
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+      captureLog: true,
+    },
   );
-  assert.equal(
-    chooseSwitch(
-      { active: [{ trapped: false }] }, 'p1', corphishAbsorbSwitchBattle, 0, false, 0, new Set(),
-    ),
-    'switch 2',
-    'The player must switch low-HP Totodile to the Dry Skin Tirtouga that absorbs Corphish Aqua Jet',
-  );
+  assert.equal(corphishAbsorbPredictedMove, 'aquajet',
+    'The live Corphish battle must predict Aqua Jet against the low-HP outgoing Totodile');
+  assert.equal(corphishAbsorbSwitchChoice, 'switch 2',
+    'The player must switch low-HP Totodile to the Dry Skin Tirtouga that absorbs Corphish Aqua Jet');
+  assert.ok(corphishAbsorbSwitchBattle.choiceLog.includes('p2: move 1'),
+    'Corphish must still select Aqua Jet against the outgoing Totodile before the switch resolves');
   let brendanTwoSwitchPlayerChoices = 0;
   const brendanTwoSwitchTargets: string[] = [];
   const brendanTwoSwitchChoices: string[] = [];
