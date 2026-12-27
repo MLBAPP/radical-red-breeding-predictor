@@ -2379,17 +2379,19 @@ async function main() {
   const calibrationRockTombDamage = 43 - calibrationYamaskHp;
   console.log('Brendan calibration: level-14 Rock Tomb damage =', calibrationRockTombDamage);
 
-  // Nature selection must account for narrow survival margins, not just average
-  // incoming damage. This protects cases like the observed 48-HP Tirtouga
-  // taking 23 damage from Numel's Bulldoze and being left with almost no reserve.
+  // Nature selection must account for the number of maximum-damage hits
+  // needed to knock a Pokémon out. The observed 48-HP Tirtouga took 23 damage
+  // from Numel's first Bulldoze and 21 from the next, leaving only 4 HP.
   assert.equal(getNatureSurvivalRiskPenalty(48, 48), 100,
     'A nature candidate that can be OHKOed must receive the maximum survival-risk penalty');
   assert.equal(getNatureSurvivalRiskPenalty(24, 48), 60,
     'A nature candidate that can be 2HKOed must receive a strong survival-risk penalty');
   assert.ok(getNatureSurvivalRiskPenalty(23, 48) > getNatureSurvivalRiskPenalty(20, 48),
-    'A 48-HP Pokémon left with only a tiny margin after two hits must score less safely than a bulkier nature candidate');
-  assert.equal(getNatureSurvivalRiskPenalty(16, 48), 0,
-    'A candidate that retains at least one full hit of reserve after two hits must not be penalized');
+    'A closer 3HKO threshold must score as riskier than a less damaging 3HKO threshold');
+  assert.equal(getNatureSurvivalRiskPenalty(16, 48), 25,
+    'A nature candidate that is exactly 3HKOed must receive a meaningful survival-risk penalty');
+  assert.ok(getNatureSurvivalRiskPenalty(15, 48) > getNatureSurvivalRiskPenalty(11, 48),
+    'A closer 4HKO threshold must score as riskier than a longer survival margin');
   assert.equal(getNatureSurvivalRiskPenalty(0, 48), 0,
     'Unresolved or zero-damage matchups must not create artificial survival penalties');
 
