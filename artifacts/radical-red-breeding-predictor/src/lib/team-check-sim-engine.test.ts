@@ -626,8 +626,9 @@ async function main() {
     new Set(team.members.map((member) => member.speciesId)).size === 6,
   ), 'Every research team must contain six distinct species');
   assert.ok(researchTeamSet.coverageTeams.some((team) =>
-    team.members.some((member) => member.abilityName === 'Blaze'),
-  ), 'Research teams must carry randomized ability variants when verified ability data is available');
+    team.members.some((member) =>
+      Boolean(member.abilityName && randomizedAbilityNames.has(member.abilityName))),
+  ), 'Research teams must carry abilities produced by the verified Restricted Randomizer');
   assert.equal(
     preBrendanResearchPool.speciesIds.length,
     new Set(preBrendanResearchPool.speciesIds).size,
