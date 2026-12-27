@@ -350,7 +350,7 @@ function selectPlayerParty(
         }
       }
       const nature = chooseBestNature(
-        profile, speciesNames[member.id], moveCandidates, natureOpponentTeam, levelCap,
+        profile, speciesNames[member.id], moveCandidates, natureOpponentTeam, levelCap, member.hp,
       );
       const leadFoe = opponentTeam[0];
       const leadFoeSpecies = leadFoe ? getRadicalRedSpecies(leadFoe.species) : null;
@@ -480,6 +480,24 @@ function calculatePlayerStats(
   return { atk: stat('atk'), def: stat('def'), spa: stat('spa'), spd: stat('spd'), spe: stat('spe') };
 }
 
+/**
+ * Penalize nature candidates that leave too little HP margin against the
+ * strongest resolved hit from an opposing Pokémon. This is deliberately
+ * conservative: Team Check is a no-death planner, so a nature that survives
+ * two maximum hits with only a sliver of HP should not score like a safe
+ * three-hit matchup.
+ */
+export function getNatureSurvivalRiskPenalty(maxIncomingDamage: number, currentHp: number): number {
+  const damage = Math.max(0, Math.floor(Number(maxIncomingDamage) || 0));
+  const hp = Math.max(0, Math.floor(Number(currentHp) || 0));
+  if (damage <= 0 || hp <= 0) return 0;
+  if (damage >= hp) return 100;
+  const hpAfterTwoHits = hp - damage * 2;
+  if (hpAfterTwoHits <= 0) return 60;
+  const remainingHitMargin = Math.min(1, hpAfterTwoHits / damage);
+  return Math.round((1 - remainingHitMargin) * 4000) / 100;
+}
+
 function scoreNatureCandidate(
   natureName: string,
   profile: TeamCheckPlayerProfile,
@@ -487,6 +505,7 @@ function scoreNatureCandidate(
   moveCandidates: TeamCheckMoveCandidate[],
   opponentTeam: RadicalRedShowdownPokemonSet[],
   levelCap: number,
+  currentHp: number,
 ): number {
   const playerSpecies = profile.form?.trim() || speciesName;
   let offensiveScore = 0;
@@ -494,6 +513,7 @@ function scoreNatureCandidate(
   let resolvedOffense = 0;
   let resolvedDefense = 0;
   let speedScore = 0;
+  let survivalRiskPenalty = 0;
 
   for (const opponent of opponentTeam) {
     let bestDamage = 0;
@@ -525,6 +545,7 @@ function scoreNatureCandidate(
     }
 
     let worstIncoming = 0;
+    let worstIncomingDamage = 0;
     for (const moveName of opponent.moves) {
       const move = rrDex.moves.get(moveName);
       if (!move?.exists || move.category === 'Status') continue;
@@ -543,6 +564,7 @@ function scoreNatureCandidate(
           moveName,
         });
         worstIncoming = Math.max(worstIncoming, result.maxPercent);
+        worstIncomingDamage = Math.max(worstIncomingDamage, result.maxDamage);
       } catch {
         // Do not invent incoming damage for unsupported mechanics.
       }
@@ -550,6 +572,7 @@ function scoreNatureCandidate(
     if (worstIncoming > 0) {
       incomingScore += Math.min(200, worstIncoming);
       resolvedDefense += 1;
+      survivalRiskPenalty += getNatureSurvivalRiskPenalty(worstIncomingDamage, currentHp);
     }
 
     const foe = getRadicalRedSpecies(opponent.species);
@@ -566,8 +589,8 @@ function scoreNatureCandidate(
 
   const count = Math.max(1, opponentTeam.length);
   const coverage = (resolvedOffense + resolvedDefense) / Math.max(1, opponentTeam.length * 2);
-  return (offensiveScore / count) - (incomingScore / count) * 0.7 +
-    (speedScore / count) * 2 + coverage * 0.01;
+  return (offensiveScore / count) - (incomingScore / count) * 0.7 -
+    survivalRiskPenalty / count + (speedScore / count) * 2 + coverage * 0.01;
 }
 
 function chooseBestNature(
@@ -576,11 +599,12 @@ function chooseBestNature(
   moveCandidates: TeamCheckMoveCandidate[],
   opponentTeam: RadicalRedShowdownPokemonSet[],
   levelCap: number,
+  currentHp: number,
 ): string {
   return NATURE_NAMES
     .map((nature) => ({
       nature,
-      score: scoreNatureCandidate(nature, profile, speciesName, moveCandidates, opponentTeam, levelCap),
+      score: scoreNatureCandidate(nature, profile, speciesName, moveCandidates, opponentTeam, levelCap, currentHp),
       current: nature === profile.nature ? 1 : 0,
     }))
     .sort((a, b) => b.score - a.score || b.current - a.current)[0]?.nature ?? profile.nature;
@@ -1426,7 +1450,7 @@ export function createCampaignTrialRunner(
         const currentSlot = activeAbilitySlots.get(playerId) ?? inferTeamCheckAbilitySlot(profile, prediction);
         const hiddenAbilityChangeAvailable = dreamPatchesRemaining > 0;
         const initialNature = chooseBestNature(
-          optimizationProfile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap,
+          optimizationProfile, speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap, member.hp,
         );
         const abilityCandidates = getAbilityCandidates(
           { ...optimizationProfile, abilitySlot: currentSlot, nature: initialNature },
