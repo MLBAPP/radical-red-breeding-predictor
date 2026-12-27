@@ -544,12 +544,24 @@ async function main() {
   const researchOutcomes = [];
   for (const researchTeam of researchSimulationTeams) {
     const result = await simulatePreBrendanResearchTeam(researchTeam, {
-      captureLog: false,
+      captureLog: true,
       timeoutMs: 15000,
     });
     assert.ok(result.outcome.turns > 0 && result.outcome.winner !== null,
       'Research roster ' + researchTeam.id + ' must complete a model battle against Brendan');
-    researchOutcomes.push({ teamId: result.teamId, turns: result.outcome.turns, winner: result.outcome.winner });
+    const playerActions = result.outcome.choiceLog.filter((choice) => /^p1:\s*(?:move|switch|pass)/i.test(choice));
+    const trainerActions = result.outcome.choiceLog.filter((choice) => /^p2:\s*(?:move|switch|pass)/i.test(choice));
+    assert.ok(playerActions.length > 0,
+      'Research roster ' + researchTeam.id + ' must exercise the player battle policy');
+    assert.ok(trainerActions.length > 0,
+      'Research roster ' + researchTeam.id + ' must exercise Brendan’s trainer AI policy');
+    researchOutcomes.push({
+      teamId: result.teamId,
+      turns: result.outcome.turns,
+      winner: result.outcome.winner,
+      playerActionCount: playerActions.length,
+      trainerActionCount: trainerActions.length,
+    });
   }
   assert.equal(researchOutcomes.length, profileResearchTeams.length + coverageResearchTeams.length,
     'Every specialist profile and every full-pool coverage roster must complete a simulated battle against Brendan');
