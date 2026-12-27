@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { getRadicalRedSpecies, getTagBattleForcedSwitchCounts, applyTagBattleOwnedSwitchRules, resolveRadicalRedOpponentLevel, simulateRadicalRedBattle, toRadicalRedOpponentSet, toRadicalRedPlayerSet } from './team-check-sim-engine';
 import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrainerIndex } from './team-check-data';
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
-import { getTeamCheckBattleLevelCap, isPlayerPokemonAllowedByBattleEffects, getNatureSurvivalRiskPenalty } from './team-check-simulation';
+import { getTeamCheckBattleLevelCap, isPlayerPokemonAllowedByBattleEffects, getNatureSurvivalRiskPenalty, isNoDeathBattleWin } from './team-check-simulation';
 import { getLegalMoveCandidates, isHardcoreBannedMove } from './team-check-move-legality';
 import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, getDoublesProtectFromPartnerBonus, shouldIgnoreDoublesSpreadMoves, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, chooseDoublesTrainerTargetCandidate, shouldUseRadicalRedDoublesTrainerPolicy, isPartnerControlledPokemon, getOwnedBenchCandidates, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, hasRadicalRedPartnerTargetSynergy, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, chooseForcedSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getRadicalRedEffectiveSpeed, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
@@ -25,6 +25,18 @@ import { getReplayHpChanges } from './team-check-replay';
 import { consumeHeldItem, recoverBattleState, refillPokeVialsAtPokemonCenter, restoreHeldItemsForOrdinaryBattle, transitionToBackToBackBattle, usePokeVial } from './team-check-battle-state';
 
 async function main() {
+  assert.equal(isNoDeathBattleWin('Team Check Player', 'Team Check Player', [
+    { fainted: false, hp: 8 },
+    { fainted: false, hp: 1 },
+  ]), true, 'A player victory with every player-owned battler alive must clear a no-death trial');
+  assert.equal(isNoDeathBattleWin('Team Check Player', 'Team Check Player', [
+    { fainted: false, hp: 8 },
+    { fainted: true, hp: 0 },
+  ]), false, 'A player victory with even one fainted player-owned Pokémon must fail a no-death trial');
+  assert.equal(isNoDeathBattleWin('Opponent', 'Team Check Player', [
+    { fainted: false, hp: 8 },
+  ]), false, 'An opponent victory must not clear a no-death trial');
+
   const playerActiveNeedingSwitch = { switchFlag: true, hp: 0, set: { name: 'player-active' } };
   const partnerActiveNeedingSwitch = { switchFlag: true, hp: 0, set: { name: 'partner-lance-3' } };
   const playerReserveOne = { active: false, fainted: false, hp: 80, set: { name: 'player-reserve-1' } };
