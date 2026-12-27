@@ -579,9 +579,15 @@ async function main() {
     researchOutcomes.filter((result) => result.teamId.startsWith('coverage-')).map((result) => result.teamId).sort(),
     coverageResearchTeams.map((team) => team.id).sort(),
     'Every generated full-pool coverage roster must be represented in the battle outcomes');
+  const canonicalRandomizedAbilityName = (name: string) => {
+    const alias = name === 'As One' ? 'As One (Spectrier)' : name;
+    return rrDex.abilities.get(alias)?.name ?? alias;
+  };
   const randomizedAbilityNames = new Set(preBrendanResearchPool.species.flatMap((entry) =>
     (entry.abilityPrediction?.slots ?? [])
-      .map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name)),
+      .map((slot) => slot.randomizedName)
+      .filter((name): name is string => Boolean(name))
+      .map(canonicalRandomizedAbilityName),
   ));
   const invalidResearchSets = researchBattleSets.flatMap((team) =>
     team.sets.filter((set) =>
