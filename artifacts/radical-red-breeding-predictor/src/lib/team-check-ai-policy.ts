@@ -3882,7 +3882,7 @@ export function hasLethalSwitchInFollowUp(
     defenderSwitching: 'in',
   });
   if (!openingDamage) return false;
-  const hpAfterOpening = entryHp - Math.floor(openingDamage.max * 0.96);
+  const hpAfterOpening = entryHp - openingDamage.max;
   if (hpAfterOpening <= 0) return true;
 
   const hpAfterRecovery = Math.min(
@@ -3893,7 +3893,7 @@ export function hasLethalSwitchInFollowUp(
   if (!followUpMove || !isRrCalcDamageMove(followUpMove)) return false;
   const followUpDamage = getDamage(foe, candidate, followUpMove.name, battle);
   if (!followUpDamage) return false;
-  if (Math.floor(followUpDamage.max * 0.96) < hpAfterRecovery) return false;
+  if (followUpDamage.max < hpAfterRecovery) return false;
 
   // A candidate that can remove the foe before its next attack is not trapped
   // in the predicted two-hit sequence.
