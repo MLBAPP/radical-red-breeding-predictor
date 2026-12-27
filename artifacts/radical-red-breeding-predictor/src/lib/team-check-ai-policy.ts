@@ -3868,12 +3868,15 @@ export function hasLethalSwitchInFollowUp(
   foe: any,
   outgoingActive: any,
   battle: any,
+  knownOpeningMove?: any,
 ): boolean {
   if (!candidate || !foe || !outgoingActive) return false;
   const entryHp = getSwitchInHpAfterEntry(candidate, battle);
   if (entryHp <= 0) return true;
 
-  const openingMove = predictTrainerMove(foe, outgoingActive, battle);
+  const openingMove = knownOpeningMove === undefined
+    ? predictTrainerMove(foe, outgoingActive, battle)
+    : knownOpeningMove;
   if (!openingMove || !isRrCalcDamageMove(openingMove)) return false;
   const openingDamage = getDamage(foe, candidate, openingMove.name, battle, {
     defenderSwitching: 'in',
@@ -3908,6 +3911,12 @@ function playerSwitchInScore(
   const candidateHp = getSwitchInHpAfterEntry(candidate, battle);
   if (candidateHp <= 0) return -1000;
   const endTurnRecovery = getSwitchInEndOfTurnRecovery(candidate, battle, candidateHp);
+  // The trainer's opening move is selected against the outgoing active. It is
+  // identical for every candidate, so calculate it once per switch decision.
+  const openingMoves = new Map<any, any>();
+  if (outgoingActive && opponents.length === 1) {
+    openingMoves.set(opponents[0], predictTrainerMove(opponents[0], outgoingActive, battle));
+  }
   const perFoeIncoming: number[] = [];
   for (const foe of opponents) {
     let bestOutgoing = 0;
@@ -3936,7 +3945,9 @@ function playerSwitchInScore(
     perFoeIncoming.push(bestIncoming);
     score -= Math.min(30, bestIncoming / candidateHp * 22);
     if (outgoingActive && opponents.length === 1 &&
-        hasLethalSwitchInFollowUp(candidate, foe, outgoingActive, battle)) {
+        hasLethalSwitchInFollowUp(
+          candidate, foe, outgoingActive, battle, openingMoves.get(foe),
+        )) {
       // This is a guaranteed KO on the opponent's next predicted action,
       // after surviving the switch-in hit. Keep it stronger than ordinary
       // offensive matchup bonuses, while still ranking unsafe options.
