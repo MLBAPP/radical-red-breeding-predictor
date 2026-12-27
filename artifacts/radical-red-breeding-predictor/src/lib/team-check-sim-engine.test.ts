@@ -579,26 +579,29 @@ async function main() {
     researchOutcomes.filter((result) => result.teamId.startsWith('coverage-')).map((result) => result.teamId).sort(),
     coverageResearchTeams.map((team) => team.id).sort(),
     'Every generated full-pool coverage roster must be represented in the battle outcomes');
-  const normalizeResearchAbilityName = (name: string) => {
-    const normalized = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    // Showdown stores As One as separate Spectrier/Glastrier variants while
-    // the save's ability table records the shared ROM ability name.
-    return normalized.startsWith('asone') ? 'asone' : normalized;
-  };
-  const randomizedAbilityNames = new Set(preBrendanResearchPool.species.flatMap((entry) =>
-    (entry.abilityPrediction?.slots ?? [])
-      .map((slot) => slot.randomizedName)
-      .filter((name): name is string => Boolean(name))
-      .map(normalizeResearchAbilityName),
-  ));
-  const invalidResearchSets = researchBattleSets.flatMap((team) =>
-    team.sets.filter((set) =>
-      set.moves.length === 0 || set.moves.length > 4 || !randomizedAbilityNames.has(normalizeResearchAbilityName(set.ability)),
-    ).map((set) => ({ teamId: team.id, species: set.species, ability: set.ability })),
-  );
+  const randomizedAbilityNamesBySpeciesId = new Map(preBrendanResearchPool.species.map((entry) => [
+    entry.speciesId,
+    new Set((entry.abilityPrediction?.slots ?? [])
+      .map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name))),
+  ]));
+  const researchVariantsById = new Map([
+    ...researchMatrix.teams.coverageTeams,
+    ...researchMatrix.teams.profileTeams,
+  ].map((team) => [team.id, team]));
+  const invalidResearchSets = researchBattleSets.flatMap((team) => {
+    const sourceTeam = researchVariantsById.get(team.id);
+    return team.sets.flatMap((set, memberIndex) => {
+      const member = sourceTeam?.members[memberIndex];
+      const rawAbility = member?.abilityName ?? '';
+      const abilityAlias = rawAbility === 'As One' ? 'As One (Spectrier)' : rawAbility;
+      const expectedAbility = abilityAlias ? rrDex.abilities.get(abilityAlias)?.name : undefined;
+      return set.moves.length === 0 || set.moves.length > 4 || set.ability !== expectedAbility
+        ? [{ teamId: team.id, species: set.species, ability: set.ability, expectedAbility }]
+        : [];
+    });
+  });
   assert.deepEqual(invalidResearchSets, [],
-    'Research battle sets must carry an ability produced by the actual Restricted Randomizer and a legal moveset: ' +
-    JSON.stringify(invalidResearchSets.slice(0, 10)));
+    'Research battle sets must preserve each selected randomized ability through Showdown conversion and retain legal movesets');
   assert.equal(researchMatrix.randomizerPoolKey, 'pool_1032',
     'The research matrix must use the same verified standard species pool as Team Check');
   assert.equal(researchMatrix.pool.slots.length, 104,
@@ -625,10 +628,10 @@ async function main() {
     team.members.length === 6 &&
     new Set(team.members.map((member) => member.speciesId)).size === 6,
   ), 'Every research team must contain six distinct species');
-  assert.ok(researchTeamSet.coverageTeams.some((team) =>
-    team.members.some((member) =>
-      Boolean(member.abilityName && randomizedAbilityNames.has(member.abilityName))),
-  ), 'Research teams must carry abilities produced by the verified Restricted Randomizer');
+  assert.ok([...researchTeamSet.coverageTeams, ...researchTeamSet.profileTeams].every((team) =>
+    team.members.every((member) =>
+      Boolean(member.abilityName && randomizedAbilityNamesBySpeciesId.get(member.speciesId)?.has(member.abilityName))),
+  ), 'Every research team member must use one of that species’ verified Restricted Randomizer ability slots');
   assert.equal(
     preBrendanResearchPool.speciesIds.length,
     new Set(preBrendanResearchPool.speciesIds).size,
