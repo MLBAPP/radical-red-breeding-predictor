@@ -2512,6 +2512,9 @@ async function main() {
   // player must account for the outgoing-target prediction and switch Dry
   // Skin Tirtouga in to absorb the hit, rather than exposing Totodile to KO.
   const lowHpObservedTotodile = { ...observedTotodile, hp: 6 };
+  const corphishAbsorbSwitchFoe = toRadicalRedOpponentSet(
+    brendanCorphishRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
+  );
   const corphishAbsorbSwitchBattle = {
     turn: 7,
     randomChance: () => false,
@@ -2522,12 +2525,8 @@ async function main() {
         sideConditions: {},
       },
       {
-        active: [toRadicalRedOpponentSet(
-          brendanCorphishRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
-        )],
-        pokemon: [toRadicalRedOpponentSet(
-          brendanCorphishRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
-        )],
+        active: [corphishAbsorbSwitchFoe],
+        pokemon: [corphishAbsorbSwitchFoe],
         sideConditions: {},
       },
     ],
