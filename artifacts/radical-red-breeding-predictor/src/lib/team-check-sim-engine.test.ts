@@ -532,12 +532,12 @@ async function main() {
     researchBattleSets.find((team) => team.id === id),
   ).filter((team): team is NonNullable<typeof team> => Boolean(team));
   const coverageResearchTeams = researchBattleSets.filter((team) => team.id.startsWith('coverage-'));
-  const sampledCoverageTeams = coverageResearchTeams.length > 2
-    ? [coverageResearchTeams[0], coverageResearchTeams[Math.floor(coverageResearchTeams.length / 2)],
-      coverageResearchTeams[coverageResearchTeams.length - 1]]
-    : coverageResearchTeams;
+  // Every disjoint coverage roster is simulated, not just a first/middle/last
+  // sample. Together these teams cover every species in the randomized
+  // pre-Brendan encounter pool, so the AI receives actual battle exposure to
+  // the full pool rather than only generating untested rosters.
   const researchSimulationTeams = [...new Map(
-    [...profileResearchTeams, ...sampledCoverageTeams].map((team) => [team.id, team]),
+    [...profileResearchTeams, ...coverageResearchTeams].map((team) => [team.id, team]),
   ).values()];
   assert.equal(profileResearchTeams.length, profileIds.length,
     'Every designed speed, offense, defense, immunity, and ability profile must be generated');
@@ -551,8 +551,12 @@ async function main() {
       'Research roster ' + researchTeam.id + ' must complete a model battle against Brendan');
     researchOutcomes.push({ teamId: result.teamId, turns: result.outcome.turns, winner: result.outcome.winner });
   }
-  assert.ok(researchOutcomes.length >= 8,
-    'The calibration smoke test must exercise multiple distinct research team compositions');
+  assert.equal(researchOutcomes.length, profileResearchTeams.length + coverageResearchTeams.length,
+    'Every specialist profile and every full-pool coverage roster must complete a simulated battle against Brendan');
+  assert.deepEqual(
+    researchOutcomes.filter((result) => result.teamId.startsWith('coverage-')).map((result) => result.teamId).sort(),
+    coverageResearchTeams.map((team) => team.id).sort(),
+    'Every generated full-pool coverage roster must be represented in the battle outcomes');
   assert.ok(researchBattleSets.every((team) =>
     team.sets.every((set) => set.moves.length > 0 && set.moves.length <= 4 && set.ability === 'Blaze'),
   ), 'Research battle sets must carry randomized abilities and legal movesets');
