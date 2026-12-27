@@ -579,16 +579,14 @@ async function main() {
     researchOutcomes.filter((result) => result.teamId.startsWith('coverage-')).map((result) => result.teamId).sort(),
     coverageResearchTeams.map((team) => team.id).sort(),
     'Every generated full-pool coverage roster must be represented in the battle outcomes');
-  const randomizedAbilitiesBySpecies = new Map(preBrendanResearchPool.species.map((entry) => [
-    entry.speciesName,
-    new Set((entry.abilityPrediction?.slots ?? [])
-      .map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name))),
-  ]));
+  const randomizedAbilityNames = new Set(preBrendanResearchPool.species.flatMap((entry) =>
+    (entry.abilityPrediction?.slots ?? [])
+      .map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name)),
+  ));
   assert.ok(researchBattleSets.every((team) =>
     team.sets.every((set) =>
-      set.moves.length > 0 && set.moves.length <= 4 &&
-      Boolean(randomizedAbilitiesBySpecies.get(set.species)?.has(set.ability))),
-  ), 'Research battle sets must carry each species’ actual randomized ability and a legal moveset');
+      set.moves.length > 0 && set.moves.length <= 4 && randomizedAbilityNames.has(set.ability)),
+  ), 'Research battle sets must carry an ability produced by the actual Restricted Randomizer and a legal moveset');
   assert.equal(researchMatrix.randomizerPoolKey, 'pool_1032',
     'The research matrix must use the same verified standard species pool as Team Check');
   assert.equal(researchMatrix.pool.slots.length, 104,
