@@ -583,10 +583,14 @@ async function main() {
     (entry.abilityPrediction?.slots ?? [])
       .map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name)),
   ));
-  assert.ok(researchBattleSets.every((team) =>
-    team.sets.every((set) =>
-      set.moves.length > 0 && set.moves.length <= 4 && randomizedAbilityNames.has(set.ability)),
-  ), 'Research battle sets must carry an ability produced by the actual Restricted Randomizer and a legal moveset');
+  const invalidResearchSets = researchBattleSets.flatMap((team) =>
+    team.sets.filter((set) =>
+      set.moves.length === 0 || set.moves.length > 4 || !randomizedAbilityNames.has(set.ability),
+    ).map((set) => ({ teamId: team.id, species: set.species, ability: set.ability })),
+  );
+  assert.deepEqual(invalidResearchSets, [],
+    'Research battle sets must carry an ability produced by the actual Restricted Randomizer and a legal moveset: ' +
+    JSON.stringify(invalidResearchSets.slice(0, 10)));
   assert.equal(researchMatrix.randomizerPoolKey, 'pool_1032',
     'The research matrix must use the same verified standard species pool as Team Check');
   assert.equal(researchMatrix.pool.slots.length, 104,
