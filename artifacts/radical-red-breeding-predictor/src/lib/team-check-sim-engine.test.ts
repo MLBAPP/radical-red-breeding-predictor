@@ -2570,6 +2570,39 @@ async function main() {
     false,
     'Emergency absorption switching must prevent the low-HP Totodile from fainting to Aqua Jet',
   );
+  // Actual policy selection regression: start with low-HP Koffing and both
+  // Tirtouga (Dry Skin) and Totodile (Self-Sufficient) available. The policy
+  // must rank the complete incoming-hit + next-turn survival sequence, then
+  // choose the safe switch itself rather than merely reporting risk flags.
+  let corphishBenchSwitchChoice = '';
+  let corphishBenchPlayerTurns = 0;
+  const corphishBenchSwitchBattle = await simulateRadicalRedBattle(
+    [observedKoffing, observedTirtouga, observedTotodile],
+    [toRadicalRedOpponentSet(
+      brendanCorphishRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
+    )],
+    {
+      seed: [1, 1, 2, 42],
+      choosePlayerAction: (request, side, battle) => {
+        if (request.teamPreview) return 'team 123';
+        corphishBenchPlayerTurns += 1;
+        if (corphishBenchPlayerTurns === 1) {
+          const outgoingKoffing = battle?.sides?.[0]?.active?.[0];
+          if (outgoingKoffing) outgoingKoffing.hp = 6;
+          corphishBenchSwitchChoice = chooseRadicalRedPlayerAction(request, side, battle);
+          return corphishBenchSwitchChoice;
+        }
+        return 'move 1';
+      },
+      chooseOpponentAction: chooseRadicalRedTrainerAction,
+      captureLog: true,
+    },
+  );
+  assert.equal(corphishBenchSwitchChoice, 'switch 2',
+    'With low-HP Koffing active, the actual player policy must choose safe Dry Skin Tirtouga over vulnerable Totodile');
+  assert.ok(corphishBenchSwitchBattle.choiceLog.includes('p1: switch 2'),
+    'The live battle must execute the policy-selected Tirtouga switch');
+
   let brendanTwoSwitchPlayerChoices = 0;
   const brendanTwoSwitchTargets: string[] = [];
   const brendanTwoSwitchChoices: string[] = [];
