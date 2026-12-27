@@ -4874,7 +4874,17 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
             getRadicalRedDoublesAiRole(activePokemon, battle), partnerDecision,
           )
         : chooseHighestScoringCandidate(scoredAfterSwitch, battle, activeUsesTrainerPolicy);
-    choices[activeIndex] = switchChoice ?? bestMove?.choice ?? 'move 1';
+    // If strategic scoring cannot produce a candidate (for example, while
+    // the opposing active slot is being replaced), never fall back to slot 1
+    // blindly: it may be disabled or out of PP. Use the first request-legal
+    // move instead so the battle engine never submits an exhausted move.
+    const fallbackMoveIndex = (activeRequest?.moves ?? []).findIndex((move: any) =>
+      !move.disabled && Number(move.pp ?? 1) > 0,
+    );
+    const fallbackMoveChoice = fallbackMoveIndex >= 0
+      ? 'move ' + (fallbackMoveIndex + 1)
+      : 'move 1';
+    choices[activeIndex] = switchChoice ?? bestMove?.choice ?? fallbackMoveChoice;
     const bestMoveTargetsFoe = Boolean(bestMove) && (
       bestMove!.targetIndex === null
         ? bestMove!.targetedDamage.length > 0
