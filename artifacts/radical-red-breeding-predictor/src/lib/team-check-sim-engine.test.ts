@@ -2574,10 +2574,32 @@ async function main() {
   // Tirtouga (Dry Skin) and Totodile (Self-Sufficient) available. The policy
   // must rank the complete incoming-hit + next-turn survival sequence, then
   // choose the safe switch itself rather than merely reporting risk flags.
+  const brendanRunKoffing = toRadicalRedPlayerSet({
+    id: 'brendan-run-koffing', species: 'Koffing', level: 16,
+    nature: 'Naive', ability: 'Infiltrator', heldItem: null,
+    ivs: fixedDamageIvs, evs: fixedDamageEvs,
+    moves: [{ id: 'Lunge', maxPp: 20 }],
+  });
+  const brendanRunTirtouga = toRadicalRedPlayerSet({
+    id: 'brendan-run-tirtouga', species: 'Tirtouga', level: 16,
+    nature: 'Lax', ability: 'Dry Skin', heldItem: 'Twisted Spoon',
+    ivs: fixedDamageIvs, evs: fixedDamageEvs,
+    moves: [{ id: 'Synchronoise', maxPp: 15 }],
+  });
+  const brendanRunTotodile = toRadicalRedPlayerSet({
+    id: 'brendan-run-totodile', species: 'Totodile', level: 16,
+    nature: 'Naughty', ability: 'Self-Sufficient', heldItem: null,
+    ivs: fixedDamageIvs, evs: fixedDamageEvs,
+    moves: [
+      { id: 'Spirit Shackle', maxPp: 10 },
+      { id: 'Meteor Assault', maxPp: 5 },
+    ],
+  });
   let corphishBenchSwitchChoice = '';
   let corphishBenchPlayerTurns = 0;
+  let corphishBenchPredictedMove = '';
   const corphishBenchSwitchBattle = await simulateRadicalRedBattle(
-    [observedKoffing, observedTirtouga, observedTotodile],
+    [brendanRunKoffing, brendanRunTirtouga, brendanRunTotodile],
     [toRadicalRedOpponentSet(
       brendanCorphishRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
     )],
@@ -2589,6 +2611,15 @@ async function main() {
         if (corphishBenchPlayerTurns === 1) {
           const outgoingKoffing = battle?.sides?.[0]?.active?.[0];
           if (outgoingKoffing) outgoingKoffing.hp = 6;
+          const incomingTotodile = battle?.sides?.[0]?.pokemon?.find(
+            (pokemon: any) => pokemon?.species?.name === 'Totodile',
+          );
+          if (incomingTotodile) incomingTotodile.hp = 21;
+          corphishBenchPredictedMove = String(
+            predictTrainerMove(
+              battle?.sides?.[1]?.active?.[0], outgoingKoffing, battle,
+            )?.id ?? 'none',
+          );
           corphishBenchSwitchChoice = chooseRadicalRedPlayerAction(request, side, battle);
           return corphishBenchSwitchChoice;
         }
@@ -2598,8 +2629,10 @@ async function main() {
       captureLog: true,
     },
   );
+  assert.equal(corphishBenchPredictedMove, 'knockoff',
+    'The current-run Corphish matchup must predict Knock Off against the outgoing low-HP Koffing');
   assert.equal(corphishBenchSwitchChoice, 'switch 2',
-    'With low-HP Koffing active, the actual player policy must choose safe Dry Skin Tirtouga over vulnerable Totodile');
+    'With the current-run Koffing, Tirtouga, and Totodile profiles, the actual player policy must choose Tirtouga over Totodile');
   assert.ok(corphishBenchSwitchBattle.choiceLog.includes('p1: switch 2'),
     'The live battle must execute the policy-selected Tirtouga switch');
 
