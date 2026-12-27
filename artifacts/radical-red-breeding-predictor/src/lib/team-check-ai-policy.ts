@@ -4033,6 +4033,29 @@ export function predictPlayerMove(attacker: any, target: any, battle: any): any 
   return bestScore >= 100 ? bestMove : null;
 }
 
+/** Predict the trainer's move against the player's outgoing active, before a voluntary switch resolves. */
+export function predictTrainerMove(attacker: any, target: any, battle: any): any | null | undefined {
+  let bestMove: any = null;
+  let bestScore = -1000;
+  let scoredUsableMove = false;
+  for (const slot of getUsableMoveSlots(attacker)) {
+    const move = rrDex.moves.get(slot.id);
+    if (!move?.exists || (!isRrCalcDamageMove(move) && move.category !== 'Status')) continue;
+    if (isRrCalcDamageMove(move) && !getDamage(attacker, target, move.name, battle)) continue;
+    scoredUsableMove = true;
+    const score = scoreMove(
+      attacker, target, move.name, battle, true,
+      Number(battle?.turn ?? 0) <= 1, false, false,
+    ).score;
+    if (score > bestScore) {
+      bestScore = score;
+      bestMove = move;
+    }
+  }
+  if (!scoredUsableMove) return undefined;
+  return bestScore >= 100 ? bestMove : null;
+}
+
 export function doesSwitchInSurvivePredictedMove(
   candidate: any,
   attacker: any,
@@ -4571,6 +4594,36 @@ export function chooseSwitch(
   if (!best) return null;
 
   const activeIsBoosted = Object.values(active?.boosts ?? {}).some((value: any) => Number(value) > 0);
+
+  // Player emergency absorption: the opponent selects its move against the
+  // outgoing active before the switch resolves. If that predicted hit would
+  // KO the active, allow a living bench ability-absorber to take the move.
+  // This mirrors the trainer's existing absorb-switch rule and covers cases
+  // such as Corphish choosing Aqua Jet against low-HP Totodile, then hitting
+  // incoming Dry Skin Tirtouga instead.
+  if (!isTrainer && !liveDoubles && foes.length === 1) {
+    const predictedFoeMove = predictTrainerMove(foes[0], active, battle);
+    const predictedFoeDamage = predictedFoeMove && isRrCalcDamageMove(predictedFoeMove)
+      ? getDamage(foes[0], active, predictedFoeMove.name, battle)
+      : null;
+    const predictedFoeWouldKo = Boolean(predictedFoeDamage &&
+      estimateRadicalRedTrainerAiDamage(predictedFoeDamage.max) >= Number(active?.hp ?? 0));
+    const activeCanKoBeforeFoe = trainerCanKoBefore(active, foes[0], battle);
+    if (predictedFoeWouldKo && !activeCanKoBeforeFoe && predictedFoeMove) {
+      const absorbers = scored.filter((entry) =>
+        getSwitchInHpAfterEntry(entry.pokemon, battle) > 0 &&
+        isMoveAbsorbedByAbility(entry.pokemon, predictedFoeMove, battle, foes[0]),
+      );
+      const absorber = chooseHighestSwitchScore(absorbers, battle, false);
+      if (absorber) {
+        const action = recordVoluntarySwitch(
+          sideObject, side, battle, usedSwitches, absorber.pokemon, active,
+        );
+        if (action) return action;
+      }
+    }
+  }
+
   const activeCanKoFirst = isTrainer && !liveDoubles && foes.length === 1
     ? trainerCanKoBefore(active, foes[0], battle)
     : false;
