@@ -2532,8 +2532,9 @@ async function main() {
             predictTrainerMove(corphish, outgoingTotodile, battle)?.id ?? 'none',
           );
         }
+        if (corphishAbsorbPlayerTurn > 1) return 'move 1';
         const choice = chooseRadicalRedPlayerAction(request, side, battle);
-        if (corphishAbsorbPlayerTurn === 1) corphishAbsorbSwitchChoice = choice;
+        corphishAbsorbSwitchChoice = choice;
         return choice;
       },
       // Force the source-listed Aqua Jet for this focused switch-in regression.
