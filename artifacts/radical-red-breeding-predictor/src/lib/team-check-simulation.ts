@@ -481,21 +481,25 @@ function calculatePlayerStats(
 }
 
 /**
- * Penalize nature candidates that leave too little HP margin against the
- * strongest resolved hit from an opposing Pokémon. This is deliberately
- * conservative: Team Check is a no-death planner, so a nature that survives
- * two maximum hits with only a sliver of HP should not score like a safe
- * three-hit matchup.
+ * Penalize nature candidates by how many consecutive maximum-damage hits
+ * they can withstand. A three-hit knockout is still a meaningful no-death
+ * risk, while four-hit and longer matchups receive progressively smaller
+ * penalties. The overkill margin distinguishes close survival thresholds.
  */
 export function getNatureSurvivalRiskPenalty(maxIncomingDamage: number, currentHp: number): number {
   const damage = Math.max(0, Math.floor(Number(maxIncomingDamage) || 0));
   const hp = Math.max(0, Math.floor(Number(currentHp) || 0));
   if (damage <= 0 || hp <= 0) return 0;
   if (damage >= hp) return 100;
-  const hpAfterTwoHits = hp - damage * 2;
-  if (hpAfterTwoHits <= 0) return 60;
-  const remainingHitMargin = Math.min(1, hpAfterTwoHits / damage);
-  return Math.round((1 - remainingHitMargin) * 4000) / 100;
+
+  const hitsToFaint = Math.ceil(hp / damage);
+  const overkillRatio = (hits: number) =>
+    Math.max(0, Math.min(1, (damage * hits - hp) / hp));
+
+  if (hitsToFaint === 2) return 60 + overkillRatio(2) * 20;
+  if (hitsToFaint === 3) return 25 + overkillRatio(3) * 20;
+  if (hitsToFaint === 4) return 10 + overkillRatio(4) * 10;
+  return 0;
 }
 
 function scoreNatureCandidate(
