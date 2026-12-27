@@ -3944,7 +3944,10 @@ function playerSwitchInScore(
     }));
     perFoeIncoming.push(bestIncoming);
     score -= Math.min(30, bestIncoming / candidateHp * 22);
+    // If even two maximum hits cannot KO this candidate, a two-turn
+    // follow-up calculation cannot change its no-death classification.
     if (outgoingActive && opponents.length === 1 &&
+        bestIncoming * 2 >= candidateHp &&
         hasLethalSwitchInFollowUp(
           candidate, foe, outgoingActive, battle, openingMoves.get(foe),
         )) {
