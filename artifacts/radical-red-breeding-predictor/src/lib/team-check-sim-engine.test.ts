@@ -5880,7 +5880,7 @@ async function main() {
     'The required Cerulean Cave Archer-to-Ariana sequence must resolve with both source-backed teams');
   assert.equal(archerCampaignBattle!.trainer.sequenceGroup, 'cerulean-cave-archer-ariana');
   assert.equal(arianaCampaignBattle!.trainer.sequenceGroup, 'cerulean-cave-archer-ariana');
-  const archerSequenceTrial = 1;
+  const archerSequenceTrial = 0;
   const archerSequenceResult = await tagCampaignRunner({
     trainer: archerCampaignBattle!.trainer,
     opponent: archerCampaignBattle!.opponent,
