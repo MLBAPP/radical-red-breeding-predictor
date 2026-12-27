@@ -5872,6 +5872,48 @@ async function main() {
       'The source-backed tag battle must resolve real damage rather than only initialize its teams: ' + trainerId);
   }
 
+  // Full source-backed back-to-back sequence: Archer must flow directly
+  // into Ariana with no healing, PP restoration, or held-item re-equipping.
+  const archerCampaignBattle = resolvedMainStory.records.find((entry) => entry.trainer.id === 'rr41-094');
+  const arianaCampaignBattle = resolvedMainStory.records.find((entry) => entry.trainer.id === 'rr41-095');
+  assert.ok(archerCampaignBattle && arianaCampaignBattle,
+    'The required Cerulean Cave Archer-to-Ariana sequence must resolve with both source-backed teams');
+  assert.equal(archerCampaignBattle!.trainer.sequenceGroup, 'cerulean-cave-archer-ariana');
+  assert.equal(arianaCampaignBattle!.trainer.sequenceGroup, 'cerulean-cave-archer-ariana');
+  const archerSequenceTrial = 1;
+  const archerSequenceResult = await tagCampaignRunner({
+    trainer: archerCampaignBattle!.trainer,
+    opponent: archerCampaignBattle!.opponent,
+    sequenceGroup: archerCampaignBattle!.trainer.sequenceGroup,
+  }, tagInitialState, archerSequenceTrial);
+  assert.ok(archerSequenceResult.replay,
+    'The full source-backed Archer battle must produce an inspectable replay');
+  assert.deepEqual(
+    archerSequenceResult.replay?.opponentTeam.map((pokemon) => getRadicalRedSpecies(pokemon.species)),
+    archerCampaignBattle!.opponent.team.map((pokemon) => getRadicalRedSpecies(pokemon.species)),
+    'Archer’s battle must use his complete documented opponent team');
+  assert.ok(archerSequenceResult.replay?.choiceLog.some((choice) => /^p2:\\s*(?:move|switch|pass)/i.test(choice)),
+    'Archer’s trainer AI must make an actual battle decision');
+  const arianaSequenceResult = await tagCampaignRunner({
+    trainer: arianaCampaignBattle!.trainer,
+    opponent: arianaCampaignBattle!.opponent,
+    sequenceGroup: arianaCampaignBattle!.trainer.sequenceGroup,
+  }, archerSequenceResult.nextState, archerSequenceTrial);
+  assert.ok(arianaSequenceResult.replay,
+    'The full source-backed Ariana battle must produce an inspectable replay');
+  assert.deepEqual(
+    arianaSequenceResult.replay?.opponentTeam.map((pokemon) => getRadicalRedSpecies(pokemon.species)),
+    arianaCampaignBattle!.opponent.team.map((pokemon) => getRadicalRedSpecies(pokemon.species)),
+    'Ariana’s battle must use her complete documented opponent team');
+  assert.equal(arianaSequenceResult.replay?.recovery?.method, 'none',
+    'The Archer-to-Ariana transition must not recover HP, PP, status, or held items');
+  assert.deepEqual(
+    arianaSequenceResult.replay?.carryoverState.before,
+    archerSequenceResult.replay?.carryoverState.after,
+    'Ariana must inherit Archer’s exact post-battle HP, PP, status, fainting, and held-item state');
+  assert.ok(arianaSequenceResult.replay?.choiceLog.some((choice) => /^p2:\\s*(?:move|switch|pass)/i.test(choice)),
+    'Ariana’s trainer AI must make an actual battle decision');
+
   const representativeReplay = {
     turns: 1, winner: 'p1', battleLog: ['|turn|1'], choiceLog: [],
     playerTeam: [], opponentTeam: [],
