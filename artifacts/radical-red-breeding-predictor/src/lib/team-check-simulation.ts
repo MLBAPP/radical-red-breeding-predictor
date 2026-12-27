@@ -1473,7 +1473,7 @@ export function createCampaignTrialRunner(
           );
           const nextNature = chooseBestNature(
             { ...optimizationProfile, ability: nextAbility },
-            speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap,
+            speciesName, moveSet, optimizationOpponentTeam, isE4 ? 85 : cap, member.hp,
           );
           const stable = nextAbility === ability && nextNature === nature;
           ability = nextAbility;
