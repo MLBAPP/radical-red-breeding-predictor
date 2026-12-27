@@ -11,6 +11,7 @@ import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStar
 import { evaluateCampaignProgress, evaluateResolvedCampaignRoutes, getCampaignOpponentForTrial } from './team-check-campaign-runner';
 import { getTeamCheckMoveAvailability, getTmUnlockRule } from './team-check-move-pool';
 import { randomizeLearnsetMove } from './move-randomizer';
+import { getAbilityPrediction } from './ability-randomizer';
 import { mapSpeciesFromRandomizerPool, selectRandomizerSpeciesPool } from './breeding-engine';
 import randomizerMetadata from '../data/randomizer-metadata.json';
 import { buildPreBrendanResearchPool, PRE_BRENDAN_WILD_AREA_IDS, speciesById } from './run-data';
@@ -310,16 +311,24 @@ async function main() {
 
   const researchPoolSource = selectRandomizerSpeciesPool(randomizerMetadata as any);
   assert.ok(researchPoolSource, 'The research encounter pool requires the verified randomizer species pool');
+  // Use the actual deterministic Restricted Ability Randomizer formula with
+  // a test save profile, rather than assigning one placeholder ability to
+  // every species. This makes the ability-interaction research teams diverse.
+  const researchAbilitySave = {
+    analysis: {
+      trainerId: 3680165854,
+      flags: { abilityRandomizer: true, restricted: true, hardcore: true },
+    },
+    versionConfirmed: true,
+  } as any;
+  const getResearchAbilityPrediction = (speciesId: number) => {
+    const species = speciesById.get(speciesId);
+    return species ? getAbilityPrediction(species, researchAbilitySave) : null;
+  };
   const preBrendanResearchPool = buildPreBrendanResearchPool(
     3680165854,
     researchPoolSource.pool,
-    () => ({
-      slots: [{ slot: 'Primary', originalId: 1, originalName: 'Overgrow', randomizedId: 2, randomizedName: 'Blaze' }],
-      isVerifiedForSave: true,
-      randomizationEnabled: true,
-      selectedPool: 'restricted',
-      verificationNote: null,
-    }),
+    getResearchAbilityPrediction,
   );
   assert.ok(preBrendanResearchPool.slots.length > 0, 'The pre-Brendan research pool must include verified wild encounter slots');
   assert.deepEqual(
@@ -336,8 +345,15 @@ async function main() {
     'Each randomized species must have a research profile');
   assert.ok(preBrendanResearchPool.species.every((entry) =>
     entry.abilityPrediction?.isVerifiedForSave === true &&
-    entry.abilityPrediction.slots[0]?.randomizedName === 'Blaze',
-  ), 'The research pool must carry the save-verified randomized ability slots for each species');
+    entry.abilityPrediction.randomizationEnabled === true &&
+    entry.abilityPrediction.selectedPool === 'restricted' &&
+    entry.abilityPrediction.slots.some((slot) => Boolean(slot.randomizedName)),
+  ), 'The research pool must carry save-verified Restricted Ability Randomizer results for every species');
+  const uniqueResearchAbilities = new Set(preBrendanResearchPool.species.flatMap((entry) =>
+    (entry.abilityPrediction?.slots ?? []).map((slot) => slot.randomizedName).filter(Boolean),
+  ));
+  assert.ok(uniqueResearchAbilities.size > 1,
+    'The full randomized encounter pool must expose multiple real randomized abilities for ability-interaction research');
   const researchMatrix = buildPreBrendanResearchMatrix({
     ready: true,
     trainerId: 3680165854,
@@ -347,19 +363,13 @@ async function main() {
     abilityRandomizer: true,
     restricted: true,
     hardcore: true,
-    getAbilityPredictionForSpecies: () => ({
-      slots: [{ slot: 'Primary', originalId: 1, originalName: 'Overgrow', randomizedId: 2, randomizedName: 'Blaze' }],
-      isVerifiedForSave: true,
-      randomizationEnabled: true,
-      selectedPool: 'restricted',
-      verificationNote: null,
-    }),
+    getAbilityPredictionForSpecies: getResearchAbilityPrediction,
   });
   const researchBattleSets = buildPreBrendanResearchBattleSets(researchMatrix, {
     ready: true, trainerId: 3680165854, speciesRandomizer: true,
     scaledSpeciesRandomizer: false, learnsetRandomizer: true,
     abilityRandomizer: true, restricted: true, hardcore: true,
-    getAbilityPredictionForSpecies: () => null,
+    getAbilityPredictionForSpecies: getResearchAbilityPrediction,
   });
   assert.ok(researchBattleSets.length >= 9 &&
     researchBattleSets.every((team) => team.sets.length === 6 && team.levelCap === 16),
@@ -569,9 +579,16 @@ async function main() {
     researchOutcomes.filter((result) => result.teamId.startsWith('coverage-')).map((result) => result.teamId).sort(),
     coverageResearchTeams.map((team) => team.id).sort(),
     'Every generated full-pool coverage roster must be represented in the battle outcomes');
+  const randomizedAbilitiesBySpecies = new Map(preBrendanResearchPool.species.map((entry) => [
+    entry.speciesName,
+    new Set((entry.abilityPrediction?.slots ?? [])
+      .map((slot) => slot.randomizedName).filter((name): name is string => Boolean(name))),
+  ]));
   assert.ok(researchBattleSets.every((team) =>
-    team.sets.every((set) => set.moves.length > 0 && set.moves.length <= 4 && set.ability === 'Blaze'),
-  ), 'Research battle sets must carry randomized abilities and legal movesets');
+    team.sets.every((set) =>
+      set.moves.length > 0 && set.moves.length <= 4 &&
+      Boolean(randomizedAbilitiesBySpecies.get(set.species)?.has(set.ability))),
+  ), 'Research battle sets must carry each species’ actual randomized ability and a legal moveset');
   assert.equal(researchMatrix.randomizerPoolKey, 'pool_1032',
     'The research matrix must use the same verified standard species pool as Team Check');
   assert.equal(researchMatrix.pool.slots.length, 104,
