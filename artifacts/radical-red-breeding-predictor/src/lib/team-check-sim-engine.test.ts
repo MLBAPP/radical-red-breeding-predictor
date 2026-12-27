@@ -5931,6 +5931,31 @@ async function main() {
   assert.ok(arianaSequenceResult.replay?.choiceLog.some((choice) => /^p2:\s*(?:move|switch|pass)/i.test(choice)),
     'Ariana’s trainer AI must make an actual battle decision');
 
+  const exhaustedMoveFallbackPokemon = {
+    species: { name: 'Wailord', types: ['Water'] },
+    hp: 350, maxhp: 350, fainted: false, stats: { spe: 108 },
+    boosts: {}, volatiles: {}, moveSlots: [],
+  };
+  const exhaustedMoveFallbackChoice = chooseRadicalRedTrainerAction({
+    active: [{
+      moves: [
+        { id: 'bouncybubble', pp: 0, disabled: true, target: 'normal' },
+        { id: 'icebeam', pp: 16, disabled: false, target: 'normal' },
+      ],
+    }],
+  }, 'p2', {
+    gameType: 'singles',
+    turn: 3,
+    sides: [
+      { active: [], pokemon: [] },
+      { active: [exhaustedMoveFallbackPokemon], pokemon: [exhaustedMoveFallbackPokemon] },
+    ],
+    field: { pseudoWeather: {} },
+    randomChance: () => false,
+  });
+  assert.equal(exhaustedMoveFallbackChoice, 'move 2',
+    'When strategic scoring has no target, trainer AI must fall back to an enabled move rather than an exhausted first slot');
+
   const representativeReplay = {
     turns: 1, winner: 'p1', battleLog: ['|turn|1'], choiceLog: [],
     playerTeam: [], opponentTeam: [],
