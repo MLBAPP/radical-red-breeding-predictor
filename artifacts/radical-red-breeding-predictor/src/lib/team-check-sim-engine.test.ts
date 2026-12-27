@@ -1196,6 +1196,67 @@ async function main() {
   assert.deepEqual(getTeamCheckMoveMetadata('Bullet Seed')?.multihit, [2, 5],
     'Bullet Seed must retain its documented two-to-five hit range');
   const bulletSeedDamage = getDamage(eruptionAttacker(135), eruptionDefender, 'Bullet Seed', {});
+
+  // Exact Brendan Viridian Forest calculator fixtures supplied by the user.
+  // The displayed stat spreads correspond to level-16/14, 31 IV, 0 EV builds.
+  const brendanYamaskDamageTarget = {
+    species: { name: 'Yamask' }, level: 16, hp: 33, maxhp: 43,
+    ability: 'Mummy', item: '',
+    set: { nature: 'Bold', ivs: fixedDamageIvs, evs: fixedDamageEvs },
+    boosts: {}, getTypes: () => ['Ghost'],
+    moveSlots: [
+      { id: 'megapunch', pp: 20 }, { id: 'haze', pp: 30 },
+      { id: 'shadowball', pp: 15 }, { id: 'revenge', pp: 10 },
+    ],
+  };
+  const brendanTreeckoDamageAttacker = {
+    species: { name: 'Treecko' }, level: 16, hp: 43, maxhp: 43,
+    ability: 'Unburden', item: 'Oran Berry',
+    set: { nature: 'Adamant', ivs: fixedDamageIvs, evs: fixedDamageEvs },
+    boosts: {}, getTypes: () => ['Grass'],
+    moveSlots: [
+      { id: 'poweruppunch', pp: 20 }, { id: 'bulletseed', pp: 30 },
+      { id: 'drainpunch', pp: 10 }, { id: 'rocktomb', pp: 15 },
+    ],
+  };
+  const brendanBulletSeed = getDamage(
+    brendanTreeckoDamageAttacker, brendanYamaskDamageTarget, 'Bullet Seed', {},
+  );
+  assert.deepEqual(
+    [brendanBulletSeed?.min, brendanBulletSeed?.max],
+    [8, 30],
+    'Brendan Treecko Bullet Seed must reproduce the supplied 2–5 hit damage range against Yamask at 33/43 HP',
+  );
+
+  const brendanMedititeDamageAttacker = {
+    species: { name: 'Meditite' }, level: 14, hp: 36, maxhp: 36,
+    ability: 'Pure Power', item: 'Muscle Band',
+    set: { nature: 'Adamant', ivs: fixedDamageIvs, evs: fixedDamageEvs },
+    boosts: {}, getTypes: () => ['Fighting', 'Psychic'],
+    moveSlots: [
+      { id: 'fakeout', pp: 10 }, { id: 'rocksmash', pp: 15 },
+      { id: 'bulletpunch', pp: 30 }, { id: 'rocktomb', pp: 15 },
+    ],
+  };
+  const brendanMedititeRockTomb = getDamage(
+    brendanMedititeDamageAttacker,
+    { ...brendanYamaskDamageTarget, hp: 43 },
+    'Rock Tomb', {},
+  );
+  assert.deepEqual(
+    [brendanMedititeRockTomb?.min, brendanMedititeRockTomb?.max],
+    [10, 12],
+    'Brendan Meditite Rock Tomb must reproduce the supplied 10–12 HP range against full-health Yamask',
+  );
+  const brendanYamaskShadowBall = getDamage(
+    { ...brendanYamaskDamageTarget, hp: 43 },
+    brendanMedititeDamageAttacker,
+    'Shadow Ball', {},
+  );
+  assert.ok(
+    (brendanYamaskShadowBall?.min ?? 0) >= 36,
+    'Level-16 Bold Yamask Shadow Ball must guarantee the KO on level-14 Adamant Meditite',
+  );
   const skillLinkBulletSeed = getDamage(
     { ...eruptionAttacker(135), ability: 'Skill Link' }, eruptionDefender, 'Bullet Seed', {},
   );
