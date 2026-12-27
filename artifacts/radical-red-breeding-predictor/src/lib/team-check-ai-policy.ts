@@ -4607,7 +4607,7 @@ export function chooseSwitch(
       ? getDamage(foes[0], active, predictedFoeMove.name, battle)
       : null;
     const predictedFoeWouldKo = Boolean(predictedFoeDamage &&
-      estimateRadicalRedTrainerAiDamage(predictedFoeDamage.max) >= Number(active?.hp ?? 0));
+      predictedFoeDamage.max >= Number(active?.hp ?? 0));
     const activeCanKoBeforeFoe = trainerCanKoBefore(active, foes[0], battle);
     if (predictedFoeWouldKo && !activeCanKoBeforeFoe && predictedFoeMove) {
       const absorbers = scored.filter((entry) =>
