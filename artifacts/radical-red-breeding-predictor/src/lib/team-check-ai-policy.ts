@@ -2670,6 +2670,10 @@ export function getRadicalRedDamagingStatBoostMoveBonus(
   predictedDefenderMove?: any,
 ): number {
   if (!isRrCalcDamageMove(move) || !attacker || !target || battle?.gameType === 'doubles') return 0;
+  // A pending switch is scored against the outgoing target. Do not assume
+  // the AI spends a turn setting up against a Pokémon that is leaving; the
+  // observed Brendan switch replay selects Bulldoze in this situation.
+  if (predictedDefenderMove === null) return 0;
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
   if (attackerAbility === 'sheerforce') return 0;
   const secondaries = Array.isArray(move.secondaries)

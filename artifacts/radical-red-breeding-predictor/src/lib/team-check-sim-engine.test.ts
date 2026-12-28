@@ -2916,7 +2916,7 @@ async function main() {
 
   const controlledFightKoffing = {
     species: { name: 'Koffing', types: ['Poison'] },
-    ability: 'Infiltrator', item: '', level: 16, hp: 27, maxhp: 43,
+    nature: 'Careful', ability: 'Infiltrator', item: '', level: 16, hp: 27, maxhp: 43,
     storedStats: { hp: 43, atk: 30, def: 40, spa: 26, spd: 26, spe: 21 },
     boosts: {},
     moveSlots: [{ id: 'lunge', pp: 20 }],
@@ -2936,7 +2936,7 @@ async function main() {
   ).score;
   assert.ok(
     controlledFlameChargeScore > controlledBulldozeScore,
-    'Simple Numel must value Flame Charge’s self-Speed boost enough to prefer it over the stronger Bulldoze against the recorded Careful/Infiltrator Koffing profile: ' +
+    'Simple Numel must value Flame Charge’s self-Speed boost enough to prefer it over the stronger Bulldoze against the modeled Careful/Infiltrator Koffing profile (31 IVs, 0 EVs): ' +
       JSON.stringify({ controlledFlameChargeScore, controlledBulldozeScore }),
   );
 
