@@ -2953,6 +2953,7 @@ async function main() {
   let controlledNumelChoice = '';
   let controlledNumelExpectedChoice = '';
   let controlledNumelMoveSlots: string[] = [];
+  let controlledNumelScoreMoveCalls: any[] = [];
   const controlledNumelReplay = await simulateRadicalRedBattle(
     [controlledFightKoffing, controlledFightTirtouga, controlledFightTotodile],
     [toRadicalRedOpponentSet(
@@ -2979,6 +2980,7 @@ async function main() {
         const choice = chooseRadicalRedTrainerAction(request, side, battle) ?? 'move 4';
         const actualScores = battle.teamCheckCapturedMoveScores ?? [];
         const scoreMoveCalls = battle.teamCheckScoreMoveCalls ?? [];
+        controlledNumelScoreMoveCalls = scoreMoveCalls;
         controlledFlameChargeScore = Number(actualScores.find((entry: any) => entry.moveId === 'flamecharge')?.score ?? -1000);
         controlledBulldozeScore = Number(actualScores.find((entry: any) => entry.moveId === 'bulldoze')?.score ?? -1000);
         controlledNumelMoveSlots = controlledNumelMoveSlots.map((id) => id);
@@ -2993,7 +2995,7 @@ async function main() {
   assert.ok(
     controlledFlameChargeScore > controlledBulldozeScore,
     'Flame Charge’s self-Speed boost must outweigh Bulldoze against the recorded Careful/Infiltrator Koffing state: ' +
-      JSON.stringify({ controlledFlameChargeScore, controlledBulldozeScore, controlledNumelChoice, moveSlots: controlledNumelMoveSlots, scoreMoveCalls: controlledNumelReplay.battleLog.slice(0, 1), events: controlledNumelReplay.battleLog.slice(0, 12) }),
+      JSON.stringify({ controlledFlameChargeScore, controlledBulldozeScore, controlledNumelChoice, moveSlots: controlledNumelMoveSlots, scoreMoveCalls: controlledNumelScoreMoveCalls, events: controlledNumelReplay.battleLog.slice(0, 12) }),
   );
   assert.ok(controlledNumelExpectedChoice, 'Numel exposes Flame Charge as a legal move slot');
   assert.equal(
