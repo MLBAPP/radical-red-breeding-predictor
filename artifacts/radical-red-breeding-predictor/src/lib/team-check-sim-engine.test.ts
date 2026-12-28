@@ -2929,10 +2929,10 @@ async function main() {
     moveSlots: brendanObservedMovesets.numel.map((id) => ({ id, pp: 10 })),
   };
   const controlledFlameChargeScore = scoreMove(
-    controlledFightNumel, controlledFightKoffing, 'Flame Charge', {}, true, false, false, false,
+    controlledFightNumel, controlledFightKoffing, 'Flame Charge', {}, true, false, false, true,
   ).score;
   const controlledBulldozeScore = scoreMove(
-    controlledFightNumel, controlledFightKoffing, 'Bulldoze', {}, true, false, false, false,
+    controlledFightNumel, controlledFightKoffing, 'Bulldoze', {}, true, false, false, true,
   ).score;
   assert.ok(
     controlledFlameChargeScore > controlledBulldozeScore,
@@ -2953,11 +2953,11 @@ async function main() {
   };
   const controlledPowerUpPunchScore = scoreMove(
     controlledFightTreecko, controlledFightKoffingAfterBulletSeed,
-    'Power-Up Punch', {}, true, false, false, false,
+    'Power-Up Punch', {}, true, false, false, true,
   ).score;
   const controlledBulletSeedScore = scoreMove(
     controlledFightTreecko, controlledFightKoffingAfterBulletSeed,
-    'Bullet Seed', {}, true, false, false, false,
+    'Bullet Seed', {}, true, false, false, true,
   ).score;
   assert.ok(
     controlledPowerUpPunchScore > controlledBulletSeedScore,
