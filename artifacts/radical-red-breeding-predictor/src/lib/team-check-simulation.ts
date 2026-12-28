@@ -435,33 +435,75 @@ function selectPlayerParty(
       }];
     });
 
-  const selected: typeof candidates = [];
-  const coveredOpponents = new Set<number>();
-  const coveredResistances = new Set<string>();
-  let hasPhysical = false;
-  let hasSpecial = false;
-  while (selected.length < partySize && candidates.length) {
-    let bestIndex = 0;
-    let bestScore = -Infinity;
-    for (let index = 0; index < candidates.length; index += 1) {
-      const candidate = candidates[index];
-      const newMatchups = [...candidate.coveredOpponents].filter((foe) => !coveredOpponents.has(foe)).length;
-      const newResistances = [...candidate.resistedTypes].filter((type) => !coveredResistances.has(type)).length;
-      const duplicateTypePenalty = selected.some((member) => member.primaryType && member.primaryType === candidate.primaryType) ? 10 : 0;
-      const roleBonus = (candidate.hasPhysical && !hasPhysical ? 8 : 0) +
-        (candidate.hasSpecial && !hasSpecial ? 8 : 0);
-      const score = candidate.score + newMatchups * 22 + newResistances * 4 + roleBonus - duplicateTypePenalty;
-      if (score > bestScore) { bestScore = score; bestIndex = index; }
+  // Search combinations jointly instead of committing to one greedy pick at
+  // each slot. A bounded beam keeps this practical for large Nuzlocke rosters
+  // while allowing team coverage and role balance to influence the final six.
+  const orderedCandidates = candidates
+    .slice()
+    .sort((a, b) => b.score - a.score || b.leadScore - a.leadScore);
+  type PartySearchState = {
+    selected: typeof candidates;
+    selectedIndexes: number[];
+    coveredOpponents: Set<number>;
+    coveredResistances: Set<string>;
+    hasPhysical: boolean;
+    hasSpecial: boolean;
+    score: number;
+  };
+  let beam: PartySearchState[] = [{
+    selected: [],
+    selectedIndexes: [],
+    coveredOpponents: new Set<number>(),
+    coveredResistances: new Set<string>(),
+    hasPhysical: false,
+    hasSpecial: false,
+    score: 0,
+  }];
+  const beamWidth = 64;
+  const targetSize = Math.min(partySize, orderedCandidates.length);
+
+  for (let slot = 0; slot < targetSize; slot += 1) {
+    const expanded = new Map<string, PartySearchState>();
+    for (const state of beam) {
+      for (let index = 0; index < orderedCandidates.length; index += 1) {
+        if (state.selectedIndexes.includes(index)) continue;
+        const candidate = orderedCandidates[index];
+        const newMatchups = [...candidate.coveredOpponents]
+          .filter((foe) => !state.coveredOpponents.has(foe)).length;
+        const newResistances = [...candidate.resistedTypes]
+          .filter((type) => !state.coveredResistances.has(type)).length;
+        const duplicateTypePenalty = state.selected.some((member) =>
+          member.primaryType && member.primaryType === candidate.primaryType,
+        ) ? 10 : 0;
+        const roleBonus = (candidate.hasPhysical && !state.hasPhysical ? 8 : 0) +
+          (candidate.hasSpecial && !state.hasSpecial ? 8 : 0);
+        const incrementalScore = candidate.score + newMatchups * 22 +
+          newResistances * 4 + roleBonus - duplicateTypePenalty;
+        const selectedIndexes = [...state.selectedIndexes, index].sort((a, b) => a - b);
+        const key = selectedIndexes.join(',');
+        const next: PartySearchState = {
+          selected: [...state.selected, candidate],
+          selectedIndexes,
+          coveredOpponents: new Set([...state.coveredOpponents, ...candidate.coveredOpponents]),
+          coveredResistances: new Set([...state.coveredResistances, ...candidate.resistedTypes]),
+          hasPhysical: state.hasPhysical || candidate.hasPhysical,
+          hasSpecial: state.hasSpecial || candidate.hasSpecial,
+          score: state.score + incrementalScore,
+        };
+        const existing = expanded.get(key);
+        if (!existing || next.score > existing.score) expanded.set(key, next);
+      }
     }
-    const [chosen] = candidates.splice(bestIndex, 1);
-    if (!chosen) break;
-    selected.push(chosen);
-    chosen.coveredOpponents.forEach((index) => coveredOpponents.add(index));
-    chosen.resistedTypes.forEach((type) => coveredResistances.add(type));
-    hasPhysical ||= chosen.hasPhysical;
-    hasSpecial ||= chosen.hasSpecial;
+    beam = [...expanded.values()]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, beamWidth);
+    if (!beam.length) break;
   }
-  return selected.sort((a, b) => b.leadScore - a.leadScore).map((entry) => entry.id);
+
+  const bestTeam = beam.sort((a, b) => b.score - a.score)[0]?.selected ?? [];
+  return bestTeam
+    .sort((a, b) => b.leadScore - a.leadScore)
+    .map((entry) => entry.id);
 }
 
 const NATURE_NAMES = [
