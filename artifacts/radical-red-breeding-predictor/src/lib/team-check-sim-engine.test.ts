@@ -2637,19 +2637,19 @@ async function main() {
   // choose the safe switch itself rather than merely reporting risk flags.
   const brendanRunKoffing = toRadicalRedPlayerSet({
     id: 'brendan-run-koffing', species: 'Koffing', level: 16,
-    nature: 'Naive', ability: 'Infiltrator', heldItem: null,
+    nature: 'Careful', ability: 'Flame Body', heldItem: null,
     ivs: fixedDamageIvs, evs: fixedDamageEvs,
     moves: [{ id: 'Lunge', maxPp: 20 }],
   });
   const brendanRunTirtouga = toRadicalRedPlayerSet({
     id: 'brendan-run-tirtouga', species: 'Tirtouga', level: 16,
-    nature: 'Lax', ability: 'Dry Skin', heldItem: 'Twisted Spoon',
+    nature: 'Rash', ability: 'Dry Skin', heldItem: null,
     ivs: fixedDamageIvs, evs: fixedDamageEvs,
     moves: [{ id: 'Synchronoise', maxPp: 15 }],
   });
   const brendanRunTotodile = toRadicalRedPlayerSet({
     id: 'brendan-run-totodile', species: 'Totodile', level: 16,
-    nature: 'Naughty', ability: 'Self-Sufficient', heldItem: null,
+    nature: 'Relaxed', ability: 'Self-Sufficient', heldItem: null,
     ivs: fixedDamageIvs, evs: fixedDamageEvs,
     moves: [
       { id: 'Spirit Shackle', maxPp: 10 },
@@ -3094,7 +3094,7 @@ async function main() {
   };
   const brendanTirtouga = {
     species: { name: 'Tirtouga', types: ['Water', 'Rock'] }, ability: 'Dry Skin',
-    item: 'Twisted Spoon', level: 50, hp: 9, maxhp: 48,
+    item: null, level: 50, hp: 9, maxhp: 48,
     storedStats: { spe: 50, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [{ id: 'mountaingale', pp: 10 }, { id: 'spiritchackle', pp: 10 }],
   };
@@ -3105,7 +3105,7 @@ async function main() {
   ), true, 'The Brendan replay must recognize Tirtouga Dry Skin as an Aqua Jet immunity');
   assert.equal(getRadicalRedKnockOffBonus(
     brendanCorphish, brendanTirtouga,
-  ), 3, 'The Brendan replay values Knock Off removing Tirtouga\'s Twisted Spoon');
+  ), 0, 'The Brendan replay has no Tirtouga held item for Knock Off to remove');
   const brendanAquaJetScore = scoreMove(
     brendanCorphish, brendanTirtouga, 'Aqua Jet', {}, true, false, false, false,
   );
