@@ -2951,6 +2951,8 @@ async function main() {
   let controlledFlameChargeScore = -1000;
   let controlledBulldozeScore = -1000;
   let controlledNumelChoice = '';
+  let controlledNumelExpectedChoice = '';
+  let controlledNumelMoveSlots: string[] = [];
   const controlledNumelReplay = await simulateRadicalRedBattle(
     [controlledFightKoffing, controlledFightTirtouga, controlledFightTotodile],
     [toRadicalRedOpponentSet(
@@ -2965,6 +2967,9 @@ async function main() {
         const target = battle?.sides?.[0]?.active?.[0];
         const attacker = battle?.sides?.[1]?.active?.[0];
         if (target && attacker) {
+          controlledNumelMoveSlots = (request.active?.[0]?.moves ?? []).map((move: any) => String(move.id ?? move.move ?? ''));
+          const flameChargeIndex = controlledNumelMoveSlots.indexOf('flamecharge');
+          controlledNumelExpectedChoice = flameChargeIndex >= 0 ? 'move ' + (flameChargeIndex + 1) : '';
           // The recorded original-nature battle had Koffing at 27/43 HP
           // when Numel first selected its move.
           target.hp = 27;
@@ -2986,9 +2991,11 @@ async function main() {
     'Flame Charge’s self-Speed boost must outweigh Bulldoze against the recorded Careful/Infiltrator Koffing state: ' +
       JSON.stringify({ controlledFlameChargeScore, controlledBulldozeScore, controlledNumelChoice, events: controlledNumelReplay.battleLog.slice(0, 12) }),
   );
+  assert.ok(controlledNumelExpectedChoice, 'Numel exposes Flame Charge as a legal move slot');
   assert.equal(
-    controlledNumelChoice, 'move 2',
-    'The live Team Check replay must select Numel’s Flame Charge against the active Careful/Infiltrator Koffing',
+    controlledNumelChoice, controlledNumelExpectedChoice,
+    'The live Team Check replay must select Numel’s Flame Charge against the active Careful/Infiltrator Koffing: ' +
+      JSON.stringify({ controlledNumelChoice, controlledNumelExpectedChoice, controlledNumelMoveSlots, controlledFlameChargeScore, controlledBulldozeScore }),
   );
 
   const controlledKoffingForTreecko = toRadicalRedPlayerSet({
@@ -3019,6 +3026,8 @@ async function main() {
   let controlledPowerUpPunchScore = -1000;
   let controlledBulletSeedScore = -1000;
   let controlledTreeckoChoice = '';
+  let controlledTreeckoExpectedChoice = '';
+  let controlledTreeckoMoveSlots: string[] = [];
   const controlledTreeckoReplay = await simulateRadicalRedBattle(
     [controlledKoffingForTreecko, controlledTirtougaForTreecko, controlledTotodileForTreecko],
     [toRadicalRedOpponentSet(
@@ -3033,6 +3042,9 @@ async function main() {
         const target = battle?.sides?.[0]?.active?.[0];
         const attacker = battle?.sides?.[1]?.active?.[0];
         if (target && attacker) {
+          controlledTreeckoMoveSlots = (request.active?.[0]?.moves ?? []).map((move: any) => String(move.id ?? move.move ?? ''));
+          const powerUpPunchIndex = controlledTreeckoMoveSlots.indexOf('poweruppunch');
+          controlledTreeckoExpectedChoice = powerUpPunchIndex >= 0 ? 'move ' + (powerUpPunchIndex + 1) : '';
           // Bullet Seed had already reduced Koffing from 43 to 37 HP.
           target.hp = 37;
           controlledPowerUpPunchScore = scoreMove(
@@ -3053,9 +3065,11 @@ async function main() {
     'Treecko’s guaranteed Attack boost must make Power-Up Punch score above Bullet Seed against Koffing: ' +
       JSON.stringify({ controlledPowerUpPunchScore, controlledBulletSeedScore, controlledTreeckoChoice, events: controlledTreeckoReplay.battleLog.slice(0, 12) }),
   );
+  assert.ok(controlledTreeckoExpectedChoice, 'Treecko exposes Power-Up Punch as a legal move slot');
   assert.equal(
-    controlledTreeckoChoice, 'move 1',
-    'The live Team Check replay must select Treecko’s Power-Up Punch against Koffing',
+    controlledTreeckoChoice, controlledTreeckoExpectedChoice,
+    'The live Team Check replay must select Treecko’s Power-Up Punch against Koffing: ' +
+      JSON.stringify({ controlledTreeckoChoice, controlledTreeckoExpectedChoice, controlledTreeckoMoveSlots, controlledPowerUpPunchScore, controlledBulletSeedScore }),
   );
 
   for (const [species, moves] of Object.entries(brendanObservedMovesets)) {
