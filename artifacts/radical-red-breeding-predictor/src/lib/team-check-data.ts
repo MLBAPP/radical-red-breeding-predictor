@@ -340,12 +340,21 @@ export function resolveCampaignOpponentRecords(starterBranch?: string, routeChoi
   };
 }
 
-/** Full-route simulation stays disabled until required trainer and partner data are complete. */
+/**
+ * Full-route readiness is scoped to the required main-story route through the
+ * Champion. Optional/postgame records may remain absent without blocking the
+ * user's campaign. Every required trainer variant, opponent IV spread, and
+ * required partner team for this route must still be source-backed.
+ */
 export function canRunFullRouteTeamCheck(routeChoice: CampaignRouteChoice): boolean {
+  const trainerCoverage = getCampaignTrainerTeamDataCoverage(routeChoice);
+  const ivCoverage = getCampaignOpponentIvCoverage(routeChoice);
   const campaignIds = new Set(getMainStoryTrainerIndex(routeChoice).map((trainer) => trainer.id));
-  return rr41HardcoreOpponentData.status === 'complete-verified' &&
-    getTrainerTeamDataCoverage().missingTrainerIds.every((id) => !campaignIds.has(id)) &&
-    getMissingPartnerTeamTrainerIds().every((id) => campaignIds.has(id));
+  const missingPartnerTeams = getMissingPartnerTeamTrainerIds()
+    .filter((trainerId) => campaignIds.has(trainerId));
+  return trainerCoverage.missingTrainerIds.length === 0 &&
+    ivCoverage.missingPokemon.length === 0 &&
+    missingPartnerTeams.length === 0;
 }
 
 export type NuzlockeRosterEntry = {
