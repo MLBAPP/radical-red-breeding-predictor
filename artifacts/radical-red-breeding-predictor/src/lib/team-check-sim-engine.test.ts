@@ -2950,8 +2950,9 @@ async function main() {
             attacker, target, 'Bulldoze', battle, true, false, false,
           ).score;
         }
-        controlledNumelChoice = String(chooseRadicalRedTrainerAction(request, side, battle));
-        return controlledNumelChoice;
+        const choice = String(chooseRadicalRedTrainerAction(request, side, battle));
+        if (controlledNumelChoice === '') controlledNumelChoice = choice;
+        return choice;
       },
     },
   );
@@ -3002,8 +3003,9 @@ async function main() {
             attacker, target, 'Bullet Seed', battle, true, false, false,
           ).score;
         }
-        controlledTreeckoChoice = String(chooseRadicalRedTrainerAction(request, side, battle));
-        return controlledTreeckoChoice;
+        const choice = String(chooseRadicalRedTrainerAction(request, side, battle));
+        if (controlledTreeckoChoice === '') controlledTreeckoChoice = choice;
+        return choice;
       },
     },
   );
