@@ -2925,17 +2925,29 @@ async function main() {
     evs: fixedDamageEvs,
     moves: [{ id: 'Lunge', maxPp: 20 }],
   });
+  const controlledFightTirtouga = toRadicalRedPlayerSet({
+    id: 'brendan-controlled-rash-tirtouga', species: 'Tirtouga', level: 16,
+    nature: 'Rash', ability: 'Dry Skin', heldItem: null,
+    ivs: fixedDamageIvs, evs: fixedDamageEvs,
+    moves: [{ id: 'Mountain Gale', maxPp: 10 }],
+  });
+  const controlledFightTotodile = toRadicalRedPlayerSet({
+    id: 'brendan-controlled-relaxed-totodile', species: 'Totodile', level: 16,
+    nature: 'Relaxed', ability: 'Self-Sufficient', heldItem: null,
+    ivs: fixedDamageIvs, evs: fixedDamageEvs,
+    moves: [{ id: 'Overdrive', maxPp: 10 }],
+  });
   let controlledFlameChargeScore = -1000;
   let controlledBulldozeScore = -1000;
   let controlledNumelChoice = '';
-  await simulateRadicalRedBattle(
-    [controlledFightKoffing],
+  const controlledNumelReplay = await simulateRadicalRedBattle(
+    [controlledFightKoffing, controlledFightTirtouga, controlledFightTotodile],
     [toRadicalRedOpponentSet(
       brendanNumelRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
     )],
     {
       seed: [16, 5, 12, 33],
-      choosePlayerAction: (request) => request.teamPreview ? 'team 1' : 'move 1',
+      choosePlayerAction: (request) => request.teamPreview ? 'team 123' : 'move 1',
       chooseOpponentAction: (request, side, battle) => {
         const target = battle?.sides?.[0]?.active?.[0];
         const attacker = battle?.sides?.[1]?.active?.[0];
@@ -2959,7 +2971,7 @@ async function main() {
   assert.ok(
     controlledFlameChargeScore > controlledBulldozeScore,
     'Flame Charge’s self-Speed boost must outweigh Bulldoze against the recorded Careful/Infiltrator Koffing state: ' +
-      JSON.stringify({ controlledFlameChargeScore, controlledBulldozeScore }),
+      JSON.stringify({ controlledFlameChargeScore, controlledBulldozeScore, controlledNumelChoice, events: controlledNumelReplay.battleLog.slice(0, 12) }),
   );
   assert.equal(
     controlledNumelChoice, 'move 2',
@@ -2979,17 +2991,29 @@ async function main() {
   });
   const brendanTreeckoRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Treecko');
   assert.ok(brendanTreeckoRecord, 'Brendan Treecko source record is available');
+  const controlledTirtougaForTreecko = toRadicalRedPlayerSet({
+    id: 'brendan-controlled-treecko-tirtouga', species: 'Tirtouga', level: 16,
+    nature: 'Rash', ability: 'Dry Skin', heldItem: null,
+    ivs: fixedDamageIvs, evs: fixedDamageEvs,
+    moves: [{ id: 'Mountain Gale', maxPp: 10 }],
+  });
+  const controlledTotodileForTreecko = toRadicalRedPlayerSet({
+    id: 'brendan-controlled-treecko-totodile', species: 'Totodile', level: 16,
+    nature: 'Relaxed', ability: 'Self-Sufficient', heldItem: null,
+    ivs: fixedDamageIvs, evs: fixedDamageEvs,
+    moves: [{ id: 'Overdrive', maxPp: 10 }],
+  });
   let controlledPowerUpPunchScore = -1000;
   let controlledBulletSeedScore = -1000;
   let controlledTreeckoChoice = '';
-  await simulateRadicalRedBattle(
-    [controlledKoffingForTreecko],
+  const controlledTreeckoReplay = await simulateRadicalRedBattle(
+    [controlledKoffingForTreecko, controlledTirtougaForTreecko, controlledTotodileForTreecko],
     [toRadicalRedOpponentSet(
       brendanTreeckoRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
     )],
     {
       seed: [16, 5, 12, 34],
-      choosePlayerAction: (request) => request.teamPreview ? 'team 1' : 'move 1',
+      choosePlayerAction: (request) => request.teamPreview ? 'team 123' : 'move 1',
       chooseOpponentAction: (request, side, battle) => {
         const target = battle?.sides?.[0]?.active?.[0];
         const attacker = battle?.sides?.[1]?.active?.[0];
@@ -3012,7 +3036,7 @@ async function main() {
   assert.ok(
     controlledPowerUpPunchScore > controlledBulletSeedScore,
     'Treecko’s guaranteed Attack boost must make Power-Up Punch score above Bullet Seed against Koffing: ' +
-      JSON.stringify({ controlledPowerUpPunchScore, controlledBulletSeedScore }),
+      JSON.stringify({ controlledPowerUpPunchScore, controlledBulletSeedScore, controlledTreeckoChoice, events: controlledTreeckoReplay.battleLog.slice(0, 12) }),
   );
   assert.equal(
     controlledTreeckoChoice, 'move 1',
