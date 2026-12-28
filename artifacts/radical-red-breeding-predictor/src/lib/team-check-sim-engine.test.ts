@@ -2961,9 +2961,10 @@ async function main() {
       choosePlayerAction: controlledFightPlayerAction,
       chooseOpponentAction: (request, side, battle) => {
         if (request.teamPreview) return 'team 1';
+        if (controlledNumelChoice !== '') return 'move 4';
         const target = battle?.sides?.[0]?.active?.[0];
         const attacker = battle?.sides?.[1]?.active?.[0];
-        if (target && attacker && controlledNumelChoice === '') {
+        if (target && attacker) {
           // The recorded original-nature battle had Koffing at 27/43 HP
           // when Numel first selected its move.
           target.hp = 27;
@@ -2974,8 +2975,8 @@ async function main() {
             attacker, target, 'Bulldoze', battle, true, false, false,
           ).score;
         }
-        const choice = String(chooseRadicalRedTrainerAction(request, side, battle));
-        if (controlledNumelChoice === '') controlledNumelChoice = choice;
+        const choice = chooseRadicalRedTrainerAction(request, side, battle) ?? 'move 4';
+        controlledNumelChoice = choice;
         return choice;
       },
     },
@@ -3028,9 +3029,10 @@ async function main() {
       choosePlayerAction: controlledFightPlayerAction,
       chooseOpponentAction: (request, side, battle) => {
         if (request.teamPreview) return 'team 1';
+        if (controlledTreeckoChoice !== '') return 'move 1';
         const target = battle?.sides?.[0]?.active?.[0];
         const attacker = battle?.sides?.[1]?.active?.[0];
-        if (target && attacker && controlledTreeckoChoice === '') {
+        if (target && attacker) {
           // Bullet Seed had already reduced Koffing from 43 to 37 HP.
           target.hp = 37;
           controlledPowerUpPunchScore = scoreMove(
@@ -3040,8 +3042,8 @@ async function main() {
             attacker, target, 'Bullet Seed', battle, true, false, false,
           ).score;
         }
-        const choice = String(chooseRadicalRedTrainerAction(request, side, battle));
-        if (controlledTreeckoChoice === '') controlledTreeckoChoice = choice;
+        const choice = chooseRadicalRedTrainerAction(request, side, battle) ?? 'move 1';
+        controlledTreeckoChoice = choice;
         return choice;
       },
     },
