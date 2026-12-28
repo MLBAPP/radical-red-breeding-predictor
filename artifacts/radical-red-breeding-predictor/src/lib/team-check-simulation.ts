@@ -1668,6 +1668,72 @@ export function createCampaignTrialRunner(
     }
     lastSequenceByTrial.set(trialNumber, battle.sequenceGroup);
     lastOrderByTrial.set(trialNumber, battle.trainer.order);
+    const matchupAnalysis = playerSets.map((playerSet) => {
+      const profile = profiles[playerSet.name];
+      const playerMoves = (playerSet.moves as any[]).map((move) =>
+        typeof move === 'string' ? move : String(move.id ?? move.name ?? ''),
+      ).filter(Boolean);
+      const outgoing = opponentTeam.map((opponent) => ({
+        opponent: opponent.species,
+        level: opponent.level,
+        moves: playerMoves.map((moveName) => {
+          try {
+            const damage = calculateRrCalcMoveDamage({
+              attacker: {
+                species: playerSet.species, level: playerSet.level,
+                ability: playerSet.ability, item: playerSet.item || undefined,
+                nature: playerSet.nature, ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+              },
+              defender: {
+                species: opponent.species, level: opponent.level,
+                ability: opponent.ability, item: opponent.item || undefined,
+                nature: opponent.nature, ivs: opponent.ivs, evs: opponent.evs,
+              },
+              moveName,
+            });
+            return { move: moveName, ...damage, koChance: damage.minPercent >= 100 ? 'guaranteed' : damage.maxPercent >= 100 ? 'possible' : 'none' };
+          } catch {
+            return { move: moveName, unavailable: true, reason: 'Damage could not be resolved for this move interaction.' };
+          }
+        }),
+      }));
+      const incoming = opponentTeam.map((opponent) => ({
+        opponent: opponent.species,
+        level: opponent.level,
+        moves: ((opponent.moves as any[]) ?? []).map((move) =>
+          typeof move === 'string' ? move : String(move.id ?? move.name ?? ''),
+        ).filter(Boolean).map((moveName) => {
+          try {
+            const damage = calculateRrCalcMoveDamage({
+              attacker: {
+                species: opponent.species, level: opponent.level,
+                ability: opponent.ability, item: opponent.item || undefined,
+                nature: opponent.nature, ivs: opponent.ivs, evs: opponent.evs,
+              },
+              defender: {
+                species: playerSet.species, level: playerSet.level,
+                ability: playerSet.ability, item: playerSet.item || undefined,
+                nature: playerSet.nature, ivs: HARDCORE_PLAYER_IVS, evs: HARDCORE_PLAYER_EVS,
+              },
+              moveName,
+            });
+            return { move: moveName, ...damage, koChance: damage.minPercent >= 100 ? 'guaranteed' : damage.maxPercent >= 100 ? 'possible' : 'none' };
+          } catch {
+            return { move: moveName, unavailable: true, reason: 'Damage could not be resolved for this move interaction.' };
+          }
+        }),
+      }));
+      return {
+        pokemonId: playerSet.name,
+        species: playerSet.species,
+        level: playerSet.level,
+        nature: playerSet.nature,
+        ability: playerSet.ability,
+        heldItem: playerSet.item || null,
+        outgoing,
+        incoming,
+      };
+    });
     return {
       // The battle engine's end result uses the player name (outcome.p1), not the protocol side id ('p1').
       won: isNoDeathBattleWin(outcome.winner, outcome.p1, playerParty),
@@ -1678,6 +1744,7 @@ export function createCampaignTrialRunner(
         winner: outcome.winner,
         battleLog: outcome.battleLog,
         choiceLog: outcome.choiceLog,
+        matchupAnalysis,
         playerTeam: playerSets.map(({ name, species, level, nature, ability, item, moves }) => ({
           name, species, level, nature, ability, item, moves,
           shopSource: item ? getTeamCheckShopHeldItemSource(moveId(item), battle.trainer.order) : null,
