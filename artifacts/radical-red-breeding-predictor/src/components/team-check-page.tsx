@@ -36,42 +36,18 @@ function replayActorNames(battleLog: string[]): Map<string, string> {
   return names;
 }
 
-type ReplayNatureMember = { species: string; nature: string };
-
-function natureAbbreviation(nature: string): string {
-  const abbreviations: Record<string, string> = {
-    Adamant: 'Adam', Bashful: 'Bash', Bold: 'Bold', Brave: 'Brav', Calm: 'Calm',
-    Careful: 'Care', Docile: 'Doci', Gentle: 'Gent', Hardy: 'Hard', Hasty: 'Hast',
-    Impish: 'Impi', Jolly: 'Joll', Lax: 'Lax', Lonely: 'Lone', Mild: 'Mild',
-    Modest: 'Mode', Naive: 'Naiv', Naughty: 'Naug', Quiet: 'Quie', Quirky: 'Quir',
-    Rash: 'Rash', Relaxed: 'Rela', Sassy: 'Sass', Serious: 'Seri', Timid: 'Timi',
-  };
-  return abbreviations[nature] ?? nature.slice(0, 4);
-}
+type ReplayMember = { species: string };
 
 function replayEvents(
   battleLog: string[],
-  playerTeam: ReplayNatureMember[] = [],
-  opponentTeam: ReplayNatureMember[] = [],
+  _playerTeam: ReplayMember[] = [],
+  _opponentTeam: ReplayMember[] = [],
 ): string[] {
   const actorNames = replayActorNames(battleLog);
-  const actorNatures = new Map<string, string>();
-  for (const line of battleLog) {
-    const parts = line.split('|');
-    if (parts[1] !== 'switch' && parts[1] !== 'drag') continue;
-    const slot = parts[2]?.trim();
-    const species = parts[3]?.split(',')[0]?.trim();
-    if (!slot || !species) continue;
-    const team = /^p1/.test(slot) ? playerTeam : opponentTeam;
-    const matches = team.filter((member) => member.species.toLowerCase() === species.toLowerCase());
-    const natures = [...new Set(matches.map((member) => member.nature).filter(Boolean))];
-    // If duplicate species have different natures, retain the gender rather than guess.
-    if (natures.length === 1) actorNatures.set(slot, natureAbbreviation(natures[0]));
-  }
   const events: string[] = [];
   const hpChanges = getReplayHpChanges(battleLog);
   battleLog.forEach((line, index) => {
-    const event = replayEventText(line, actorNames, actorNatures, hpChanges.get(index));
+    const event = replayEventText(line, actorNames, hpChanges.get(index));
     // The battle engine can emit the same protocol event twice in a row.
     // Keep one visible copy while preserving later, genuinely repeated actions.
     if (event && events[events.length - 1] !== event) events.push(event);
@@ -79,7 +55,7 @@ function replayEvents(
   return events;
 }
 
-function replayEventText(line: string, actorNames: Map<string, string>, actorNatures: Map<string, string>, hpChange?: ReplayHpChange): string | null {
+function replayEventText(line: string, actorNames: Map<string, string>, hpChange?: ReplayHpChange): string | null {
   const parts = line.split('|');
   const tag = parts[1];
   const actor = (value: string) => {
@@ -98,8 +74,6 @@ function replayEventText(line: string, actorNames: Map<string, string>, actorNat
     case 'drag': {
       const slot = parts[2]?.trim() ?? '';
       const details = (parts[3] ?? '').split(',');
-      const nature = actorNatures.get(slot);
-      if (nature && details.length >= 3 && /^[MF]$/.test(details[2].trim())) details[2] = ' ' + nature;
       return actor(slot) + ' entered the battle (' + details.join(',') + ')';
     }
     case '-damage': {
@@ -188,7 +162,6 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                     {battle.replay.playerTeam.map((member, memberIndex) => (
                       <div key={member.name ?? member.species + memberIndex} style={{ padding: 8, borderRadius: 7, background: 'rgba(127,127,127,.09)', fontSize: 12 }}>
                         <strong>{member.species} · Lv. {member.level}</strong>
-                        <div>Nature: {member.nature}</div>
                         <div>Ability: {member.ability}</div>
                         <div>Item: {member.item || 'None'}{member.item ? (() => { const sources = getTeamCheckItemAcquisitionSources(member.item, 3); const details = [member.shopSource ? `Shop: ${member.shopSource}` : '', sources.length ? `Collect: ${sources.join(' / ')}` : ''].filter(Boolean); return details.length ? ` · ${details.join(' · ')}` : ''; })() : ''}</div>
                         <div>Moves: {member.moves.join(', ')}</div>
@@ -202,7 +175,6 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                         {battle.replay.partnerTeam.map((member, memberIndex) => (
                           <div key={member.name ?? member.species + memberIndex} style={{ padding: 8, borderRadius: 7, background: 'rgba(127,127,127,.09)', fontSize: 12 }}>
                             <strong>{member.species} · Lv. {member.level}</strong>
-                            <div>Nature: {member.nature}</div>
                             <div>Ability: {member.ability}</div>
                             <div>Item: {member.item || 'None'}</div>
                             <div>Moves: {member.moves.join(', ')}</div>
@@ -216,7 +188,6 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                     {battle.replay.opponentTeam.map((member, memberIndex) => (
                       <div key={member.species + memberIndex} style={{ padding: 8, borderRadius: 7, background: 'rgba(127,127,127,.09)', fontSize: 12 }}>
                         <strong>{member.species} · Lv. {member.level}</strong>
-                        <div>Nature: {member.nature}</div>
                         <div>Ability: {member.ability}</div>
                         <div>Item: {member.item || 'None'}</div>
                         <div>Moves: {member.moves.join(', ')}</div>
@@ -321,7 +292,7 @@ function CampaignBattleListItem({
           }}>{event}</div>;
         })}</div>
         {events.length > visibleEvents.length && <button type="button" className="rr-team-events-more" onClick={() => setVisibleEventCount((count) => Math.min(count + 80, events.length))}>Show next {Math.min(80, events.length - visibleEvents.length)} events · {events.length - visibleEvents.length} remaining</button>}
-        <details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team · nature and ability</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p>{replay.replay.partnerTeam?.length ? <><strong>NPC partner team · nature and ability</strong><p>{replay.replay.partnerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></> : null}<strong>Opponent team · nature and ability</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + member.nature + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></div></details>
+        <details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team · ability</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p>{replay.replay.partnerTeam?.length ? <><strong>NPC partner team · ability</strong><p>{replay.replay.partnerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></> : null}<strong>Opponent team · ability</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></div></details>
       </> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
     </div>}
   </details>;
@@ -729,7 +700,7 @@ export default function TeamCheckPage() {
               {simulationResult && <section className="rr-team-result-panel">
                 <span className="rr-eyebrow">SIMULATION RESULT</span>
                 <div className="rr-team-run-hint" role="note" style={{ margin: '8px 0 14px', padding: '10px 12px', border: '1px solid var(--rr-border, #555)', borderRadius: 8 }}>
-                  <strong>Optimized-build result:</strong> This campaign result assumes an optimized legal build at each checkpoint, not the exact stats, nature, ability, moves or held items your captured Pokémon currently have. The assumptions are listed under “Simulation assumptions and data notes.”
+                  <strong>Optimized-build result:</strong> This campaign result assumes an optimized legal build at each checkpoint, not the exact in-game build of your captured Pokémon. The assumptions are listed under “Simulation assumptions and data notes.”
                 </div>
                 {simulationResult.mode === 'auto' ? (
                   <>
@@ -768,14 +739,13 @@ export default function TeamCheckPage() {
                   <li><strong>IVs:</strong> 31 in all six stats.</li>
                   <li><strong>EVs:</strong> Hardcore mode uses 0 EVs in every stat (Minimal Grinding rules). Outside Hardcore, the baseline uses 252 EVs in the species' higher attacking stat, 252 Speed and 4 HP.</li>
                   <li><strong>Level:</strong> Each selected Pokémon is simulated at the applicable campaign level cap.</li>
-                  <li><strong>Nature:</strong> The simulator chooses the best of the 25 natures at a team-optimization checkpoint. It keeps that choice through modeled locked sequences, including the Elite Four.</li>
                   <li><strong>Moves:</strong> It builds and selects the strongest legal four-move set available by that campaign checkpoint, using the run's learnset randomization when enabled.</li>
                   <li><strong>Abilities:</strong> It selects only from the run's verified randomized ability slots. Switching slots requires an available Ability Pill or Dream Patch; the selected ability is kept through modeled locked sequences, including the Elite Four.</li>
                   <li><strong>Held items:</strong> It equips the best modeled loadout from save-owned inventory, eligible reached pickups, unlocked shops and recorded trainer rewards. It does not assume every item is available from the start or that every item is obtainable. Shop stock is treated as purchasable after its unlock; the player's exact money balance is not simulated. Loadouts persist through modeled locked sequences.</li>
                   <li><strong>Team:</strong> It chooses the battle party from the living Nuzlocke roster; excluded and permanently dead Pokémon are not selected.</li>
                 </ul>
                 <p>These are optimized simulation assumptions, not claims about each captured Pokémon's actual in-game build. The uploaded save supplies run identity and randomizer settings; the Nuzlocke tracker supplies captures and deaths.</p>
-                <p><strong>Can the build be obtained in-game at that point?</strong> Natures: yes. Radical Red 4.1 provides a Nature Changer in every Pokémon Center, so all 25 natures can be selected whenever the player can reach one; Team Check does not change nature during a locked sequence. Abilities: conditionally. Only the Pokémon's randomized regular/Hidden ability slots are considered, and changing slots requires the matching Ability Pill or Dream Patch. Team Check uses save-owned items before the Saffron Trainer Fan Club unlock and models that shop's renewable stock once reached. Held items: not all. Only modeled owned items, reachable eligible pickups, unlocked shop stock and recorded rewards are candidates; uncertain sources are excluded, and shop affordability is not checked.</p>
+                <p><strong>Can the build be obtained in-game at that point?</strong> Abilities: conditionally. Only the Pokémon's randomized regular/Hidden ability slots are considered, and changing slots requires the matching Ability Pill or Dream Patch. Team Check uses save-owned items before the Saffron Trainer Fan Club unlock and models that shop's renewable stock once reached. Held items: not all. Only modeled owned items, reachable eligible pickups, unlocked shop stock and recorded rewards are candidates; uncertain sources are excluded, and shop affordability is not checked.</p>
                 <p>Decision model: {RR_TRAINER_AI_MODEL.label}. Results are estimates, not a byte-for-byte ROM emulation.</p>
               </details>
             </aside>

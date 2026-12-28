@@ -27,7 +27,6 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
   )[rosterEntryId], [saveId, rosterEntryId]);
   const [level, setLevel] = useState(String(existing?.level ?? ''));
   const [form, setForm] = useState(existing?.form ?? '');
-  const [nature, setNature] = useState(existing?.nature ?? '');
   const [ability, setAbility] = useState(existing?.ability ?? '');
   const [heldItem, setHeldItem] = useState(existing?.heldItem ?? '');
   const [ivs, setIvs] = useState<Record<TeamCheckStatKey, string>>(existing ? Object.fromEntries(STAT_KEYS.map((key) => [key, String(existing.ivs[key])])) as Record<TeamCheckStatKey, string> : { ...EMPTY_STATS });
@@ -49,7 +48,7 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
       maxPp: Number(move.maxPp),
     }));
     const profile: TeamCheckPlayerProfile = {
-      rosterEntryId, speciesId, level: parsedLevel, nature: nature.trim(), ability: ability.trim(),
+      rosterEntryId, speciesId, level: parsedLevel, nature: existing?.nature ?? 'Hardy', ability: ability.trim(),
       heldItem: heldItem.trim() || null,
       form: form.trim() || undefined,
       ivs: Object.fromEntries(STAT_KEYS.map((key) => [key, Number(ivs[key])])) as TeamCheckStatValues,
@@ -79,9 +78,6 @@ export default function TeamCheckProfileEditor({ saveId, rosterEntryId, speciesI
         </label>
         <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Form / regional variant (optional)
           <input value={form} onChange={(event) => setForm(event.target.value)} placeholder="Exact form name, if different" />
-        </label>
-        <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Nature
-          <input value={nature} onChange={(event) => setNature(event.target.value)} placeholder="Exact nature" />
         </label>
         <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>Randomized ability
           <input value={ability} onChange={(event) => setAbility(event.target.value)} placeholder="Current in-game ability" />
