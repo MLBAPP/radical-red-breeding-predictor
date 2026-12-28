@@ -1669,7 +1669,6 @@ export function createCampaignTrialRunner(
     lastSequenceByTrial.set(trialNumber, battle.sequenceGroup);
     lastOrderByTrial.set(trialNumber, battle.trainer.order);
     const matchupAnalysis = playerSets.map((playerSet) => {
-      const profile = profiles[playerSet.name];
       const playerMoves = (playerSet.moves as any[]).map((move) =>
         typeof move === 'string' ? move : String(move.id ?? move.name ?? ''),
       ).filter(Boolean);
