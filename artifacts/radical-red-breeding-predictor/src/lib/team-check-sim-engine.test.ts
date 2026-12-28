@@ -2474,7 +2474,7 @@ async function main() {
     id: 'brendan-observed-koffing',
     species: 'Koffing',
     level: 16,
-    nature: 'Naive',
+    nature: 'Careful',
     ability: 'Flame Body',
     heldItem: null,
     ivs: fixedDamageIvs,
@@ -2490,7 +2490,7 @@ async function main() {
     id: 'brendan-observed-tirtouga',
     species: 'Tirtouga',
     level: 16,
-    nature: 'Hardy',
+    nature: 'Rash',
     ability: 'Dry Skin',
     heldItem: null,
     ivs: fixedDamageIvs,
@@ -2561,7 +2561,7 @@ async function main() {
     id: 'brendan-observed-totodile',
     species: 'Totodile',
     level: 16,
-    nature: 'Hardy',
+    nature: 'Relaxed',
     ability: 'Self-Sufficient',
     heldItem: null,
     ivs: fixedDamageIvs,
@@ -2637,19 +2637,19 @@ async function main() {
   // choose the safe switch itself rather than merely reporting risk flags.
   const brendanRunKoffing = toRadicalRedPlayerSet({
     id: 'brendan-run-koffing', species: 'Koffing', level: 16,
-    nature: 'Naive', ability: 'Infiltrator', heldItem: null,
+    nature: 'Careful', ability: 'Flame Body', heldItem: null,
     ivs: fixedDamageIvs, evs: fixedDamageEvs,
     moves: [{ id: 'Lunge', maxPp: 20 }],
   });
   const brendanRunTirtouga = toRadicalRedPlayerSet({
     id: 'brendan-run-tirtouga', species: 'Tirtouga', level: 16,
-    nature: 'Lax', ability: 'Dry Skin', heldItem: 'Twisted Spoon',
+    nature: 'Rash', ability: 'Dry Skin', heldItem: 'Twisted Spoon',
     ivs: fixedDamageIvs, evs: fixedDamageEvs,
     moves: [{ id: 'Synchronoise', maxPp: 15 }],
   });
   const brendanRunTotodile = toRadicalRedPlayerSet({
     id: 'brendan-run-totodile', species: 'Totodile', level: 16,
-    nature: 'Naughty', ability: 'Self-Sufficient', heldItem: null,
+    nature: 'Relaxed', ability: 'Self-Sufficient', heldItem: null,
     ivs: fixedDamageIvs, evs: fixedDamageEvs,
     moves: [
       { id: 'Spirit Shackle', maxPp: 10 },
