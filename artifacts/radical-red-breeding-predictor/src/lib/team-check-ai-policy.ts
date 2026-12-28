@@ -5069,6 +5069,13 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
             ? { ...candidate, score: candidate.score + getRadicalRedSpeedDropMoveBonus(activePokemon, target, move, battle) }
             : candidate;
         });
+    if (battle?.teamCheckCaptureMoveScores === true) {
+      battle.teamCheckCapturedMoveScores = scoredAfterSwitch.map((candidate) => ({
+        moveId: candidate.moveId,
+        score: candidate.score,
+        choice: candidate.choice,
+      }));
+    }
     const useDoublesTargetRules = shouldUseRadicalRedDoublesTrainerPolicy(
       activeUsesTrainerPolicy, battle, sideObject?.active?.filter(Boolean).length ?? 0, foeActives.length,
     );

@@ -2973,14 +2973,12 @@ async function main() {
           // The recorded original-nature battle had Koffing at 27/43 HP
           // when Numel first selected its move.
           target.hp = 27;
-          controlledFlameChargeScore = scoreMove(
-            attacker, target, 'Flame Charge', battle, true, false, false,
-          ).score;
-          controlledBulldozeScore = scoreMove(
-            attacker, target, 'Bulldoze', battle, true, false, false,
-          ).score;
+          battle.teamCheckCaptureMoveScores = true;
         }
         const choice = chooseRadicalRedTrainerAction(request, side, battle) ?? 'move 4';
+        const actualScores = battle.teamCheckCapturedMoveScores ?? [];
+        controlledFlameChargeScore = Number(actualScores.find((entry: any) => entry.moveId === 'flamecharge')?.score ?? -1000);
+        controlledBulldozeScore = Number(actualScores.find((entry: any) => entry.moveId === 'bulldoze')?.score ?? -1000);
         controlledNumelChoice = choice;
         return choice;
       },
@@ -3047,14 +3045,12 @@ async function main() {
           controlledTreeckoExpectedChoice = powerUpPunchIndex >= 0 ? 'move ' + (powerUpPunchIndex + 1) : '';
           // Bullet Seed had already reduced Koffing from 43 to 37 HP.
           target.hp = 37;
-          controlledPowerUpPunchScore = scoreMove(
-            attacker, target, 'Power-Up Punch', battle, true, false, false,
-          ).score;
-          controlledBulletSeedScore = scoreMove(
-            attacker, target, 'Bullet Seed', battle, true, false, false,
-          ).score;
+          battle.teamCheckCaptureMoveScores = true;
         }
         const choice = chooseRadicalRedTrainerAction(request, side, battle) ?? 'move 1';
+        const actualScores = battle.teamCheckCapturedMoveScores ?? [];
+        controlledPowerUpPunchScore = Number(actualScores.find((entry: any) => entry.moveId === 'poweruppunch')?.score ?? -1000);
+        controlledBulletSeedScore = Number(actualScores.find((entry: any) => entry.moveId === 'bulletseed')?.score ?? -1000);
         controlledTreeckoChoice = choice;
         return choice;
       },
