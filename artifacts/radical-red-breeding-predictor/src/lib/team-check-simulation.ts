@@ -788,35 +788,72 @@ function scoreMoveCandidate(
   levelCap: number,
 ): number {
   const move = rrDex.moves.get(candidate.moveId);
-  const species = getRadicalRedSpecies(profile.form?.trim() || speciesName);
+  const playerSpecies = profile.form?.trim() || speciesName;
+  const species = getRadicalRedSpecies(playerSpecies);
   if (!move?.exists || !species?.exists) return -Infinity;
+
+  // Status moves have no direct damage roll. Keep them eligible, but score
+  // their documented utility rather than inventing a damage value.
   if (move.category === 'Status' || move.basePower <= 0) {
     const data = move as typeof move & Record<string, any>;
     return 12 + (data.boosts ? 38 : 0) + (data.heal ? 32 : 0) +
       (data.status ? 26 : 0) + (data.volatileStatus ? 18 : 0) +
       (data.sideCondition ? 18 : 0) + (data.weather || data.terrain ? 14 : 0);
   }
-  const nature = rrDex.natures.get(profile.nature);
-  const stat = (key: 'atk' | 'spa') => {
-    const raw = Math.floor(((2 * species.baseStats[key] + HARDCORE_PLAYER_IVS[key] + Math.floor(HARDCORE_PLAYER_EVS[key] / 4)) * levelCap) / 100) + 5;
-    if (nature?.plus === key) return Math.floor(raw * 1.1);
-    if (nature?.minus === key) return Math.floor(raw * 0.9);
-    return raw;
-  };
-  const attack = move.category === 'Physical' ? stat('atk') : stat('spa');
-  const accuracy = typeof move.accuracy === 'number' ? move.accuracy / 100 : 1;
-  const stab = species.types.includes(move.type) ? 1.5 : 1;
+
+  const accuracy = typeof move.accuracy === 'number'
+    ? Math.max(0, Math.min(1, move.accuracy / 100))
+    : 1;
   let total = 0;
+  let resolvedTargets = 0;
+
   for (const opponent of opponentTeam) {
-    const foe = getRadicalRedSpecies(opponent.species);
-    if (!foe?.exists) continue;
-    const defenseKey = move.category === 'Physical' ? 'def' : 'spd';
-    const defense = Math.max(1, foe.baseStats[defenseKey]);
-    const effectiveness = getTeamCheckTypeEffectiveness(move.type, foe.types) ?? 1;
-    total += move.basePower * effectiveness * stab * (attack / defense) * accuracy;
+    try {
+      const result = calculateRrCalcMoveDamage({
+        attacker: {
+          species: playerSpecies,
+          level: levelCap,
+          ability: profile.ability,
+          item: profile.heldItem ?? undefined,
+          nature: profile.nature,
+          ivs: HARDCORE_PLAYER_IVS,
+          evs: HARDCORE_PLAYER_EVS,
+        },
+        defender: {
+          species: opponent.species,
+          level: opponent.level,
+          ability: opponent.ability,
+          item: opponent.item || undefined,
+          nature: opponent.nature,
+          ivs: opponent.ivs,
+          evs: opponent.evs,
+        },
+        moveName: candidate.moveId,
+      });
+      const targetHp = calculateRadicalRedMaxHp(
+        opponent.species, opponent.level, opponent.ivs, opponent.evs,
+      );
+      const averagePercent = (result.minPercent + result.maxPercent) / 2;
+      const guaranteedKo = result.minDamage >= targetHp;
+      const possibleKo = result.maxDamage >= targetHp;
+      const guaranteedTwoHitKo = result.minDamage * 2 >= targetHp;
+      const possibleTwoHitKo = result.maxDamage * 2 >= targetHp;
+
+      // Rank real Radical Red damage before raw move power. KO thresholds are
+      // deliberately rewarded because removing a threat is safer than merely
+      // dealing high damage. Accuracy is applied to the expected value.
+      total += averagePercent * accuracy;
+      if (possibleKo) total += (guaranteedKo ? 42 : 14) * accuracy;
+      else if (possibleTwoHitKo) total += (guaranteedTwoHitKo ? 12 : 4) * accuracy;
+      total += Math.max(0, move.priority) * 4;
+      resolvedTargets += 1;
+    } catch {
+      // Unsupported or custom move interactions remain unknown. They are not
+      // replaced with base-power/type-chart estimates.
+    }
   }
-  const average = opponentTeam.length ? total / opponentTeam.length : move.basePower * stab * accuracy;
-  return average + Math.max(0, move.priority) * 4;
+
+  return resolvedTargets ? total / resolvedTargets : -Infinity;
 }
 
 function optimizeMoveSet(
