@@ -1791,8 +1791,10 @@ async function main() {
   assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, safeSetupAttacker, safeSetupTarget, {}), 4,
     'A setup-stats sweeper receives +4 for a safe stat-boost move');
 
-  // CFRU-based hypothesis regression: EFFECT_SPEED_UP's damaging-move bonus
-  // evaluates every living opposing party member, not only the active target.
+  // CFRU-based hypothesis regression: EFFECT_SPEED_UP_1_HIT reaches the
+  // Speed viability path. Above semi-smart, GoodIdeaToRaiseSpeedAgainst uses
+  // FasterThanEntireTeam / GetTeamMaxSpeed across all non-empty, non-egg slots,
+  // including fainted bench members. Radical Red 4.1 trainer battles use flags 7.
   const flameChargeMove = rrDex.moves.get('Flame Charge');
   const speedTestAttacker: any = {
     ...safeSetupAttacker,
@@ -1837,7 +1839,16 @@ async function main() {
       ...activeSlowTarget,
       side: { pokemon: [activeSlowTarget, { ...fasterLivingBench, fainted: true, hp: 0 }] },
     }, {},
-  ), 0, 'Fainted bench members do not preserve the CFRU-based speed-setup bonus');
+  ), 6, 'A fainted faster bench member still preserves the CFRU-based speed-setup bonus');
+  assert.equal(getRadicalRedDamagingStatBoostMoveBonus(
+    flameChargeMove, {
+      ...speedTestAttacker,
+      storedStats: { spe: 120, atk: 100, def: 100, spa: 100, spd: 100 },
+    }, {
+      ...activeSlowTarget,
+      side: { pokemon: [activeSlowTarget, { ...slowerLivingBench, storedStats: { spe: 120, atk: 80, def: 80, spa: 80, spd: 80 }, fainted: true, hp: 0 }] },
+    }, {},
+  ), 6, 'A Speed tie with the fastest party member still permits the CFRU-based setup bonus');
 
   assert.equal(getRadicalRedStatBoostMoveBonus(swordsDanceMove, {
     ...safeSetupAttacker, ability: 'Contrary',
