@@ -2949,6 +2949,7 @@ async function main() {
       seed: [16, 5, 12, 33],
       choosePlayerAction: (request) => request.teamPreview ? 'team 123' : 'move 1',
       chooseOpponentAction: (request, side, battle) => {
+        if (request.teamPreview) return 'team 1';
         const target = battle?.sides?.[0]?.active?.[0];
         const attacker = battle?.sides?.[1]?.active?.[0];
         if (target && attacker && controlledNumelChoice === '') {
@@ -3015,6 +3016,7 @@ async function main() {
       seed: [16, 5, 12, 34],
       choosePlayerAction: (request) => request.teamPreview ? 'team 123' : 'move 1',
       chooseOpponentAction: (request, side, battle) => {
+        if (request.teamPreview) return 'team 1';
         const target = battle?.sides?.[0]?.active?.[0];
         const attacker = battle?.sides?.[1]?.active?.[0];
         if (target && attacker && controlledTreeckoChoice === '') {
