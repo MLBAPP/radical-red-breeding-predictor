@@ -2930,7 +2930,7 @@ async function main() {
     species: 'Koffing',
     level: 16,
     nature: 'Careful',
-    ability: 'Infiltrator',
+    ability: 'Flame Body',
     heldItem: null,
     ivs: fixedDamageIvs,
     evs: fixedDamageEvs,
