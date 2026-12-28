@@ -3211,6 +3211,11 @@ export function scoreMove(
   }
   if (move.selfSwitch) score += isTrainer ? 3 : 2;
   if (move.recoil && attacker?.hp / Math.max(1, attacker?.maxhp) < 0.35 && maxDamage < hp) score -= 6;
+  if (battle?.teamCheckCaptureMoveScores === true) {
+    (battle.teamCheckScoreMoveCalls ??= []).push({
+      moveId: id(moveName), score, isTrainer, allowRandomBonuses, usePredictedAction,
+    });
+  }
   return { score, maxDamage };
 }
 
