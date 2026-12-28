@@ -1669,6 +1669,7 @@ export function createCampaignTrialRunner(
     lastSequenceByTrial.set(trialNumber, battle.sequenceGroup);
     lastOrderByTrial.set(trialNumber, battle.trainer.order);
     const matchupAnalysis = playerSets.map((playerSet) => {
+      const playerId = String(playerSet.name ?? playerSet.species);
       const playerMoves = (playerSet.moves as any[]).map((move) =>
         typeof move === 'string' ? move : String(move.id ?? move.name ?? ''),
       ).filter(Boolean);
@@ -1723,7 +1724,7 @@ export function createCampaignTrialRunner(
         }),
       }));
       return {
-        pokemonId: playerSet.name,
+        pokemonId: playerId,
         species: playerSet.species,
         level: playerSet.level,
         nature: playerSet.nature,
