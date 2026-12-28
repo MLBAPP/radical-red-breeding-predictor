@@ -2914,6 +2914,17 @@ async function main() {
   );
 
 
+  const controlledFightPlayerAction = (request: any) => {
+    if (request.teamPreview) return 'team 123';
+    if (Array.isArray(request.forceSwitch) && request.forceSwitch.some(Boolean)) {
+      const party = request.side?.pokemon ?? [];
+      const nextIndex = party.findIndex((pokemon: any) =>
+        !pokemon.active && !/fnt/i.test(String(pokemon.condition ?? '')),
+      );
+      if (nextIndex >= 0) return 'switch ' + (nextIndex + 1);
+    }
+    return 'move 1';
+  };
   const controlledFightKoffing = toRadicalRedPlayerSet({
     id: 'brendan-controlled-careful-koffing',
     species: 'Koffing',
@@ -2947,7 +2958,7 @@ async function main() {
     )],
     {
       seed: [16, 5, 12, 33],
-      choosePlayerAction: (request) => request.teamPreview ? 'team 123' : 'move 1',
+      choosePlayerAction: controlledFightPlayerAction,
       chooseOpponentAction: (request, side, battle) => {
         if (request.teamPreview) return 'team 1';
         const target = battle?.sides?.[0]?.active?.[0];
