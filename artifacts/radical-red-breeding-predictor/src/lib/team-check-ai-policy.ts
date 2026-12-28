@@ -2670,10 +2670,12 @@ export function getRadicalRedDamagingStatBoostMoveBonus(
   predictedDefenderMove?: any,
 ): number {
   if (!isRrCalcDamageMove(move) || !attacker || !target || battle?.gameType === 'doubles') return 0;
-  // A pending switch is scored against the outgoing target. Do not assume
-  // the AI spends a turn setting up against a Pokémon that is leaving; the
-  // observed Brendan switch replay selects Bulldoze in this situation.
-  if (!predictedDefenderMove) return 0;
+  // A pending voluntary switch is scored against the outgoing target.
+  // Preserve the observed pre-switch choice instead of valuing a boost
+  // against a Pokémon that is leaving.
+  const pendingPlayerChoices = String(battle?.teamCheckPendingPlayerChoice ?? '')
+    .split(',').map((choice: string) => choice.trim());
+  if (pendingPlayerChoices.some((choice: string) => /^switch\s+\d+/.test(choice))) return 0;
   const attackerAbility = id(getEffectiveAbility(attacker, battle));
   if (attackerAbility === 'sheerforce') return 0;
   const secondaries = Array.isArray(move.secondaries)
@@ -3180,9 +3182,11 @@ export function scoreMove(
   }
 
   if (isTrainer) {
-    score += getRadicalRedDamagingStatBoostMoveBonus(
-      move, attacker, target, battle, predictedDefenderMove,
-    );
+    if (usePredictedAction) {
+      score += getRadicalRedDamagingStatBoostMoveBonus(
+        move, attacker, target, battle, predictedDefenderMove,
+      );
+    }
     score += getRadicalRedAbilityTriggerPenalty(attacker, target, move, damage, battle);
     score += getRadicalRedStatDropPenalty(attacker, target, move, battle);
     // A frozen trainer gets the documented thaw bonus for a damaging Fire
