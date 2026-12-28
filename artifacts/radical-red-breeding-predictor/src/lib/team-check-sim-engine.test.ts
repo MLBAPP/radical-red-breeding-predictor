@@ -3025,7 +3025,7 @@ async function main() {
     )],
     {
       seed: [16, 5, 12, 34],
-      choosePlayerAction: (request) => request.teamPreview ? 'team 123' : 'move 1',
+      choosePlayerAction: controlledFightPlayerAction,
       chooseOpponentAction: (request, side, battle) => {
         if (request.teamPreview) return 'team 1';
         const target = battle?.sides?.[0]?.active?.[0];
