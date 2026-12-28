@@ -2908,11 +2908,62 @@ async function main() {
       ...(Array.isArray(brendanFlameCharge?.secondaries) ? brendanFlameCharge.secondaries : []),
       ...(brendanFlameCharge?.secondary ? [brendanFlameCharge.secondary] : []),
     ].some((secondary: any) =>
-      Number(secondary?.boosts?.spe ?? secondary?.self?.boosts?.spe ?? 0) > 0,
+      Number(secondary?.self?.boosts?.spe ?? 0) > 0,
     ),
     'Flame Charge must expose its Speed-boost secondary in the Radical Red move dex',
   );
 
+
+  const controlledFightKoffing = {
+    species: { name: 'Koffing', types: ['Poison'] },
+    ability: 'Infiltrator', item: '', level: 16, hp: 27, maxhp: 43,
+    storedStats: { hp: 43, atk: 30, def: 40, spa: 26, spd: 26, spe: 21 },
+    boosts: {},
+    moveSlots: [{ id: 'lunge', pp: 20 }],
+  };
+  const controlledFightNumel = {
+    species: { name: 'Numel', types: ['Fire', 'Ground'] },
+    ability: 'Simple', item: 'Passho Berry', level: 15, hp: 47, maxhp: 47,
+    storedStats: { hp: 47, atk: 29, def: 18, spa: 29, spd: 23, spe: 20 },
+    boosts: {},
+    moveSlots: brendanObservedMovesets.numel.map((id) => ({ id, pp: 10 })),
+  };
+  const controlledFlameChargeScore = scoreMove(
+    controlledFightNumel, controlledFightKoffing, 'Flame Charge', {}, true, false, false, false,
+  ).score;
+  const controlledBulldozeScore = scoreMove(
+    controlledFightNumel, controlledFightKoffing, 'Bulldoze', {}, true, false, false, false,
+  ).score;
+  assert.ok(
+    controlledFlameChargeScore > controlledBulldozeScore,
+    'Simple Numel must value Flame Charge’s self-Speed boost enough to prefer it over the stronger Bulldoze against the recorded Careful/Infiltrator Koffing profile: ' +
+      JSON.stringify({ controlledFlameChargeScore, controlledBulldozeScore }),
+  );
+
+  const controlledFightTreecko = {
+    species: { name: 'Treecko', types: ['Grass'] },
+    ability: 'Unburden', item: 'Oran Berry', level: 16, hp: 43, maxhp: 43,
+    storedStats: { hp: 43, atk: 26, def: 21, spa: 27, spd: 27, spe: 32 },
+    boosts: {},
+    moveSlots: brendanObservedMovesets.treecko.map((id) => ({ id, pp: 10 })),
+  };
+  const controlledFightKoffingAfterBulletSeed = {
+    ...controlledFightKoffing,
+    hp: 37,
+  };
+  const controlledPowerUpPunchScore = scoreMove(
+    controlledFightTreecko, controlledFightKoffingAfterBulletSeed,
+    'Power-Up Punch', {}, true, false, false, false,
+  ).score;
+  const controlledBulletSeedScore = scoreMove(
+    controlledFightTreecko, controlledFightKoffingAfterBulletSeed,
+    'Bullet Seed', {}, true, false, false, false,
+  ).score;
+  assert.ok(
+    controlledPowerUpPunchScore > controlledBulletSeedScore,
+    'Treecko must value Power-Up Punch’s guaranteed Attack boost above Bullet Seed’s stronger immediate damage in the recorded Koffing matchup: ' +
+      JSON.stringify({ controlledPowerUpPunchScore, controlledBulletSeedScore }),
+  );
 
   for (const [species, moves] of Object.entries(brendanObservedMovesets)) {
     assert.equal(moves.length, 4, `Brendan ${species} fixture has four recorded moves`);

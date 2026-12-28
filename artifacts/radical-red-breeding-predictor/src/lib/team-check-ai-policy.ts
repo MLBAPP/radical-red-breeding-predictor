@@ -1618,9 +1618,8 @@ export function getRadicalRedSinglesAiRole(attacker: any, battle?: any): Radical
   const hasBoostingMove = moves.some((move: any) =>
     hasPositiveBoosts(move.boosts) ||
     (Array.isArray(move.secondaries) && move.secondaries.some((effect: any) =>
-      hasPositiveBoosts(effect.boosts) || hasPositiveBoosts(effect.self?.boosts),
+      hasPositiveBoosts(effect.self?.boosts),
     )) ||
-    hasPositiveBoosts(move.secondary?.boosts) ||
     hasPositiveBoosts(move.secondary?.self?.boosts),
   );
 
@@ -2596,6 +2595,7 @@ export function getRadicalRedStatBoostMoveBonus(
   attacker: any,
   target: any,
   battle: any,
+  predictedDefenderMove?: any,
 ): number {
   const boosts = Object.entries((move?.boosts ?? {}) as Record<string, number>)
     .filter(([stat, amount]) =>
@@ -2624,14 +2624,28 @@ export function getRadicalRedStatBoostMoveBonus(
 
   if (canTargetKnockOutTrainer(target, attacker, battle, 1)) return -8;
 
-  const attackerPriority = getEffectiveMovePriority(attacker, move, battle);
-  const targetPriority = Math.max(0, ...targetMoves.map((candidate: any) =>
-    getEffectiveMovePriority(target, candidate, battle),
-  ));
-  const attackerMovesFirst = attackerPriority > targetPriority ||
-    (attackerPriority === targetPriority &&
-      pokemonStat(attacker, 'spe') > pokemonStat(target, 'spe'));
-  if (!attackerMovesFirst && canTargetKnockOutTrainer(target, attacker, battle, 2)) return -8;
+  const attackerMovesFirst = actsBefore(
+    attacker, move, target, battle, predictedDefenderMove,
+  );
+  const speedBoost = boosts.find(([stat]) => stat === 'spe');
+  let fasterAfterSpeedBoost = false;
+  if (speedBoost && !battle?.field?.pseudoWeather?.trickroom) {
+    const currentStage = Number(attacker?.boosts?.spe ?? 0);
+    const simpleMultiplier = attackerAbility === 'simple' ? 2 : 1;
+    const nextStage = Math.min(6, currentStage + Number(speedBoost[1]) * simpleMultiplier);
+    if (nextStage > currentStage) {
+      const boostedAttacker = {
+        ...attacker,
+        boosts: { ...(attacker?.boosts ?? {}), spe: nextStage },
+      };
+      fasterAfterSpeedBoost =
+        getRadicalRedEffectiveSpeed(boostedAttacker, battle) >=
+        getRadicalRedEffectiveSpeed(target, battle);
+    }
+  }
+  if (attackerMovesFirst !== true &&
+      canTargetKnockOutTrainer(target, attacker, battle, 2) &&
+      !fasterAfterSpeedBoost) return -8;
 
   const role = getRadicalRedSinglesAiRole(attacker, battle);
   if (role === 'pure-attacker' || role === 'setup-stats-sweeper') return 4;
@@ -2645,6 +2659,59 @@ export function getRadicalRedStatBoostMoveBonus(
   }
 
   return getRadicalRedStatusViabilityBonus(attacker, target, battle, 1);
+}
+
+/** Score a damaging move's beneficial self-boost secondary (e.g. Flame Charge, Power-Up Punch). */
+export function getRadicalRedDamagingStatBoostMoveBonus(
+  move: any,
+  attacker: any,
+  target: any,
+  battle: any,
+  predictedDefenderMove?: any,
+): number {
+  if (!isRrCalcDamageMove(move) || !attacker || !target || battle?.gameType === 'doubles') return 0;
+  const attackerAbility = id(getEffectiveAbility(attacker, battle));
+  if (attackerAbility === 'sheerforce') return 0;
+  const secondaries = Array.isArray(move.secondaries)
+    ? move.secondaries
+    : move.secondary ? [move.secondary] : [];
+  let bestBonus = 0;
+  for (const secondary of secondaries) {
+    const rawBoosts = secondary?.self?.boosts;
+    if (!rawBoosts || typeof rawBoosts !== 'object') continue;
+    let chance = Number(secondary?.chance ?? 100);
+    if (attackerAbility === 'serenegrace') chance = Math.min(100, chance * 2);
+    if (chance < 75) continue;
+    const boosts = Object.fromEntries(Object.entries(rawBoosts as Record<string, unknown>)
+      .filter(([stat, amount]) =>
+        Number(amount) > 0 && Number(attacker?.boosts?.[stat] ?? 0) < 6,
+      ));
+    if (!Object.keys(boosts).length) continue;
+    const setupScore = getRadicalRedStatBoostMoveBonus(
+      { ...move, boosts }, attacker, target, battle, predictedDefenderMove,
+    );
+    if (setupScore <= -8) continue;
+    const role = getRadicalRedSinglesAiRole(attacker, battle);
+    let bonus = setupScore;
+    if (role === 'pure-attacker' || role === 'setup-stats-sweeper') {
+      if (Number(boosts.spe ?? 0) > 0) {
+        // EFFECT_SPEED_UP uses IncreaseStatViability(..., boost=3): +6.
+        const opposingParty = target?.side?.pokemon?.filter((pokemon: any) =>
+          pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+        ) ?? [target];
+        const fastestOpponent = Math.max(0, ...opposingParty.map((pokemon: any) =>
+          getRadicalRedEffectiveSpeed(pokemon, battle),
+        ));
+        if (getRadicalRedEffectiveSpeed(attacker, battle) > fastestOpponent) continue;
+        bonus = 6;
+      } else if (Number(boosts.atk ?? 0) > 0 || Number(boosts.spa ?? 0) > 0) {
+        // EFFECT_ATTACK_UP_HIT / the offensive setup path uses boost=2: +5.
+        bonus = 5;
+      }
+    }
+    bestBonus = Math.max(bestBonus, bonus);
+  }
+  return bestBonus;
 }
 
 /** CFRU gate for the slow-KO bonus: the predicted foe must not faint on its own. */
@@ -3109,6 +3176,9 @@ export function scoreMove(
   }
 
   if (isTrainer) {
+    score += getRadicalRedDamagingStatBoostMoveBonus(
+      move, attacker, target, battle, predictedDefenderMove,
+    );
     score += getRadicalRedAbilityTriggerPenalty(attacker, target, move, damage, battle);
     score += getRadicalRedStatDropPenalty(attacker, target, move, battle);
     // A frozen trainer gets the documented thaw bonus for a damaging Fire
