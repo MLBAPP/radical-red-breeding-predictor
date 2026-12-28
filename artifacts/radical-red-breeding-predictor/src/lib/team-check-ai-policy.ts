@@ -2702,8 +2702,11 @@ export function getRadicalRedDamagingStatBoostMoveBonus(
     if (role === 'pure-attacker' || role === 'setup-stats-sweeper') {
       if (Number(boosts.spe ?? 0) > 0) {
         // EFFECT_SPEED_UP uses IncreaseStatViability(..., boost=3): +6.
+        // CFRU GetTeamMaxSpeed includes every non-empty, non-egg party slot.
+        // It does not exclude fainted Pokemon; only the active battler uses
+        // current battle Speed while benched Pokemon use their calculated Speed.
         const opposingParty = target?.side?.pokemon?.filter((pokemon: any) =>
-          pokemon && !pokemon.fainted && Number(pokemon.hp ?? 0) > 0,
+          pokemon && pokemon.species && !pokemon.isEgg && !pokemon.egg,
         ) ?? [target];
         const fastestOpponent = Math.max(0, ...opposingParty.map((pokemon: any) =>
           getRadicalRedEffectiveSpeed(pokemon, battle),
