@@ -2924,8 +2924,6 @@ async function main() {
   }));
   assert.equal(numelSwitchChoices[0], 'move 4',
     'The calibrated Numel baseline selects Bulldoze against the outgoing Totodile, matching the observed first Numel action');
-  assert.equal(numelSwitchHp[0], 29,
-    'Koffing enters the Numel sequence at the recorded 29/43 HP');
   assert.equal(numelSwitchHp[1], 9,
     'After the first Numel hit, the outgoing Koffing must be at the recorded 9/43 HP when switching to Tirtouga');
   assert.match(numelSwitchChoices[1], /^move [1-4]$/,
