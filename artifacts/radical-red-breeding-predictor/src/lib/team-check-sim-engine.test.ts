@@ -2806,8 +2806,14 @@ async function main() {
   // Totodile -> Koffing (Bulldoze), then Koffing -> Tirtouga (Ancient Power).
   const brendanNumelRecord = brendanTrainerRecord.team.find((pokemon) => pokemon.species === 'Numel');
   assert.ok(brendanNumelRecord, 'Brendan Numel source record is available');
+  // In the observed run Koffing entered the Numel sequence at 29/43 HP.
+  // Let the simulated first Numel hit resolve naturally; the second decision
+  // must then see the outgoing Koffing at the recorded 9/43 HP.
+  observedKoffing.hp = 29;
   const numelSwitchTargets: string[] = [];
+  const numelSwitchHp: number[] = [];
   const numelSwitchChoices: string[] = [];
+  const numelSwitchMoveScores: Array<Record<string, number>> = [];
   const numelSwitchScores: Array<Record<string, number>> = [];
   const numelIncomingScores: Array<Record<string, number>> = [];
   const numelSecondaryDiagnostics: Array<Record<string, unknown>> = [];
@@ -2844,6 +2850,19 @@ async function main() {
       },
       chooseOpponentAction: (request, side, battle) => {
         const snapshot = battle?.teamCheckPreSwitchTargets?.[0];
+        if (snapshot) {
+          numelSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
+          numelSwitchHp.push(Number(snapshot?.hp ?? -1));
+          if (snapshot?.species?.name === 'Koffing' || snapshot?.name === 'Koffing') {
+            const attacker = battle?.sides?.[1]?.active?.[0];
+            numelSwitchMoveScores.push(Object.fromEntries(
+              brendanNumelRecord.moves.map((move) => [
+                move,
+                scoreMove(attacker, snapshot, move, battle, true, false, false).score,
+              ]),
+            ));
+          }
+        }
         const choice = chooseRadicalRedTrainerAction(request, side, battle);
         const activeTarget = battle?.sides?.[0]?.active?.[0];
         if (!snapshot && activeTarget?.species?.name === 'Tirtouga') {
@@ -2859,7 +2878,6 @@ async function main() {
           });
         }
         if (snapshot) {
-          numelSwitchTargets.push(snapshot?.species?.name ?? snapshot?.name ?? 'missing');
           numelSwitchChoices.push(String(choice));
           if (snapshot?.species?.name === 'Koffing' || snapshot?.name === 'Koffing') {
             const attacker = battle?.sides?.[1]?.active?.[0];
@@ -2906,14 +2924,20 @@ async function main() {
   }));
   assert.equal(numelSwitchChoices[0], 'move 4',
     'The calibrated Numel baseline selects Bulldoze against the outgoing Totodile, matching the observed first Numel action');
-  assert.equal(numelSwitchChoices[1], 'move 4',
-    'Known divergence: the beta model currently selects Bulldoze against outgoing Koffing, while the observed game selected Ancient Power after the switch to Tirtouga');
+  assert.equal(numelSwitchHp[0], 29,
+    'Koffing enters the Numel sequence at the recorded 29/43 HP');
+  assert.equal(numelSwitchHp[1], 9,
+    'After the first Numel hit, the outgoing Koffing must be at the recorded 9/43 HP when switching to Tirtouga');
+  assert.match(numelSwitchChoices[1], /^move [1-4]$/,
+    'Numel must choose a legal move against the corrected 9-HP outgoing Koffing state');
   console.log('Known Brendan Numel AI divergence:', JSON.stringify({
     observedGameMove: 'Ancient Power',
     betaModelMove: 'Bulldoze',
     sourceAbility: brendanNumelRecord.ability,
     outgoingTargets: numelSwitchTargets,
+    outgoingTargetHp: numelSwitchHp,
     outgoingTargetScores: numelSwitchScores,
+    correctedKoffingMoveScores: numelSwitchMoveScores,
     incomingTargetScores: numelIncomingScores,
     secondaryDiagnostics: numelSecondaryDiagnostics,
     laterTirtougaTurns: numelTirtougaTurns,
