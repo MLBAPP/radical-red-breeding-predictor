@@ -1658,6 +1658,10 @@ async function main() {
   'A single-target move should be scored against its best one target, not summed as if it hit both foes');
 
   assert.equal(getRadicalRedSinglesAiRole({
+    moveSlots: [{ id: 'ancientpower', pp: 5 }, { id: 'flamecharge', pp: 20 },
+      { id: 'rocktomb', pp: 15 }, { id: 'bulldoze', pp: 20 }],
+  }), 'pure-attacker', 'RR 4.1 ROM: Flame Charge does not make Numel a setup sweeper');
+  assert.equal(getRadicalRedSinglesAiRole({
     moveSlots: [{ id: 'tackle', pp: 35 }, { id: 'quickattack', pp: 30 },
       { id: 'shadowball', pp: 15 }, { id: 'rocktomb', pp: 10 }],
   }), 'pure-attacker', 'Four damaging moves should classify as a pure attacker');
@@ -1800,8 +1804,8 @@ async function main() {
     ...safeSetupAttacker,
     storedStats: { spe: 100, atk: 100, def: 100, spa: 100, spd: 100 },
     moveSlots: [
-      { id: 'flamecharge', pp: 20 }, { id: 'tackle', pp: 35 },
-      { id: 'shadowball', pp: 15 }, { id: 'willowisp', pp: 15 },
+      { id: 'ancientpower', pp: 5 }, { id: 'flamecharge', pp: 20 },
+      { id: 'rocktomb', pp: 15 }, { id: 'bulldoze', pp: 20 },
     ],
   };
   const activeSlowTarget: any = {
@@ -2960,8 +2964,8 @@ async function main() {
   };
   assert.equal(getRadicalRedSinglesAiRole(brendanNumel), 'pure-attacker',
     'Numel with four attacks, including Flame Charge, remains a kill-sweeper/pure-attacker role');
-  assert.equal(getRadicalRedSinglesAiRole(brendanTreecko), 'pure-attacker',
-    'Treecko with four attacks, including Power-Up Punch, remains a kill-sweeper/pure-attacker role');
+  assert.equal(getRadicalRedSinglesAiRole(brendanTreecko), 'setup-stats-sweeper',
+    'Treecko with Power-Up Punch is classified as a setup-stats sweeper');
   const brendanFlameCharge = rrDex.moves.get('Flame Charge');
   assert.ok(
     [
