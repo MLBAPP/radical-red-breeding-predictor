@@ -2809,7 +2809,7 @@ async function main() {
   // In the observed run Koffing entered the Numel sequence at 29/43 HP.
   // Let the simulated first Numel hit resolve naturally; the second decision
   // must then see the outgoing Koffing at the recorded 9/43 HP.
-  observedKoffing.hp = 29;
+  const woundedKoffing = { ...observedKoffing, battleState: { hp: 29 } };
   const numelSwitchTargets: string[] = [];
   const numelSwitchHp: number[] = [];
   const numelSwitchChoices: string[] = [];
@@ -2821,7 +2821,7 @@ async function main() {
   let numelPlayerChoices = 0;
   let numelTirtougaMoveChoices = 0;
   const observedNumelSwitchBattle = await simulateRadicalRedBattle(
-    [observedTotodile, observedKoffing, observedTirtouga],
+    [observedTotodile, woundedKoffing, observedTirtouga],
     [toRadicalRedOpponentSet(
       brendanNumelRecord, brendanTrainerRecord.levelCap, brendanTrainerRecord.trainerIndexId,
     )],
@@ -2928,9 +2928,13 @@ async function main() {
     'After the first Numel hit, the outgoing Koffing must be at the recorded 9/43 HP when switching to Tirtouga');
   assert.match(numelSwitchChoices[1], /^move [1-4]$/,
     'Numel must choose a legal move against the corrected 9-HP outgoing Koffing state');
-  console.log('Known Brendan Numel AI divergence:', JSON.stringify({
+  // At 9 HP three moves share the top score, so the observed Ancient Power
+  // is one of the model's tied choices rather than a divergence.
+  const koScores = numelSwitchMoveScores[0];
+  assert.equal(koScores['Ancient Power'], Math.max(...Object.values(koScores)),
+    'Ancient Power must be among the top-scored moves against 9-HP Koffing');
+  console.log('Brendan Numel replay diagnostics:', JSON.stringify({
     observedGameMove: 'Ancient Power',
-    betaModelMove: 'Bulldoze',
     sourceAbility: brendanNumelRecord.ability,
     outgoingTargets: numelSwitchTargets,
     outgoingTargetHp: numelSwitchHp,
