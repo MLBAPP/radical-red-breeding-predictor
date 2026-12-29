@@ -2958,10 +2958,10 @@ async function main() {
     ability: 'Unburden', item: 'Oran Berry', level: 50, hp: 100, maxhp: 100,
     moveSlots: brendanObservedMovesets.treecko.map((id) => ({ id, pp: 10 })),
   };
-  assert.equal(getRadicalRedSinglesAiRole(brendanNumel), 'setup-stats-sweeper',
-    'Simple Numel with Flame Charge is classified as a setup-stats sweeper');
-  assert.equal(getRadicalRedSinglesAiRole(brendanTreecko), 'setup-stats-sweeper',
-    'Treecko with Power-Up Punch is classified as a setup-stats sweeper');
+  assert.equal(getRadicalRedSinglesAiRole(brendanNumel), 'pure-attacker',
+    'Numel with four attacks, including Flame Charge, remains a kill-sweeper/pure-attacker role');
+  assert.equal(getRadicalRedSinglesAiRole(brendanTreecko), 'pure-attacker',
+    'Treecko with four attacks, including Power-Up Punch, remains a kill-sweeper/pure-attacker role');
   const brendanFlameCharge = rrDex.moves.get('Flame Charge');
   assert.ok(
     [
