@@ -1615,12 +1615,18 @@ export function getRadicalRedSinglesAiRole(attacker: any, battle?: any): Radical
     move.category === 'Status' &&
     (!move.sideCondition || !activeSideConditions[id(String(move.sideCondition))]),
   );
+  // The ROM's singles role classifier counts standalone status setup moves,
+  // not damaging attacks whose secondary effect boosts the user (e.g. Flame
+  // Charge or Power-Up Punch). Those attacks still receive their separate
+  // damaging-stat-boost move scoring; they do not change the AI role.
   const hasBoostingMove = moves.some((move: any) =>
-    hasPositiveBoosts(move.boosts) ||
-    (Array.isArray(move.secondaries) && move.secondaries.some((effect: any) =>
-      hasPositiveBoosts(effect.self?.boosts),
-    )) ||
-    hasPositiveBoosts(move.secondary?.self?.boosts),
+    move.category === 'Status' && (
+      hasPositiveBoosts(move.boosts) ||
+      (Array.isArray(move.secondaries) && move.secondaries.some((effect: any) =>
+        hasPositiveBoosts(effect.self?.boosts),
+      )) ||
+      hasPositiveBoosts(move.secondary?.self?.boosts)
+    ),
   );
 
   // Immediate-return roles in the ROM's singles classifier.
