@@ -4,7 +4,7 @@ import { getVerifiedOpponentRecord, getVerifiedOpponentRecords, rr41HardcoreTrai
 import opponentData from '@/data/rr41-hardcore-opponents.partial.json';
 import { getTeamCheckBattleLevelCap, isPlayerPokemonAllowedByBattleEffects, getNatureSurvivalRiskPenalty, isNoDeathBattleWin } from './team-check-simulation';
 import { getLegalMoveCandidates, isHardcoreBannedMove } from './team-check-move-legality';
-import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, getDoublesProtectFromPartnerBonus, shouldIgnoreDoublesSpreadMoves, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, chooseDoublesTrainerTargetCandidate, shouldUseRadicalRedDoublesTrainerPolicy, isPartnerControlledPokemon, getOwnedBenchCandidates, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedDamagingStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, hasRadicalRedPartnerTargetSynergy, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, chooseForcedSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, predictTrainerMove, predictTrainerMoves, hasLethalSwitchInFollowUp, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getRadicalRedEffectiveSpeed, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
+import { scoreMove, mergeHardcoreRepickChoices, getLockedMoveCounterCandidates, chooseDoublesAbsorbPrediction, getAbsorbSwitchCandidateOrder, chooseSwitchInWithHazardOverride, shouldBlockRadicalRedVoluntarySwitch, hasRadicalRedRecentSwitchInCooldown, canSurviveThreePredictedHits, shouldSwitchForDoublesSevereStatDrop, shouldSwitchForResidualDamage, getBestDoublesDamagePoints, getBestDoublesDamageMoveForTarget, getDoublesDamagePoints, getDoublesAllyHitPenalty, getDoublesProtectFromPartnerBonus, shouldIgnoreDoublesSpreadMoves, hasWonderGuardCounter, getLockedMoveSwitchMatch, getRadicalRedDoublesAiRole, chooseDoublesTrainerTargetCandidate, shouldUseRadicalRedDoublesTrainerPolicy, isPartnerControlledPokemon, getOwnedBenchCandidates, getRadicalRedSinglesAiRole, getRadicalRedSlowKoBonus, getRadicalRedStatusViabilityBonus, getRadicalRedStatBoostMoveBonus, getRadicalRedDamagingStatBoostMoveBonus, getRadicalRedSleepMoveBonus, getRadicalRedRecoveryMoveBonus, getRadicalRedPainSplitMoveBonus, getRadicalRedSpiteMoveBonus, getRadicalRedImprisonMoveBonus, getRadicalRedLaserFocusMoveBonus, getRadicalRedSnatchMoveBonus, getRadicalRedPsychUpMoveBonus, getRadicalRedSubstituteMoveBonus, getRadicalRedBellyDrumMoveBonus, getRadicalRedChargeStockpileMoveBonus, getRadicalRedProtectMoveBonus, getRadicalRedClericMoveBonus, getRadicalRedPivotMoveBonus, getRadicalRedContactDamage, willFaintFromContactDamage, shouldApplyRadicalRedSlowKoBonus, isRadicalRedSuckerPunchValid, getRadicalRedFirstTurnMoveBonus, getRadicalRedLockMoveBonus, getRadicalRedKnockOffBonus, getRadicalRedTrickMoveBonus, getRadicalRedWeatherMoveBonus, getRadicalRedTerrainMoveBonus, getRadicalRedFieldEffectMoveBonus, getRadicalRedScreenMoveBonus, getRadicalRedEntryHazardBonus, getRadicalRedPhazingMoveBonus, isRadicalRedCounterMoveValid, getRadicalRedDestinyBondBonus, getRadicalRedToxicMoveBonus, getRadicalRedLeechSeedMoveBonus, getSwitchInEffectiveSpeed, switchInScore, willFaintFromSecondaryDamage, getRadicalRedSpeedDropMoveBonus, doesSwitchInSurvivePredictedMove, predictPlayerMove, isMoveAbsorbedByAbility, hasRadicalRedPartnerTargetSynergy, getEffectiveAbility, getForcedMoveId, isRrCalcDamageMove, getDamage, chooseHighestScoringCandidate, chooseSinglesTrainerCandidate, isPursuitMoveChoice, getUsableMoveSlots, actsBefore, chooseHighestSwitchScore, chooseSwitch, chooseForcedSwitch, getSwitchInEffectiveSpeed, getSwitchInHpAfterEntry, getSwitchInEndOfTurnRecovery, isMovePriorityBlocked, moveStatusScore, shouldSwitchForNaturalCureOrRegenerator, shouldSwitchForPerishSong, shouldSwitchForSevereStatDrop, shouldSwitchForYawnOrSleep, shouldRejectRadicalRedLastMonYawn, shouldTrainerEmergencySwitch, switchInScore, predictTrainerMove, predictTrainerMoves, hasLethalSwitchInFollowUp, chooseRadicalRedPlayerAction, chooseRadicalRedTrainerAction, estimateRadicalRedTrainerAiDamage, getEffectiveMovePriority, getRadicalRedEffectiveSpeed, getHardcoreRepickChance, RR_TRAINER_AI_MODEL } from './team-check-ai-policy';
 import { rrDex } from '@/vendor/rrshowdown/gen9rr';
 import { getTeamCheckMoveMetadata } from './team-check-move-data';
 import { getRivalStarterSlotIndex, inferTeamCheckAbilitySlot, randomizeRivalStarterSlot, buildInitialTeamCheckBattleState, createCampaignTrialRunner, getNearestPokemonCenter, shouldRecoverBeforeCampaignBattle } from './team-check-simulation';
@@ -1357,6 +1357,13 @@ async function main() {
   'Trainer AI must retain the earlier move when the tie roll fails');
   assert.equal(chooseHighestScoringCandidate(tiedMoveChoices, {}, false)?.id, 'first',
     'The player policy remains deterministic when move scores tie');
+  const threeWayTie = [{ id: 'a', score: 109 }, { id: 'b', score: 109 },
+    { id: 'low', score: 100 }, { id: 'c', score: 109 }];
+  for (const [roll, expected] of [[0, 'a'], [1, 'b'], [2, 'c']] as const) {
+    assert.equal(chooseSinglesTrainerCandidate(threeWayTie, {
+      random: (count: number) => { assert.equal(count, 3); return roll; },
+    })?.id, expected, 'RR 4.1 singles ties are picked evenly, one roll per tied move');
+  }
   assert.equal(isPursuitMoveChoice({ active: [{ moves: [{ id: 'pursuit' }] }] }, 'move 1'), true,
     'Hardcore anti-switch logic must preserve a selected Pursuit move');
   assert.equal(isPursuitMoveChoice({ active: [{ moves: [{ id: 'tackle' }] }] }, 'move 1'), false,
@@ -2794,11 +2801,10 @@ async function main() {
   const brendanObservedSwitchTargets = brendanTwoSwitchTargets.filter((target) => target !== 'missing');
   assert.deepEqual(brendanObservedSwitchTargets, ['Koffing', 'Tirtouga'],
     'The trainer decisions after both voluntary switches must retain their respective outgoing targets');
-  assert.equal(
-    brendanTwoSwitchChoices[1],
-    'move 4',
-    'After the Tirtouga-to-Totodile switch, Brendan Corphish must choose its source-listed Knock Off against the outgoing Tirtouga target',
-  );
+  // Rock Tomb and the observed Knock Off tie at the top score here, so either
+  // is a valid roll. Do not pin the result to one random seed.
+  assert.ok(['move 3', 'move 4'].includes(brendanTwoSwitchChoices[1]),
+    'Against outgoing Tirtouga, Corphish must pick one of its two tied top moves');
   assert.equal(observedTwoSwitchBattle.playerParty.find((pokemon) => pokemon.species === 'Totodile')?.fainted, false,
     'The second-switch calibration must keep Totodile alive for the decision replay');
 
@@ -5562,7 +5568,7 @@ async function main() {
     { active: [{ trapped: false }] }, 'p2', switchBattleWithTie, 0, true, 99, new Set(),
   ), 'switch 3',
     'A later tied trainer switch-in should be selected when its 50% replacement roll succeeds');
-  assert.deepEqual(switchRolls, ['1/4', '1/2'],
+  assert.deepEqual(switchRolls, ['1/4', 'random/2'],
     'The 25% trainer switch-skip roll must occur before the 50% switch-in tie break');
 
   const tagPlayerSwitchActive = { ...switchActive, set: { name: 'player-roster-1' } };
@@ -5622,6 +5628,10 @@ async function main() {
       actionRandomCalls.push(numerator + '/' + denominator);
       return denominator === 2;
     },
+    random: (count: number) => {
+      actionRandomCalls.push('random/' + count);
+      return 1;
+    },
     sides: [
       { active: [actionPlayer], pokemon: [actionPlayer] },
       { active: [actionEnemy], pokemon: [actionEnemy, actionBench] },
@@ -5644,6 +5654,10 @@ async function main() {
     randomChance: (numerator: number, denominator: number) => {
       firstPlayerSwitchRandomCalls.push(numerator + '/' + denominator);
       return denominator === 2;
+    },
+    random: (count: number) => {
+      firstPlayerSwitchRandomCalls.push('random/' + count);
+      return 1;
     },
     teamCheckPendingPlayerChoice: 'switch 2',
     sides: [
