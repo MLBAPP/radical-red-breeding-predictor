@@ -1,6 +1,7 @@
 import itemLocationData from '@/data/radical-red-items.json';
 import heldItemData from '@/data/held-items.json';
 import encounterLocationData from '@/data/encounter-locations.json';
+import { rr41HardcoreTrainerIndex } from './team-check-data';
 
 type ItemLocationData = {
   overworld: Array<{ area: string; items: Array<{ name: string; location: string }> }>;
@@ -20,6 +21,32 @@ const HARDCORE_UNOBTAINABLE_ITEM_KEYS = new Set([
 type FieldMoveName = 'Cut' | 'Surf' | 'Rock Smash' | 'Strength';
 const overworldSourceRequirements = new Map<string, Array<{ area: string; requiredFieldMoveOptions: FieldMoveName[][] }>>();
 const wildSourceAreas = new Map<string, Set<string>>();
+const normalizeArea = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * Earliest campaign order at which a documented source area is reached.
+ * Unmatched areas are intentionally unavailable to the historical simulator:
+ * the current save's reached-location list can include places visited after
+ * an earlier simulated battle.
+ */
+const earliestTrainerOrderForArea = new Map<string, number>();
+for (const trainer of rr41HardcoreTrainerIndex.trainers) {
+  const key = normalizeArea(trainer.location);
+  if (!key) continue;
+  const previous = earliestTrainerOrderForArea.get(key);
+  if (previous === undefined || trainer.order < previous) {
+    earliestTrainerOrderForArea.set(key, trainer.order);
+  }
+}
+function getSourceAreaUnlockOrder(area: string): number {
+  const key = normalizeArea(area);
+  const exact = earliestTrainerOrderForArea.get(key);
+  if (exact !== undefined) return exact;
+  const matches = [...earliestTrainerOrderForArea.entries()]
+    .filter(([location]) => location.includes(key) || key.includes(location))
+    .map(([, order]) => order);
+  return matches.length ? Math.min(...matches) : Number.POSITIVE_INFINITY;
+}
 const requiredFieldMoveOptionsForLocation = (location: string): FieldMoveName[][] => {
   const normalized = location.toLowerCase();
   // The source explicitly allows either move for this pickup.
@@ -102,7 +129,6 @@ export function getTeamCheckCollectibleHeldItemInventory(
     mistyseed: 53,
     psychicseed: 82,
   };
-  const normalizeArea = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   const reached = reachedLocations.map(normalizeArea);
   const fieldMoves = new Set(availableFieldMoves.map(normalizeArea));
   const areaReached = (area: string) => {
@@ -120,7 +146,11 @@ export function getTeamCheckCollectibleHeldItemInventory(
   };
   return Object.fromEntries(
     [...collectibleHeldItemKeys]
-      .filter((key) => trainerOrder >= (firstAvailableOrder[key] ?? 0))
+      .filter((key) => trainerOrder >= Math.max(
+        firstAvailableOrder[key] ?? 0,
+        ...[...(overworldSourceRequirements.get(key) ?? []).map((source) => getSourceAreaUnlockOrder(source.area)),
+          ...(wildSourceAreas.get(key) ?? []).values()].map(getSourceAreaUnlockOrder),
+      ))
       .filter((key) => {
         const overworldAvailable = (overworldSourceRequirements.get(key) ?? []).some((source) =>
           areaReached(source.area) &&
