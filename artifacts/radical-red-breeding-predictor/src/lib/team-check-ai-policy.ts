@@ -4359,6 +4359,20 @@ export function chooseHighestSwitchScore<T extends { score: number }>(
 }
 
 /** Select the highest-scoring move; Radical Red breaks trainer-AI score ties randomly. */
+/**
+ * RR 4.1 singles tie-break (ROM code near 0x090C83C0-0x090C841A): collect every
+ * move with the top score, then pick one with Random() % count.
+ */
+export function chooseSinglesTrainerCandidate<T extends { score: number }>(
+  candidates: T[],
+  battle: any,
+): T | undefined {
+  const bestScore = Math.max(...candidates.map((candidate) => candidate.score));
+  const tied = candidates.filter((candidate) => candidate.score === bestScore);
+  if (tied.length < 2 || typeof battle?.random !== 'function') return tied[0];
+  return tied[battle.random(tied.length)];
+}
+
 export function chooseHighestScoringCandidate<T extends { score: number }>(
   candidates: T[],
   battle: any,
@@ -5094,7 +5108,9 @@ function chooseAction(request: any, side: RadicalRedBattleSide, battle: any, isT
             scoredAfterSwitch, activePokemon, foeActives, battle,
             getRadicalRedDoublesAiRole(activePokemon, battle), partnerDecision,
           )
-        : chooseHighestScoringCandidate(scoredAfterSwitch, battle, activeUsesTrainerPolicy);
+        : activeUsesTrainerPolicy && battle?.gameType !== 'doubles'
+          ? chooseSinglesTrainerCandidate(scoredAfterSwitch, battle)
+          : chooseHighestScoringCandidate(scoredAfterSwitch, battle, activeUsesTrainerPolicy);
     // If strategic scoring cannot produce a candidate (for example, while
     // the opposing active slot is being replaced), never fall back to slot 1
     // blindly: it may be disabled or out of PP. Use the first request-legal
