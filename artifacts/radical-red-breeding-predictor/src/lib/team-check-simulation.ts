@@ -62,6 +62,61 @@ function moveId(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/**
+ * Resolve the furthest ordinary level-up evolution available by this battle's
+ * level cap. Item/trade/location evolutions are intentionally excluded until
+ * their exact campaign item/condition can be proven available.
+ */
+export function getTeamCheckLevelEvolution(speciesName: string, levelCap: number): string {
+  let current = getRadicalRedSpecies(speciesName);
+  if (!current?.exists) return speciesName;
+  const visited = new Set<string>();
+  while (current?.exists && !visited.has(current.id)) {
+    visited.add(current.id);
+    const nextNames = Array.isArray(current.evos) ? current.evos as string[] : [];
+    const next = nextNames
+      .map((name) => rrDex.species.get(name))
+      .filter((candidate: any) => candidate?.exists &&
+        Number.isInteger(candidate.evoLevel) &&
+        candidate.evoLevel <= levelCap &&
+        (!candidate.evoType || candidate.evoType === 'levelUp'))
+      .sort((a: any, b: any) => (a.evoLevel ?? 0) - (b.evoLevel ?? 0))[0];
+    if (!next) break;
+    current = next;
+  }
+  return current?.name ?? speciesName;
+}
+
+function getEvolutionAwareProfile(
+  profile: TeamCheckPlayerProfile,
+  speciesName: string,
+  levelCap: number,
+  context: TeamCheckRandomizerContext,
+): TeamCheckPlayerProfile {
+  const currentName = profile.form?.trim() || speciesName;
+  const evolvedName = getTeamCheckLevelEvolution(currentName, levelCap);
+  if (moveId(evolvedName) === moveId(currentName)) return profile;
+  const evolvedRecord = speciesByNormalizedName.get(moveId(evolvedName));
+  if (!evolvedRecord) return profile;
+  const originalPrediction = context.getAbilityPredictionForSpecies?.(profile.speciesId);
+  const abilitySlot = profile.abilitySlot ?? inferTeamCheckAbilitySlot(profile, originalPrediction);
+  const evolvedPrediction = context.getAbilityPredictionForSpecies?.(evolvedRecord.id);
+  const randomizedAbility = evolvedPrediction?.isVerifiedForSave
+    ? evolvedPrediction.slots.find((slot) => slot.slot === abilitySlot)?.randomizedName
+    : undefined;
+  const evolvedSpecies = getRadicalRedSpecies(evolvedName);
+  const dexAbility = evolvedSpecies?.abilities?.[
+    abilitySlot === 'Hidden' ? 'H' : abilitySlot === 'Secondary' ? '1' : '0'
+  ];
+  return {
+    ...profile,
+    speciesId: evolvedRecord.id,
+    form: evolvedName,
+    abilitySlot,
+    ability: randomizedAbility || dexAbility || profile.ability,
+  };
+}
+
 /** A campaign battle only clears for a no-death run when the player wins and every player-owned battler survives. NPC tag partners are excluded by the caller. */
 export function isNoDeathBattleWin(
   winner: string | null,
@@ -1252,6 +1307,7 @@ export function createCampaignTrialRunner(
   const lastOrderByTrial = new Map<number, number>();
   const lastSequenceByTrial = new Map<number, string | null>();
   const partySelections = new Map<string, string[]>();
+  const evolvedProfilesByTrial = new Map<number, TeamCheckPlayerProfiles>();
   const partnerStates = new Map<string, RadicalRedBattlePokemonState[]>();
   const heldItemLocks = new Map<string, Map<string, string | null>>();
   const natureAbilityLocks = new Map<string, { natures: Map<string, string>; abilities: Map<string, string> }>();
@@ -1279,6 +1335,7 @@ export function createCampaignTrialRunner(
       for (const key of partnerStates.keys()) if (key.startsWith(prefix)) partnerStates.delete(key);
       for (const key of natureAbilityLocks.keys()) if (key.startsWith(prefix)) natureAbilityLocks.delete(key);
       for (const key of heldItemLocks.keys()) if (key.startsWith(prefix)) heldItemLocks.delete(key);
+      evolvedProfilesByTrial.delete(trialNumber);
       abilityPillsRemainingByTrial.delete(trialNumber);
       dreamPatchesRemainingByTrial.delete(trialNumber);
       abilitySlotsByTrial.delete(trialNumber);
@@ -1325,11 +1382,38 @@ export function createCampaignTrialRunner(
     } else if (isE4Battle && previousWasEliteFour) {
       recoveryMethod = 'elite-four-auto-heal';
     }
-    const preparedState = preparePlayerStateForCap(
-      recovered, profiles, speciesNames, cap,
+    const trialProfiles = evolvedProfilesByTrial.get(trialNumber) ?? { ...profiles };
+    for (const member of recovered.pokemon) {
+      const caughtProfile = profiles[member.id];
+      if (!caughtProfile) continue;
+      const evolvedProfile = getEvolutionAwareProfile(
+        trialProfiles[member.id] ?? caughtProfile,
+        speciesNames[member.id],
+        cap,
+        randomizerContext,
+      );
+      trialProfiles[member.id] = evolvedProfile;
+    }
+    evolvedProfilesByTrial.set(trialNumber, trialProfiles);
+    let preparedState = preparePlayerStateForCap(
+      recovered, trialProfiles, speciesNames, cap,
       false,
       !sameBackToBackSequence && !isE4Battle,
     );
+    // Evolution changes base HP. Preserve damage already taken, but recalculate
+    // the maximum using the evolved species at the current campaign cap.
+    preparedState = {
+      ...preparedState,
+      pokemon: preparedState.pokemon.map((member) => {
+        const profile = trialProfiles[member.id];
+        const speciesName = profile?.form?.trim() || speciesNames[member.id];
+        if (!profile || !speciesName) return member;
+        const maxHp = calculateRadicalRedMaxHp(speciesName, cap, profile.ivs, profile.evs);
+        const damageTaken = Math.max(0, member.maxHp - member.hp);
+        const hp = member.fainted ? 0 : Math.max(1, Math.min(maxHp, maxHp - damageTaken));
+        return { ...member, maxHp, hp, fainted: hp === 0 };
+      }),
+    };
     // TM and Move Relearner access is available between consecutive Elite Four battles,
     // including the transition from Lance to the Champion. Other B2B sequences stay locked.
     const canChangeMoves = !sameBackToBackSequence || (isEliteFourBattle(battle) && previousWasEliteFour);
@@ -1339,7 +1423,7 @@ export function createCampaignTrialRunner(
     );
     const playerMaxLevel = Math.max(
       1,
-      ...preparedState.pokemon.map((member) => profiles[member.id]?.level ?? 1),
+      ...preparedState.pokemon.map((member) => trialProfiles[member.id]?.level ?? 1),
     );
     const opponentTeam = selectedOpponent.team.map((pokemon) =>
       toRadicalRedOpponentSet(pokemon, cap, battle.trainer.id, playerMaxLevel),
@@ -1357,7 +1441,7 @@ export function createCampaignTrialRunner(
 
     const moveCandidatesByPokemon = new Map<string, TeamCheckMoveCandidate[]>();
     for (const member of preparedState.pokemon) {
-      const profile = profiles[member.id];
+      const profile = trialProfiles[member.id];
       if (!profile) continue;
       const cacheKey = member.id + ':' + battle.trainer.id + ':' + (battle.routeChoice ?? battle.trainer.routeBranch ?? 'west');
       let candidates = moveCandidateCache.get(cacheKey);
@@ -1392,7 +1476,7 @@ export function createCampaignTrialRunner(
       // The E4 party stays fixed, but legal moves can be changed between each
       // consecutive Elite Four battle and before the Champion.
       for (const playerId of partyIds) {
-        const profile = profiles[playerId];
+        const profile = trialProfiles[playerId];
         const candidates = moveCandidatesByPokemon.get(playerId) ?? [];
         if (!profile) continue;
         selectedMovesByPokemon.set(playerId, optimizeMoveSet(
@@ -1415,7 +1499,7 @@ export function createCampaignTrialRunner(
         const eligibilityRoster = randomizerContext.itemEligibilityRoster ?? roster;
         const qualifyingBaseStats = eligibilityRoster.flatMap((entry) => {
           if (entry.dead) return [];
-          const profile = profiles[entry.id];
+          const profile = trialProfiles[entry.id];
           const species = getRadicalRedSpecies(profile?.form?.trim() || entry.speciesName);
           return species?.exists ? [species.baseStats] : [];
         });
@@ -1475,7 +1559,7 @@ export function createCampaignTrialRunner(
         availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
       }
       heldItemLoadout = chooseHeldItemLoadout(
-        movePreparedState, partyIds, profiles, speciesNames, selectedMovesByPokemon,
+        movePreparedState, partyIds, trialProfiles, speciesNames, selectedMovesByPokemon,
         opponentTeam, availableInventory, selectedOpponent.battleEffects ?? [], battle.trainer.order,
         randomizerContext.hardcore,
       );
@@ -1532,7 +1616,7 @@ export function createCampaignTrialRunner(
       }
       for (const playerId of partyIds) {
         const member = battleState.pokemon.find((entry) => entry.id === playerId);
-        const profile = profiles[playerId];
+        const profile = trialProfiles[playerId];
         if (!member || !profile) continue;
         const speciesName = profile.form?.trim() || speciesNames[playerId];
         const moveSet = selectedMovesByPokemon.get(playerId) ??
@@ -1596,7 +1680,7 @@ export function createCampaignTrialRunner(
 
     const playerSets = partyIds.map((playerId) => {
       const member = battleState.pokemon.find((entry) => entry.id === playerId);
-      const profile = profiles[playerId];
+      const profile = trialProfiles[playerId];
       if (!member || !profile) throw new Error('Selected player Pokémon profile is unavailable: ' + playerId);
       const speciesName = profile.form?.trim() || speciesNames[playerId];
       const moves = Object.entries(member.maxPp).map(([id, maxPp]) => ({ id, maxPp }));
@@ -1649,7 +1733,7 @@ export function createCampaignTrialRunner(
     ) : battleResultState;
     const snapshotState = (state: TeamCheckBattleState) => state.pokemon.map((member) => ({
       id: member.id,
-      species: profiles[member.id]?.form?.trim() || speciesNames[member.id] || 'N/A',
+      species: trialProfiles[member.id]?.form?.trim() || speciesNames[member.id] || 'N/A',
       hp: member.hp,
       maxHp: member.maxHp,
       status: member.status,
