@@ -151,7 +151,8 @@ export function getTeamCheckCollectibleHeldItemInventory(
           ...(overworldSourceRequirements.get(key) ?? []).map((source) => getSourceAreaUnlockOrder(source.area)),
           ...[...(wildSourceAreas.get(key) ?? new Set<string>())].map(getSourceAreaUnlockOrder),
         ];
-        return trainerOrder >= Math.max(firstAvailableOrder[key] ?? 0, ...sourceOrders);
+        const earliestSourceOrder = sourceOrders.length ? Math.min(...sourceOrders) : Number.POSITIVE_INFINITY;
+        return trainerOrder >= Math.max(firstAvailableOrder[key] ?? 0, earliestSourceOrder);
       })
       .filter((key) => {
         const overworldAvailable = (overworldSourceRequirements.get(key) ?? []).some((source) =>
