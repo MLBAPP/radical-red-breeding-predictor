@@ -8,7 +8,6 @@ import { speciesById } from '@/lib/team-check-species-data';
 import { getPlayerProfileReadiness, readTeamCheckPlayerProfiles, TEAM_CHECK_PLAYER_PROFILE_STORAGE_KEY, type TeamCheckPlayerProfile } from '@/lib/team-check-player-data';
 import type { CampaignTrialSummary } from '@/lib/team-check-campaign-runner';
 import { RR_TRAINER_AI_MODEL } from '@/lib/team-check-ai-model';
-import { getTeamCheckItemAcquisitionSources } from '@/lib/team-check-item-sources';
 import { getReplayHpChanges, type ReplayHpChange } from '@/lib/team-check-replay';
 import {
   canRunCampaignTeamCheck,
@@ -113,6 +112,48 @@ function replayEventText(line: string, actorNames: Map<string, string>, hpChange
   }
 }
 
+type BattleBuildMember = {
+  name?: string;
+  species: string;
+  level: number;
+  nature: string;
+  ability: string;
+  item: string;
+  moves: string[];
+};
+
+function BattleBuildList({ title, members }: { title: string; members: BattleBuildMember[] }) {
+  if (!members.length) return null;
+  return (
+    <section style={{ marginTop: 10 }}>
+      <strong style={{ display: 'block', marginBottom: 7, fontSize: 12 }}>{title}</strong>
+      <ol style={{ display: 'grid', gap: 7, listStyle: 'none', margin: 0, padding: 0 }}>
+        {members.map((member, index) => (
+          <li key={member.name ?? member.species + '-' + index} style={{
+            padding: '9px 10px',
+            border: '1px solid var(--rr-border, #555)',
+            borderRadius: 8,
+            background: 'rgba(127,127,127,.07)',
+            minWidth: 0,
+          }}>
+            <strong style={{ display: 'block', fontSize: 13 }}>
+              {member.species} <span style={{ fontWeight: 500, opacity: .75 }}>· Lv. {member.level}</span>
+            </strong>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px 12px', marginTop: 5, fontSize: 12 }}>
+              <span><b>Item:</b> {member.item || 'None'}</span>
+              <span><b>Nature:</b> {member.nature || 'N/A'}</span>
+              <span><b>Ability:</b> {member.ability || 'N/A'}</span>
+            </div>
+            <div style={{ marginTop: 5, fontSize: 12, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
+              <b>Moves:</b> {member.moves.length ? member.moves.join(' · ') : 'N/A'}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary; label: string }) {
   const [open, setOpen] = useState(false);
   const [trialNumber, setTrialNumber] = useState(1);
@@ -157,17 +198,7 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                           : 'Elite Four automatic recovery.'}
                     </div>
                   )}
-                  <div style={{ fontSize: 12, fontWeight: 700, margin: '5px 0 7px' }}>Your selected battle team</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 7 }}>
-                    {battle.replay.playerTeam.map((member, memberIndex) => (
-                      <div key={member.name ?? member.species + memberIndex} style={{ padding: 8, borderRadius: 7, background: 'rgba(127,127,127,.09)', fontSize: 12 }}>
-                        <strong>{member.species} · Lv. {member.level}</strong>
-                        <div>Ability: {member.ability}</div>
-                        <div>Item: {member.item || 'None'}{member.item ? (() => { const sources = getTeamCheckItemAcquisitionSources(member.item, 3); const details = [member.shopSource ? `Shop: ${member.shopSource}` : '', sources.length ? `Collect: ${sources.join(' / ')}` : ''].filter(Boolean); return details.length ? ` · ${details.join(' · ')}` : ''; })() : ''}</div>
-                        <div>Moves: {member.moves.join(', ')}</div>
-                      </div>
-                    ))}
-                  </div>
+                  <BattleBuildList title="Your selected battle team" members={battle.replay.playerTeam} />
                   {battle.replay.partnerTeam?.length ? (
                     <>
                       <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>NPC partner team · battle sets</div>
@@ -183,17 +214,6 @@ function CampaignReplayPanel({ summary, label }: { summary: CampaignTrialSummary
                       </div>
                     </>
                   ) : null}
-                  <div style={{ fontSize: 12, fontWeight: 700, margin: '12px 0 7px' }}>Opponent team · battle sets</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 7 }}>
-                    {battle.replay.opponentTeam.map((member, memberIndex) => (
-                      <div key={member.species + memberIndex} style={{ padding: 8, borderRadius: 7, background: 'rgba(127,127,127,.09)', fontSize: 12 }}>
-                        <strong>{member.species} · Lv. {member.level}</strong>
-                        <div>Ability: {member.ability}</div>
-                        <div>Item: {member.item || 'None'}</div>
-                        <div>Moves: {member.moves.join(', ')}</div>
-                      </div>
-                    ))}
-                  </div>
                   <details style={{ marginTop: 12, fontSize: 12 }}>
                     <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Persistent team state: before and after this battle</summary>
                     <div style={{ overflowX: 'auto', marginTop: 8 }}>
@@ -292,7 +312,13 @@ function CampaignBattleListItem({
           }}>{event}</div>;
         })}</div>
         {events.length > visibleEvents.length && <button type="button" className="rr-team-events-more" onClick={() => setVisibleEventCount((count) => Math.min(count + 80, events.length))}>Show next {Math.min(80, events.length - visibleEvents.length)} events · {events.length - visibleEvents.length} remaining</button>}
-        <details><summary>Battle team and decision details</summary><div className="rr-team-battle-meta"><strong>Your team · ability</strong><p>{replay.replay.playerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p>{replay.replay.partnerTeam?.length ? <><strong>NPC partner team · ability</strong><p>{replay.replay.partnerTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></> : null}<strong>Opponent team · ability</strong><p>{replay.replay.opponentTeam.map((member) => member.species + ' Lv. ' + member.level + ' · ' + (member.ability || 'Ability N/A')).join(' | ')}</p></div></details>
+        <details>
+          <summary>Your team and recommended builds</summary>
+          <BattleBuildList title="Your selected team" members={replay.replay.playerTeam} />
+          {replay.replay.partnerTeam?.length
+            ? <BattleBuildList title="NPC partner team" members={replay.replay.partnerTeam} />
+            : null}
+        </details>
       </> : <p>Turn-by-turn replay is not available for this battle in Trial 1.</p>}
     </div>}
   </details>;
