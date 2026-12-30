@@ -18,11 +18,11 @@ type WorkerStartMessage = {
 };
 
 type WorkerMessage = WorkerStartMessage;
-type ProgressUpdate = { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number };
+type ProgressUpdate = { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number; completedBattlesThisTrial: number; trainerName: string };
 
 function postProgress(progress: ProgressUpdate) {
-  // Progress is reported after each completed battle, so early trial losses
-  // still visibly advance the overall work counter.
+  // Progress is reported before and after each battle: the UI can name the
+  // active trainer, while the within-trial count advances only after completion.
   self.postMessage({ type: 'progress', progress });
 }
 
