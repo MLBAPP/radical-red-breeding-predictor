@@ -390,7 +390,7 @@ export default function TeamCheckPage() {
   const [routeChoice, setRouteChoice] = useState<'auto' | CampaignRouteChoice>('auto');
   const [starterBranch, setStarterBranch] = useState('');
   const [isRunning, setIsRunning] = useState(false);
-  const [simulationProgress, setSimulationProgress] = useState<{ route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number } | null>(null);
+  const [simulationProgress, setSimulationProgress] = useState<{ route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number; completedBattlesThisTrial: number; trainerName: string } | null>(null);
   const [simulationResult, setSimulationResult] = useState<any>(null);
   const [simulationError, setSimulationError] = useState<string | null>(null);
   const simulationWorkerRef = useRef<Worker | null>(null);
@@ -573,6 +573,8 @@ export default function TeamCheckPage() {
       battle: 0,
       totalBattles: campaignIndex.length,
       completedBattles: 0,
+      completedBattlesThisTrial: 0,
+      trainerName: '',
     });
     try {
       const simulationRoster = activeRoster.map((entry) => ({
@@ -605,7 +607,7 @@ export default function TeamCheckPage() {
       await new Promise<void>((resolve, reject) => {
         worker.onmessage = (event: MessageEvent<{
           type: 'progress' | 'result' | 'error';
-          progress?: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number };
+          progress?: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number; completedBattlesThisTrial: number; trainerName: string };
           result?: any;
           error?: string;
         }>) => {
@@ -719,7 +721,7 @@ export default function TeamCheckPage() {
                     !ready ? 'Required campaign data is not fully verified; simulation is unavailable.' :
                     'Runs 10 full-campaign trials using your captured living roster.'}
                 </div>
-                {isRunning && simulationProgress && <div className="rr-team-progress" role="status" aria-live="polite"><strong>{simulationProgress.battle === 0 ? 'Preparing Team Check…' : `${simulationProgress.route ? CAMPAIGN_ROUTE_CHOICES[simulationProgress.route].label : 'Campaign'} · Trial ${simulationProgress.trial}/10`}</strong><span>{simulationProgress.battle === 0 ? 'Preparing your team and battle data. The page remains responsive while it works.' : `Battle ${simulationProgress.battle} of ${simulationProgress.totalBattles} · ${simulationProgress.completedBattles} battles completed this route`}</span><progress value={Math.min(10, Math.max(0, simulationProgress.trial - 1 + (simulationProgress.battle / (simulationProgress.totalBattles || 1))))} max={10} /></div>}
+                {isRunning && simulationProgress && <div className="rr-team-progress" role="status" aria-live="polite"><strong>{simulationProgress.battle === 0 ? 'Preparing Team Check…' : `${simulationProgress.route ? CAMPAIGN_ROUTE_CHOICES[simulationProgress.route].label : 'Campaign'} · Trial ${simulationProgress.trial}/10`}</strong><span>{simulationProgress.battle === 0 ? 'Preparing your team and battle data. The page remains responsive while it works.' : `Battle ${simulationProgress.battle} of ${simulationProgress.totalBattles} — ${simulationProgress.trainerName || 'Loading trainer'}`}</span><span>{simulationProgress.completedBattlesThisTrial} battles completed this trial · {simulationProgress.completedBattles} total completed${simulationProgress.route === 'east' || simulationProgress.route === 'west' ? ` on ${CAMPAIGN_ROUTE_CHOICES[simulationProgress.route].label}` : ''}</span><progress value={Math.min(10, Math.max(0, simulationProgress.trial - 1 + (simulationProgress.battle / (simulationProgress.totalBattles || 1))))} max={10} /></div>}
                 {simulationError && <p role="alert" className="rr-team-error">{simulationError}</p>}
               </div>
 
