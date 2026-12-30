@@ -1534,8 +1534,10 @@ export function createCampaignTrialRunner(
       }
       // The save inventory is authoritative for owned Mega Rings; otherwise
       // the tracker can confirm the Silph Co. Giovanni victory.
-      const hasMegaRing = Number(ownedInventory.megaring ?? 0) > 0 ||
-        Boolean(randomizerContext.trainerVictories?.['rr41-047']);
+      const hasMegaRing = battle.trainer.order >= 47 && (
+        Number(ownedInventory.megaring ?? 0) > 0 ||
+        Boolean(randomizerContext.trainerVictories?.['rr41-047'])
+      );
       if (!hasMegaRing) {
         delete availableInventory.focussash;
         // Mega Stones are not collectible before the Mega Ring checkpoint.
@@ -1547,15 +1549,16 @@ export function createCampaignTrialRunner(
         }
       }
       // MGM base-stat qualification for Life Orb and the other stat-check gifts
-      // was applied above; save-owned copies are merged below regardless.
-      // These pickup records name a generic trainer or boss, not a stable
-      // victory ID in the tracker. Do not infer that their reward was earned.
-      // If one is already in the uploaded save, the owned inventory below keeps it.
+      // was applied above. Save inventory counts may reflect items collected
+      // later in the current run, so they may increase a count only after the
+      // corresponding source has independently unlocked at this checkpoint.
       delete availableInventory.rockyhelmet;
       delete availableInventory.powerherb;
       delete availableInventory.thickclub;
       for (const [item, count] of Object.entries(ownedInventory)) {
-        availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
+        if (availableInventory[item] !== undefined) {
+          availableInventory[item] = Math.max(availableInventory[item], count);
+        }
       }
       for (const [item, count] of Object.entries(shopInventory)) {
         availableInventory[item] = Math.max(availableInventory[item] ?? 0, count);
