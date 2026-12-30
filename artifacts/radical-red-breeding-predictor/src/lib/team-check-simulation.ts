@@ -1443,7 +1443,8 @@ export function createCampaignTrialRunner(
     for (const member of preparedState.pokemon) {
       const profile = trialProfiles[member.id];
       if (!profile) continue;
-      const cacheKey = member.id + ':' + battle.trainer.id + ':' + (battle.routeChoice ?? battle.trainer.routeBranch ?? 'west');
+      const cacheKey = member.id + ':' + moveId(profile.form?.trim() || speciesNames[member.id]) + ':' +
+        battle.trainer.id + ':' + (battle.routeChoice ?? battle.trainer.routeBranch ?? 'west');
       let candidates = moveCandidateCache.get(cacheKey);
       if (!candidates) {
         candidates = getMoveCandidatesForBattle(profile, speciesNames[member.id], battle, randomizerContext);
@@ -1456,7 +1457,7 @@ export function createCampaignTrialRunner(
     if (!partyIds) {
       partyIds = selectPlayerParty(
         preparedState,
-        profiles,
+        trialProfiles,
         speciesNames,
         isE4 ? eliteFourOpponentTeams : opponentTeam,
         partySize,
