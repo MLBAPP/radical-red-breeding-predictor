@@ -146,11 +146,13 @@ export function getTeamCheckCollectibleHeldItemInventory(
   };
   return Object.fromEntries(
     [...collectibleHeldItemKeys]
-      .filter((key) => trainerOrder >= Math.max(
-        firstAvailableOrder[key] ?? 0,
-        ...[...(overworldSourceRequirements.get(key) ?? []).map((source) => getSourceAreaUnlockOrder(source.area)),
-          ...(wildSourceAreas.get(key) ?? []).values()].map(getSourceAreaUnlockOrder),
-      ))
+      .filter((key) => {
+        const sourceOrders = [
+          ...(overworldSourceRequirements.get(key) ?? []).map((source) => getSourceAreaUnlockOrder(source.area)),
+          ...[...(wildSourceAreas.get(key) ?? new Set<string>())].map(getSourceAreaUnlockOrder),
+        ];
+        return trainerOrder >= Math.max(firstAvailableOrder[key] ?? 0, ...sourceOrders);
+      })
       .filter((key) => {
         const overworldAvailable = (overworldSourceRequirements.get(key) ?? []).some((source) =>
           areaReached(source.area) &&
