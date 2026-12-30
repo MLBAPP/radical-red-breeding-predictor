@@ -1409,7 +1409,8 @@ export function createCampaignTrialRunner(
         const speciesName = profile?.form?.trim() || speciesNames[member.id];
         if (!profile || !speciesName) return member;
         const maxHp = calculateRadicalRedMaxHp(speciesName, cap, profile.ivs, profile.evs);
-        const damageTaken = Math.max(0, member.maxHp - member.hp);
+        const priorState = recovered.pokemon.find((entry) => entry.id === member.id) ?? member;
+        const damageTaken = Math.max(0, priorState.maxHp - priorState.hp);
         const hp = member.fainted ? 0 : Math.max(1, Math.min(maxHp, maxHp - damageTaken));
         return { ...member, maxHp, hp, fainted: hp === 0 };
       }),
