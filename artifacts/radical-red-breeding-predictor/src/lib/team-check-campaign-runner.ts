@@ -94,7 +94,7 @@ export async function evaluateCampaignProgress(
   simulateBattle: CampaignTrialRunner,
   trials = 10,
   routeChoice?: CampaignRouteChoice,
-  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number }) => void,
+  onProgress?: (update: { route: CampaignRouteChoice | null; trial: number; battle: number; totalBattles: number; completedBattles: number; completedBattlesThisTrial: number; trainerName: string }) => void,
 ): Promise<CampaignTrialSummary> {
   if (!Number.isInteger(trials) || trials !== 10) {
     throw new RangeError('Team Check reliability is defined as exactly 10 trials');
@@ -137,10 +137,11 @@ export async function evaluateCampaignProgress(
 
     for (let index = 0; index < campaign.length; index += 1) {
       outcomesByTrainer[index].attempts += 1;
+      onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length, completedBattles, completedBattlesThisTrial: index, trainerName: campaign[index].trainer.name });
       const result = await simulateBattle({ ...campaign[index], routeChoice: routeChoice ?? campaign[index].routeChoice }, state, trial);
       state = result.nextState;
       completedBattles += 1;
-      onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length, completedBattles });
+      onProgress?.({ route: routeChoice ?? null, trial: trial + 1, battle: index + 1, totalBattles: campaign.length, completedBattles, completedBattlesThisTrial: index + 1, trainerName: campaign[index].trainer.name });
       battleEntries.push({
         trainerId: campaign[index].trainer.id,
         trainerName: campaign[index].trainer.name,
