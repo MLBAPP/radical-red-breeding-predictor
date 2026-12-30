@@ -5568,7 +5568,7 @@ async function main() {
     { active: [{ trapped: false }] }, 'p2', switchBattleWithTie, 0, true, 99, new Set(),
   ), 'switch 3',
     'A later tied trainer switch-in should be selected when its 50% replacement roll succeeds');
-  assert.deepEqual(switchRolls, ['1/4', 'random/2'],
+  assert.deepEqual(switchRolls, ['1/4', '1/2'],
     'The 25% trainer switch-skip roll must occur before the 50% switch-in tie break');
 
   const tagPlayerSwitchActive = { ...switchActive, set: { name: 'player-roster-1' } };
@@ -5645,7 +5645,7 @@ async function main() {
   }, 'p2', actionBattle);
   assert.equal(actionChoice, 'move 2',
     'After declining a voluntary switch, the trainer should resolve the tied move choice');
-  assert.deepEqual(actionRandomCalls, ['1/4', '1/2'],
+  assert.deepEqual(actionRandomCalls, ['1/4', 'random/2'],
     'The full trainer action must roll the switch-skip before consuming a random move tie-break');
 
   const firstPlayerSwitchRandomCalls: string[] = [];
@@ -5673,7 +5673,7 @@ async function main() {
   }, 'p2', firstPlayerSwitchBattle);
   assert.equal(firstPlayerSwitchChoice, 'move 2',
     'A first player switch must leave the trainer move selected against the outgoing active Pokémon');
-  assert.deepEqual(firstPlayerSwitchRandomCalls, ['1/4', '1/2'],
+  assert.deepEqual(firstPlayerSwitchRandomCalls, ['1/4', 'random/2'],
     'The first switch adds only the normal switch-skip and move-tie rolls; no Hardcore re-pick is eligible below counter 9');
   const wishCandidate = {
     ...switchCandidate,
