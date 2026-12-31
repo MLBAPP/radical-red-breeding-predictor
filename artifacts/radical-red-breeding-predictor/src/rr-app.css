@@ -5386,3 +5386,12 @@ body { color:var(--rr-mock-text); }
 
 .rr-team-events-more{display:block;width:100%;margin-top:8px;padding:9px 11px;border:1px solid var(--rr-border,#555);border-radius:8px;background:rgba(127,127,127,.08);color:inherit;font:inherit;font-size:12px;font-weight:700;text-align:center;cursor:pointer}
 .rr-team-events-more:focus-visible{outline:2px solid var(--rr-accent,#62a9e8);outline-offset:2px}
+
+/* Keep the encounter-method control anchored to the right, even before any capture or recommendation exists. */
+.rr-route-choice-toolbar{justify-content:flex-end;min-width:0}
+.rr-route-choice-toolbar .rr-route-tab-menu{margin-left:auto}
+.rr-route-tab-menu-list{max-width:calc(100vw - 48px);box-sizing:border-box}
+.rr-starter-overall-choice{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 12px 0;padding:9px 11px;border:1px solid rgba(139,108,246,.32);border-radius:10px;background:rgba(139,108,246,.10);color:#f4f7ff;text-align:center}
+.rr-starter-overall-choice strong{font-size:10px;letter-spacing:.055em;line-height:1.3}
+.rr-starter-overall-choice span{font-size:13px;font-weight:700}
+@media(max-width:700px){.rr-route-choice-toolbar{width:100%;box-sizing:border-box;padding-left:8px;padding-right:8px}.rr-route-choice-toolbar .rr-route-tab-menu{margin-left:auto}.rr-route-tab-menu-list{right:0;max-width:calc(100vw - 44px)}.rr-starter-overall-choice{margin-left:8px;margin-right:8px;gap:7px}}
