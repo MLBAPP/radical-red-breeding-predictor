@@ -446,6 +446,38 @@ export default function NuzlockePage() {
     return buildRunAvailability(save.analysis.trainerId, activePool);
   }, [save, supported, activePool]);
   const routes = useMemo(() => locations && save && activePool ? groupLocations(locations, selectedStarterRegion, save.analysis.trainerId, activePool) : [], [locations, selectedStarterRegion, save, activePool]);
+  // Compare the three randomized Oak's Lab starters against every wild encounter
+  // available through Viridian Forest, rather than judging the starter on Route 1 alone.
+  const earlyStarterRecommendation = useMemo(() => {
+    if (!save || !activePool) return null;
+    const starters = routes.find((route) => route.name === "Pallet Town Oak's Lab")?.otherSpecies
+      .map((species) => ({ species, level: 16 })) ?? [];
+    if (starters.length !== 3) return null;
+    const viridianForestOrder = PROGRESSION_ORDER.indexOf('Viridian Forest');
+    const earlyRoutes = routes.filter((route) =>
+      route.name !== "Pallet Town Oak's Lab" &&
+      PROGRESSION_ORDER.indexOf(route.name) >= 0 &&
+      PROGRESSION_ORDER.indexOf(route.name) <= viridianForestOrder
+    );
+    const results: ReturnType<typeof evaluateWildThreat>[] = [];
+    for (const route of earlyRoutes) {
+      const groups: Array<{ time: 'Day' | 'Night' | 'Other'; method?: string; species: typeof route.daySpecies }> = [
+        { time: 'Day', species: route.daySpecies },
+        { time: 'Night', species: route.nightSpecies },
+        ...(route.methodGroups ?? []).map((group) => ({ time: 'Other' as const, method: group.method, species: group.species })),
+        { time: 'Other', species: route.otherSpecies },
+      ];
+      for (const group of groups) {
+        for (const wild of group.species) {
+          const level = getWildEncounterLevelForSpecies(
+            route.name, group.time, save.analysis.trainerId, activePool, wild.id, group.method, route.id,
+          );
+          if (level) results.push(evaluateWildThreat(wild, level, starters, save, false));
+        }
+      }
+    }
+    return results.length ? recommendBestChoice(results, starters) : null;
+  }, [routes, save, activePool]);
   // Compact early-game comparison: weighted EXP per encounter for one participating Pokémon.
   const earlyExpRecommendation = useMemo(() => {
     if (!save || !activePool) return null;
@@ -838,7 +870,8 @@ export default function NuzlockePage() {
             }
             const threatBySpecies = new Map(threatResults.map((result) => [result.speciesId, result]));
             const redSpeciesIds = new Set(threatResults.filter((result) => result.rating === 'red').map((result) => result.speciesId));
-            const starterOptions = route.name === 'Route 1'
+            const viridianForestOrder = PROGRESSION_ORDER.indexOf('Viridian Forest');
+            const starterOptions = route.order <= viridianForestOrder
               ? (routes.find((candidate) => candidate.name === "Pallet Town Oak's Lab")?.otherSpecies ?? []).map((species) => ({ species, level: 16 }))
               : [];
             const starterChoiceResults = starterOptions.length && save && activePool && isWildTab
@@ -848,12 +881,17 @@ export default function NuzlockePage() {
                   return wildLevel ? evaluateWildThreat(wild, wildLevel, starterOptions, save, false) : null;
                 }).filter((result): result is NonNullable<typeof result> => result !== null)
               : [];
-            const bestChoice = route.name === 'Route 1' && starterOptions.length && starterChoiceResults.some((result) => result.bestMemberId !== null)
+            const bestChoice = starterOptions.length && starterChoiceResults.some((result) => result.bestMemberId !== null)
               ? recommendBestChoice(starterChoiceResults, starterOptions)
               : teamBeforeRoute.length && threatResults.some((result) => result.bestMemberId !== null)
                 ? recommendBestChoice(threatResults, teamBeforeRoute)
                 : null;
             return <div className="rr-route-encounters">
+              {route.name === "Pallet Town Oak's Lab" && earlyStarterRecommendation && <div className="rr-starter-overall-choice">
+                <strong>BEST OVERALL THROUGH VIRIDIAN FOREST</strong>
+                <SpeciesSprite speciesId={earlyStarterRecommendation.species.id} name={earlyStarterRecommendation.species.name} size="small"/>
+                <span>{earlyStarterRecommendation.species.name}</span>
+              </div>}
               <div className="rr-route-choice-toolbar">
                 {bestChoice && <div className="rr-best-choice-row" style={{display:"flex",alignItems:"center",gap:"9px",padding:"8px 11px",marginBottom:"10px",borderRadius:"10px",background:"rgba(139,108,246,0.10)",border:"1px solid rgba(139,108,246,0.28)",flex:"1 1 auto",minWidth:0,flexWrap:"wrap"}}><strong style={{fontSize:"11px",letterSpacing:"0.06em"}}>BEST CHOICE</strong><SpeciesSprite speciesId={bestChoice.species.id} name={bestChoice.species.name} size="small"/><span style={{fontWeight:700,fontSize:"13px"}}>{bestChoice.species.name}</span></div>}
                 {availableTabs.length > 1 && <details id={'route-tab-menu-' + route.id} className="rr-route-tab-menu"><summary aria-label="Choose encounter type"><Menu size={17}/></summary><div className="rr-route-tab-menu-list">{availableTabs.map((tab) => <button type="button" key={tab.id} className={activeTab === tab.id ? 'is-active' : ''} onClick={() => { setRouteTimeTabs((current) => ({ ...current, [route.id]: tab.id })); const details = document.getElementById('route-tab-menu-' + route.id); details?.removeAttribute('open'); }}>{tab.label}<span>{tab.species.length}</span></button>)}</div></details>}
