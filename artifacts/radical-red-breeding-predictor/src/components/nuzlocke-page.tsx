@@ -871,7 +871,7 @@ export default function NuzlockePage() {
             const threatBySpecies = new Map(threatResults.map((result) => [result.speciesId, result]));
             const redSpeciesIds = new Set(threatResults.filter((result) => result.rating === 'red').map((result) => result.speciesId));
             const viridianForestOrder = PROGRESSION_ORDER.indexOf('Viridian Forest');
-            const starterOptions = route.order <= viridianForestOrder
+            const starterOptions = route.order <= viridianForestOrder + 1
               ? (routes.find((candidate) => candidate.name === "Pallet Town Oak's Lab")?.otherSpecies ?? []).map((species) => ({ species, level: 16 }))
               : [];
             const starterChoiceResults = starterOptions.length && save && activePool && isWildTab
