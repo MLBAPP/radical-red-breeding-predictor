@@ -874,7 +874,7 @@ export default function NuzlockePage() {
             const starterOptions = route.name !== "Pallet Town Oak's Lab" && PROGRESSION_ORDER.indexOf(route.name) >= 0 && PROGRESSION_ORDER.indexOf(route.name) <= viridianForestOrder
               ? (routes.find((candidate) => candidate.name === "Pallet Town Oak's Lab")?.otherSpecies ?? []).map((species) => ({ species, level: 16 }))
               : [];
-            const starterGroups = [
+            const starterGroups: Array<{ time: 'Day' | 'Night' | 'Other'; method?: string; species: typeof route.daySpecies }> = [
               { time: 'Day' as const, species: route.daySpecies },
               { time: 'Night' as const, species: route.nightSpecies },
               ...(route.methodGroups ?? []).map((group) => ({ time: 'Other' as const, method: group.method, species: group.species })),
