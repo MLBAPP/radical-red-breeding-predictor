@@ -1,4 +1,4 @@
-import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckItemAcquisitionSources, getTeamCheckMgmStatEligibleHeldItems } from './team-check-item-sources';
+import { getTeamCheckPickupTrainerIds, getTeamCheckPassedAreas, getTeamCheckCollectibleHeldItemInventory, getTeamCheckItemAcquisitionSources, getTeamCheckMgmStatEligibleHeldItems } from './team-check-item-sources';
 import assert from 'node:assert/strict';
 import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
 
@@ -93,3 +93,22 @@ const route6WithRockSmash = getTeamCheckCollectibleHeldItemInventory(115, ['Rout
 assert.equal(route6WithRockSmash.pinsirite, 1, 'an either/or field-move requirement accepts Rock Smash alone');
 const route22WithSurf = getTeamCheckCollectibleHeldItemInventory(115, ['Route 22'], ['Surf']);
 assert.equal(route22WithSurf.scizorite, 1, 'Surf-gated pickups unlock when Surf is recorded');
+
+// Recording an encounter is not passing an area: trainers decide that.
+const atBrendan = getTeamCheckPassedAreas(2);
+assert.ok(atBrendan.includes('Viridian City') && atBrendan.includes('Route 2'));
+assert.ok(!atBrendan.includes('Viridian Forest'), 'Brendan is not beaten yet');
+assert.ok(!getTeamCheckPassedAreas(2, { 'rr41-002': true }).includes('Viridian Forest'), 'Lass Anne and Sammy remain');
+assert.ok(getTeamCheckPassedAreas(2, { 'rr41-002': true, 'rr41-003': true, 'rr41-005': true }).includes('Viridian Forest'),
+  'the optional Ace Nelle does not gate the forest');
+assert.ok(getTeamCheckPassedAreas(6).includes('Pewter City'));
+assert.equal(getTeamCheckCollectibleHeldItemInventory(2, ['Viridian Forest'], [], atBrendan).silverpowder, 1,
+  'reaching the forest is enough for its wild-held items');
+assert.equal(getTeamCheckCollectibleHeldItemInventory(2, [], [], atBrendan).silverpowder, undefined,
+  'an unvisited area gives no wild-held items');
+
+// Descriptions that put an item behind a trainer are honoured.
+assert.deepEqual(getTeamCheckPickupTrainerIds('Viridian Forest', 'In the east part near a Bug Catcher, a bit further than where Brendan was.'), ['rr41-002']);
+assert.deepEqual(getTeamCheckPickupTrainerIds('Viridian Forest', 'In the bottom right corner of the forest.'), []);
+assert.deepEqual(getTeamCheckPickupTrainerIds('Pallet Town', "From Daisy in Rival's house after getting the Pokedex."), []);
+assert.equal(getTeamCheckPickupTrainerIds('Viridian Forest', 'From Lass Anne, after defeating her.').length, 1);
