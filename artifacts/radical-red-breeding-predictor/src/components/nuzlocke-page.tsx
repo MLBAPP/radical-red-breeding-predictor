@@ -871,15 +871,22 @@ export default function NuzlockePage() {
             const threatBySpecies = new Map(threatResults.map((result) => [result.speciesId, result]));
             const redSpeciesIds = new Set(threatResults.filter((result) => result.rating === 'red').map((result) => result.speciesId));
             const viridianForestOrder = PROGRESSION_ORDER.indexOf('Viridian Forest');
-            const starterOptions = route.order <= viridianForestOrder + 1
+            const starterOptions = route.name !== "Pallet Town Oak's Lab" && PROGRESSION_ORDER.indexOf(route.name) >= 0 && PROGRESSION_ORDER.indexOf(route.name) <= viridianForestOrder
               ? (routes.find((candidate) => candidate.name === "Pallet Town Oak's Lab")?.otherSpecies ?? []).map((species) => ({ species, level: 16 }))
               : [];
-            const starterChoiceResults = starterOptions.length && save && activePool && isWildTab
-              ? visibleSpecies.map((wild) => {
-                  const encounterTime = activeTab === 'Day' || activeTab === 'Night' ? activeTab : 'Other';
-                  const wildLevel = getWildEncounterLevelForSpecies(route.name, encounterTime, save.analysis.trainerId, activePool, wild.id, methodFilter, route.id);
-                  return wildLevel ? evaluateWildThreat(wild, wildLevel, starterOptions, save, false) : null;
-                }).filter((result): result is NonNullable<typeof result> => result !== null)
+            const starterGroups = [
+              { time: 'Day' as const, species: route.daySpecies },
+              { time: 'Night' as const, species: route.nightSpecies },
+              ...(route.methodGroups ?? []).map((group) => ({ time: 'Other' as const, method: group.method, species: group.species })),
+              { time: 'Other' as const, species: route.otherSpecies },
+            ];
+            const starterChoiceResults = starterOptions.length && save && activePool
+              ? starterGroups.flatMap((group) => group.species.flatMap((wild) => {
+                  const wildLevel = getWildEncounterLevelForSpecies(
+                    route.name, group.time, save.analysis.trainerId, activePool, wild.id, group.method, route.id,
+                  );
+                  return wildLevel ? [evaluateWildThreat(wild, wildLevel, starterOptions, save, false)] : [];
+                }))
               : [];
             const bestChoice = starterOptions.length && starterChoiceResults.some((result) => result.bestMemberId !== null)
               ? recommendBestChoice(starterChoiceResults, starterOptions)
