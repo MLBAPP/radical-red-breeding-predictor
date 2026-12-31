@@ -30,7 +30,7 @@ import { calculateRrCalcMoveDamage, getTeamCheckTypeEffectiveness } from './team
 import { getLegalMoveCandidates, type TeamCheckMoveCandidate } from './team-check-move-legality';
 import { getTeamCheckMoveAvailability } from './team-check-move-pool';
 import { getTeamCheckNewlyUnlockedAbilityShopStock, getTeamCheckShopHeldItemInventory, getTeamCheckShopHeldItemSource, isTeamCheckHeldItemUnlocked } from './team-check-shop-items';
-import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckMgmStatEligibleHeldItems, TEAM_CHECK_MGM_STAT_ITEM_REQUIREMENTS } from './team-check-item-sources';
+import { getTeamCheckCollectibleHeldItemInventory, getTeamCheckPassedAreas, getTeamCheckMgmStatEligibleHeldItems, TEAM_CHECK_MGM_STAT_ITEM_REQUIREMENTS } from './team-check-item-sources';
 
 const HARDCORE_PLAYER_IVS = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 } as const;
 const HARDCORE_PLAYER_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } as const;
@@ -1494,7 +1494,16 @@ export function createCampaignTrialRunner(
     if (!heldItemLoadout) {
       const ownedInventory = randomizerContext.itemInventory ?? {};
       const shopInventory = getTeamCheckShopHeldItemInventory(battle.trainer.order, randomizerContext.hardcore);
-      const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(battle.trainer.order, randomizerContext.reachedLocations ?? [], randomizerContext.availableFieldMoves ?? []) };
+      const availableInventory = { ...getTeamCheckCollectibleHeldItemInventory(
+        battle.trainer.order,
+        randomizerContext.reachedLocations ?? [],
+        randomizerContext.availableFieldMoves ?? [],
+        // Pickups are available in visited or passed areas, unless their
+        // description puts them behind a trainer who is still unbeaten.
+        [...(randomizerContext.reachedLocations ?? []),
+          ...getTeamCheckPassedAreas(battle.trainer.order, randomizerContext.trainerVictories)],
+        randomizerContext.trainerVictories ?? {},
+      ) };
       // MGM gift checks use a living caught Pokémon's base stat (125+), not EVs.
       // A Pokémon in the box still qualifies; dead/failed encounters do not.
       if (randomizerContext.hardcore) {
